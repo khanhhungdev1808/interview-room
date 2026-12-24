@@ -20,6 +20,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
       <p class="big">{{ score(answer.score) }}<small>/10</small></p>
       <div>
         <h2>{{ answer.status === 'skipped' ? 'Bạn đã bỏ qua câu này.' : feedback?.verdict }}</h2>
+        <p v-if="answer.graded_by === 'demo'" class="mut">Dữ liệu mẫu, không phải bài được AI chấm.</p>
         <p v-if="answer.graded_by === 'offline'" class="mut">Điểm ước lượng bằng từ khoá, không phải AI chấm. Hãy tự đối chiếu với các ý bên dưới.</p>
       </div>
     </div>
@@ -29,6 +30,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
       <PointList title="Đã nói đúng" :items="feedback?.good" />
       <PointList v-if="answer.status === 'skipped'" title="Ý cần có" :items="question.key_points" />
     </div>
+    <PointList title="Cách diễn đạt tiếng Anh" :items="feedback?.english" />
     <div v-if="feedback?.model_answer" class="stack">
       <h3>Có thể trả lời như sau</h3>
       <p class="model pre">{{ feedback.model_answer }}</p>

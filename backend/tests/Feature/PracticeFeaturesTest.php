@@ -1,0 +1,181 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\SummarizeSession;
+use App\Models\InterviewSession;
+use App\Models\Question;
+use App\Models\ReviewCard;
+use App\Models\User;
+use App\Services\ReviewScheduler;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class PracticeFeaturesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Question::factory()->count(3)->sequence(fn ($s) => ['content_en' => "Question {$s->index}?"])->create();
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+    }
+
+    /** @return array<string, mixed> */
+    private function start(array $overrides = []): array
+    {
+        return $this->postJson('/api/sessions', ['source' => 'bank', 'track' => 'vue', 'level' => 2, 'question_count' => 3, ...$overrides])
+            ->assertCreated()->json('data');
+    }
+
+    /** @param  list<int>  $scores */
+    private function finish(array $session, array $scores): array
+    {
+        foreach ($session['questions'] as $i => $question) {
+            $this->interviewer->score = $scores[$i];
+            $this->putJson("/api/sessions/{$session['id']}/questions/{$question['id']}/answer", ['content' => 'trả lời'])->assertAccepted();
+        }
+
+        return $this->postJson("/api/sessions/{$session['id']}/complete")->assertOk()->json('data');
+    }
+
+    /** @return array<string, array{?int, int, int}> */
+    public static function boxes(): array
+    {
+        return [
+            'lần đầu, yếu' => [null, 5, 0], 'lần đầu, đạt' => [null, 6, 1], 'lần đầu, tốt' => [null, 8, 2],
+            'tốt thì lên hộp' => [2, 9, 3], 'đạt thì giữ hộp' => [3, 7, 3], 'yếu thì về đầu' => [4, 2, 0], 'không vượt hộp cuối' => [4, 10, 4],
+        ];
+    }
+
+    #[DataProvider('boxes')]
+    public function test_leitner_boxes(?int $current, int $score, int $expected): void
+    {
+        $this->assertSame($expected, app(ReviewScheduler::class)->nextBox($current, $score));
+    }
+
+    public function test_questions_come_back_when_due(): void
+    {
+        $this->travelTo('2026-12-01 03:00:00');
+        $session = $this->start();
+        $this->finish($session, [3, 7, 9]);
+        $this->getJson('/api/stats')->assertJsonPath('data.due_count', 0);
+        $this->postJson('/api/sessions', ['source' => 'review', 'level' => 2, 'question_count' => 3])->assertUnprocessable();
+
+        $this->travelTo('2026-12-02 03:00:00');
+        $this->getJson('/api/stats')->assertJsonPath('data.due_count', 1);
+        $review = $this->start(['source' => 'review']);
+        $this->assertSame([$session['questions'][0]['content']], array_column($review['questions'], 'content'));
+
+        $this->finish($review, [9]);
+        $this->getJson('/api/stats')->assertJsonPath('data.due_count', 0);
+        $this->assertDatabaseCount('review_cards', 3);
+    }
+
+    public function test_completing_twice_does_not_move_cards_twice(): void
+    {
+        $session = $this->start();
+        $this->finish($session, [9, 9, 9]);
+        $this->postJson("/api/sessions/{$session['id']}/complete")->assertOk();
+
+        $this->assertSame([2, 2, 2], ReviewCard::pluck('box')->all());
+    }
+
+    public function test_streak_uses_vietnam_time(): void
+    {
+        // 23:30 UTC ngày 1 là 6:30 sáng ngày 2 ở Việt Nam.
+        foreach (['2026-12-01 05:00:00', '2026-12-01 23:30:00', '2026-12-03 02:00:00'] as $at) {
+            $this->travelTo($at);
+            $this->finish($this->start(), [7, 7, 7]);
+        }
+        $this->getJson('/api/stats')->assertJsonPath('data.activity.streak', 3)->assertJsonPath('data.activity.practiced_today', true);
+
+        $this->travelTo('2026-12-04 02:00:00');
+        $this->getJson('/api/stats')->assertJsonPath('data.activity.streak', 3)->assertJsonPath('data.activity.practiced_today', false);
+        $this->travelTo('2026-12-05 02:00:00');
+        $this->getJson('/api/stats')->assertJsonPath('data.activity.streak', 0);
+    }
+
+    public function test_session_gets_a_summary_after_completion(): void
+    {
+        $result = $this->finish($this->start(), [7, 7, 7]);
+
+        $this->assertSame('done', $result['summary_status']);
+        $this->assertSame('Nhận xét 3 câu.', $result['summary']['overview']);
+    }
+
+    public function test_no_summary_when_everything_was_skipped_or_without_ai(): void
+    {
+        Queue::fake([SummarizeSession::class]);
+        $session = $this->start();
+        foreach ($session['questions'] as $question) {
+            $this->postJson("/api/sessions/{$session['id']}/questions/{$question['id']}/skip")->assertOk();
+        }
+        $this->postJson("/api/sessions/{$session['id']}/complete")->assertJsonPath('data.summary_status', null);
+
+        $this->interviewer->ai = false;
+        $this->finish($this->start(), [7, 7, 7]);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_english_interview(): void
+    {
+        $session = $this->start(['language' => 'en', 'seconds_per_question' => 120]);
+        $this->assertStringStartsWith('Question', $session['questions'][0]['content']);
+        $this->assertSame(120, $session['seconds_per_question']);
+
+        $result = $this->finish($session, [3, 7, 7]);
+        $this->assertNotEmpty($result['questions'][0]['answer']['feedback']['english']);
+
+        // Ôn lại bằng tiếng Việt vẫn nhận ra đúng câu cũ.
+        $weak = $this->start(['source' => 'weak', 'language' => 'vi']);
+        $this->assertCount(1, $weak['questions']);
+        $this->assertStringStartsNotWith('Question', $weak['questions'][0]['content']);
+    }
+
+    public function test_ai_only_features_are_refused_without_ai(): void
+    {
+        $this->interviewer->ai = false;
+        $base = ['level' => 2, 'question_count' => 3];
+
+        $this->postJson('/api/sessions', [...$base, 'source' => 'bank', 'track' => 'vue', 'language' => 'en'])->assertUnprocessable();
+        $this->postJson('/api/sessions', [...$base, 'source' => 'job_description', 'job_description' => str_repeat('Cần Vue. ', 9)])->assertUnprocessable();
+    }
+
+    public function test_questions_can_be_written_from_the_candidates_own_project(): void
+    {
+        $base = ['source' => 'job_description', 'level' => 2, 'question_count' => 3];
+        $this->postJson('/api/sessions', $base)->assertJsonValidationErrorFor('job_description');
+
+        $session = $this->start([...$base, 'candidate_background' => str_repeat('Tôi làm web luyện thi. ', 4)]);
+        $this->assertSame('Theo dự án của bạn', $session['title']);
+        $this->assertCount(3, $this->getJson("/api/sessions/{$session['id']}")->json('data.questions'));
+    }
+
+    public function test_sharing_and_revoking_a_result(): void
+    {
+        $session = $this->start();
+        $this->postJson("/api/sessions/{$session['id']}/share")->assertUnprocessable();
+        $this->finish($session, [7, 7, 7]);
+        InterviewSession::query()->update(['job_description' => 'bí mật']);
+
+        $token = $this->postJson("/api/sessions/{$session['id']}/share")->assertOk()->json('data.share_token');
+        $this->postJson("/api/sessions/{$session['id']}/share")->assertJsonPath('data.share_token', $token);
+
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $shared = $this->getJson("/api/shared/{$token}")->assertOk()->assertJsonCount(3, 'data.questions');
+        $this->assertStringNotContainsString('bí mật', json_encode($shared->json(), JSON_UNESCAPED_UNICODE));
+        $this->assertStringNotContainsString($this->user->email, (string) $shared->getContent());
+
+        $this->actingAs(User::factory()->create())->deleteJson("/api/sessions/{$session['id']}/share")->assertNotFound();
+        $this->actingAs($this->user)->deleteJson("/api/sessions/{$session['id']}/share")->assertNoContent();
+        $this->getJson("/api/shared/{$token}")->assertNotFound();
+    }
+}

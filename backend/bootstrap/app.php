@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // SPA cùng domain đăng nhập bằng cookie httpOnly, có CSRF.
         $middleware->statefulApi();
+        // Không có route tên "login"; trang đăng nhập nằm ở frontend.
+        $middleware->redirectGuestsTo('/dang-nhap');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,0 +1,82 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+async function login(page: Page) {
+  await page.goto('/dang-nhap')
+  await page.getByLabel('Email').fill('demo@example.com')
+  await page.getByLabel('Mật khẩu').fill('demo-12345')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page.getByRole('link', { name: 'Tiến bộ' })).toBeVisible()
+}
+
+test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) => {
+  await page.goto('/dang-ky')
+  await page.getByLabel('Tên của bạn').fill('Người mới')
+  await page.getByLabel('Email').fill(`moi${Date.now()}@example.com`)
+  await page.getByLabel('Mật khẩu, từ 8 ký tự').fill('mat-khau-dai')
+  await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-dai')
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+
+  await page.getByRole('radio', { name: '3', exact: true }).check()
+  await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
+  await expect(page.getByText('Câu 1 trên 3')).toBeVisible()
+
+  // Bài đang viết còn nguyên sau khi tải lại trang.
+  const answer = page.getByLabel('Câu trả lời của bạn')
+  await answer.fill('ref bọc mọi kiểu giá trị và đọc qua value')
+  await page.reload()
+  await expect(answer).toHaveValue('ref bọc mọi kiểu giá trị và đọc qua value')
+
+  await page.getByRole('button', { name: 'Nộp câu trả lời' }).click()
+  await expect(page.getByText('/10')).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Câu tiếp theo' }).click()
+  await page.getByRole('button', { name: 'Bỏ qua' }).click()
+  await page.getByRole('button', { name: 'Câu tiếp theo' }).click()
+  await page.getByRole('button', { name: 'Bỏ qua' }).click()
+  await page.getByRole('button', { name: 'Xem kết quả' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('trên 10')
+
+  await page.getByRole('button', { name: 'Tạo link chia sẻ' }).click()
+  const link = await page.getByLabel('Link chia sẻ').inputValue()
+  const guest = await (await browser.newContext()).newPage()
+  await guest.goto(link)
+  await expect(guest.getByRole('heading', { level: 1 })).toContainText('trên 10')
+  await expect(guest.getByText('Nhờ người khác góp ý')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Ngừng chia sẻ' }).click()
+  await expect(page.getByRole('button', { name: 'Tạo link chia sẻ' })).toBeVisible()
+  await guest.reload()
+  await expect(guest.getByText('không còn được chia sẻ')).toBeVisible()
+})
+
+test('ôn câu đến hạn từ trang chủ', async ({ page }) => {
+  await login(page)
+  await expect(page.getByText('đến hạn ôn hôm nay')).toBeVisible()
+  await page.getByRole('button', { name: 'Ôn ngay' }).click()
+  await expect(page.getByText(/^Câu 1 trên/)).toBeVisible()
+})
+
+test('trang riêng tư đưa khách về đăng nhập rồi quay lại đúng chỗ', async ({ page }) => {
+  await page.goto('/tien-bo')
+  await page.getByLabel('Email').fill('demo@example.com')
+  await page.getByLabel('Mật khẩu').fill('demo-12345')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page).toHaveURL(/5174\/tien-bo$/)
+  await page.goto('/quan-tri')
+  await expect(page).toHaveURL(/5174\/$/)
+})
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize({ width: 360, height: 740 })
+    await login(page)
+    for (const url of ['/', '/tien-bo', '/tai-khoan', '/phong/1']) {
+      await page.goto(url)
+      await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+      expect(violations.map((v) => `${url} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([])
+    }
+  })
+}

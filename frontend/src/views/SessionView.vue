@@ -4,8 +4,10 @@ import { api } from '@/api'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import AnswerForm from '@/components/AnswerForm.vue'
 import SessionResult from '@/components/SessionResult.vue'
+import { useAction } from '@/composables/useAction'
 import { usePolling } from '@/composables/usePolling'
-import { errorText } from '@/format'
+import { clearDraft } from '@/composables/useDraft'
+import { useReadAloud } from '@/composables/useReadAloud'
 import type { InterviewSession, SessionQuestion } from '@/types'
 
 const props = defineProps<{ id: number }>()
@@ -13,15 +15,19 @@ const props = defineProps<{ id: number }>()
 const session = ref<InterviewSession | null>(null)
 const index = ref(0)
 const redoing = ref(false)
-const busy = ref(false)
-const error = ref('')
+const { busy, error, act } = useAction()
+const { voiceFor, read, hush } = useReadAloud()
 
 const questions = computed(() => session.value?.questions ?? [])
 const current = computed(() => questions.value[index.value])
 const isLast = computed(() => index.value === questions.value.length - 1)
 const isFinal = (q?: SessionQuestion) => q?.answer?.status === 'graded' || q?.answer?.status === 'skipped'
 const waiting = computed(
-  () => session.value?.status === 'preparing' || current.value?.answer?.status === 'grading' || current.value?.answer?.follow_up?.status === 'grading',
+  () =>
+    session.value?.status === 'preparing' ||
+    session.value?.summary_status === 'pending' ||
+    current.value?.answer?.status === 'grading' ||
+    current.value?.answer?.follow_up?.status === 'grading',
 )
 
 async function load() {
@@ -36,18 +42,6 @@ async function load() {
 }
 usePolling(() => waiting.value, load)
 
-async function act(work: () => Promise<unknown>) {
-  if (busy.value) return
-  busy.value = true
-  error.value = ''
-  try {
-    await work()
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
-}
 onMounted(() => act(load))
 
 function replace(q: SessionQuestion) {
@@ -55,6 +49,7 @@ function replace(q: SessionQuestion) {
 }
 const submit = (content: string, seconds: number) =>
   act(async () => {
+    hush()
     const q = current.value!
     replace(await api.answer(props.id, q.id, { content, duration_seconds: seconds }))
     redoing.value = false
@@ -67,7 +62,11 @@ const skip = (seconds: number) =>
 const followUp = (content: string) => act(async () => replace(await api.followUp(props.id, current.value!.id, content)))
 const next = () =>
   act(async () => {
-    if (isLast.value) session.value = await api.complete(props.id)
+    hush()
+    if (isLast.value) {
+      session.value = await api.complete(props.id)
+      for (const q of questions.value) [`draft:answer:${q.id}`, `draft:follow:${q.id}`].forEach(clearDraft)
+    }
     else index.value++
     window.scrollTo(0, 0)
   })
@@ -84,11 +83,11 @@ const next = () =>
   <section v-else-if="session.status === 'preparing' || session.status === 'failed'" class="band deep">
     <div class="stack" role="status">
       <template v-if="session.status === 'preparing'">
-        <h1 class="hero">AI đang đọc tin tuyển dụng và soạn câu hỏi…</h1>
+        <h1 class="hero">AI đang soạn câu hỏi riêng cho bạn…</h1>
         <p class="say">Bạn có thể rời trang này, buổi vẫn được giữ trong phần Tiến bộ.</p>
       </template>
       <template v-else>
-        <h1 class="hero">Chưa soạn được câu hỏi từ tin này.</h1>
+        <h1 class="hero">Chưa soạn được câu hỏi.</h1>
         <p><RouterLink to="/" class="btn go">Thử lại từ đầu</RouterLink></p>
       </template>
     </div>
@@ -101,7 +100,8 @@ const next = () =>
       <div class="stack">
         <div class="steps" aria-hidden="true"><i v-for="(q, i) in questions" :key="q.id" :class="{ done: i < index, now: i === index }" /></div>
         <p class="say">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
-        <h1 class="hero">{{ current.content }}</h1>
+        <h1 class="hero" :lang="session.language">{{ current.content }}</h1>
+        <p v-if="voiceFor(session.language)"><button class="ghost" @click="read(current.content, session.language)">Nghe câu hỏi</button></p>
       </div>
     </section>
     <section class="band">
@@ -121,6 +121,8 @@ const next = () =>
         v-else
         :key="current.id"
         :question="current"
+        :language="session.language"
+        :limit="session.seconds_per_question"
         :busy="busy"
         :error="error || (current.answer?.status === 'failed' ? 'Chưa chấm được câu này. Bài của bạn vẫn còn đây, bấm nộp để thử lại.' : '')"
         @submit="submit"

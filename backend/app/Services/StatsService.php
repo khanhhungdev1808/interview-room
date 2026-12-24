@@ -7,7 +7,11 @@ use App\Models\User;
 
 class StatsService
 {
-    public function __construct(private readonly AttemptHistory $history) {}
+    public function __construct(
+        private readonly AttemptHistory $history,
+        private readonly ReviewScheduler $reviews,
+        private readonly ActivityService $activity,
+    ) {}
 
     /** @return array<string, mixed> */
     public function for(User $user): array
@@ -37,6 +41,8 @@ class StatsService
                 'average' => round((float) $t->average, 1),
                 'total' => (int) $t->total,
             ]),
+            'activity' => $this->activity->for($user),
+            'due_count' => $this->reviews->due($user)->count(),
             'weak_count' => $this->history->weak($user)->count(),
         ];
     }

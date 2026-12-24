@@ -4,6 +4,9 @@ namespace App\Services\Ai;
 
 use App\Contracts\Interviewer;
 use App\Data\GradeResult;
+use App\Data\SessionOptions;
+use App\Data\SessionSummary;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
 use Illuminate\Support\Str;
@@ -23,7 +26,12 @@ class OfflineInterviewer implements Interviewer
         return 'offline';
     }
 
-    public function grade(string $question, array $keyPoints, string $answer, Level $level): GradeResult
+    public function isAi(): bool
+    {
+        return false;
+    }
+
+    public function grade(string $question, array $keyPoints, string $answer, Level $level, Language $language): GradeResult
     {
         $said = array_flip($this->words($answer));
         $good = $missing = [];
@@ -49,14 +57,19 @@ class OfflineInterviewer implements Interviewer
         );
     }
 
-    public function commentFollowUp(string $question, string $followUp, string $answer, Level $level): string
+    public function commentFollowUp(string $question, string $followUp, string $answer, Level $level, Language $language): string
     {
         throw new InterviewerException('Cần API key để nhận xét câu hỏi đào sâu.');
     }
 
-    public function questionsFor(string $jobDescription, Level $level, int $count): array
+    public function questionsFor(string $jobDescription, string $background, SessionOptions $options): array
     {
         throw new InterviewerException('Cần API key để soạn câu hỏi theo tin tuyển dụng.');
+    }
+
+    public function summarize(array $answers, Level $level): SessionSummary
+    {
+        throw new InterviewerException('Cần API key để nhận xét cả buổi.');
     }
 
     /** @return list<string> */

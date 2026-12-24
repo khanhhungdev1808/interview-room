@@ -18,7 +18,8 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^11.5.50|^12.5.12"
+        "phpunit/phpunit": "^11.5.50|^12.5.12",
+        "larastan/larastan": "^3.9"
     },
     "autoload": {
         "psr-4": {
@@ -49,7 +50,8 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
-        ]
+        ],
+        "analyse": "phpstan analyse --memory-limit=1G"
     },
     "extra": {
         "laravel": {

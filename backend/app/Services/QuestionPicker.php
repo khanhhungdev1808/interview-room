@@ -18,14 +18,14 @@ class QuestionPicker
     {
         $seen = $this->history->latest($user);
 
-        return Question::query()->where('track', $track)->get()
+        return Question::query()->where('track', $track)->where('is_active', true)->get()
             ->shuffle()
             ->sortBy(function (Question $question) use ($seen, $level) {
                 $penalty = abs($question->difficulty - $level->value);
-                $previous = $seen->get($question->content);
+                $previous = $seen->get("bank:{$question->id}");
 
                 // Câu đã gặp bị lùi lại 0,5 đến 1,5 bậc tuỳ điểm lần trước.
-                return $previous ? $penalty + 0.5 + $previous->answer->score / 10 : $penalty;
+                return $previous ? $penalty + 0.5 + (int) $previous->answer?->score / 10 : $penalty;
             })
             ->take($count)
             ->sortBy('difficulty')

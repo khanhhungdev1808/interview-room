@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 7
+    # Đọc kiểu dữ liệu từ phương thức casts() của model
+    parseModelCastsMethod: true
+    paths:
+        - app
+        - database/seeders
+        - routes

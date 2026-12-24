@@ -14,6 +14,12 @@ return [
         'timeout' => 60,
     ],
 
+    // Múi giờ để tính ngày luyện tập và ngày đến hạn ôn.
+    'timezone' => env('INTERVIEW_TIMEZONE', 'Asia/Ho_Chi_Minh'),
+
+    // Nơi các link trong email trỏ về.
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
     // Trần số lần gọi AI mỗi người mỗi ngày, để không cạn tiền API.
     'daily_limit' => (int) env('INTERVIEW_DAILY_LIMIT', 100),
 ];

@@ -1,10 +1,24 @@
 # Phòng phỏng vấn thử
 
-Web luyện phỏng vấn cho lập trình viên. Bạn chọn mảng và cấp độ, trả lời từng câu bằng chữ hoặc giọng nói. AI chấm trên thang 10, chỉ ra ý sai, ý thiếu, rồi hỏi xoáy thêm một câu. Kết quả được lưu để biết mình yếu chủ đề nào.
+Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu bằng chữ hoặc giọng nói, AI chấm trên thang 10, chỉ ra ý sai, ý thiếu, rồi hỏi xoáy thêm. Câu nào yếu sẽ tự quay lại đúng ngày cần ôn.
 
 ![Trang chủ](docs/trang-chu.png)
 
-**Công nghệ:** Vue 3, TypeScript, Pinia, Vite · Laravel 13, Sanctum, queue · MySQL 8 · Claude API · Docker, GitHub Actions
+## Tính năng
+
+- **80 câu hỏi, 10 mảng:** Vue, React, Laravel, Spring Boot, SQL, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
+- **Bị hỏi về chính dự án của mình:** dán tin tuyển dụng hoặc mô tả dự án, AI soạn câu hỏi riêng.
+- **Phỏng vấn bằng tiếng Anh:** chấm kiến thức bằng tiếng Việt và góp ý cách diễn đạt.
+- **Tính giờ:** hết giờ thì tự nộp, tải lại trang không được thêm giờ.
+- **Ôn đúng lúc:** câu trả lời yếu quay lại sau 1 ngày, câu vững thì 3, 7, 16 rồi 35 ngày.
+- **Nhận xét cả buổi:** điểm mạnh và những việc cụ thể nên làm tiếp.
+- **Tiến bộ:** điểm từng buổi, lịch luyện, chuỗi ngày liên tiếp, chủ đề yếu nhất.
+- **Chia sẻ kết quả** bằng link, ngừng chia sẻ lúc nào cũng được.
+- **Quản trị ngân hàng câu hỏi**, quên mật khẩu, đổi mật khẩu, xoá tài khoản.
+
+![Trang tiến bộ, dữ liệu mẫu](docs/tien-bo.png)
+
+**Công nghệ:** Vue 3, TypeScript, Pinia, Vite · Laravel 13, Sanctum, queue · MySQL 8 · Claude API · Docker, GitHub Actions · PHPUnit, Larastan, Vitest, Playwright
 
 ## Chạy trên máy
 
@@ -34,6 +48,15 @@ Mở ba cửa sổ terminal:
 
 Muốn AI chấm thật, điền `ANTHROPIC_API_KEY` trong `backend/.env` rồi chạy lại hai lệnh `artisan`. Khi bỏ trống, điểm chỉ được ước lượng bằng cách so từ khoá và giao diện có ghi rõ điều đó.
 
+### Tài khoản mẫu và quản trị
+
+```bash
+php artisan db:seed --class=DemoSeeder      # demo@example.com / demo-12345, có sẵn 12 buổi mẫu
+php artisan app:make-admin ban@example.com  # cấp quyền quản trị cho tài khoản đã đăng ký
+```
+
+Mật khẩu tài khoản mẫu nằm công khai ở đây, đừng cấp quyền quản trị cho nó trên server thật. Khi chạy trên máy, email đặt lại mật khẩu được ghi vào `backend/storage/logs/laravel.log`.
+
 ## Chạy bằng Docker
 
 ```bash
@@ -43,16 +66,20 @@ docker compose run --rm --no-deps app php artisan key:generate --show   # chép 
 docker compose up -d
 ```
 
-Mở http://localhost:8080. Mật khẩu database trong `compose.yaml` chỉ dành cho máy cá nhân, hãy đổi trước khi đưa lên server.
+Mở http://localhost:8080. Email gửi đi xem ở http://localhost:8025. Mật khẩu database trong `compose.yaml` chỉ dành cho máy cá nhân, hãy đổi trước khi đưa lên server.
 
 ## Kiểm thử
 
-```bash
-cd backend && php artisan test      # mặc định dùng SQLite trong bộ nhớ, CI chạy trên MySQL
-cd frontend && npm test && npm run build
-```
+| Thư mục | Lệnh | Kiểm tra |
+| --- | --- | --- |
+| `backend` | `php artisan test` | Luật nghiệp vụ, phân quyền, API. Trên máy dùng SQLite, CI dùng MySQL |
+| `backend` | `composer analyse` | Larastan mức 7 |
+| `frontend` | `npm run lint` và `npm test` | ESLint, composable và form |
+| `frontend` | `npx playwright install chromium`, rồi `npm run e2e` | Trình duyệt thật với Laravel và queue worker, kèm kiểm tra khả năng tiếp cận ở cả hai giao diện sáng và tối |
 
-Test không gọi AI thật: `Interviewer` được thay bằng `tests/Fakes/FakeInterviewer.php`.
+Test không gọi AI thật. CI còn build image Docker và chạy thử cả hệ thống.
+
+API được mô tả trong [docs/openapi.json](docs/openapi.json). Có test đối chiếu file này với route, nên tài liệu không bị cũ.
 
 ## Một câu trả lời được chấm thế nào
 
@@ -67,6 +94,8 @@ erDiagram
     interview_sessions ||--|{ session_questions : "gồm"
     questions |o--o{ session_questions : "được chụp thành"
     session_questions ||--o| answers : "có"
+    users ||--o{ review_cards : "ôn theo"
+    session_questions ||--o{ review_cards : "lần trả lời gần nhất"
 ```
 
 ## Quyết định thiết kế
@@ -74,9 +103,13 @@ erDiagram
 - **Chấm bài qua queue.** Gọi AI mất nhiều giây. Làm ngay trong request sẽ giữ PHP worker và dễ timeout. Job tự thử lại tối đa 3 lần.
 - **Cột `attempt` chống ghi đè.** Người dùng có thể nộp lại khi job cũ còn sót. Mỗi job chỉ được ghi vào đúng lần nộp của nó.
 - **Chụp lại câu hỏi vào `session_questions`.** Sửa ngân hàng câu hỏi không làm sai lịch sử cũ. Đổi lại, dữ liệu bị lặp một phần.
+- **Lịch ôn theo hộp Leitner.** Dễ hiểu và dễ kiểm thử hơn SM-2, đủ dùng khi mỗi câu chỉ có một điểm số. Lịch được cập nhật trong cùng transaction chốt điểm, nên bấm kết thúc hai lần không đẩy câu đi hai lần.
+- **Lưu giờ UTC, tính ngày theo giờ Việt Nam.** Luyện lúc 6 giờ sáng ở Việt Nam vẫn là hôm qua theo UTC, tính sai thì mất chuỗi ngày.
+- **Quên mật khẩu không để lộ tài khoản.** Nội dung và thời gian phản hồi giống nhau dù email có tồn tại hay không.
 - **Interface `Interviewer`.** Đổi nhà cung cấp AI hoặc thay bằng bản giả khi test mà không sửa phần còn lại.
 - **Cookie httpOnly thay vì token trong localStorage.** Script lạ không đọc được phiên đăng nhập. Frontend và API chung một origin nên không cần CORS, nhưng phải có CSRF token.
 - **Ẩn đáp án tới khi chấm xong.** API chỉ trả `key_points` cho câu đã chấm hoặc bỏ qua, nên không xem trước được bằng DevTools.
+- **Đồng hồ chạy ở trình duyệt.** Người rành kỹ thuật vẫn lách được. Chấp nhận vì đây là công cụ tự luyện, không phải bài thi.
 - **Giới hạn lượt AI theo người dùng.** Mặc định 15 lần mỗi phút và 100 lần mỗi ngày (`INTERVIEW_DAILY_LIMIT`).
 - **Trả 404 khi mở buổi của người khác.** Mã 403 sẽ để lộ rằng buổi đó có tồn tại.
 
@@ -89,18 +122,18 @@ backend/app/
   Services/Ai          Chấm bằng Claude hoặc bằng từ khoá
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
-backend/database/data/questions.json   Ngân hàng 56 câu hỏi
+backend/database/data/questions.json   Ngân hàng câu hỏi gốc
+frontend/e2e/          Test trên trình duyệt thật
 frontend/src/
   views, components    Màn hình
-  composables          Polling, lưu nháp, giọng nói
+  composables          Polling, lưu nháp, đồng hồ, giọng nói
   api.ts               Mọi lời gọi API
 ```
 
-Thêm câu hỏi: sửa `questions.json` rồi chạy `php artisan db:seed`. Lệnh này chạy lại nhiều lần vẫn an toàn.
+Thêm câu hỏi ở trang quản trị, hoặc thêm vào `questions.json` rồi chạy `php artisan db:seed`. Lệnh này chỉ thêm câu còn thiếu, không ghi đè câu đã sửa ở trang quản trị.
 
 ## Hướng phát triển
 
-- Trang quản trị ngân hàng câu hỏi
-- Quên mật khẩu, xác minh email
-- Phỏng vấn bằng tiếng Anh
+- Xác minh email khi đăng ký
+- Bật đồng hồ và chấm giờ ở máy chủ
 - Thay polling bằng WebSocket (Laravel Reverb)

@@ -3,8 +3,12 @@
 namespace App\Services\Ai;
 
 use App\Contracts\Interviewer;
+use App\Data\Clean;
 use App\Data\GeneratedQuestion;
 use App\Data\GradeResult;
+use App\Data\SessionOptions;
+use App\Data\SessionSummary;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
 use Illuminate\Http\Client\ConnectionException;
@@ -30,47 +34,64 @@ class ClaudeInterviewer implements Interviewer
         return 'claude';
     }
 
-    public function grade(string $question, array $keyPoints, string $answer, Level $level): GradeResult
+    public function isAi(): bool
     {
-        $data = $this->ask(
-            "Chấm câu trả lời của ứng viên cấp {$level->label()} theo thang 0-10: 0-2 sai hoặc lạc đề, 3-5 đúng một phần, "
-            .'6-7 đạt, 8-9 tốt, 10 xuất sắc. Ý đúng ngoài danh sách vẫn được tính. Không trừ điểm lỗi chính tả. '
-            .'verdict là một câu nhận xét chính. model_answer là câu trả lời mẫu nói trong khoảng 1 phút, không bịa kinh nghiệm cá nhân. '
-            .'follow_up là một câu hỏi đào sâu dựa trên chính câu trả lời này.',
-            ['cau_hoi' => $question, 'y_can_co' => $keyPoints, 'cau_tra_loi' => $answer],
-            [
-                'score' => ['type' => 'integer'],
-                'verdict' => ['type' => 'string'],
-                'good' => self::strings(),
-                'missing' => self::strings(),
-                'wrong' => self::strings(),
-                'model_answer' => ['type' => 'string'],
-                'follow_up' => ['type' => 'string'],
-            ],
-        );
-
-        return GradeResult::fromArray($data);
+        return true;
     }
 
-    public function commentFollowUp(string $question, string $followUp, string $answer, Level $level): string
+    public function grade(string $question, array $keyPoints, string $answer, Level $level, Language $language): GradeResult
+    {
+        $schema = [
+            'score' => ['type' => 'integer'],
+            'verdict' => ['type' => 'string'],
+            'good' => self::strings(),
+            'missing' => self::strings(),
+            'wrong' => self::strings(),
+            'model_answer' => ['type' => 'string'],
+            'follow_up' => ['type' => 'string'],
+        ];
+        $instruction = "Chấm câu trả lời của ứng viên cấp {$level->label()} theo thang 0-10: 0-2 sai hoặc lạc đề, 3-5 đúng một phần, "
+            .'6-7 đạt, 8-9 tốt, 10 xuất sắc. Ý đúng ngoài danh sách vẫn được tính. Không trừ điểm lỗi chính tả. '
+            .'verdict là một câu nhận xét chính. model_answer là câu trả lời mẫu nói trong khoảng 1 phút, không bịa kinh nghiệm cá nhân. '
+            .'follow_up là một câu hỏi đào sâu dựa trên chính câu trả lời này.';
+
+        if ($language === Language::English) {
+            $schema['english'] = self::strings();
+            $instruction .= ' Buổi này phỏng vấn bằng tiếng Anh: viết model_answer và follow_up bằng tiếng Anh dễ hiểu ở trình độ B1-B2, '
+                .'các phần nhận xét khác vẫn viết tiếng Việt. Điểm chỉ dựa trên kiến thức. '
+                .'english gồm tối đa 4 góp ý diễn đạt, mỗi góp ý trích cụm từ gốc rồi đưa cách nói tự nhiên hơn.';
+        }
+
+        return GradeResult::fromArray($this->ask(
+            $instruction,
+            ['cau_hoi' => $question, 'y_can_co' => $keyPoints, 'cau_tra_loi' => $answer],
+            $schema,
+        ));
+    }
+
+    public function commentFollowUp(string $question, string $followUp, string $answer, Level $level, Language $language): string
     {
         $data = $this->ask(
             "Nhận xét câu trả lời cho câu hỏi đào sâu của ứng viên cấp {$level->label()} trong 2-4 câu: "
-            .'đúng gì, sai hoặc thiếu gì, đáp án đúng là gì.',
+            .'đúng gì, sai hoặc thiếu gì, đáp án đúng là gì.'
+            .($language === Language::English ? ' Ứng viên trả lời bằng tiếng Anh, bạn nhận xét bằng tiếng Việt.' : ''),
             ['cau_hoi_goc' => $question, 'cau_dao_sau' => $followUp, 'cau_tra_loi' => $answer],
             ['comment' => ['type' => 'string']],
         );
-        $comment = trim((string) ($data['comment'] ?? ''));
+        $comment = Clean::text($data['comment'] ?? '');
 
         return $comment !== '' ? $comment : throw new InterviewerException('AI không trả về nhận xét.');
     }
 
-    public function questionsFor(string $jobDescription, Level $level, int $count): array
+    public function questionsFor(string $jobDescription, string $background, SessionOptions $options): array
     {
         $data = $this->ask(
-            "Soạn đúng {$count} câu hỏi phỏng vấn cho ứng viên cấp {$level->label()}, bám theo tin tuyển dụng, xếp từ dễ đến khó, "
-            .'có một câu tình huống. Mỗi câu một ý chính, trả lời được bằng lời. topic dài 1-3 từ. key_points gồm 3 đến 5 ý câu trả lời tốt cần có.',
-            ['tin_tuyen_dung' => $jobDescription],
+            "Soạn đúng {$options->count} câu hỏi phỏng vấn cho ứng viên cấp {$options->level->label()}, xếp từ dễ đến khó, có một câu tình huống. "
+            .'Bám theo tin tuyển dụng nếu có. Nếu có phần giới thiệu dự án của ứng viên thì ít nhất một nửa số câu phải xoáy vào chính dự án đó: '
+            .'lý do chọn công nghệ, phần khó nhất, cách xử lý lỗi. Mỗi câu một ý chính, trả lời được bằng lời. '
+            .'topic dài 1-3 từ, viết tiếng Việt. key_points gồm 3 đến 5 ý câu trả lời tốt cần có, viết tiếng Việt. '
+            .($options->language === Language::English ? 'content viết bằng tiếng Anh dễ hiểu.' : 'content viết tiếng Việt.'),
+            ['tin_tuyen_dung' => $jobDescription, 'du_an_cua_ung_vien' => $background],
             ['questions' => ['type' => 'array', 'items' => self::object([
                 'topic' => ['type' => 'string'],
                 'content' => ['type' => 'string'],
@@ -78,17 +99,31 @@ class ClaudeInterviewer implements Interviewer
             ])]],
         );
 
-        $questions = collect($data['questions'] ?? [])
-            ->filter(fn ($q) => is_array($q) && filled($q['content'] ?? null) && filled($q['key_points'] ?? null))
-            ->take($count)
-            ->map(fn (array $q) => new GeneratedQuestion(
-                Str::limit(trim((string) ($q['topic'] ?? '')) ?: 'Theo tin', 77),
-                trim((string) $q['content']),
-                array_values(array_map(strval(...), $q['key_points'])),
-            ))
-            ->values()->all();
+        $questions = [];
+        foreach (is_array($data['questions'] ?? null) ? $data['questions'] : [] as $item) {
+            $content = is_array($item) ? Clean::text($item['content'] ?? '') : '';
+            $keyPoints = is_array($item) ? Clean::list($item['key_points'] ?? []) : [];
+            if ($content !== '' && $keyPoints !== []) {
+                $questions[] = new GeneratedQuestion(Str::limit(Clean::text($item['topic'] ?? '') ?: 'Theo tin', 77), $content, $keyPoints);
+            }
+        }
 
-        return $questions ?: throw new InterviewerException('AI không soạn được câu hỏi nào.');
+        return $questions !== [] ? array_slice($questions, 0, $options->count) : throw new InterviewerException('AI không soạn được câu hỏi nào.');
+    }
+
+    public function summarize(array $answers, Level $level): SessionSummary
+    {
+        return SessionSummary::fromArray($this->ask(
+            "Nhận xét cả buổi phỏng vấn của ứng viên cấp {$level->label()}. overview: 2-3 câu, nói thẳng nếu phỏng vấn thật thì khả năng đạt ra sao và vì sao. "
+            .'strengths: tối đa 3 điểm mạnh có thật trong bài. priorities: 2-4 việc nên làm tiếp, quan trọng nhất trước, '
+            .'mỗi việc là một hành động cụ thể làm được trong vài ngày, không khuyên chung chung kiểu "ôn lại kiến thức".',
+            ['cac_cau' => array_map(get_object_vars(...), $answers)],
+            [
+                'overview' => ['type' => 'string'],
+                'strengths' => self::strings(),
+                'priorities' => ['type' => 'array', 'items' => self::object(['topic' => ['type' => 'string'], 'action' => ['type' => 'string']])],
+            ],
+        ));
     }
 
     /**
@@ -122,7 +157,13 @@ class ClaudeInterviewer implements Interviewer
             throw new InterviewerException('Claude dừng giữa chừng: '.$response->json('stop_reason'));
         }
 
-        $text = collect($response->json('content'))->where('type', 'text')->last()['text'] ?? '';
+        // Trước phần chữ có thể là các khối khác (ví dụ suy nghĩ), nên lấy khối text cuối cùng.
+        $text = '';
+        foreach ((array) $response->json('content') as $block) {
+            if (is_array($block) && ($block['type'] ?? null) === 'text') {
+                $text = Clean::text($block['text'] ?? '');
+            }
+        }
         $data = json_decode($text, true);
 
         return is_array($data) ? $data : throw new InterviewerException('Claude trả về JSON không hợp lệ.');

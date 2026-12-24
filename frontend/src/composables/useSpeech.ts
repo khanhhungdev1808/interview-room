@@ -1,4 +1,5 @@
 import { onScopeDispose, ref, type Ref } from 'vue'
+import type { Language } from '@/types'
 
 interface Recognition {
   lang: string
@@ -12,7 +13,7 @@ interface Recognition {
 }
 
 /** Nhập bằng giọng nói qua Web Speech API (Chrome, Edge, Safari). */
-export function useSpeech(text: Ref<string>) {
+export function useSpeech(text: Ref<string>, language: Language) {
   const w = window as unknown as Record<string, (new () => Recognition) | undefined>
   const Speech = w.SpeechRecognition ?? w.webkitSpeechRecognition
   const listening = ref(false)
@@ -26,7 +27,7 @@ export function useSpeech(text: Ref<string>) {
     const before = text.value ? `${text.value.trimEnd()} ` : ''
     speechError.value = ''
     recognition = new Speech()
-    recognition.lang = 'vi-VN'
+    recognition.lang = language === 'en' ? 'en-US' : 'vi-VN'
     recognition.continuous = true
     recognition.interimResults = true
     recognition.onresult = (e) => {

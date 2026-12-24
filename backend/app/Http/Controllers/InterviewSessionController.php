@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Level;
 use App\Enums\SessionSource;
 use App\Enums\Track;
 use App\Http\Requests\StoreSessionRequest;
@@ -27,13 +26,15 @@ class InterviewSessionController extends Controller
     public function store(StoreSessionRequest $request): JsonResponse
     {
         $user = $request->user();
-        $level = Level::from($request->integer('level'));
-        $count = $request->integer('question_count');
+        $options = $request->options();
 
         $session = match (SessionSource::from($request->validated('source'))) {
-            SessionSource::Bank => $this->interviews->startFromBank($user, Track::from($request->validated('track')), $level, $count),
-            SessionSource::Weak => $this->interviews->startFromWeak($user, $level, $count),
-            SessionSource::JobDescription => $this->interviews->startFromJobDescription($user, $request->validated('job_description'), $level, $count),
+            SessionSource::Bank => $this->interviews->startFromBank($user, Track::from($request->validated('track')), $options),
+            SessionSource::Weak => $this->interviews->startFromWeak($user, $options),
+            SessionSource::Review => $this->interviews->startFromReview($user, $options),
+            SessionSource::JobDescription => $this->interviews->startFromJobDescription(
+                $user, $request->validated('job_description'), $request->validated('candidate_background'), $options,
+            ),
         };
 
         return $this->detail($session)->response()->setStatusCode(201);

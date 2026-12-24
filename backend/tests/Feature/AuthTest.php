@@ -17,6 +17,7 @@ class AuthTest extends TestCase
         ])->assertCreated()->assertJsonPath('data.name', 'Hưng')->assertJsonMissingPath('data.password');
 
         $this->assertAuthenticated();
+        $this->app['auth']->forgetGuards();
         $this->getJson('/api/me')->assertOk()->assertJsonPath('data.email', 'hung@example.com');
     }
 
@@ -57,6 +58,7 @@ class AuthTest extends TestCase
     {
         foreach (['/api/me', '/api/sessions', '/api/stats'] as $url) {
             $this->getJson($url)->assertUnauthorized();
+            $this->get($url)->assertUnauthorized();
         }
     }
 }

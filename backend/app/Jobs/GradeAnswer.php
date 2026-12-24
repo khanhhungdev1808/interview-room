@@ -6,6 +6,7 @@ use App\Contracts\Interviewer;
 use App\Enums\AnswerStatus;
 use App\Models\Answer;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
@@ -31,7 +32,7 @@ class GradeAnswer implements ShouldQueue
         }
 
         $question = $answer->sessionQuestion;
-        $result = $interviewer->grade($question->content, $question->key_points, (string) $answer->content, $question->session->level);
+        $result = $interviewer->grade($question->content, $question->key_points, (string) $answer->content, $question->session->level, $question->session->language);
 
         $this->current()->update([
             'status' => AnswerStatus::Graded,
@@ -48,8 +49,12 @@ class GradeAnswer implements ShouldQueue
         $this->current()->update(['status' => AnswerStatus::Failed]);
     }
 
-    /** Chỉ chạm vào đúng lần nộp mà job này phụ trách. */
-    private function current()
+    /**
+     * Chỉ chạm vào đúng lần nộp mà job này phụ trách.
+     *
+     * @return Builder<Answer>
+     */
+    private function current(): Builder
     {
         return Answer::query()->whereKey($this->answerId)->where('attempt', $this->attempt)->where('status', AnswerStatus::Grading);
     }

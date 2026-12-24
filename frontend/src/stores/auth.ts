@@ -29,5 +29,7 @@ export const useAuth = defineStore('auth', () => {
     user.value = null
   }
 
-  return { user, check, login, register, logout }
+  const expire = () => void (user.value = null)
+
+  return { user, expire, check, login, register, logout }
 })

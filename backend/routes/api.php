@@ -1,20 +1,32 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\InterviewSessionController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SharedSessionController;
 use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
+    Route::post('forgot-password', [PasswordResetController::class, 'send']);
+    Route::post('reset-password', [PasswordResetController::class, 'reset']);
 });
 Route::get('catalog', CatalogController::class);
+Route::get('shared/{token}', [SharedSessionController::class, 'show'])->middleware('throttle:60,1');
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('me', [AuthController::class, 'me']);
+    Route::get('me', [AccountController::class, 'show']);
+    Route::patch('me', [AccountController::class, 'update']);
+    Route::middleware('throttle:auth')->group(function () {
+        Route::put('me/password', [AccountController::class, 'password']);
+        Route::delete('me', [AccountController::class, 'destroy']);
+    });
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('stats', StatsController::class);
 
@@ -23,6 +35,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('sessions/{session}', [InterviewSessionController::class, 'show']);
     Route::delete('sessions/{session}', [InterviewSessionController::class, 'destroy']);
     Route::post('sessions/{session}/complete', [InterviewSessionController::class, 'complete']);
+
+    Route::post('sessions/{session}/share', [SharedSessionController::class, 'store']);
+    Route::delete('sessions/{session}/share', [SharedSessionController::class, 'destroy']);
+
+    Route::middleware('can:admin')->prefix('admin')->group(function () {
+        Route::apiResource('questions', QuestionController::class)->only(['index', 'store', 'update']);
+    });
 
     // scopeBindings: câu hỏi phải thuộc đúng buổi trên URL, sai thì 404.
     Route::prefix('sessions/{session}/questions/{question}')->scopeBindings()->group(function () {

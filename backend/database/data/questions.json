@@ -5,6 +5,7 @@
     "difficulty": 1,
     "topic": "Reactivity",
     "content": "ref và reactive trong Vue 3 khác nhau thế nào? Khi nào bạn dùng cái nào?",
+    "content_en": "What is the difference between ref and reactive in Vue 3? When do you use each?",
     "key_points": [
       "ref bọc được mọi kiểu giá trị, trong script phải đọc và ghi qua .value",
       "reactive chỉ nhận object, array, Map, Set và trả về một Proxy",
@@ -18,6 +19,7 @@
     "difficulty": 1,
     "topic": "Computed",
     "content": "computed khác gì so với gọi một method trong template?",
+    "content_en": "How is a computed property different from calling a method in the template?",
     "key_points": [
       "computed cache kết quả, chỉ tính lại khi dependency phản ứng thay đổi",
       "method chạy lại mỗi lần component render",
@@ -31,6 +33,7 @@
     "difficulty": 1,
     "topic": "Component",
     "content": "Component cha và con trong Vue trao đổi dữ liệu bằng cách nào?",
+    "content_en": "How do parent and child components exchange data in Vue?",
     "key_points": [
       "Cha truyền xuống con qua props",
       "Con báo lên cha bằng emit",
@@ -45,6 +48,7 @@
     "difficulty": 1,
     "topic": "Directive",
     "content": "v-if và v-show khác nhau ra sao?",
+    "content_en": "What is the difference between v-if and v-show?",
     "key_points": [
       "v-if thêm hoặc gỡ hẳn phần tử khỏi DOM",
       "v-show luôn render, chỉ đổi CSS display",
@@ -58,6 +62,7 @@
     "difficulty": 2,
     "topic": "Render danh sách",
     "content": "Vì sao v-for cần :key, và vì sao không nên dùng index làm key?",
+    "content_en": "Why does v-for need a :key, and why shouldn't you use the index as the key?",
     "key_points": [
       "key giúp Vue nhận ra phần tử nào ứng với dữ liệu nào khi so sánh VNode",
       "Dùng index thì khi chèn, xoá hoặc sắp xếp, key trỏ sang dữ liệu khác",
@@ -71,6 +76,7 @@
     "difficulty": 2,
     "topic": "Watcher",
     "content": "So sánh watch và watchEffect.",
+    "content_en": "Compare watch and watchEffect.",
     "key_points": [
       "watch khai báo rõ nguồn cần theo dõi, watchEffect tự gom dependency khi chạy",
       "watch mặc định lazy, watchEffect chạy ngay lần đầu",
@@ -84,6 +90,7 @@
     "difficulty": 2,
     "topic": "State",
     "content": "Khi nào bạn đưa state vào Pinia thay vì để trong component?",
+    "content_en": "When do you put state in Pinia instead of keeping it in a component?",
     "key_points": [
       "State dùng chung ở nhiều component hoặc nhiều trang",
       "State chỉ một component dùng thì để cục bộ",
@@ -97,6 +104,7 @@
     "difficulty": 3,
     "topic": "Hiệu năng",
     "content": "Một trang Vue hiển thị bảng 5.000 dòng bị giật. Bạn tìm nguyên nhân và xử lý thế nào?",
+    "content_en": "A Vue page showing a 5,000-row table is laggy. How do you find the cause and fix it?",
     "key_points": [
       "Đo trước bằng Vue Devtools hoặc tab Performance",
       "Phân trang hoặc virtual scroll để giảm số node DOM",
@@ -111,6 +119,7 @@
     "difficulty": 1,
     "topic": "State",
     "content": "State và props khác nhau thế nào?",
+    "content_en": "What is the difference between state and props?",
     "key_points": [
       "props do cha truyền vào, component con chỉ đọc",
       "state do chính component quản lý và cập nhật qua hàm set",
@@ -124,6 +133,7 @@
     "difficulty": 1,
     "topic": "useEffect",
     "content": "useEffect dùng để làm gì, và mảng dependency có ý nghĩa gì?",
+    "content_en": "What is useEffect for, and what does the dependency array mean?",
     "key_points": [
       "Đồng bộ component với hệ thống bên ngoài như request, subscription, timer",
       "Không có mảng: chạy sau mỗi lần render",
@@ -138,6 +148,7 @@
     "difficulty": 1,
     "topic": "Render danh sách",
     "content": "Vì sao React cần key khi render danh sách?",
+    "content_en": "Why does React need keys when rendering a list?",
     "key_points": [
       "key giúp React đối chiếu phần tử giữa hai lần render",
       "key phải ổn định và duy nhất trong các phần tử anh em",
@@ -151,6 +162,7 @@
     "difficulty": 1,
     "topic": "Form",
     "content": "Controlled và uncontrolled component khác nhau ra sao?",
+    "content_en": "What is the difference between controlled and uncontrolled components?",
     "key_points": [
       "Controlled: giá trị input nằm trong state, cập nhật qua onChange",
       "Uncontrolled: DOM giữ giá trị, đọc qua ref hoặc FormData",
@@ -164,6 +176,7 @@
     "difficulty": 2,
     "topic": "Hiệu năng",
     "content": "useMemo, useCallback và React.memo khác nhau thế nào? Khi nào không nên dùng?",
+    "content_en": "How do useMemo, useCallback and React.memo differ? When should you not use them?",
     "key_points": [
       "useMemo nhớ kết quả tính toán",
       "useCallback nhớ tham chiếu của hàm",
@@ -178,6 +191,7 @@
     "difficulty": 2,
     "topic": "State",
     "content": "Gọi setCount(count + 1) ba lần liên tiếp trong một handler thì count tăng bao nhiêu? Vì sao?",
+    "content_en": "If you call setCount(count + 1) three times in one handler, how much does count increase? Why?",
     "key_points": [
       "Chỉ tăng 1",
       "Cả ba lần đều đọc cùng giá trị count của lần render hiện tại (closure)",
@@ -191,6 +205,7 @@
     "difficulty": 2,
     "topic": "Hook",
     "content": "Kể các quy tắc của Hook và giải thích lý do đằng sau.",
+    "content_en": "What are the rules of Hooks, and what is the reason behind them?",
     "key_points": [
       "Chỉ gọi Hook ở cấp cao nhất, không trong if, vòng lặp hay hàm lồng",
       "Chỉ gọi trong function component hoặc custom Hook",
@@ -204,6 +219,7 @@
     "difficulty": 3,
     "topic": "Dữ liệu",
     "content": "Ô tìm kiếm gọi API mỗi lần gõ, đôi khi hiện kết quả của từ khoá cũ. Vì sao và sửa thế nào?",
+    "content_en": "A search box calls the API on every keystroke and sometimes shows results for an old query. Why, and how do you fix it?",
     "key_points": [
       "Đây là race condition: request cũ trả về sau request mới",
       "Huỷ request cũ bằng AbortController trong cleanup, hoặc cờ bỏ qua kết quả cũ",
@@ -218,6 +234,7 @@
     "difficulty": 1,
     "topic": "Vòng đời request",
     "content": "Một request đi qua những bước nào trong Laravel trước khi có response?",
+    "content_en": "What steps does a request go through in Laravel before a response is returned?",
     "key_points": [
       "Vào public/index.php rồi khởi tạo application",
       "Các service provider được register và boot",
@@ -232,6 +249,7 @@
     "difficulty": 1,
     "topic": "Middleware",
     "content": "Middleware là gì? Cho ví dụ bạn từng dùng.",
+    "content_en": "What is middleware? Give an example you have used.",
     "key_points": [
       "Lớp chặn giữa request và controller",
       "Có thể xử lý trước hoặc sau khi gọi $next($request)",
@@ -245,6 +263,7 @@
     "difficulty": 1,
     "topic": "Eloquent",
     "content": "Các loại quan hệ thường dùng trong Eloquent là gì? Khoá ngoại nằm ở đâu?",
+    "content_en": "What are the common Eloquent relationships? Where does the foreign key live?",
     "key_points": [
       "hasOne và hasMany: khoá ngoại nằm ở bảng con",
       "belongsTo: khai báo ở model đang giữ khoá ngoại",
@@ -258,6 +277,7 @@
     "difficulty": 1,
     "topic": "Bảo mật",
     "content": "Mass assignment là gì và Laravel phòng thế nào?",
+    "content_en": "What is mass assignment, and how does Laravel protect against it?",
     "key_points": [
       "Lỗi khi gán hàng loạt input vào model khiến người dùng ghi được cột không cho phép",
       "Ví dụ gửi thêm is_admin hoặc role_id",
@@ -271,6 +291,7 @@
     "difficulty": 2,
     "topic": "Eloquent",
     "content": "Vấn đề N+1 query là gì? Bạn phát hiện và sửa ra sao?",
+    "content_en": "What is the N+1 query problem? How do you detect and fix it?",
     "key_points": [
       "Một query lấy danh sách, rồi mỗi bản ghi thêm một query lấy quan hệ",
       "Sửa bằng eager loading với with() hoặc load()",
@@ -285,6 +306,7 @@
     "difficulty": 2,
     "topic": "Validation",
     "content": "Bạn đặt logic validate và phân quyền ở đâu để controller gọn?",
+    "content_en": "Where do you put validation and authorization logic to keep controllers thin?",
     "key_points": [
       "Validate trong Form Request qua rules()",
       "Phân quyền bằng Policy hoặc Gate, có thể gọi trong authorize()",
@@ -298,6 +320,7 @@
     "difficulty": 2,
     "topic": "Queue",
     "content": "Khi nào nên đưa một việc vào queue? Job lỗi thì xử lý thế nào?",
+    "content_en": "When should work go into a queue? How do you handle failed jobs?",
     "key_points": [
       "Việc chậm và không cần trả kết quả ngay: gửi mail, xử lý ảnh, gọi API ngoài",
       "Cần worker chạy nền, thường giữ bằng Supervisor",
@@ -312,6 +335,7 @@
     "difficulty": 3,
     "topic": "Service Container",
     "content": "Service container và dependency injection trong Laravel hoạt động thế nào? Lợi ích là gì?",
+    "content_en": "How do the service container and dependency injection work in Laravel? What are the benefits?",
     "key_points": [
       "Container tự phân giải dependency qua type-hint trong constructor",
       "Interface phải được bind vào lớp cụ thể trong service provider",
@@ -325,6 +349,7 @@
     "difficulty": 1,
     "topic": "IoC và DI",
     "content": "IoC và Dependency Injection trong Spring là gì?",
+    "content_en": "What are IoC and Dependency Injection in Spring?",
     "key_points": [
       "IoC: container tạo và quản lý vòng đời object thay vì mình tự new",
       "DI là cách container đưa dependency vào bean",
@@ -338,6 +363,7 @@
     "difficulty": 1,
     "topic": "Annotation",
     "content": "@Component, @Service, @Repository và @Controller khác nhau thế nào?",
+    "content_en": "What is the difference between @Component, @Service, @Repository and @Controller?",
     "key_points": [
       "Tất cả đều đăng ký bean qua component scan",
       "@Service thể hiện tầng nghiệp vụ, chủ yếu mang ý nghĩa ngữ nghĩa",
@@ -351,6 +377,7 @@
     "difficulty": 1,
     "topic": "Spring Boot",
     "content": "Spring Boot giải quyết điều gì so với Spring thuần?",
+    "content_en": "What does Spring Boot solve compared with plain Spring?",
     "key_points": [
       "Auto-configuration dựa trên classpath và cấu hình",
       "Starter gom sẵn dependency tương thích phiên bản",
@@ -364,6 +391,7 @@
     "difficulty": 1,
     "topic": "REST",
     "content": "Vì sao nên trả DTO thay vì trả thẳng Entity ra API?",
+    "content_en": "Why should an API return DTOs instead of entities?",
     "key_points": [
       "Tránh lộ trường nhạy cảm như mật khẩu",
       "Tách hợp đồng API khỏi cấu trúc database",
@@ -377,6 +405,7 @@
     "difficulty": 2,
     "topic": "Transaction",
     "content": "@Transactional hoạt động thế nào? Khi nào nó không có tác dụng?",
+    "content_en": "How does @Transactional work? When does it have no effect?",
     "key_points": [
       "Spring tạo proxy bao quanh bean để mở, commit và rollback transaction",
       "Mặc định chỉ rollback với RuntimeException và Error",
@@ -391,6 +420,7 @@
     "difficulty": 2,
     "topic": "JPA",
     "content": "Lazy và eager fetch khác nhau thế nào? LazyInitializationException đến từ đâu?",
+    "content_en": "What is the difference between lazy and eager fetching? Where does LazyInitializationException come from?",
     "key_points": [
       "Lazy chỉ query quan hệ khi truy cập, eager lấy ngay",
       "Mặc định @OneToMany là lazy, @ManyToOne là eager",
@@ -405,6 +435,7 @@
     "difficulty": 2,
     "topic": "Xử lý lỗi",
     "content": "Bạn xử lý exception tập trung cho REST API ra sao?",
+    "content_en": "How do you handle exceptions centrally in a REST API?",
     "key_points": [
       "Dùng @RestControllerAdvice với @ExceptionHandler",
       "Ánh xạ exception sang đúng HTTP status",
@@ -419,6 +450,7 @@
     "difficulty": 3,
     "topic": "Security",
     "content": "Mô tả luồng xác thực JWT trong Spring Security. Điểm yếu của JWT là gì?",
+    "content_en": "Describe the JWT authentication flow in Spring Security. What are the weaknesses of JWT?",
     "key_points": [
       "Đăng nhập đúng thì server ký và trả access token",
       "Client gửi token trong header Authorization: Bearer",
@@ -433,6 +465,7 @@
     "difficulty": 1,
     "topic": "JOIN",
     "content": "INNER JOIN và LEFT JOIN khác nhau thế nào? Cho ví dụ.",
+    "content_en": "What is the difference between INNER JOIN and LEFT JOIN? Give an example.",
     "key_points": [
       "INNER JOIN chỉ lấy dòng khớp ở cả hai bảng",
       "LEFT JOIN giữ mọi dòng bảng trái, không khớp thì cột phải là NULL",
@@ -446,6 +479,7 @@
     "difficulty": 1,
     "topic": "GROUP BY",
     "content": "WHERE và HAVING khác nhau ra sao?",
+    "content_en": "What is the difference between WHERE and HAVING?",
     "key_points": [
       "WHERE lọc từng dòng trước khi gom nhóm",
       "HAVING lọc nhóm sau GROUP BY",
@@ -459,6 +493,7 @@
     "difficulty": 1,
     "topic": "Thiết kế",
     "content": "Khoá chính, khoá ngoại và ràng buộc unique khác nhau thế nào?",
+    "content_en": "What is the difference between a primary key, a foreign key and a unique constraint?",
     "key_points": [
       "Khoá chính định danh duy nhất mỗi dòng và không NULL",
       "Khoá ngoại tham chiếu sang bảng khác, giữ toàn vẹn tham chiếu",
@@ -472,6 +507,7 @@
     "difficulty": 2,
     "topic": "Index",
     "content": "Index giúp query nhanh hơn bằng cách nào, và cái giá phải trả là gì?",
+    "content_en": "How does an index make a query faster, and what does it cost?",
     "key_points": [
       "Thường là B-tree, giúp tìm mà không phải quét cả bảng",
       "Tốn dung lượng và làm chậm INSERT, UPDATE, DELETE",
@@ -486,6 +522,7 @@
     "difficulty": 2,
     "topic": "Transaction",
     "content": "ACID là gì? Lấy ví dụ chuyển tiền để giải thích.",
+    "content_en": "What is ACID? Explain it with a money transfer.",
     "key_points": [
       "Atomicity: trừ và cộng tiền phải cùng thành công hoặc cùng huỷ",
       "Consistency: dữ liệu luôn thoả các ràng buộc",
@@ -499,6 +536,7 @@
     "difficulty": 2,
     "topic": "Thiết kế",
     "content": "Chuẩn hoá dữ liệu tới 3NF để làm gì? Khi nào bạn chấp nhận phi chuẩn hoá?",
+    "content_en": "Why normalize data to 3NF? When do you accept denormalization?",
     "key_points": [
       "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá",
       "1NF: giá trị nguyên tố; 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu",
@@ -512,6 +550,7 @@
     "difficulty": 3,
     "topic": "Đồng thời",
     "content": "Hai người cùng mua sản phẩm cuối cùng trong kho. Làm sao để không bán lố?",
+    "content_en": "Two people buy the last item in stock at the same time. How do you avoid overselling?",
     "key_points": [
       "Chỉ ra race condition giữa bước đọc và bước trừ tồn",
       "UPDATE có điều kiện stock > 0 rồi kiểm tra số dòng bị ảnh hưởng",
@@ -526,6 +565,7 @@
     "difficulty": 3,
     "topic": "Tối ưu",
     "content": "Một query chạy 8 giây trên production. Bạn làm gì, theo thứ tự nào?",
+    "content_en": "A query takes 8 seconds in production. What do you do, and in what order?",
     "key_points": [
       "Xem EXPLAIN hoặc EXPLAIN ANALYZE để biết quét bảng hay dùng index",
       "Kiểm tra index cho cột lọc, JOIN và sắp xếp",
@@ -540,6 +580,7 @@
     "difficulty": 1,
     "topic": "HTTP",
     "content": "Điều gì xảy ra từ khi gõ URL đến khi trang web hiện ra?",
+    "content_en": "What happens between typing a URL and seeing the page?",
     "key_points": [
       "Phân giải DNS ra địa chỉ IP",
       "Thiết lập kết nối TCP và TLS (hoặc QUIC)",
@@ -554,6 +595,7 @@
     "difficulty": 1,
     "topic": "HTTP",
     "content": "GET, POST, PUT, PATCH và DELETE khác nhau thế nào? Idempotent là gì?",
+    "content_en": "How do GET, POST, PUT, PATCH and DELETE differ? What does idempotent mean?",
     "key_points": [
       "GET để đọc, không đổi dữ liệu",
       "POST để tạo mới, không idempotent",
@@ -567,6 +609,7 @@
     "difficulty": 1,
     "topic": "JavaScript",
     "content": "let, const và var khác nhau ra sao?",
+    "content_en": "What is the difference between let, const and var?",
     "key_points": [
       "var có phạm vi hàm, let và const có phạm vi khối",
       "var được hoist với giá trị undefined, let và const nằm trong temporal dead zone",
@@ -580,6 +623,7 @@
     "difficulty": 2,
     "topic": "JavaScript",
     "content": "Giải thích event loop. Promise.then và setTimeout 0 cái nào chạy trước?",
+    "content_en": "Explain the event loop. Which runs first, Promise.then or setTimeout 0?",
     "key_points": [
       "JavaScript chạy một luồng với call stack",
       "Khi stack trống, event loop lấy việc trong hàng đợi",
@@ -593,6 +637,7 @@
     "difficulty": 2,
     "topic": "Bảo mật",
     "content": "CORS là gì? Vì sao gọi bằng Postman được mà trình duyệt lại báo lỗi?",
+    "content_en": "What is CORS? Why does a call work in Postman but fail in the browser?",
     "key_points": [
       "Trình duyệt áp dụng same-origin policy, CORS là cách server nới lỏng",
       "Origin gồm giao thức, host và cổng",
@@ -607,6 +652,7 @@
     "difficulty": 2,
     "topic": "Bảo mật",
     "content": "XSS và CSRF khác nhau thế nào? Phòng ra sao?",
+    "content_en": "What is the difference between XSS and CSRF? How do you prevent them?",
     "key_points": [
       "XSS: kẻ xấu chèn được script chạy trên trang của mình",
       "Phòng XSS: escape output, hạn chế v-html hoặc dangerouslySetInnerHTML, dùng CSP",
@@ -620,6 +666,7 @@
     "difficulty": 2,
     "topic": "Git",
     "content": "git merge và git rebase khác nhau thế nào? Khi nào không nên rebase?",
+    "content_en": "What is the difference between git merge and git rebase? When should you not rebase?",
     "key_points": [
       "merge giữ nguyên lịch sử và có thể tạo merge commit",
       "rebase đặt lại commit lên đầu nhánh khác, lịch sử thẳng",
@@ -633,6 +680,7 @@
     "difficulty": 3,
     "topic": "Thiết kế hệ thống",
     "content": "Thiết kế chức năng rút gọn link như bit.ly. Bạn bắt đầu từ đâu?",
+    "content_en": "Design a URL shortener like bit.ly. Where do you start?",
     "key_points": [
       "Hỏi rõ yêu cầu: lượng truy cập, hạn dùng, thống kê",
       "API tạo link và API chuyển hướng",
@@ -647,6 +695,7 @@
     "difficulty": 1,
     "topic": "Giới thiệu",
     "content": "Hãy giới thiệu ngắn gọn về bản thân bạn.",
+    "content_en": "Please introduce yourself briefly.",
     "key_points": [
       "Gọn trong khoảng 1 đến 2 phút",
       "Nêu vị trí và công nghệ đang theo",
@@ -660,6 +709,7 @@
     "difficulty": 1,
     "topic": "Động lực",
     "content": "Vì sao bạn muốn làm ở công ty chúng tôi?",
+    "content_en": "Why do you want to work at our company?",
     "key_points": [
       "Cho thấy đã tìm hiểu sản phẩm hoặc lĩnh vực của công ty",
       "Nối điều đó với kỹ năng hoặc định hướng của mình",
@@ -673,6 +723,7 @@
     "difficulty": 1,
     "topic": "Tự đánh giá",
     "content": "Điểm yếu của bạn là gì?",
+    "content_en": "What is your weakness?",
     "key_points": [
       "Một điểm yếu thật, không phải ưu điểm trá hình",
       "Không phải kỹ năng cốt lõi của vị trí",
@@ -686,6 +737,7 @@
     "difficulty": 2,
     "topic": "Làm việc nhóm",
     "content": "Kể về một lần bạn bất đồng với thành viên trong nhóm.",
+    "content_en": "Tell me about a time you disagreed with a teammate.",
     "key_points": [
       "Nêu bối cảnh cụ thể",
       "Trình bày ý kiến đối phương một cách công bằng",
@@ -700,6 +752,7 @@
     "difficulty": 2,
     "topic": "Dự án",
     "content": "Kể về phần khó nhất bạn từng tự làm trong một dự án.",
+    "content_en": "Tell me about the hardest part you built yourself in a project.",
     "key_points": [
       "Nêu vấn đề và vì sao nó khó",
       "Phân biệt rõ phần mình làm và phần của nhóm",
@@ -714,6 +767,7 @@
     "difficulty": 2,
     "topic": "Áp lực",
     "content": "Sắp tới hạn mà bạn biết mình không kịp. Bạn làm gì?",
+    "content_en": "The deadline is close and you know you won't make it. What do you do?",
     "key_points": [
       "Báo sớm, không đợi tới hạn",
       "Nêu phần đã xong, phần còn lại và ước lượng",
@@ -728,6 +782,7 @@
     "difficulty": 2,
     "topic": "Lương",
     "content": "Bạn mong muốn mức lương bao nhiêu?",
+    "content_en": "What salary do you expect?",
     "key_points": [
       "Đưa một khoảng có cơ sở thay vì né hẳn",
       "Dựa trên mặt bằng thị trường và năng lực",
@@ -741,11 +796,360 @@
     "difficulty": 3,
     "topic": "Hỏi ngược",
     "content": "Bạn có câu hỏi nào cho chúng tôi không?",
+    "content_en": "Do you have any questions for us?",
     "key_points": [
       "Có ít nhất hai câu, không trả lời là không có",
       "Hỏi về công việc thật: đội ngũ, quy trình review, tháng đầu",
       "Hỏi về cách đánh giá và cơ hội phát triển",
       "Tránh hỏi điều đã có sẵn trong tin tuyển dụng"
+    ]
+  },
+  {
+    "code": "oop-01",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "OOP",
+    "content": "Trình bày bốn tính chất của lập trình hướng đối tượng.",
+    "content_en": "Explain the four pillars of object-oriented programming.",
+    "key_points": [
+      "Đóng gói: giấu dữ liệu bên trong, chỉ cho truy cập qua phương thức",
+      "Kế thừa: lớp con dùng lại và mở rộng lớp cha",
+      "Đa hình: cùng một lời gọi nhưng hành vi khác nhau tuỳ đối tượng",
+      "Trừu tượng: chỉ lộ những gì cần dùng, giấu chi tiết cài đặt"
+    ]
+  },
+  {
+    "code": "oop-02",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "OOP",
+    "content": "Abstract class và interface trong Java khác nhau thế nào?",
+    "content_en": "What is the difference between an abstract class and an interface in Java?",
+    "key_points": [
+      "Một lớp chỉ kế thừa một abstract class nhưng implement được nhiều interface",
+      "Abstract class có thuộc tính trạng thái và constructor, interface chỉ có hằng số",
+      "Từ Java 8 interface có thể có default method và static method",
+      "Abstract class khi các lớp có chung bản chất và code, interface khi cần chung một khả năng"
+    ]
+  },
+  {
+    "code": "oop-03",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "OOP",
+    "content": "Overloading và overriding khác nhau ra sao?",
+    "content_en": "What is the difference between overloading and overriding?",
+    "key_points": [
+      "Overloading: cùng tên, khác danh sách tham số, thường trong cùng lớp",
+      "Overriding: lớp con viết lại phương thức của lớp cha với cùng chữ ký",
+      "Overloading được chọn lúc biên dịch, overriding được chọn lúc chạy",
+      "Nên dùng @Override để trình biên dịch kiểm tra"
+    ]
+  },
+  {
+    "code": "oop-04",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "Java core",
+    "content": "Trong Java, == và equals() khác nhau thế nào? Vì sao phải override hashCode cùng equals?",
+    "content_en": "In Java, what is the difference between == and equals()? Why override hashCode together with equals?",
+    "key_points": [
+      "Với object, == so sánh tham chiếu",
+      "equals so sánh nội dung nếu lớp đã override, mặc định giống ==",
+      "Hai object equals thì hashCode phải bằng nhau",
+      "Không override hashCode thì HashMap và HashSet hoạt động sai"
+    ]
+  },
+  {
+    "code": "oop-05",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Java core",
+    "content": "ArrayList và LinkedList khác nhau thế nào? Bạn thường chọn cái nào?",
+    "content_en": "What is the difference between ArrayList and LinkedList? Which do you usually choose?",
+    "key_points": [
+      "ArrayList dùng mảng động, truy cập theo chỉ số O(1)",
+      "LinkedList dùng các node liên kết đôi, truy cập theo chỉ số O(n)",
+      "Chèn hoặc xoá giữa ArrayList phải dời phần tử",
+      "Đa số trường hợp ArrayList nhanh hơn nhờ dữ liệu nằm liền nhau trong bộ nhớ"
+    ]
+  },
+  {
+    "code": "oop-06",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "SOLID",
+    "content": "Giải thích nguyên lý SOLID. Bạn đã áp dụng nguyên lý nào trong dự án?",
+    "content_en": "Explain the SOLID principles. Which one have you applied in a project?",
+    "key_points": [
+      "S: mỗi lớp chỉ nên có một lý do để thay đổi",
+      "O: mở để mở rộng, đóng với việc sửa đổi",
+      "L: lớp con phải thay được lớp cha mà không làm sai chương trình",
+      "I: tách interface nhỏ, không ép cài đặt thứ không dùng",
+      "D: phụ thuộc vào abstraction thay vì lớp cụ thể",
+      "Có ví dụ thật trong dự án"
+    ]
+  },
+  {
+    "code": "oop-07",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Design pattern",
+    "content": "Kể một design pattern bạn từng dùng và vấn đề nó giải quyết.",
+    "content_en": "Describe a design pattern you have used and the problem it solved.",
+    "key_points": [
+      "Nêu đúng tên và mục đích, ví dụ Strategy, Factory, Observer, Singleton",
+      "Mô tả vấn đề trước khi áp dụng",
+      "Giải thích các vai trò trong pattern",
+      "Nêu cái giá phải trả hoặc khi nào không nên dùng"
+    ]
+  },
+  {
+    "code": "oop-08",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Java core",
+    "content": "HashMap trong Java hoạt động bên trong như thế nào?",
+    "content_en": "How does HashMap work internally in Java?",
+    "key_points": [
+      "Dùng hashCode để tính vị trí bucket trong mảng",
+      "Va chạm thì lưu nhiều phần tử trong một bucket và phân biệt bằng equals",
+      "Từ Java 8 bucket quá dài chuyển từ danh sách liên kết sang cây đỏ đen",
+      "Vượt load factor 0,75 thì tăng gấp đôi và phân bổ lại",
+      "Không an toàn khi nhiều thread cùng ghi, cần ConcurrentHashMap"
+    ]
+  },
+  {
+    "code": "dsa-01",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Độ phức tạp",
+    "content": "Big O là gì? So sánh O(1), O(log n), O(n) và O(n²) bằng ví dụ.",
+    "content_en": "What is Big O? Compare O(1), O(log n), O(n) and O(n²) with examples.",
+    "key_points": [
+      "Mô tả tốc độ tăng của chi phí khi dữ liệu lớn lên",
+      "O(1): lấy phần tử mảng theo chỉ số",
+      "O(log n): tìm kiếm nhị phân",
+      "O(n): duyệt một lượt; O(n²): hai vòng lặp lồng nhau",
+      "Bỏ qua hằng số, thường xét trường hợp xấu nhất"
+    ]
+  },
+  {
+    "code": "dsa-02",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Cấu trúc dữ liệu",
+    "content": "Stack và Queue khác nhau thế nào? Cho ví dụ ứng dụng thực tế.",
+    "content_en": "What is the difference between a stack and a queue? Give real uses.",
+    "key_points": [
+      "Stack: vào sau ra trước (LIFO)",
+      "Queue: vào trước ra trước (FIFO)",
+      "Stack dùng cho call stack, undo, kiểm tra ngoặc",
+      "Queue dùng cho hàng đợi công việc, duyệt BFS"
+    ]
+  },
+  {
+    "code": "dsa-03",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Tìm kiếm",
+    "content": "Giải thích tìm kiếm nhị phân. Điều kiện để dùng được là gì?",
+    "content_en": "Explain binary search. What condition does it require?",
+    "key_points": [
+      "Dữ liệu phải được sắp xếp",
+      "So với phần tử giữa rồi bỏ đi một nửa",
+      "Độ phức tạp O(log n)",
+      "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số"
+    ]
+  },
+  {
+    "code": "dsa-04",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Cấu trúc dữ liệu",
+    "content": "Khi nào bạn dùng hash map thay vì mảng?",
+    "content_en": "When do you use a hash map instead of an array?",
+    "key_points": [
+      "Khi cần tra cứu theo khoá, trung bình O(1)",
+      "Mảng hợp với dữ liệu có thứ tự và truy cập theo chỉ số",
+      "Hash map tốn thêm bộ nhớ",
+      "Trường hợp xấu có thể chậm hơn do va chạm",
+      "Ví dụ: đếm số lần xuất hiện, bài Two Sum"
+    ]
+  },
+  {
+    "code": "dsa-05",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Sắp xếp",
+    "content": "So sánh quicksort và mergesort.",
+    "content_en": "Compare quicksort and mergesort.",
+    "key_points": [
+      "Cả hai chia để trị, trung bình O(n log n)",
+      "Quicksort xấu nhất O(n²) khi chọn pivot tệ, mergesort luôn O(n log n)",
+      "Mergesort cần thêm bộ nhớ O(n), quicksort sắp gần như tại chỗ",
+      "Mergesort ổn định, quicksort thông thường không ổn định"
+    ]
+  },
+  {
+    "code": "dsa-06",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Đồ thị",
+    "content": "BFS và DFS khác nhau thế nào? Khi nào dùng cái nào?",
+    "content_en": "What is the difference between BFS and DFS? When do you use each?",
+    "key_points": [
+      "BFS duyệt theo từng lớp bằng queue",
+      "DFS đi sâu trước bằng stack hoặc đệ quy",
+      "BFS tìm đường ngắn nhất trên đồ thị không trọng số",
+      "DFS hợp để tìm chu trình, sắp xếp topo, duyệt hết khả năng",
+      "Cần đánh dấu đỉnh đã thăm, cả hai đều O(V + E)"
+    ]
+  },
+  {
+    "code": "dsa-07",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Giải thuật",
+    "content": "Tìm hai số trong mảng có tổng bằng K. Nêu cách làm và cách tối ưu.",
+    "content_en": "Find two numbers in an array that sum to K. Describe a solution and how to optimize it.",
+    "key_points": [
+      "Cách thô: hai vòng lặp, O(n²)",
+      "Dùng hash map lưu số đã gặp, tìm K trừ số hiện tại, O(n) thời gian và O(n) bộ nhớ",
+      "Mảng đã sắp xếp thì dùng hai con trỏ, O(1) bộ nhớ",
+      "Hỏi rõ hoặc xử lý số trùng và trường hợp không có đáp án"
+    ]
+  },
+  {
+    "code": "dsa-08",
+    "track": "dsa",
+    "difficulty": 3,
+    "topic": "Quy hoạch động",
+    "content": "Quy hoạch động là gì? Giải thích qua một bài bạn biết.",
+    "content_en": "What is dynamic programming? Explain it with a problem you know.",
+    "key_points": [
+      "Chia thành bài con chồng lặp và lưu lại kết quả",
+      "Cần cấu trúc con tối ưu",
+      "Xác định trạng thái, công thức chuyển và trường hợp cơ sở",
+      "Hai hướng: đệ quy có nhớ (top-down) và lập bảng (bottom-up)",
+      "Có ví dụ như Fibonacci, đổi tiền, cái túi và nêu độ phức tạp"
+    ]
+  },
+  {
+    "code": "devops-01",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Git",
+    "content": "Quy trình làm việc với Git trong nhóm của bạn như thế nào?",
+    "content_en": "What does the Git workflow in your team look like?",
+    "key_points": [
+      "Mỗi tính năng làm trên một nhánh riêng tách từ nhánh chính",
+      "Commit nhỏ, thông điệp rõ ràng",
+      "Mở pull request để người khác review trước khi merge",
+      "CI chạy test tự động",
+      "Cập nhật nhánh thường xuyên để giảm conflict"
+    ]
+  },
+  {
+    "code": "devops-02",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Git",
+    "content": "Gặp merge conflict thì bạn xử lý thế nào?",
+    "content_en": "How do you handle a merge conflict?",
+    "key_points": [
+      "Conflict xảy ra khi hai nhánh sửa cùng chỗ",
+      "Đọc cả hai phía và hiểu mục đích của từng thay đổi",
+      "Hỏi người viết khi không chắc, không chọn bừa một bên",
+      "Xoá dấu conflict, chạy lại test rồi mới commit"
+    ]
+  },
+  {
+    "code": "devops-03",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Docker",
+    "content": "Docker giải quyết vấn đề gì? Image và container khác nhau thế nào?",
+    "content_en": "What problem does Docker solve? What is the difference between an image and a container?",
+    "key_points": [
+      "Đóng gói ứng dụng cùng môi trường để chạy giống nhau ở mọi máy",
+      "Image là khuôn chỉ đọc, gồm nhiều layer",
+      "Container là một bản đang chạy từ image",
+      "Container dùng chung kernel nên nhẹ hơn máy ảo"
+    ]
+  },
+  {
+    "code": "devops-04",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Test",
+    "content": "Unit test, integration test và end-to-end test khác nhau ra sao?",
+    "content_en": "What is the difference between unit, integration and end-to-end tests?",
+    "key_points": [
+      "Unit test kiểm tra một phần nhỏ tách biệt, chạy nhanh",
+      "Integration test kiểm tra nhiều phần phối hợp, ví dụ API với database",
+      "End-to-end mô phỏng người dùng trên hệ thống thật, chậm và dễ vỡ hơn",
+      "Nên nhiều unit test, ít end-to-end hơn"
+    ]
+  },
+  {
+    "code": "devops-05",
+    "track": "devops",
+    "difficulty": 2,
+    "topic": "CI/CD",
+    "content": "CI/CD là gì? Một pipeline cơ bản gồm những bước nào?",
+    "content_en": "What is CI/CD? What are the steps of a basic pipeline?",
+    "key_points": [
+      "CI: tự động build và test mỗi khi đẩy code",
+      "CD: tự động đưa bản đạt yêu cầu ra môi trường chạy",
+      "Các bước: cài dependency, lint, test, build, deploy",
+      "Lợi ích: phát hiện lỗi sớm và phát hành đều đặn",
+      "Khoá bí mật để trong secrets, không để trong code"
+    ]
+  },
+  {
+    "code": "devops-06",
+    "track": "devops",
+    "difficulty": 2,
+    "topic": "Docker",
+    "content": "Làm thế nào để Docker image nhỏ và build nhanh hơn?",
+    "content_en": "How do you make a Docker image smaller and faster to build?",
+    "key_points": [
+      "Multi-stage build, chỉ giữ kết quả cuối",
+      "Chọn base image nhỏ như alpine hoặc slim",
+      "Copy file khai báo dependency trước để tận dụng cache của layer",
+      "Dùng .dockerignore",
+      "Không chạy bằng root và không đưa secret vào image"
+    ]
+  },
+  {
+    "code": "devops-07",
+    "track": "devops",
+    "difficulty": 2,
+    "topic": "Vận hành",
+    "content": "Người dùng báo web lỗi 500 trên production. Bạn làm gì?",
+    "content_en": "Users report 500 errors in production. What do you do?",
+    "key_points": [
+      "Xác định phạm vi ảnh hưởng và thời điểm bắt đầu",
+      "Xem log và công cụ theo dõi lỗi",
+      "Kiểm tra thay đổi gần nhất, rollback nếu do bản mới",
+      "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc",
+      "Viết test tái hiện lỗi và báo lại cho các bên"
+    ]
+  },
+  {
+    "code": "devops-08",
+    "track": "devops",
+    "difficulty": 3,
+    "topic": "Vận hành",
+    "content": "Làm sao cập nhật ứng dụng mà không gián đoạn người dùng?",
+    "content_en": "How do you deploy without downtime?",
+    "key_points": [
+      "Rolling hoặc blue-green deployment sau load balancer",
+      "Health check trước khi nhận traffic",
+      "Migration tương thích ngược: thêm trước, xoá sau",
+      "Xử lý xong request và job đang chạy rồi mới tắt bản cũ",
+      "Có đường rollback nhanh"
     ]
   }
 ]

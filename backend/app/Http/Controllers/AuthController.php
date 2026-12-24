@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,10 +19,10 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return $this->user($user, 201);
+        return (new UserResource($user))->response()->setStatusCode(201);
     }
 
-    public function login(Request $request): JsonResponse
+    public function login(Request $request): UserResource
     {
         $credentials = $request->validate(['email' => ['required', 'string', 'email'], 'password' => ['required', 'string']]);
 
@@ -30,7 +31,7 @@ class AuthController extends Controller
         }
         $request->session()->regenerate();
 
-        return $this->user($request->user());
+        return new UserResource($request->user());
     }
 
     public function logout(Request $request): Response
@@ -40,15 +41,5 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->noContent();
-    }
-
-    public function me(Request $request): JsonResponse
-    {
-        return $this->user($request->user());
-    }
-
-    private function user(User $user, int $status = 200): JsonResponse
-    {
-        return response()->json(['data' => $user->only('id', 'name', 'email')], $status);
     }
 }

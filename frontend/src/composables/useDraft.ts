@@ -20,3 +20,11 @@ export function useDraft(key: string, initial = '') {
   }, { flush: 'sync' })
   return text
 }
+
+export function clearDraft(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    /* Không có gì để xoá. */
+  }
+}

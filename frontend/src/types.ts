@@ -1,12 +1,14 @@
-export interface User { id: number; name: string; email: string }
+export type Language = 'vi' | 'en'
+
+export interface User { id: number; name: string; email: string; is_admin: boolean }
 
 export interface Catalog {
-  tracks: { value: string; label: string; questions: { topic: string; content: string }[] }[]
+  tracks: { value: string; label: string; questions: { topic: string; content: string; content_en: string | null }[] }[]
   levels: { value: number; label: string }[]
   ai_enabled: boolean
 }
 
-export interface Feedback { verdict: string; good: string[]; missing: string[]; wrong: string[]; model_answer: string }
+export interface Feedback { verdict: string; good: string[]; missing: string[]; wrong: string[]; model_answer: string; english?: string[] }
 
 export interface FollowUp {
   question: string
@@ -35,6 +37,8 @@ export interface SessionQuestion {
   answer: Answer | null
 }
 
+export interface Summary { overview: string; strengths: string[]; priorities: { topic: string; action: string }[] }
+
 export interface InterviewSession {
   id: number
   title: string
@@ -42,6 +46,11 @@ export interface InterviewSession {
   status: 'preparing' | 'in_progress' | 'completed' | 'failed'
   question_count: number
   average_score: number | null
+  language: Language
+  seconds_per_question: number | null
+  summary: Summary | null
+  summary_status: 'pending' | 'done' | 'failed' | null
+  share_token: string | null
   created_at: string
   completed_at: string | null
   questions?: SessionQuestion[]
@@ -53,4 +62,19 @@ export interface Stats {
   recent: { id: number; score: number; completed_at: string }[]
   topics: { topic: string; average: number; total: number }[]
   weak_count: number
+  due_count: number
+  activity: { streak: number; practiced_today: boolean; days: { date: string; count: number }[] }
 }
+
+export interface BankQuestion {
+  id: number
+  track: string
+  difficulty: number
+  topic: string
+  content: string
+  content_en: string | null
+  key_points: string[]
+  is_active: boolean
+}
+
+export interface Page<T> { data: T[]; meta: { last_page: number; total: number } }

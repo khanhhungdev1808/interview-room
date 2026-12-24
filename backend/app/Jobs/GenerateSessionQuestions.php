@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Contracts\Interviewer;
+use App\Data\SessionOptions;
 use App\Enums\SessionStatus;
 use App\Models\InterviewSession;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,7 +31,9 @@ class GenerateSessionQuestions implements ShouldQueue
             return;
         }
 
-        $questions = $interviewer->questionsFor((string) $session->job_description, $session->level, $session->question_count);
+        $questions = $interviewer->questionsFor((string) $session->job_description, (string) $session->candidate_background, new SessionOptions(
+            $session->level, $session->question_count, $session->language,
+        ));
 
         DB::transaction(function () use ($questions) {
             $session = InterviewSession::query()->lockForUpdate()->find($this->sessionId);

@@ -1,67 +1,47 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ApiError } from '@/api'
-import { errorText } from '@/format'
+import FormField from '@/components/FormField.vue'
+import { useAction } from '@/composables/useAction'
 import { useAuth } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuth()
+const { busy, error, fieldErrors, act } = useAction()
 const isRegister = computed(() => route.name === 'register')
 const form = reactive({ name: '', email: '', password: '', password_confirmation: '' })
-const errors = ref<Record<string, string[]>>({})
-const message = ref('')
-const busy = ref(false)
 
-const fields = computed(() => [
-  ...(isRegister.value ? [{ key: 'name' as const, label: 'Tên của bạn', type: 'text', auto: 'name' }] : []),
-  { key: 'email' as const, label: 'Email', type: 'email', auto: 'email' },
-  { key: 'password' as const, label: isRegister.value ? 'Mật khẩu, từ 8 ký tự' : 'Mật khẩu', type: 'password', auto: isRegister.value ? 'new-password' : 'current-password' },
-  ...(isRegister.value ? [{ key: 'password_confirmation' as const, label: 'Nhập lại mật khẩu', type: 'password', auto: 'new-password' }] : []),
-])
-
-async function submit() {
-  busy.value = true
-  errors.value = {}
-  message.value = ''
-  try {
+const submit = () =>
+  act(async () => {
     await (isRegister.value ? auth.register({ ...form }) : auth.login({ email: form.email, password: form.password }))
     const next = String(route.query.tiep ?? '/')
     // Chỉ nhận đường dẫn nội bộ để không bị lợi dụng chuyển sang trang khác.
-    await router.replace(/^\/(?!\/)/.test(next) ? next : '/')
-  } catch (e) {
-    if (e instanceof ApiError) errors.value = e.errors
-    if (!Object.keys(errors.value).length) message.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
-}
+    await router.replace(/^\/(?![/\\])/.test(next) ? next : '/')
+  })
 </script>
 
 <template>
   <section class="band">
-    <form class="stack" novalidate @submit.prevent="submit">
+    <form class="stack narrow" novalidate @submit.prevent="submit">
       <h1>{{ isRegister ? 'Tạo tài khoản' : 'Đăng nhập' }}</h1>
-      <p class="mut">Kết quả từng buổi được lưu lại để bạn biết mình yếu chủ đề nào.</p>
-      <label v-for="f in fields" :key="f.key">
-        {{ f.label }}
-        <input v-model="form[f.key]" :name="f.key" :type="f.type" :autocomplete="f.auto" :aria-invalid="Boolean(errors[f.key])" />
-        <span v-if="errors[f.key]" class="error">{{ errors[f.key]![0] }}</span>
-      </label>
-      <p v-if="message" class="error" role="alert">{{ message }}</p>
+      <p v-if="route.query.moi" class="model">Đã đổi mật khẩu. Bạn đăng nhập bằng mật khẩu mới nhé.</p>
+      <p v-else class="mut">Kết quả từng buổi được lưu lại để bạn biết mình yếu chủ đề nào.</p>
+      <FormField v-if="isRegister" v-model="form.name" name="name" label="Tên của bạn" autocomplete="name" :errors="fieldErrors.name" />
+      <FormField v-model="form.email" name="email" type="email" label="Email" autocomplete="email" :errors="fieldErrors.email" />
+      <FormField v-model="form.password" name="password" type="password" :label="isRegister ? 'Mật khẩu, từ 8 ký tự' : 'Mật khẩu'" :autocomplete="isRegister ? 'new-password' : 'current-password'" :errors="fieldErrors.password" />
+      <FormField v-if="isRegister" v-model="form.password_confirmation" name="password_confirmation" type="password" label="Nhập lại mật khẩu" autocomplete="new-password" />
+      <p v-if="error && !Object.keys(fieldErrors).length" class="error" role="alert">{{ error }}</p>
       <button class="go" :disabled="busy">{{ isRegister ? 'Tạo tài khoản' : 'Đăng nhập' }}</button>
-      <p>
-        <RouterLink v-if="isRegister" :to="{ name: 'login', query: route.query }">Đã có tài khoản? Đăng nhập</RouterLink>
-        <RouterLink v-else :to="{ name: 'register', query: route.query }">Chưa có tài khoản? Đăng ký</RouterLink>
+      <p v-if="isRegister"><RouterLink :to="{ name: 'login', query: route.query }">Đã có tài khoản? Đăng nhập</RouterLink></p>
+      <p v-else class="row links">
+        <RouterLink :to="{ name: 'register', query: route.query }">Chưa có tài khoản? Đăng ký</RouterLink>
+        <RouterLink to="/quen-mat-khau">Quên mật khẩu</RouterLink>
       </p>
     </form>
   </section>
 </template>
 
 <style scoped>
-form { max-width: 440px; }
-h1 { font-size: 34px; }
-label { display: grid; gap: 6px; font-weight: 600; }
-input, .error { font-weight: 400; }
+.links { justify-content: space-between; }
 </style>

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Data\AnsweredQuestion;
+use App\Data\SessionOptions;
+use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
 use App\Services\Ai\ClaudeInterviewer;
@@ -29,7 +32,7 @@ class ClaudeInterviewerTest extends TestCase
     {
         $this->reply(['score' => 14, 'verdict' => 'Tốt', 'good' => ['a', ''], 'missing' => [], 'wrong' => [], 'model_answer' => 'm', 'follow_up' => 'f']);
 
-        $result = $this->claude()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher);
+        $result = $this->claude()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher, Language::Vietnamese);
 
         $this->assertSame(10, $result->score);
         $this->assertSame(['a'], $result->good);
@@ -50,7 +53,7 @@ class ClaudeInterviewerTest extends TestCase
             Http::swap(new Factory);
             $arrange();
             try {
-                $this->claude()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher);
+                $this->claude()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher, Language::Vietnamese);
                 $this->fail('Phải ném lỗi.');
             } catch (InterviewerException) {
                 $this->addToAssertionCount(1);
@@ -65,6 +68,25 @@ class ClaudeInterviewerTest extends TestCase
             ['topic' => 'API', 'content' => '', 'key_points' => ['a']],
         ]]);
 
-        $this->assertCount(1, $this->claude()->questionsFor('tin', Level::Junior, 3));
+        $this->assertCount(1, $this->claude()->questionsFor('tin', '', new SessionOptions(Level::Junior, 3)));
+    }
+
+    public function test_english_interviews_ask_for_language_feedback(): void
+    {
+        $this->reply(['score' => 7, 'verdict' => 'Ổn', 'english' => ['"I am agree" → "I agree"']]);
+
+        $result = $this->claude()->grade('What is REST?', ['ý'], 'I am agree', Level::Fresher, Language::English);
+
+        $this->assertSame(['"I am agree" → "I agree"'], $result->feedback()['english']);
+        Http::assertSent(fn (Request $r) => in_array('english', $r['output_config']['format']['schema']['required'], true));
+    }
+
+    public function test_it_reads_a_session_summary_and_drops_broken_priorities(): void
+    {
+        $this->reply(['overview' => 'Khá ổn.', 'strengths' => ['SQL'], 'priorities' => [['topic' => 'Vue', 'action' => 'Làm lại todo app'], ['topic' => 'x'], 'sai']]);
+
+        $summary = $this->claude()->summarize([new AnsweredQuestion('Vue', '?', 4, ['ý'])], Level::Fresher);
+
+        $this->assertSame([['topic' => 'Vue', 'action' => 'Làm lại todo app']], $summary->priorities);
     }
 }

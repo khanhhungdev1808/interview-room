@@ -6,6 +6,10 @@ x-backend: &backend
     DB_HOST: db
     LOG_CHANNEL: stderr
     APP_URL: http://localhost:8080
+    FRONTEND_URL: http://localhost:8080
+    MAIL_MAILER: smtp
+    MAIL_HOST: mail
+    MAIL_PORT: 1025
   restart: unless-stopped
 
 services:
@@ -40,6 +44,11 @@ services:
     command: php artisan queue:work --max-time=3600
     depends_on:
       migrate: { condition: service_completed_successfully }
+
+  # Hộp thư giả để xem email đặt lại mật khẩu: http://localhost:8025
+  mail:
+    image: axllent/mailpit
+    ports: ["8025:8025"]
 
   web:
     build: ./frontend

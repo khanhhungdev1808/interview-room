@@ -7,6 +7,7 @@ use App\Enums\Track;
 use App\Models\Question;
 use App\Models\User;
 use App\Services\QuestionPicker;
+use Database\Seeders\DemoSeeder;
 use Database\Seeders\QuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,5 +38,25 @@ class QuestionPickerTest extends TestCase
         foreach (Track::cases() as $track) {
             $this->assertGreaterThanOrEqual(8, Question::where('track', $track)->count());
         }
+    }
+
+    public function test_seeding_again_keeps_admin_edits(): void
+    {
+        $this->seed(QuestionSeeder::class);
+        Question::where('code', 'vue-01')->update(['content' => 'Đã sửa', 'is_active' => false]);
+        $this->seed(QuestionSeeder::class);
+
+        $this->assertDatabaseHas('questions', ['code' => 'vue-01', 'content' => 'Đã sửa', 'is_active' => false]);
+    }
+
+    public function test_demo_account_has_history_to_look_at(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->seed(DemoSeeder::class);
+
+        $user = User::sole();
+        $this->actingAs($user)->getJson('/api/stats')->assertOk()
+            ->assertJsonPath('data.sessions_count', 12)->assertJsonPath('data.activity.streak', 4);
+        $this->assertGreaterThan(0, $user->reviewCards()->count());
     }
 }

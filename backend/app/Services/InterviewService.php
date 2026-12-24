@@ -2,20 +2,27 @@
 
 namespace App\Services;
 
+use App\Contracts\Interviewer;
+use App\Data\SessionOptions;
 use App\Enums\AnswerStatus;
 use App\Enums\FollowUpStatus;
-use App\Enums\Level;
+use App\Enums\Language;
 use App\Enums\SessionSource;
 use App\Enums\SessionStatus;
+use App\Enums\SummaryStatus;
 use App\Enums\Track;
 use App\Jobs\CommentFollowUp;
 use App\Jobs\GenerateSessionQuestions;
 use App\Jobs\GradeAnswer;
+use App\Jobs\SummarizeSession;
 use App\Models\Answer;
 use App\Models\InterviewSession;
+use App\Models\Question;
 use App\Models\SessionQuestion;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** Toàn bộ luật nghiệp vụ của một buổi phỏng vấn; controller chỉ gọi vào đây. */
@@ -24,36 +31,44 @@ class InterviewService
     public function __construct(
         private readonly QuestionPicker $picker,
         private readonly AttemptHistory $history,
+        private readonly ReviewScheduler $reviews,
+        private readonly Interviewer $interviewer,
     ) {}
 
-    public function startFromBank(User $user, Track $track, Level $level, int $count): InterviewSession
+    public function startFromBank(User $user, Track $track, SessionOptions $options): InterviewSession
     {
-        $questions = $this->picker->pick($user, $track, $level, $count)
-            ->map(fn ($q) => ['question_id' => $q->id, ...$q->only('topic', 'content', 'key_points')]);
+        $questions = $this->picker->pick($user, $track, $options->level, $options->count)->map(fn (Question $q) => [
+            'question_id' => $q->id,
+            'topic' => $q->topic,
+            'content' => $q->contentIn($options->language),
+            'key_points' => $q->key_points,
+        ])->all();
 
-        return $this->start($user, SessionSource::Bank, $level, $questions->all(), $track);
+        return $this->start($user, SessionSource::Bank, $options, $questions, $track);
     }
 
-    public function startFromWeak(User $user, Level $level, int $count): InterviewSession
+    public function startFromWeak(User $user, SessionOptions $options): InterviewSession
     {
-        $questions = $this->history->weak($user)->take($count)
-            ->map(fn ($q) => $q->only('question_id', 'topic', 'content', 'key_points'));
-
-        return $this->start($user, SessionSource::Weak, $level, $questions->all());
+        return $this->start($user, SessionSource::Weak, $options, $this->repeat($this->history->weak($user)->take($options->count), $options->language));
     }
 
-    public function startFromJobDescription(User $user, string $jobDescription, Level $level, int $count): InterviewSession
+    public function startFromReview(User $user, SessionOptions $options): InterviewSession
+    {
+        return $this->start($user, SessionSource::Review, $options, $this->repeat($this->reviews->dueQuestions($user, $options->count), $options->language));
+    }
+
+    public function startFromJobDescription(User $user, ?string $jobDescription, ?string $background, SessionOptions $options): InterviewSession
     {
         $session = $user->interviewSessions()->create([
-            'source' => SessionSource::JobDescription,
-            'level' => $level,
-            'question_count' => $count,
+            ...$this->attributes(SessionSource::JobDescription, $options),
+            'question_count' => $options->count,
             'status' => SessionStatus::Preparing,
             'job_description' => $jobDescription,
+            'candidate_background' => $background,
         ]);
         GenerateSessionQuestions::dispatch($session->id);
 
-        return $session;
+        return $session->refresh();
     }
 
     public function submit(SessionQuestion $question, string $content, int $duration): Answer
@@ -99,10 +114,10 @@ class InterviewService
 
     public function complete(InterviewSession $session): InterviewSession
     {
-        return DB::transaction(function () use ($session) {
+        [$session, $needsSummary] = DB::transaction(function () use ($session) {
             $session = InterviewSession::query()->lockForUpdate()->findOrFail($session->id);
             if ($session->status === SessionStatus::Completed) {
-                return $session;
+                return [$session, false];
             }
 
             $this->ensureInProgress($session);
@@ -111,36 +126,85 @@ class InterviewService
                 throw ValidationException::withMessages(['session' => 'Còn câu chưa trả lời hoặc chưa chấm xong.']);
             }
 
+            // Bỏ qua hết thì không có gì để nhận xét, khỏi tốn một lượt gọi AI.
+            $needsSummary = $this->interviewer->isAi() && $answers->contains(fn (Answer $a) => $a->status === AnswerStatus::Graded);
             $session->update([
                 'status' => SessionStatus::Completed,
-                'average_score' => round($answers->avg('score'), 1),
+                'average_score' => round((float) $answers->avg('score'), 1),
                 'completed_at' => now(),
+                'summary_status' => $needsSummary ? SummaryStatus::Pending : null,
             ]);
+            $this->reviews->record($session);
 
-            return $session;
+            return [$session, $needsSummary];
         });
+
+        if ($needsSummary) {
+            SummarizeSession::dispatch($session->id);
+            $session->refresh();
+        }
+
+        return $session;
+    }
+
+    /** Tạo link xem kết quả; gọi lại vẫn trả về link cũ. */
+    public function share(InterviewSession $session): InterviewSession
+    {
+        if ($session->status !== SessionStatus::Completed) {
+            throw ValidationException::withMessages(['session' => 'Chỉ chia sẻ được buổi đã hoàn thành.']);
+        }
+        if ($session->share_token === null) {
+            $session->update(['share_token' => Str::random(40)]);
+        }
+
+        return $session;
+    }
+
+    /**
+     * @param  Collection<int, SessionQuestion>  $questions
+     * @return array<int, array<string, mixed>>
+     */
+    private function repeat(Collection $questions, Language $language): array
+    {
+        return $questions->map(fn (SessionQuestion $q) => [
+            'question_id' => $q->question_id,
+            'topic' => $q->topic,
+            // Câu trong ngân hàng lấy lại đúng ngôn ngữ của buổi mới; câu do AI soạn thì giữ nguyên.
+            'content' => $q->question ? $q->question->contentIn($language) : $q->content,
+            'key_points' => $q->question ? $q->question->key_points : $q->key_points,
+        ])->all();
+    }
+
+    /** @return array<string, mixed> */
+    private function attributes(SessionSource $source, SessionOptions $options): array
+    {
+        return [
+            'source' => $source,
+            'level' => $options->level,
+            'language' => $options->language,
+            'seconds_per_question' => $options->secondsPerQuestion,
+        ];
     }
 
     /** @param  array<int, array<string, mixed>>  $questions */
-    private function start(User $user, SessionSource $source, Level $level, array $questions, ?Track $track = null): InterviewSession
+    private function start(User $user, SessionSource $source, SessionOptions $options, array $questions, ?Track $track = null): InterviewSession
     {
         if ($questions === []) {
             throw ValidationException::withMessages(['source' => 'Không có câu hỏi nào phù hợp.']);
         }
 
-        return DB::transaction(function () use ($user, $source, $level, $questions, $track) {
+        return DB::transaction(function () use ($user, $source, $options, $questions, $track) {
             $session = $user->interviewSessions()->create([
-                'source' => $source,
+                ...$this->attributes($source, $options),
                 'track' => $track,
-                'level' => $level,
                 'question_count' => count($questions),
                 'status' => SessionStatus::InProgress,
             ]);
-            $session->questions()->createMany(
-                collect($questions)->values()->map(fn ($q, $i) => [...$q, 'position' => $i + 1]),
-            );
+            $session->questions()->createMany(array_map(
+                fn (array $q, int $i) => [...$q, 'position' => $i + 1], $questions, array_keys(array_values($questions)),
+            ));
 
-            return $session;
+            return $session->refresh();
         });
     }
 
@@ -166,7 +230,7 @@ class InterviewService
                 'follow_up_comment' => null,
                 'follow_up_status' => null,
                 ...$values,
-                'attempt' => ($previous?->attempt ?? 0) + 1,
+                'attempt' => ($previous->attempt ?? 0) + 1,
             ]);
         });
     }

@@ -1,44 +1,70 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AnswerFeedback from './AnswerFeedback.vue'
-import { score } from '@/format'
+import PointList from './PointList.vue'
+import SharePanel from './SharePanel.vue'
+import { clock, dateTime, score } from '@/format'
 import type { InterviewSession } from '@/types'
 
-const props = defineProps<{ session: InterviewSession }>()
-const weakest = computed(() => [...props.session.questions!].sort((a, b) => a.answer!.score! - b.answer!.score!)[0]!)
+const props = defineProps<{ session: InterviewSession; shared?: boolean }>()
+const weakest = computed(() => [...(props.session.questions ?? [])].sort((a, b) => (a.answer?.score ?? 0) - (b.answer?.score ?? 0))[0])
+const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các câu đều vững.' : `Ôn lại phần ${weakest.value?.topic} trước.`))
 </script>
 
 <template>
   <section class="band deep">
     <div class="stack">
-      <p class="say">{{ session.title }}, cấp {{ session.level_label }}, {{ session.question_count }} câu</p>
-      <h1 class="hero">
-        {{ score(session.average_score) }} trên 10.
-        {{ weakest.answer!.score! >= 8 ? 'Các câu đều vững.' : `Ôn lại phần ${weakest.topic} trước.` }}
-      </h1>
+      <p class="say">
+        {{ session.title }}, cấp {{ session.level_label }}, {{ session.question_count }} câu{{ session.language === 'en' ? ', bằng tiếng Anh' : '' }}<template v-if="session.completed_at">, {{ dateTime(session.completed_at) }}</template>
+      </p>
+      <h1 class="hero">{{ score(session.average_score) }} trên 10. {{ shared ? '' : verdict }}</h1>
       <p class="row">
-        <RouterLink to="/" class="btn go">Luyện tiếp</RouterLink>
-        <RouterLink to="/tien-bo" class="btn ghost">Xem tiến bộ</RouterLink>
+        <RouterLink to="/" class="btn go">{{ shared ? 'Tự luyện một buổi' : 'Luyện tiếp' }}</RouterLink>
+        <RouterLink v-if="!shared" to="/tien-bo" class="btn ghost">Xem tiến bộ</RouterLink>
       </p>
     </div>
   </section>
+
+  <section v-if="session.summary_status" class="band soft">
+    <p v-if="session.summary_status === 'pending'" role="status">AI đang viết nhận xét cho cả buổi…</p>
+    <p v-else-if="session.summary_status === 'failed'">Chưa viết được nhận xét cho cả buổi. Điểm và nhận xét từng câu vẫn đầy đủ bên dưới.</p>
+    <div v-else-if="session.summary" class="stack">
+      <h2>Nhận xét cả buổi</h2>
+      <p class="overview pre">{{ session.summary.overview }}</p>
+      <div class="cols">
+        <div v-if="session.summary.priorities.length">
+          <h3>Việc nên làm tiếp</h3>
+          <ol><li v-for="(p, i) in session.summary.priorities" :key="i"><strong v-if="p.topic">{{ p.topic }}: </strong>{{ p.action }}</li></ol>
+        </div>
+        <PointList title="Điểm mạnh" :items="session.summary.strengths" />
+      </div>
+    </div>
+  </section>
+
   <section class="band">
     <div>
+      <h2 class="list">Từng câu</h2>
       <details v-for="q in session.questions" :key="q.id">
         <summary>
-          <span class="big" :class="{ error: q.answer!.score! < 6 }">{{ score(q.answer!.score) }}</span>
-          <span>{{ q.content }}</span>
+          <span class="big" :class="{ error: (q.answer?.score ?? 0) < 6 }">{{ score(q.answer?.score ?? null) }}</span>
+          <span>{{ q.content }}<br /><span class="mut">{{ q.topic }}, {{ clock(q.answer?.duration_seconds ?? 0) }}</span></span>
         </summary>
         <div class="stack body">
-          <p v-if="q.answer!.content" class="mut pre">{{ q.answer!.content }}</p>
-          <AnswerFeedback :question="q" readonly />
+          <p v-if="q.answer?.content" class="mut pre">{{ q.answer.content }}</p>
+          <AnswerFeedback v-if="q.answer" :question="q" readonly />
         </div>
       </details>
     </div>
+    <SharePanel v-if="!shared" :session="session" class="share" />
   </section>
 </template>
 
 <style scoped>
+.soft { background: var(--soft); }
+.overview { font-size: 19px; max-width: 70ch; }
+ol { margin: 8px 0 0; padding-left: 20px; }
+.list { margin-bottom: 16px; }
+.share { margin-top: 44px; }
 details { border-top: 1px solid var(--line); padding: 14px 0; }
 summary { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: baseline; min-height: 44px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }

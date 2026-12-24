@@ -3,11 +3,15 @@
 namespace App\Providers;
 
 use App\Contracts\Interviewer;
+use App\Models\User;
 use App\Services\Ai\ClaudeInterviewer;
 use App\Services\Ai\OfflineInterviewer;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +35,21 @@ class AppServiceProvider extends ServiceProvider
     {
         // Ngoài production, N+1 và gán sai cột sẽ báo lỗi ngay thay vì âm thầm bỏ qua.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        Gate::define('admin', fn (User $user) => $user->is_admin);
+
+        ResetPassword::toMailUsing(function (User $user, string $token) {
+            // Token nằm sau dấu # nên trình duyệt không gửi nó lên máy chủ hay ghi vào log truy cập.
+            $url = config('interview.frontend_url').'/dat-lai-mat-khau#'.http_build_query(['token' => $token, 'email' => $user->email]);
+
+            return (new MailMessage)
+                ->subject('Đặt lại mật khẩu Phòng phỏng vấn thử')
+                ->greeting("Chào {$user->name},")
+                ->line('Bạn vừa yêu cầu đặt lại mật khẩu. Link dưới đây dùng được trong 60 phút.')
+                ->action('Đặt mật khẩu mới', $url)
+                ->line('Nếu không phải bạn yêu cầu, cứ bỏ qua email này, mật khẩu vẫn giữ nguyên.')
+                ->salutation('Phòng phỏng vấn thử');
+        });
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 

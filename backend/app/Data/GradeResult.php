@@ -11,6 +11,7 @@ final readonly class GradeResult
      * @param  list<string>  $good
      * @param  list<string>  $missing
      * @param  list<string>  $wrong
+     * @param  list<string>  $english  Góp ý cách diễn đạt, chỉ có khi phỏng vấn bằng tiếng Anh
      */
     public function __construct(
         public int $score,
@@ -20,6 +21,7 @@ final readonly class GradeResult
         public array $wrong,
         public string $modelAnswer,
         public string $followUp,
+        public array $english = [],
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -31,12 +33,13 @@ final readonly class GradeResult
 
         return new self(
             score: (int) max(0, min(10, round((float) $data['score']))),
-            verdict: self::text($data['verdict'] ?? ''),
-            good: self::list($data['good'] ?? []),
-            missing: self::list($data['missing'] ?? []),
-            wrong: self::list($data['wrong'] ?? []),
-            modelAnswer: self::text($data['model_answer'] ?? ''),
-            followUp: self::text($data['follow_up'] ?? ''),
+            verdict: Clean::text($data['verdict'] ?? ''),
+            good: Clean::list($data['good'] ?? []),
+            missing: Clean::list($data['missing'] ?? []),
+            wrong: Clean::list($data['wrong'] ?? []),
+            modelAnswer: Clean::text($data['model_answer'] ?? ''),
+            followUp: Clean::text($data['follow_up'] ?? ''),
+            english: Clean::list($data['english'] ?? []),
         );
     }
 
@@ -49,19 +52,7 @@ final readonly class GradeResult
             'missing' => $this->missing,
             'wrong' => $this->wrong,
             'model_answer' => $this->modelAnswer,
+            'english' => $this->english,
         ];
-    }
-
-    private static function text(mixed $value): string
-    {
-        return is_string($value) ? trim($value) : '';
-    }
-
-    /** @return list<string> */
-    private static function list(mixed $value): array
-    {
-        $items = is_array($value) ? array_map(self::text(...), $value) : [];
-
-        return array_slice(array_values(array_filter($items)), 0, 8);
     }
 }

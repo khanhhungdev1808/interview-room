@@ -6,6 +6,7 @@ use App\Contracts\Interviewer;
 use App\Enums\FollowUpStatus;
 use App\Models\Answer;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
@@ -34,6 +35,7 @@ class CommentFollowUp implements ShouldQueue
             (string) $answer->follow_up_question,
             (string) $answer->follow_up_answer,
             $answer->sessionQuestion->session->level,
+            $answer->sessionQuestion->session->language,
         );
         $this->current()->update(['follow_up_comment' => $comment, 'follow_up_status' => FollowUpStatus::Done]);
     }
@@ -43,7 +45,8 @@ class CommentFollowUp implements ShouldQueue
         $this->current()->update(['follow_up_status' => FollowUpStatus::Failed]);
     }
 
-    private function current()
+    /** @return Builder<Answer> */
+    private function current(): Builder
     {
         return Answer::query()->whereKey($this->answerId)->where('attempt', $this->attempt)->where('follow_up_status', FollowUpStatus::Grading);
     }

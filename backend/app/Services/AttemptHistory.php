@@ -15,21 +15,21 @@ class AttemptHistory
     public const WEAK_BELOW = 6;
 
     /**
-     * Lần trả lời gần nhất của từng câu hỏi, khoá theo nội dung câu hỏi.
+     * Lần trả lời gần nhất của từng câu hỏi, khoá theo SessionQuestion::key().
      *
      * @return Collection<string, SessionQuestion>
      */
     public function latest(User $user): Collection
     {
         // keyBy giữ phần tử sau cùng khi trùng khoá, nên xếp cũ trước mới sau.
-        return $this->finished($user)->with('answer')->orderBy('id')->get()->keyBy('content');
+        return $this->finished($user)->with(['answer', 'question'])->orderBy('id')->get()->keyBy(fn (SessionQuestion $q) => $q->key());
     }
 
     /** @return Collection<int, SessionQuestion> */
     public function weak(User $user): Collection
     {
         return $this->latest($user)
-            ->filter(fn (SessionQuestion $q) => $q->answer->score < self::WEAK_BELOW)
+            ->filter(fn (SessionQuestion $q) => (int) $q->answer?->score < self::WEAK_BELOW)
             ->sortBy('answer.score')
             ->values();
     }

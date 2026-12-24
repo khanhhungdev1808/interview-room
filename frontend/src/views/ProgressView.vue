@@ -2,32 +2,22 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
-import { dateTime, day, errorText, score } from '@/format'
+import ActivityCalendar from '@/components/ActivityCalendar.vue'
+import { useAction } from '@/composables/useAction'
+import { dateTime, day, score } from '@/format'
 import type { InterviewSession, Stats } from '@/types'
 
 const router = useRouter()
 const stats = ref<Stats | null>(null)
 const sessions = ref<InterviewSession[]>([])
+const allTopics = ref(false)
 const page = ref(1)
 const lastPage = ref(1)
 const confirming = ref<number | null>(null)
-const busy = ref(false)
-const error = ref('')
+const { busy, error, act } = useAction()
 
 const stateLabel = { preparing: 'Đang soạn câu hỏi', in_progress: 'Đang làm dở', failed: 'Không soạn được câu hỏi', completed: '' }
 
-async function act(work: () => Promise<unknown>) {
-  if (busy.value) return
-  busy.value = true
-  error.value = ''
-  try {
-    await work()
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
-}
 async function load() {
   const [s, list] = await Promise.all([api.stats(), api.sessions(page.value)])
   stats.value = s
@@ -35,9 +25,9 @@ async function load() {
   lastPage.value = list.meta.last_page
 }
 const go = (step: number) => act(() => ((page.value += step), load()))
-const practiceWeak = () =>
+const practice = (source: 'weak' | 'review') =>
   act(async () => {
-    const s = await api.createSession({ source: 'weak', level: 2, question_count: 5 })
+    const s = await api.createSession({ source, level: 2, question_count: 5 })
     await router.push({ name: 'session', params: { id: s.id } })
   })
 const remove = (id: number) =>
@@ -64,8 +54,9 @@ onMounted(() => act(load))
         </RouterLink>
       </div>
       <p class="row">
-        <button v-if="stats?.weak_count" class="go" :disabled="busy" @click="practiceWeak">Luyện lại {{ Math.min(5, stats.weak_count) }} câu dưới 6 điểm</button>
-        <RouterLink v-else-if="stats" to="/" class="btn go">Bắt đầu một buổi</RouterLink>
+        <button v-if="stats?.due_count" class="go" :disabled="busy" @click="practice('review')">Ôn {{ Math.min(5, stats.due_count) }} câu đến hạn</button>
+        <button v-if="stats?.weak_count" :class="stats.due_count ? 'ghost' : 'go'" :disabled="busy" @click="practice('weak')">Luyện lại {{ Math.min(5, stats.weak_count) }} câu dưới 6 điểm</button>
+        <RouterLink v-if="stats && !stats.weak_count && !stats.due_count" to="/" class="btn go">Bắt đầu một buổi</RouterLink>
         <button v-if="error" class="ghost" @click="act(load)">Tải lại</button>
       </p>
     </div>
@@ -74,12 +65,15 @@ onMounted(() => act(load))
   <section v-if="stats" class="band">
     <div class="two">
       <div class="stack">
-        <h2>Chủ đề từ yếu đến mạnh</h2>
+        <h2>{{ stats.activity.streak ? `${stats.activity.streak} ngày luyện liên tiếp` : 'Lịch luyện tập' }}</h2>
+        <ActivityCalendar :days="stats.activity.days" />
+        <h2 class="next">Chủ đề từ yếu đến mạnh</h2>
         <p v-if="!stats.topics.length" class="mut">Cần ít nhất một buổi hoàn thành để so sánh.</p>
-        <div v-for="t in stats.topics" :key="t.topic" class="bar" :class="{ weak: t.average < 6 }">
+        <div v-for="t in allTopics ? stats.topics : stats.topics.slice(0, 8)" :key="t.topic" class="bar" :class="{ weak: t.average < 6 }">
           <span>{{ t.topic }} <span class="mut">({{ t.total }} câu)</span></span><strong>{{ score(t.average) }}</strong>
           <i><b :style="{ width: `${t.average * 10}%` }" /></i>
         </div>
+        <p v-if="stats.topics.length > 8"><button @click="allTopics = !allTopics">{{ allTopics ? 'Chỉ xem 8 chủ đề yếu nhất' : `Xem cả ${stats.topics.length} chủ đề` }}</button></p>
       </div>
       <div>
         <h2>Các buổi của bạn</h2>
@@ -118,5 +112,6 @@ onMounted(() => act(load))
 .session { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 14px 0; }
 .session a { text-decoration: none; flex: 1 1 200px; }
 .session a:hover strong { text-decoration: underline; }
+.next { margin-top: 24px; }
 .pager { margin-top: 16px; }
 </style>
