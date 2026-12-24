@@ -1721,7 +1721,7 @@
           },
           "revisions": {
             "type": "array",
-            "description": "Các bản đã chấm trước đó",
+            "description": "Các bản đã chấm trước đó. Không có khi xem qua link chia sẻ",
             "items": {
               "type": "object",
               "properties": {

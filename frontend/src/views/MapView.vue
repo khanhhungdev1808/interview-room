@@ -76,7 +76,7 @@ const review = () =>
     <section class="band sun top">
       <div class="split">
         <div class="stack station">
-          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : 'Bạn đã đi hết 48 ga. Ôn lại từ đầu' }}, tuyến {{ line!.name }}</p>
+          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
           <h1>{{ current.title }}</h1>
           <p class="what">{{ current.what }}</p>
           <p class="row">

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SummarizeSession;
+use App\Models\Answer;
 use App\Models\InterviewSession;
 use App\Models\Question;
 use App\Models\ReviewCard;
@@ -164,6 +165,7 @@ class PracticeFeaturesTest extends TestCase
         $this->postJson("/api/sessions/{$session['id']}/share")->assertUnprocessable();
         $this->finish($session, [7, 7, 7]);
         InterviewSession::query()->update(['job_description' => 'bí mật']);
+        Answer::firstOrFail()->revisions()->create(['attempt' => 0, 'content' => 'bản nộp hỏng trước đó', 'score' => 1]);
 
         $token = $this->postJson("/api/sessions/{$session['id']}/share")->assertOk()->json('data.share_token');
         $this->postJson("/api/sessions/{$session['id']}/share")->assertJsonPath('data.share_token', $token);
@@ -173,6 +175,7 @@ class PracticeFeaturesTest extends TestCase
         $shared = $this->getJson("/api/shared/{$token}")->assertOk()->assertJsonCount(3, 'data.questions');
         $this->assertStringNotContainsString('bí mật', json_encode($shared->json(), JSON_UNESCAPED_UNICODE));
         $this->assertStringNotContainsString($this->user->email, (string) $shared->getContent());
+        $shared->assertJsonMissingPath('data.questions.0.answer.revisions');
 
         $this->actingAs(User::factory()->create())->deleteJson("/api/sessions/{$session['id']}/share")->assertNotFound();
         $this->actingAs($this->user)->deleteJson("/api/sessions/{$session['id']}/share")->assertNoContent();

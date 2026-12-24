@@ -58,12 +58,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp backend/.env.example backend/.env && docker compose build
-      - name: Chạy cả hệ thống và gọi thử
+      # Đúng một lệnh như trong README, không chuẩn bị gì trước.
+      - run: docker compose up -d --build
+      - name: Đăng ký thử qua Nginx, PHP-FPM và MySQL
         run: |
-          key=$(docker compose run --rm --no-deps app php artisan key:generate --show)
-          sed -i "s|^APP_KEY=.*|APP_KEY=$key|" backend/.env
-          docker compose up -d
-          curl --fail --retry 30 --retry-all-errors --retry-delay 2 http://localhost:8080/api/catalog > /dev/null
+          curl --fail --retry 30 --retry-all-errors --retry-delay 2 -c jar -o /dev/null http://localhost:8080/sanctum/csrf-cookie
+          token=$(awk '/XSRF-TOKEN/ {print $7}' jar | python3 -c "import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))")
+          curl --fail -b jar -c jar http://localhost:8080/api/register -H "Origin: http://localhost:8080" -H "Accept: application/json" -H "X-XSRF-TOKEN: $token" \
+            -d "name=CI&email=ci@example.com&password=mat-khau-ci&password_confirmation=mat-khau-ci"
       - if: failure()
         run: docker compose logs

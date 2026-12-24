@@ -192,7 +192,7 @@
       "track": "devops",
       "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
       "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần không gián đoạn.",
-      "role": "Đứng trên Docker. Docker chạy container trên một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
+      "role": "Nhận image do Docker build ra rồi chạy. Docker Compose lo một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
       "code": {
         "language": "yaml",
         "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.4"

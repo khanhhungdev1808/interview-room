@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Gate;
 
 class SharedSessionController extends Controller
 {
-    /** Ai có link đều xem được. Không kèm tên, email hay tin tuyển dụng của chủ buổi. */
+    /** Ai có link đều xem được. Không kèm tên, email, tin tuyển dụng hay các bản trả lời trước của chủ buổi. */
     public function show(string $token): InterviewSessionResource
     {
         return new InterviewSessionResource(
-            InterviewSession::query()->where('share_token', $token)->with('questions.answer.revisions')->firstOrFail(),
+            InterviewSession::query()->where('share_token', $token)->with('questions.answer')->firstOrFail(),
         );
     }
 

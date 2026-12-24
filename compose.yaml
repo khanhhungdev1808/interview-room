@@ -1,15 +1,32 @@
+# Chạy: docker compose up -d --build, rồi mở http://localhost:8080
+# Muốn đổi cổng hoặc bật AI chấm bài: chép .env.example thành .env và điền vào.
+name: interview-room
+
 x-backend: &backend
   build: ./backend
   image: interview-room-backend
-  env_file: ./backend/.env
-  environment: &backend-env
-    DB_HOST: db
+  environment:
+    APP_NAME: Phòng phỏng vấn thử
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_LOCALE: vi
+    APP_URL: http://localhost:${WEB_PORT:-8080}
+    FRONTEND_URL: http://localhost:${WEB_PORT:-8080}
+    SANCTUM_STATEFUL_DOMAINS: localhost:${WEB_PORT:-8080},127.0.0.1:${WEB_PORT:-8080}
     LOG_CHANNEL: stderr
-    APP_URL: http://localhost:8080
-    FRONTEND_URL: http://localhost:8080
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_DATABASE: interview_room
+    DB_USERNAME: interview
+    DB_PASSWORD: ${DB_PASSWORD:-interview}
     MAIL_MAILER: smtp
     MAIL_HOST: mail
     MAIL_PORT: 1025
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-6}
+    INTERVIEW_DAILY_LIMIT: ${INTERVIEW_DAILY_LIMIT:-100}
+  # APP_KEY tự sinh và nằm trong volume này. Đừng đặt biến APP_KEY rỗng ở trên, nó sẽ đè mất khoá.
+  volumes: [app-key:/var/www/storage/app/key]
   restart: unless-stopped
 
 services:
@@ -18,15 +35,18 @@ services:
     environment:
       MYSQL_DATABASE: interview_room
       MYSQL_USER: interview
-      MYSQL_PASSWORD: interview
+      MYSQL_PASSWORD: ${DB_PASSWORD:-interview}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes: [db-data:/var/lib/mysql]
     healthcheck:
-      test: mysqladmin ping -h 127.0.0.1 -uinterview -pinterview
-      interval: 5s
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uinterview -p$$MYSQL_PASSWORD"]
+      interval: 3s
       timeout: 5s
-      retries: 20
+      # Lần đầu MySQL phải tạo dữ liệu, máy yếu có thể mất vài phút.
+      retries: 100
+    restart: unless-stopped
 
+  # Tạo bảng và nạp câu hỏi rồi thoát. Chạy lại nhiều lần vẫn an toàn.
   migrate:
     <<: *backend
     command: php artisan migrate --seed --force
@@ -39,6 +59,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
 
+  # Chấm bài và soạn câu hỏi ở nền
   queue:
     <<: *backend
     command: php artisan queue:work --max-time=3600
@@ -48,13 +69,21 @@ services:
   # Hộp thư giả để xem email đặt lại mật khẩu: http://localhost:8025
   mail:
     image: axllent/mailpit
-    ports: ["8025:8025"]
+    ports: ["${MAIL_PORT_WEB:-8025}:8025"]
+    restart: unless-stopped
 
   web:
     build: ./frontend
-    ports: ["8080:80"]
+    image: interview-room-web
+    ports: ["${WEB_PORT:-8080}:80"]
     depends_on: [app]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/api/catalog"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
   db-data:
+  app-key:

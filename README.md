@@ -31,7 +31,29 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 
 **Công nghệ:** Vue 3, TypeScript, Pinia, Vite · Laravel 13, Sanctum, queue · MySQL 8 · Claude API · Docker, GitHub Actions · PHPUnit, Larastan, Vitest, Playwright
 
-## Chạy trên máy
+## Chạy nhanh bằng Docker
+
+Chỉ cần [Docker Desktop](https://www.docker.com/products/docker-desktop/). Ở thư mục gốc của dự án:
+
+```bash
+docker compose up -d --build
+```
+
+Lệnh chạy xong thì mở http://localhost:8080. Lần đầu mất vài phút để tải và build, các lần sau chỉ vài giây. Database, bảng, câu hỏi và khoá mã hoá đều được tạo tự động.
+
+| Muốn làm gì | Lệnh |
+| --- | --- |
+| Nạp tài khoản mẫu `demo@example.com` / `demo-12345` | `docker compose exec app php artisan db:seed --class=DemoSeeder --force` |
+| Cấp quyền quản trị | `docker compose exec app php artisan app:make-admin ban@example.com` |
+| Xem log khi có lỗi | `docker compose logs -f app queue` |
+| Tắt, vẫn giữ dữ liệu | `docker compose down` |
+| Xoá sạch, kể cả dữ liệu | `docker compose down -v` |
+
+**Bật AI chấm bài:** chép `.env.example` thành `.env`, điền `ANTHROPIC_API_KEY`, rồi chạy lại `docker compose up -d`. File này cũng là nơi đổi cổng khi 8080 đã có chương trình khác dùng. Email đặt lại mật khẩu xem ở http://localhost:8025.
+
+Cấu hình này dành cho máy cá nhân. Đưa lên server thì cần thêm HTTPS, mật khẩu database riêng và dịch vụ gửi mail thật.
+
+## Chạy không cần Docker, để sửa code
 
 Cần PHP 8.3 trở lên (có `pdo_mysql`), Composer, Node 22 và MySQL 8.
 
@@ -67,17 +89,6 @@ php artisan app:make-admin ban@example.com  # cấp quyền quản trị cho tà
 ```
 
 Mật khẩu tài khoản mẫu nằm công khai ở đây, đừng cấp quyền quản trị cho nó trên server thật. Khi chạy trên máy, email đặt lại mật khẩu được ghi vào `backend/storage/logs/laravel.log`.
-
-## Chạy bằng Docker
-
-```bash
-cp backend/.env.example backend/.env
-docker compose build
-docker compose run --rm --no-deps app php artisan key:generate --show   # chép kết quả vào APP_KEY trong backend/.env
-docker compose up -d
-```
-
-Mở http://localhost:8080. Email gửi đi xem ở http://localhost:8025. Mật khẩu database trong `compose.yaml` chỉ dành cho máy cá nhân, hãy đổi trước khi đưa lên server.
 
 ## Kiểm thử
 

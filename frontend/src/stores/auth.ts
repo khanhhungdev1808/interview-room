@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { api, ApiError } from '@/api'
+import { clearAllDrafts } from '@/composables/useDraft'
 import type { User } from '@/types'
 
 export const useAuth = defineStore('auth', () => {
@@ -26,10 +27,15 @@ export const useAuth = defineStore('auth', () => {
   }
   async function logout() {
     await api.logout()
+    forget()
+  }
+
+  /** Phiên hết hạn giữa chừng: giữ bài nháp để đăng nhập lại viết tiếp. */
+  const expire = () => void (user.value = null)
+  function forget() {
+    clearAllDrafts()
     user.value = null
   }
 
-  const expire = () => void (user.value = null)
-
-  return { user, expire, check, login, register, logout }
+  return { user, expire, forget, check, login, register, logout }
 })

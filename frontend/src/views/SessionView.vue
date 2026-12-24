@@ -47,6 +47,7 @@ function heard() {
 }
 onUnmounted(() => {
   clearTimeout(quiet)
+  clearTimeout(patience)
   focused.value = false
 })
 watchEffect(() => (focused.value = session.value?.status === 'in_progress'))
@@ -77,6 +78,14 @@ async function load() {
   }
 }
 usePolling(() => waiting.value, load)
+/** Máy chủ quên bật queue worker hoặc AI quá tải thì nói rõ, đừng để người dùng ngồi nhìn chữ "đang". */
+const slow = ref(false)
+let patience: ReturnType<typeof setTimeout> | undefined
+watch(waiting, (on) => {
+  clearTimeout(patience)
+  slow.value = false
+  if (on) patience = setTimeout(() => (slow.value = true), 45_000)
+}, { immediate: true })
 
 onMounted(() => act(load))
 
@@ -121,7 +130,7 @@ const next = () =>
     <div class="stack" role="status">
       <template v-if="session.status === 'preparing'">
         <h1 class="hero">AI đang soạn câu hỏi riêng cho bạn…</h1>
-        <p class="say">Bạn có thể rời trang này, buổi vẫn được giữ trong phần Tiến bộ.</p>
+        <p class="say">Bạn có thể rời trang này, buổi vẫn được giữ trong phần Tiến bộ.<template v-if="slow"> Lần này lâu hơn bình thường, có thể máy chủ đang bận.</template></p>
       </template>
       <template v-else>
         <h1 class="hero">Chưa soạn được câu hỏi.</h1>
@@ -164,6 +173,7 @@ const next = () =>
       <div class="table"><div class="inner">
         <div v-if="current.answer?.status === 'grading'" class="wait" role="status">
           <h2>Đang ghi nhận xét vào sổ…</h2>
+          <p v-if="slow">Lần này lâu hơn bình thường. Bài đã được lưu, bạn có thể rời trang rồi quay lại xem sau.</p>
           <p class="pre">{{ current.answer.content }}</p>
         </div>
         <AnswerForm

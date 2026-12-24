@@ -21,6 +21,15 @@ export function useDraft(key: string, initial = '') {
   return text
 }
 
+/** Đăng xuất thì dọn hết bài nháp và tin tuyển dụng, để người dùng chung máy sau đó không đọc được. */
+export function clearAllDrafts() {
+  try {
+    Object.keys(localStorage).filter((key) => key.startsWith('draft:')).forEach((key) => localStorage.removeItem(key))
+  } catch {
+    /* Không có gì để xoá. */
+  }
+}
+
 export function clearDraft(key: string) {
   try {
     localStorage.removeItem(key)
