@@ -90,5 +90,6 @@ kbd { font: 500 13px 'Inter Variable', sans-serif; margin-left: 8px; opacity: 0.
 .quiet { border-color: transparent; color: #fff6ea; }
 @media (hover: none), (max-width: 860px) { kbd, .count, .wide { display: none; } form { padding: 14px 16px 16px; } .row { gap: 8px; } button { padding-inline: 15px; } }
 .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
+@media (max-width: 480px) { .go { flex: 1 0 100%; } }
 .model { background: #45324b; }
 </style>

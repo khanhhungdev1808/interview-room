@@ -179,13 +179,12 @@ function passed() {
 h2 { font-size: 22px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px clamp(24px, 5vw, 64px); align-items: center; }
 .head { padding-bottom: 20px; }
-.won { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: center; background: var(--sun); color: var(--night); border-radius: 20px; padding: 22px 28px; animation: up 0.4s ease-out; }
-.won .go { background: var(--night); border-color: var(--night); color: #fff; }
+.won { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: center; background: var(--tint); border-radius: 20px; padding: 22px 28px; animation: up 0.4s ease-out; }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } }
 aside { position: sticky; top: 24px; align-self: start; }
 .before { gap: 6px 14px; font-weight: 500; }
 .before a { text-underline-offset: 4px; }
-.simple { background: var(--sun); color: var(--night); border-radius: 18px; padding: 20px 24px 22px; font-size: 18px; }
+.simple { background: var(--tint); border-radius: 18px; padding: 20px 24px 22px; font-size: 18px; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
 .steps li { position: relative; margin: 0; padding: 4px 0 18px 48px; counter-increment: s; min-height: 48px; max-width: 74ch; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); font-weight: 700; box-sizing: border-box; }

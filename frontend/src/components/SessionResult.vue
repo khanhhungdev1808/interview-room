@@ -89,7 +89,7 @@ const lessons = computed(() => {
 @media (max-width: 860px) { .hero-row { grid-template-columns: minmax(0, 1fr); } .face { display: none; } }
 .learn { padding-bottom: 0; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
-.cards a { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--sun); color: var(--night); text-decoration: none; }
+.cards a { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--tint); color: var(--ink); text-decoration: none; }
 .cards a:hover strong { text-decoration: underline; }
 .cards .art { aspect-ratio: 1; }
 .soft { background: var(--soft); }

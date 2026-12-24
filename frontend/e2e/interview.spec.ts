@@ -140,7 +140,8 @@ test('trả lời chưa tốt thì được dẫn về đúng bài', async ({ pa
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme })
+    // Tắt chuyển động, vì đo độ tương phản lúc trang còn đang hiện dần thì ra kết quả sai.
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
     for (const url of ['/', '/luyen', '/hoc/kafka', '/tien-bo', '/tai-khoan', '/phong/1']) {

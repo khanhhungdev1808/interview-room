@@ -10,6 +10,7 @@
   --deep: #00463c;
   --lime: #d8f0e3;
   --sun: #ffd23f;
+  --tint: light-dark(#d6efe3, #15382d);
   --night: #0f211d;
   --coral: #e5533d;
   --fill: light-dark(#00463c, #8fdcbc);
@@ -36,7 +37,6 @@ a { color: inherit; }
 .band { padding: clamp(24px, 4vw, 48px) max(4vw, 16px); }
 .band > * { max-width: 1200px; margin-inline: auto; }
 .deep { background: var(--deep); color: #fff; }
-.sun { background: var(--sun); color: var(--night); }
 .hero { font-size: clamp(30px, 4.4vw, 50px); letter-spacing: -0.015em; }
 .say { color: var(--lime); }
 .mut { color: var(--mut); }
@@ -55,10 +55,8 @@ button:hover, .btn:hover { border-color: currentColor; }
 button:disabled { opacity: 0.55; cursor: default; }
 .quiet { border-color: transparent; color: var(--mut); font-weight: 500; }
 .go { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); }
-.sun .go { background: var(--night); border-color: var(--night); color: #fff; }
 .deep .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
 .deep .ghost { border-color: #ffffff80; }
-.sun .ghost { border-color: var(--night); }
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
 input, textarea, select { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 textarea { resize: vertical; }

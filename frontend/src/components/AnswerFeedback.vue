@@ -92,7 +92,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
 .top { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .top .big { font-size: 76px; line-height: 0.9; }
 .top h2 { flex: 1 1 220px; font-size: 24px; }
-.learn { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px; background: var(--sun); color: var(--night); text-decoration: none; }
+.learn { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px; background: var(--tint); color: var(--ink); text-decoration: none; }
 .learn:hover strong { text-decoration: underline; }
 .learn .art { aspect-ratio: 1; }
 .change { justify-self: start; background: var(--soft); border-radius: 16px; padding: 5px 14px; font-weight: 600; }

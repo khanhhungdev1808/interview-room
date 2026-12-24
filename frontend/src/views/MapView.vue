@@ -65,7 +65,7 @@ const review = () =>
 </script>
 
 <template>
-  <section v-if="!current" class="band sun waiting">
+  <section v-if="!current" class="band deep waiting">
     <div class="stack">
       <h1 class="hero">{{ error || 'Đang mở bản đồ…' }}</h1>
       <p v-if="error"><button class="go" @click="load">Thử lại</button></p>
@@ -73,7 +73,7 @@ const review = () =>
   </section>
 
   <template v-else>
-    <section class="band sun top">
+    <section class="band deep top">
       <div class="split">
         <div class="stack station">
           <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
@@ -144,9 +144,10 @@ const review = () =>
 .station { gap: 12px; }
 .station h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.98; letter-spacing: -0.025em; }
 .where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
-.where i { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--night); color-scheme: light; }
+.where i { width: 18px; height: 18px; border-radius: 6px; border: 2px solid #fff; color-scheme: light; }
 .what { font-size: 18px; max-width: 60ch; }
 .ticket { background: #fff; color: var(--night); border-radius: 18px; padding: 18px 22px; display: grid; gap: 12px; color-scheme: light; }
+.ticket .go { background: var(--night); border-color: var(--night); color: #fff; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .head .big { font-size: 24px; }
 .line { border-top: 2px dashed #b9c4bf; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
