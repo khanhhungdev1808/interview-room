@@ -23,7 +23,7 @@ const place = (x: number, size: number, up = 0) => ({ left: `${x}%`, width: `${s
 .ground { position: absolute; inset: 76% 0 0; }
 .ground::after { content: ''; position: absolute; inset: 62% 0 0; background: #2d3440; border-top: 3px solid #aeb6c0; }
 .thing { position: absolute; }
-.train { position: absolute; bottom: 5cqh; right: 5%; display: flex; animation: arrive 3.2s cubic-bezier(0.1, 0.6, 0.2, 1); filter: drop-shadow(0 3px 4px #0f211d4d); }
+.train { position: absolute; bottom: 5cqh; right: 5%; display: flex; animation: arrive 3.2s cubic-bezier(0.1, 0.6, 0.2, 1); }
 .train img { width: 48cqh; margin-right: -3cqh; }
 @keyframes arrive { from { transform: translateX(-100vw); } }
 @media (max-width: 640px) { .thing:nth-of-type(3n) { display: none; } }

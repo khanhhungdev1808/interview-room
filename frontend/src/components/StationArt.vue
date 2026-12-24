@@ -33,15 +33,17 @@ const it = computed(() => art[props.slug])
 <style scoped>
 .art {
   position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; container-type: size; overflow: hidden; border-radius: 18px; color-scheme: light;
-  background: radial-gradient(ellipse 60% 26% at 50% 88%, color-mix(in oklab, var(--c) 62%, white), transparent 72%), linear-gradient(160deg, color-mix(in oklab, var(--c) 20%, white), color-mix(in oklab, var(--c) 52%, white));
+  background: color-mix(in oklab, var(--c) 34%, white);
 }
 .art > img, .logos { position: absolute; }
+/* Mặt đất dưới chân vật chính. */
+.art:not(.mini)::before { content: ''; position: absolute; left: calc(50% - 52cqh); bottom: 9cqh; width: 104cqh; height: 20cqh; border-radius: 50%; background: color-mix(in oklab, var(--c) 62%, white); }
 /* Đặt theo tâm và chiều cao, nên khung rộng hay hẹp thì cụm hình vẫn quây lại với nhau. */
-.main { width: 66cqh; left: calc(50% - 33cqh); top: 18cqh; filter: drop-shadow(0 3cqh 3cqh #0f211d40); }
-.left { width: 31cqh; left: calc(50% - 58cqh); top: 13cqh; rotate: -12deg; filter: drop-shadow(0 2cqh 2cqh #0f211d33); }
-.right { width: 31cqh; left: calc(50% + 27cqh); top: 7cqh; rotate: 10deg; filter: drop-shadow(0 2cqh 2cqh #0f211d33); }
+.main { width: 66cqh; left: calc(50% - 33cqh); top: 18cqh; }
+.left { width: 31cqh; left: calc(50% - 58cqh); top: 13cqh; rotate: -12deg; }
+.right { width: 31cqh; left: calc(50% + 27cqh); top: 7cqh; rotate: 10deg; }
 .logos { left: calc(50% + 21cqh); bottom: 9cqh; display: flex; gap: 2cqh; }
-.logos img { width: 30cqh; height: 30cqh; padding: 5cqh; object-fit: contain; background: #fff; border-radius: 8cqh; box-shadow: 0 2cqh 5cqh #0f211d38; }
+.logos img { width: 30cqh; height: 30cqh; padding: 5cqh; object-fit: contain; background: #fff; border-radius: 8cqh; }
 .logos:has(img + img) { left: calc(50% + 2cqh); }
 .mini { background: #fff; border: 1px solid var(--line); }
 .mini .only { position: absolute; inset: 0; margin: auto; width: 84%; height: 74%; object-fit: contain; }

@@ -26,10 +26,10 @@ defineProps<{ mood: Mood }>()
 .view { right: 6cqh; top: 9cqh; width: 72cqh; height: 56cqh; overflow: hidden; border: 2.4cqh solid #2c1f3c; border-radius: 4cqh; background: #5a3f7e; }
 .view img { width: 116%; margin: -20% 0 0 -8%; }
 .plant { width: 40cqh; right: 2cqh; bottom: 14cqh; }
-.person { width: 78cqh; right: 52cqh; bottom: 9cqh; transform-origin: 50% 90%; filter: drop-shadow(0 2cqh 3cqh #0f211d55); }
+.person { width: 78cqh; right: 52cqh; bottom: 9cqh; transform-origin: 50% 90%; }
 .sign { width: 27cqh; right: 40cqh; top: 6cqh; animation: pop 0.3s ease-out; }
 .table { left: 0; right: 0; bottom: 0; height: 11.6cqh; background: linear-gradient(#b5694f 22%, #8c4f3f 0); }
-.laptop { width: 36cqh; right: 92cqh; bottom: 3cqh; filter: drop-shadow(0 1cqh 1cqh #0f211d55); }
+.laptop { width: 36cqh; right: 92cqh; bottom: 3cqh; }
 .note { width: 22cqh; right: 66cqh; bottom: 2cqh; }
 .cup { width: 20cqh; right: 38cqh; bottom: 4cqh; }
 .listen .person { animation: nod 1.9s ease-in-out infinite; }

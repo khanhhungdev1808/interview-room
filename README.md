@@ -7,7 +7,7 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 ## Tính năng
 
 - **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
-- **Hình minh hoạ và sổ tem:** mỗi bài có hình 3D và logo công nghệ riêng, mỗi tuyến có một cảnh ngoài cửa sổ tàu. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
+- **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng, mỗi tuyến có một cảnh ngoài cửa sổ tàu. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
 - **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài nói rõ nó là gì, làm gì, vai trò trong hệ thống, khi nào không nên dùng, kèm ví dụ, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
 - **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
 - **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so.
@@ -161,7 +161,7 @@ Thêm câu hỏi ở trang quản trị, hoặc thêm vào `questions.json` rồ
 
 ## Nguồn hình
 
-Hình 3D là Fluent Emoji của Microsoft (MIT), logo công nghệ lấy từ SVG Logos (CC0). Chi tiết ở [frontend/src/assets/NGUON.md](frontend/src/assets/NGUON.md).
+Hình minh hoạ là Fluent Emoji Flat của Microsoft (MIT), logo công nghệ lấy từ SVG Logos (CC0). Chi tiết ở [frontend/src/assets/NGUON.md](frontend/src/assets/NGUON.md).
 
 ## Hướng phát triển
 

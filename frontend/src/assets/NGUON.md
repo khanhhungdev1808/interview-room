@@ -1,6 +1,6 @@
 # Nguồn hình
 
-- `pictures/`: Fluent Emoji 3D, Copyright (c) Microsoft Corporation, giấy phép MIT. https://github.com/microsoft/fluentui-emoji (bản webp từ gói npm `@lobehub/fluent-emoji-3d`).
+- `pictures/`: Fluent Emoji Flat, Copyright (c) Microsoft Corporation, giấy phép MIT. https://github.com/microsoft/fluentui-emoji (bản SVG từ gói npm `@iconify-json/fluent-emoji-flat`).
 - `logos/`: SVG Logos của Gil Barbara, giấy phép CC0. https://github.com/gilbarbara/logos
 
 Logo và tên sản phẩm là nhãn hiệu của chủ sở hữu tương ứng. Ở đây chỉ dùng để cho biết bài học nói về công nghệ nào.

@@ -1,10 +1,10 @@
 /**
  * Hình cho từng ga: vật chính, hai vật phụ và logo công nghệ nếu bài nói về một sản phẩm cụ thể.
- * Hình 3D là Fluent Emoji của Microsoft (MIT), logo lấy từ SVG Logos (CC0). Xem assets/NGUON.md.
+ * Hình 2D là Fluent Emoji Flat của Microsoft (MIT), logo lấy từ SVG Logos (CC0). Xem assets/NGUON.md.
  */
-const pictures = import.meta.glob<string>('./assets/pictures/*.webp', { eager: true, query: '?url', import: 'default' })
+const pictures = import.meta.glob<string>('./assets/pictures/*.svg', { eager: true, query: '?url', import: 'default' })
 const logos = import.meta.glob<string>('./assets/logos/*.svg', { eager: true, query: '?url', import: 'default' })
-export const picture = (name: string) => pictures[`./assets/pictures/${name}.webp`]
+export const picture = (name: string) => pictures[`./assets/pictures/${name}.svg`]
 export const logo = (name: string) => logos[`./assets/logos/${name}.svg`]
 
 export const art: Record<string, { things: [string, string, string]; logos?: string[] }> = {
