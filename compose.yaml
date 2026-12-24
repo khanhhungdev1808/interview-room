@@ -1,0 +1,51 @@
+x-backend: &backend
+  build: ./backend
+  image: interview-room-backend
+  env_file: ./backend/.env
+  environment: &backend-env
+    DB_HOST: db
+    LOG_CHANNEL: stderr
+    APP_URL: http://localhost:8080
+  restart: unless-stopped
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: interview_room
+      MYSQL_USER: interview
+      MYSQL_PASSWORD: interview
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: [db-data:/var/lib/mysql]
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -uinterview -pinterview
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: php artisan migrate --seed --force
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  queue:
+    <<: *backend
+    command: php artisan queue:work --max-time=3600
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [app]
+    restart: unless-stopped
+
+volumes:
+  db-data:

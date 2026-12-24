@@ -1,0 +1,751 @@
+[
+  {
+    "code": "vue-01",
+    "track": "vue",
+    "difficulty": 1,
+    "topic": "Reactivity",
+    "content": "ref và reactive trong Vue 3 khác nhau thế nào? Khi nào bạn dùng cái nào?",
+    "key_points": [
+      "ref bọc được mọi kiểu giá trị, trong script phải đọc và ghi qua .value",
+      "reactive chỉ nhận object, array, Map, Set và trả về một Proxy",
+      "Destructure hoặc gán lại biến reactive thì mất tính phản ứng, dùng toRefs để giữ",
+      "Template tự bỏ .value cho ref ở cấp cao nhất"
+    ]
+  },
+  {
+    "code": "vue-02",
+    "track": "vue",
+    "difficulty": 1,
+    "topic": "Computed",
+    "content": "computed khác gì so với gọi một method trong template?",
+    "key_points": [
+      "computed cache kết quả, chỉ tính lại khi dependency phản ứng thay đổi",
+      "method chạy lại mỗi lần component render",
+      "computed nên thuần, không gây side effect",
+      "Việc bất đồng bộ hoặc side effect thì dùng watch"
+    ]
+  },
+  {
+    "code": "vue-03",
+    "track": "vue",
+    "difficulty": 1,
+    "topic": "Component",
+    "content": "Component cha và con trong Vue trao đổi dữ liệu bằng cách nào?",
+    "key_points": [
+      "Cha truyền xuống con qua props",
+      "Con báo lên cha bằng emit",
+      "Không sửa trực tiếp props trong con (one-way data flow)",
+      "v-model trên component là prop modelValue cộng sự kiện update:modelValue",
+      "Cách nhau nhiều tầng thì dùng provide/inject hoặc Pinia"
+    ]
+  },
+  {
+    "code": "vue-04",
+    "track": "vue",
+    "difficulty": 1,
+    "topic": "Directive",
+    "content": "v-if và v-show khác nhau ra sao?",
+    "key_points": [
+      "v-if thêm hoặc gỡ hẳn phần tử khỏi DOM",
+      "v-show luôn render, chỉ đổi CSS display",
+      "Bật tắt thường xuyên thì v-show rẻ hơn, hiếm khi hiện thì v-if hợp hơn",
+      "v-if huỷ và tạo lại component con nên vòng đời chạy lại"
+    ]
+  },
+  {
+    "code": "vue-05",
+    "track": "vue",
+    "difficulty": 2,
+    "topic": "Render danh sách",
+    "content": "Vì sao v-for cần :key, và vì sao không nên dùng index làm key?",
+    "key_points": [
+      "key giúp Vue nhận ra phần tử nào ứng với dữ liệu nào khi so sánh VNode",
+      "Dùng index thì khi chèn, xoá hoặc sắp xếp, key trỏ sang dữ liệu khác",
+      "Hậu quả là state cục bộ hoặc giá trị input bị gắn nhầm dòng",
+      "Nên dùng id ổn định và duy nhất"
+    ]
+  },
+  {
+    "code": "vue-06",
+    "track": "vue",
+    "difficulty": 2,
+    "topic": "Watcher",
+    "content": "So sánh watch và watchEffect.",
+    "key_points": [
+      "watch khai báo rõ nguồn cần theo dõi, watchEffect tự gom dependency khi chạy",
+      "watch mặc định lazy, watchEffect chạy ngay lần đầu",
+      "watch cho biết cả giá trị cũ và mới",
+      "Cần dọn dẹp tác vụ cũ, ví dụ huỷ request, trước lần chạy sau"
+    ]
+  },
+  {
+    "code": "vue-07",
+    "track": "vue",
+    "difficulty": 2,
+    "topic": "State",
+    "content": "Khi nào bạn đưa state vào Pinia thay vì để trong component?",
+    "key_points": [
+      "State dùng chung ở nhiều component hoặc nhiều trang",
+      "State chỉ một component dùng thì để cục bộ",
+      "Pinia gồm state, getters và actions, không cần mutations như Vuex",
+      "Destructure store phải qua storeToRefs để giữ tính phản ứng"
+    ]
+  },
+  {
+    "code": "vue-08",
+    "track": "vue",
+    "difficulty": 3,
+    "topic": "Hiệu năng",
+    "content": "Một trang Vue hiển thị bảng 5.000 dòng bị giật. Bạn tìm nguyên nhân và xử lý thế nào?",
+    "key_points": [
+      "Đo trước bằng Vue Devtools hoặc tab Performance",
+      "Phân trang hoặc virtual scroll để giảm số node DOM",
+      "Dùng shallowRef hoặc markRaw khi dữ liệu lớn không cần phản ứng sâu",
+      "Giữ props ổn định, cân nhắc v-memo hoặc v-once",
+      "Debounce ô tìm kiếm, đưa lọc và sắp xếp về server"
+    ]
+  },
+  {
+    "code": "react-01",
+    "track": "react",
+    "difficulty": 1,
+    "topic": "State",
+    "content": "State và props khác nhau thế nào?",
+    "key_points": [
+      "props do cha truyền vào, component con chỉ đọc",
+      "state do chính component quản lý và cập nhật qua hàm set",
+      "Cha render lại hoặc state thay đổi thì component render lại",
+      "Cần chia sẻ state thì nâng nó lên component cha chung"
+    ]
+  },
+  {
+    "code": "react-02",
+    "track": "react",
+    "difficulty": 1,
+    "topic": "useEffect",
+    "content": "useEffect dùng để làm gì, và mảng dependency có ý nghĩa gì?",
+    "key_points": [
+      "Đồng bộ component với hệ thống bên ngoài như request, subscription, timer",
+      "Không có mảng: chạy sau mỗi lần render",
+      "Mảng rỗng: chạy sau khi mount, Strict Mode ở môi trường dev chạy thêm một lần",
+      "Có giá trị: chạy lại khi giá trị đó đổi",
+      "Hàm cleanup chạy trước lần effect kế tiếp và khi unmount"
+    ]
+  },
+  {
+    "code": "react-03",
+    "track": "react",
+    "difficulty": 1,
+    "topic": "Render danh sách",
+    "content": "Vì sao React cần key khi render danh sách?",
+    "key_points": [
+      "key giúp React đối chiếu phần tử giữa hai lần render",
+      "key phải ổn định và duy nhất trong các phần tử anh em",
+      "Dùng index dễ sai state khi danh sách chèn, xoá, đổi thứ tự",
+      "Không dùng Math.random vì mỗi lần render sẽ mount lại"
+    ]
+  },
+  {
+    "code": "react-04",
+    "track": "react",
+    "difficulty": 1,
+    "topic": "Form",
+    "content": "Controlled và uncontrolled component khác nhau ra sao?",
+    "key_points": [
+      "Controlled: giá trị input nằm trong state, cập nhật qua onChange",
+      "Uncontrolled: DOM giữ giá trị, đọc qua ref hoặc FormData",
+      "Controlled tiện validate và phản hồi ngay khi gõ",
+      "Uncontrolled ít render hơn, hợp với form đơn giản hoặc input file"
+    ]
+  },
+  {
+    "code": "react-05",
+    "track": "react",
+    "difficulty": 2,
+    "topic": "Hiệu năng",
+    "content": "useMemo, useCallback và React.memo khác nhau thế nào? Khi nào không nên dùng?",
+    "key_points": [
+      "useMemo nhớ kết quả tính toán",
+      "useCallback nhớ tham chiếu của hàm",
+      "React.memo bỏ qua render nếu props không đổi theo so sánh nông",
+      "Chúng thường phải phối hợp mới có tác dụng",
+      "Không nên rải khắp nơi, cần đo trước vì chúng cũng có chi phí"
+    ]
+  },
+  {
+    "code": "react-06",
+    "track": "react",
+    "difficulty": 2,
+    "topic": "State",
+    "content": "Gọi setCount(count + 1) ba lần liên tiếp trong một handler thì count tăng bao nhiêu? Vì sao?",
+    "key_points": [
+      "Chỉ tăng 1",
+      "Cả ba lần đều đọc cùng giá trị count của lần render hiện tại (closure)",
+      "React gom các cập nhật rồi render một lần (batching)",
+      "Muốn tăng 3 thì dùng setCount(c => c + 1)"
+    ]
+  },
+  {
+    "code": "react-07",
+    "track": "react",
+    "difficulty": 2,
+    "topic": "Hook",
+    "content": "Kể các quy tắc của Hook và giải thích lý do đằng sau.",
+    "key_points": [
+      "Chỉ gọi Hook ở cấp cao nhất, không trong if, vòng lặp hay hàm lồng",
+      "Chỉ gọi trong function component hoặc custom Hook",
+      "React xác định Hook dựa vào thứ tự gọi giữa các lần render",
+      "Custom Hook đặt tên bắt đầu bằng use để linter kiểm tra được"
+    ]
+  },
+  {
+    "code": "react-08",
+    "track": "react",
+    "difficulty": 3,
+    "topic": "Dữ liệu",
+    "content": "Ô tìm kiếm gọi API mỗi lần gõ, đôi khi hiện kết quả của từ khoá cũ. Vì sao và sửa thế nào?",
+    "key_points": [
+      "Đây là race condition: request cũ trả về sau request mới",
+      "Huỷ request cũ bằng AbortController trong cleanup, hoặc cờ bỏ qua kết quả cũ",
+      "Debounce để giảm số request",
+      "Có thể dùng thư viện như TanStack Query để lo cache và huỷ",
+      "Xử lý trạng thái đang tải, lỗi và rỗng"
+    ]
+  },
+  {
+    "code": "laravel-01",
+    "track": "laravel",
+    "difficulty": 1,
+    "topic": "Vòng đời request",
+    "content": "Một request đi qua những bước nào trong Laravel trước khi có response?",
+    "key_points": [
+      "Vào public/index.php rồi khởi tạo application",
+      "Các service provider được register và boot",
+      "Đi qua middleware",
+      "Router khớp route và gọi controller",
+      "Response đi ngược lại qua middleware rồi trả về client"
+    ]
+  },
+  {
+    "code": "laravel-02",
+    "track": "laravel",
+    "difficulty": 1,
+    "topic": "Middleware",
+    "content": "Middleware là gì? Cho ví dụ bạn từng dùng.",
+    "key_points": [
+      "Lớp chặn giữa request và controller",
+      "Có thể xử lý trước hoặc sau khi gọi $next($request)",
+      "Ví dụ: auth, throttle, kiểm tra vai trò, CORS",
+      "Gắn được toàn cục, theo nhóm hoặc theo từng route"
+    ]
+  },
+  {
+    "code": "laravel-03",
+    "track": "laravel",
+    "difficulty": 1,
+    "topic": "Eloquent",
+    "content": "Các loại quan hệ thường dùng trong Eloquent là gì? Khoá ngoại nằm ở đâu?",
+    "key_points": [
+      "hasOne và hasMany: khoá ngoại nằm ở bảng con",
+      "belongsTo: khai báo ở model đang giữ khoá ngoại",
+      "belongsToMany: cần bảng trung gian (pivot)",
+      "Nêu được ví dụ thực tế"
+    ]
+  },
+  {
+    "code": "laravel-04",
+    "track": "laravel",
+    "difficulty": 1,
+    "topic": "Bảo mật",
+    "content": "Mass assignment là gì và Laravel phòng thế nào?",
+    "key_points": [
+      "Lỗi khi gán hàng loạt input vào model khiến người dùng ghi được cột không cho phép",
+      "Ví dụ gửi thêm is_admin hoặc role_id",
+      "Khai báo $fillable hoặc $guarded",
+      "Chỉ dùng dữ liệu đã validate, tránh $request->all()"
+    ]
+  },
+  {
+    "code": "laravel-05",
+    "track": "laravel",
+    "difficulty": 2,
+    "topic": "Eloquent",
+    "content": "Vấn đề N+1 query là gì? Bạn phát hiện và sửa ra sao?",
+    "key_points": [
+      "Một query lấy danh sách, rồi mỗi bản ghi thêm một query lấy quan hệ",
+      "Sửa bằng eager loading với with() hoặc load()",
+      "Chỉ cần đếm thì dùng withCount()",
+      "Phát hiện bằng Debugbar, Telescope hoặc query log",
+      "Model::preventLazyLoading() giúp chặn ở môi trường dev"
+    ]
+  },
+  {
+    "code": "laravel-06",
+    "track": "laravel",
+    "difficulty": 2,
+    "topic": "Validation",
+    "content": "Bạn đặt logic validate và phân quyền ở đâu để controller gọn?",
+    "key_points": [
+      "Validate trong Form Request qua rules()",
+      "Phân quyền bằng Policy hoặc Gate, có thể gọi trong authorize()",
+      "Controller chỉ lấy $request->validated() và điều phối",
+      "Nghiệp vụ phức tạp tách sang service hoặc action"
+    ]
+  },
+  {
+    "code": "laravel-07",
+    "track": "laravel",
+    "difficulty": 2,
+    "topic": "Queue",
+    "content": "Khi nào nên đưa một việc vào queue? Job lỗi thì xử lý thế nào?",
+    "key_points": [
+      "Việc chậm và không cần trả kết quả ngay: gửi mail, xử lý ảnh, gọi API ngoài",
+      "Cần worker chạy nền, thường giữ bằng Supervisor",
+      "Cấu hình tries, backoff và timeout",
+      "Job thất bại nằm ở failed_jobs, có thể chạy lại bằng queue:retry",
+      "Job nên idempotent vì có thể chạy hơn một lần"
+    ]
+  },
+  {
+    "code": "laravel-08",
+    "track": "laravel",
+    "difficulty": 3,
+    "topic": "Service Container",
+    "content": "Service container và dependency injection trong Laravel hoạt động thế nào? Lợi ích là gì?",
+    "key_points": [
+      "Container tự phân giải dependency qua type-hint trong constructor",
+      "Interface phải được bind vào lớp cụ thể trong service provider",
+      "singleton dùng chung một instance, bind tạo mới mỗi lần",
+      "Giảm phụ thuộc cứng, dễ thay thế và dễ mock khi test"
+    ]
+  },
+  {
+    "code": "spring-01",
+    "track": "spring",
+    "difficulty": 1,
+    "topic": "IoC và DI",
+    "content": "IoC và Dependency Injection trong Spring là gì?",
+    "key_points": [
+      "IoC: container tạo và quản lý vòng đời object thay vì mình tự new",
+      "DI là cách container đưa dependency vào bean",
+      "Ưu tiên constructor injection vì field để final được và dễ test",
+      "Lợi ích: giảm phụ thuộc cứng, dễ thay implementation"
+    ]
+  },
+  {
+    "code": "spring-02",
+    "track": "spring",
+    "difficulty": 1,
+    "topic": "Annotation",
+    "content": "@Component, @Service, @Repository và @Controller khác nhau thế nào?",
+    "key_points": [
+      "Tất cả đều đăng ký bean qua component scan",
+      "@Service thể hiện tầng nghiệp vụ, chủ yếu mang ý nghĩa ngữ nghĩa",
+      "@Repository dịch exception của tầng dữ liệu sang DataAccessException",
+      "@Controller xử lý web request, @RestController gồm thêm @ResponseBody"
+    ]
+  },
+  {
+    "code": "spring-03",
+    "track": "spring",
+    "difficulty": 1,
+    "topic": "Spring Boot",
+    "content": "Spring Boot giải quyết điều gì so với Spring thuần?",
+    "key_points": [
+      "Auto-configuration dựa trên classpath và cấu hình",
+      "Starter gom sẵn dependency tương thích phiên bản",
+      "Có server nhúng như Tomcat nên chạy bằng một file jar",
+      "@SpringBootApplication gộp @Configuration, @EnableAutoConfiguration và @ComponentScan"
+    ]
+  },
+  {
+    "code": "spring-04",
+    "track": "spring",
+    "difficulty": 1,
+    "topic": "REST",
+    "content": "Vì sao nên trả DTO thay vì trả thẳng Entity ra API?",
+    "key_points": [
+      "Tránh lộ trường nhạy cảm như mật khẩu",
+      "Tách hợp đồng API khỏi cấu trúc database",
+      "Tránh vòng lặp vô hạn khi serialize quan hệ hai chiều",
+      "Tránh LazyInitializationException hoặc query ngoài ý muốn"
+    ]
+  },
+  {
+    "code": "spring-05",
+    "track": "spring",
+    "difficulty": 2,
+    "topic": "Transaction",
+    "content": "@Transactional hoạt động thế nào? Khi nào nó không có tác dụng?",
+    "key_points": [
+      "Spring tạo proxy bao quanh bean để mở, commit và rollback transaction",
+      "Mặc định chỉ rollback với RuntimeException và Error",
+      "Checked exception cần khai báo rollbackFor",
+      "Gọi method trong cùng lớp (self-invocation) không đi qua proxy nên không có tác dụng",
+      "Method private không áp dụng được"
+    ]
+  },
+  {
+    "code": "spring-06",
+    "track": "spring",
+    "difficulty": 2,
+    "topic": "JPA",
+    "content": "Lazy và eager fetch khác nhau thế nào? LazyInitializationException đến từ đâu?",
+    "key_points": [
+      "Lazy chỉ query quan hệ khi truy cập, eager lấy ngay",
+      "Mặc định @OneToMany là lazy, @ManyToOne là eager",
+      "Lỗi xảy ra khi đụng quan hệ lazy sau khi persistence context đã đóng",
+      "Sửa bằng JOIN FETCH, @EntityGraph hoặc query thẳng ra DTO",
+      "Lazy trong vòng lặp dễ gây N+1"
+    ]
+  },
+  {
+    "code": "spring-07",
+    "track": "spring",
+    "difficulty": 2,
+    "topic": "Xử lý lỗi",
+    "content": "Bạn xử lý exception tập trung cho REST API ra sao?",
+    "key_points": [
+      "Dùng @RestControllerAdvice với @ExceptionHandler",
+      "Ánh xạ exception sang đúng HTTP status",
+      "Trả định dạng lỗi thống nhất",
+      "Lỗi validate bắt MethodArgumentNotValidException",
+      "Không để lộ stack trace, chỉ ghi log ở server"
+    ]
+  },
+  {
+    "code": "spring-08",
+    "track": "spring",
+    "difficulty": 3,
+    "topic": "Security",
+    "content": "Mô tả luồng xác thực JWT trong Spring Security. Điểm yếu của JWT là gì?",
+    "key_points": [
+      "Đăng nhập đúng thì server ký và trả access token",
+      "Client gửi token trong header Authorization: Bearer",
+      "Một filter kiểm tra chữ ký, hạn dùng rồi đặt Authentication vào SecurityContext",
+      "Khó thu hồi trước hạn, nên để hạn ngắn kèm refresh token hoặc blacklist",
+      "Payload chỉ được mã hoá Base64URL, không bí mật"
+    ]
+  },
+  {
+    "code": "sql-01",
+    "track": "sql",
+    "difficulty": 1,
+    "topic": "JOIN",
+    "content": "INNER JOIN và LEFT JOIN khác nhau thế nào? Cho ví dụ.",
+    "key_points": [
+      "INNER JOIN chỉ lấy dòng khớp ở cả hai bảng",
+      "LEFT JOIN giữ mọi dòng bảng trái, không khớp thì cột phải là NULL",
+      "Ví dụ: liệt kê cả khách hàng chưa có đơn",
+      "Đặt điều kiện bảng phải trong WHERE có thể vô tình biến LEFT thành INNER"
+    ]
+  },
+  {
+    "code": "sql-02",
+    "track": "sql",
+    "difficulty": 1,
+    "topic": "GROUP BY",
+    "content": "WHERE và HAVING khác nhau ra sao?",
+    "key_points": [
+      "WHERE lọc từng dòng trước khi gom nhóm",
+      "HAVING lọc nhóm sau GROUP BY",
+      "Hàm tổng hợp như COUNT, SUM dùng ở HAVING, không dùng trực tiếp trong WHERE",
+      "Lọc được bằng WHERE thì nên lọc sớm để giảm dữ liệu"
+    ]
+  },
+  {
+    "code": "sql-03",
+    "track": "sql",
+    "difficulty": 1,
+    "topic": "Thiết kế",
+    "content": "Khoá chính, khoá ngoại và ràng buộc unique khác nhau thế nào?",
+    "key_points": [
+      "Khoá chính định danh duy nhất mỗi dòng và không NULL",
+      "Khoá ngoại tham chiếu sang bảng khác, giữ toàn vẹn tham chiếu",
+      "unique cấm trùng, một bảng có thể có nhiều",
+      "Nói được cách ON DELETE xử lý, ví dụ CASCADE hoặc RESTRICT"
+    ]
+  },
+  {
+    "code": "sql-04",
+    "track": "sql",
+    "difficulty": 2,
+    "topic": "Index",
+    "content": "Index giúp query nhanh hơn bằng cách nào, và cái giá phải trả là gì?",
+    "key_points": [
+      "Thường là B-tree, giúp tìm mà không phải quét cả bảng",
+      "Tốn dung lượng và làm chậm INSERT, UPDATE, DELETE",
+      "Index nhiều cột theo quy tắc tiền tố trái",
+      "Bọc cột trong hàm hoặc LIKE '%abc' thường không dùng được index B-tree",
+      "Kiểm tra bằng EXPLAIN"
+    ]
+  },
+  {
+    "code": "sql-05",
+    "track": "sql",
+    "difficulty": 2,
+    "topic": "Transaction",
+    "content": "ACID là gì? Lấy ví dụ chuyển tiền để giải thích.",
+    "key_points": [
+      "Atomicity: trừ và cộng tiền phải cùng thành công hoặc cùng huỷ",
+      "Consistency: dữ liệu luôn thoả các ràng buộc",
+      "Isolation: giao dịch chạy đồng thời không làm hỏng nhau",
+      "Durability: đã commit thì không mất dù sập máy"
+    ]
+  },
+  {
+    "code": "sql-06",
+    "track": "sql",
+    "difficulty": 2,
+    "topic": "Thiết kế",
+    "content": "Chuẩn hoá dữ liệu tới 3NF để làm gì? Khi nào bạn chấp nhận phi chuẩn hoá?",
+    "key_points": [
+      "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá",
+      "1NF: giá trị nguyên tố; 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu",
+      "Phi chuẩn hoá khi đọc nhiều và JOIN tốn kém, hoặc cần lưu lịch sử",
+      "Ví dụ lưu giá tại thời điểm đặt hàng trong chi tiết đơn"
+    ]
+  },
+  {
+    "code": "sql-07",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "Đồng thời",
+    "content": "Hai người cùng mua sản phẩm cuối cùng trong kho. Làm sao để không bán lố?",
+    "key_points": [
+      "Chỉ ra race condition giữa bước đọc và bước trừ tồn",
+      "UPDATE có điều kiện stock > 0 rồi kiểm tra số dòng bị ảnh hưởng",
+      "Hoặc khoá bi quan bằng SELECT ... FOR UPDATE trong transaction",
+      "Hoặc khoá lạc quan bằng cột version",
+      "Đặt trong transaction cùng bước tạo đơn"
+    ]
+  },
+  {
+    "code": "sql-08",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "Tối ưu",
+    "content": "Một query chạy 8 giây trên production. Bạn làm gì, theo thứ tự nào?",
+    "key_points": [
+      "Xem EXPLAIN hoặc EXPLAIN ANALYZE để biết quét bảng hay dùng index",
+      "Kiểm tra index cho cột lọc, JOIN và sắp xếp",
+      "Chỉ lấy cột và số dòng cần, tránh OFFSET quá lớn",
+      "Kiểm tra N+1 ở ứng dụng và khoá đang chờ",
+      "Đo lại sau khi sửa, sau cùng mới tính cache"
+    ]
+  },
+  {
+    "code": "web-01",
+    "track": "web",
+    "difficulty": 1,
+    "topic": "HTTP",
+    "content": "Điều gì xảy ra từ khi gõ URL đến khi trang web hiện ra?",
+    "key_points": [
+      "Phân giải DNS ra địa chỉ IP",
+      "Thiết lập kết nối TCP và TLS (hoặc QUIC)",
+      "Gửi HTTP request, server trả response",
+      "Trình duyệt dựng DOM và CSSOM rồi layout, paint",
+      "Tải thêm CSS, JS, ảnh; JS có thể chặn quá trình dựng trang"
+    ]
+  },
+  {
+    "code": "web-02",
+    "track": "web",
+    "difficulty": 1,
+    "topic": "HTTP",
+    "content": "GET, POST, PUT, PATCH và DELETE khác nhau thế nào? Idempotent là gì?",
+    "key_points": [
+      "GET để đọc, không đổi dữ liệu",
+      "POST để tạo mới, không idempotent",
+      "PUT thay toàn bộ, PATCH sửa một phần",
+      "Idempotent: gọi nhiều lần cho cùng kết quả như một lần, gồm GET, PUT, DELETE"
+    ]
+  },
+  {
+    "code": "web-03",
+    "track": "web",
+    "difficulty": 1,
+    "topic": "JavaScript",
+    "content": "let, const và var khác nhau ra sao?",
+    "key_points": [
+      "var có phạm vi hàm, let và const có phạm vi khối",
+      "var được hoist với giá trị undefined, let và const nằm trong temporal dead zone",
+      "const không cho gán lại nhưng object bên trong vẫn sửa được",
+      "Nên ưu tiên const, cần gán lại thì let"
+    ]
+  },
+  {
+    "code": "web-04",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "JavaScript",
+    "content": "Giải thích event loop. Promise.then và setTimeout 0 cái nào chạy trước?",
+    "key_points": [
+      "JavaScript chạy một luồng với call stack",
+      "Khi stack trống, event loop lấy việc trong hàng đợi",
+      "Microtask (Promise) được chạy hết trước macrotask kế tiếp",
+      "Vì vậy then chạy trước setTimeout 0"
+    ]
+  },
+  {
+    "code": "web-05",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "Bảo mật",
+    "content": "CORS là gì? Vì sao gọi bằng Postman được mà trình duyệt lại báo lỗi?",
+    "key_points": [
+      "Trình duyệt áp dụng same-origin policy, CORS là cách server nới lỏng",
+      "Origin gồm giao thức, host và cổng",
+      "Server phải trả Access-Control-Allow-Origin phù hợp",
+      "Một số request có preflight OPTIONS",
+      "Postman không phải trình duyệt nên không áp dụng"
+    ]
+  },
+  {
+    "code": "web-06",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "Bảo mật",
+    "content": "XSS và CSRF khác nhau thế nào? Phòng ra sao?",
+    "key_points": [
+      "XSS: kẻ xấu chèn được script chạy trên trang của mình",
+      "Phòng XSS: escape output, hạn chế v-html hoặc dangerouslySetInnerHTML, dùng CSP",
+      "CSRF: lợi dụng cookie đã đăng nhập để gửi request ngoài ý muốn",
+      "Phòng CSRF: CSRF token, cookie SameSite"
+    ]
+  },
+  {
+    "code": "web-07",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "Git",
+    "content": "git merge và git rebase khác nhau thế nào? Khi nào không nên rebase?",
+    "key_points": [
+      "merge giữ nguyên lịch sử và có thể tạo merge commit",
+      "rebase đặt lại commit lên đầu nhánh khác, lịch sử thẳng",
+      "rebase tạo ra commit mới với hash mới",
+      "Không rebase nhánh dùng chung đã được người khác lấy về"
+    ]
+  },
+  {
+    "code": "web-08",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Thiết kế hệ thống",
+    "content": "Thiết kế chức năng rút gọn link như bit.ly. Bạn bắt đầu từ đâu?",
+    "key_points": [
+      "Hỏi rõ yêu cầu: lượng truy cập, hạn dùng, thống kê",
+      "API tạo link và API chuyển hướng",
+      "Sinh mã ngắn: base62 từ id hoặc mã ngẫu nhiên có kiểm tra trùng",
+      "Bảng lưu mã, URL gốc, thời gian, với unique index trên mã",
+      "Đọc nhiều hơn ghi nên cache; nêu khác biệt 301 và 302 khi cần đếm lượt"
+    ]
+  },
+  {
+    "code": "hr-01",
+    "track": "hr",
+    "difficulty": 1,
+    "topic": "Giới thiệu",
+    "content": "Hãy giới thiệu ngắn gọn về bản thân bạn.",
+    "key_points": [
+      "Gọn trong khoảng 1 đến 2 phút",
+      "Nêu vị trí và công nghệ đang theo",
+      "Có một thành quả hoặc dự án cụ thể",
+      "Nối với vị trí đang ứng tuyển"
+    ]
+  },
+  {
+    "code": "hr-02",
+    "track": "hr",
+    "difficulty": 1,
+    "topic": "Động lực",
+    "content": "Vì sao bạn muốn làm ở công ty chúng tôi?",
+    "key_points": [
+      "Cho thấy đã tìm hiểu sản phẩm hoặc lĩnh vực của công ty",
+      "Nối điều đó với kỹ năng hoặc định hướng của mình",
+      "Nói mình đóng góp được gì, không chỉ muốn học",
+      "Không trả lời chung chung áp dụng cho công ty nào cũng được"
+    ]
+  },
+  {
+    "code": "hr-03",
+    "track": "hr",
+    "difficulty": 1,
+    "topic": "Tự đánh giá",
+    "content": "Điểm yếu của bạn là gì?",
+    "key_points": [
+      "Một điểm yếu thật, không phải ưu điểm trá hình",
+      "Không phải kỹ năng cốt lõi của vị trí",
+      "Có ví dụ cụ thể",
+      "Đang cải thiện bằng cách nào và kết quả ra sao"
+    ]
+  },
+  {
+    "code": "hr-04",
+    "track": "hr",
+    "difficulty": 2,
+    "topic": "Làm việc nhóm",
+    "content": "Kể về một lần bạn bất đồng với thành viên trong nhóm.",
+    "key_points": [
+      "Nêu bối cảnh cụ thể",
+      "Trình bày ý kiến đối phương một cách công bằng",
+      "Nói rõ mình đã làm gì để giải quyết, dựa trên dữ kiện",
+      "Kết quả và bài học",
+      "Không đổ lỗi"
+    ]
+  },
+  {
+    "code": "hr-05",
+    "track": "hr",
+    "difficulty": 2,
+    "topic": "Dự án",
+    "content": "Kể về phần khó nhất bạn từng tự làm trong một dự án.",
+    "key_points": [
+      "Nêu vấn đề và vì sao nó khó",
+      "Phân biệt rõ phần mình làm và phần của nhóm",
+      "Các hướng đã cân nhắc và lý do chọn",
+      "Kết quả đo được hoặc quan sát được",
+      "Điều sẽ làm khác nếu làm lại"
+    ]
+  },
+  {
+    "code": "hr-06",
+    "track": "hr",
+    "difficulty": 2,
+    "topic": "Áp lực",
+    "content": "Sắp tới hạn mà bạn biết mình không kịp. Bạn làm gì?",
+    "key_points": [
+      "Báo sớm, không đợi tới hạn",
+      "Nêu phần đã xong, phần còn lại và ước lượng",
+      "Đề xuất phương án: cắt phạm vi, xin hỗ trợ hoặc dời hạn",
+      "Ưu tiên phần quan trọng nhất",
+      "Rút kinh nghiệm khi ước lượng"
+    ]
+  },
+  {
+    "code": "hr-07",
+    "track": "hr",
+    "difficulty": 2,
+    "topic": "Lương",
+    "content": "Bạn mong muốn mức lương bao nhiêu?",
+    "key_points": [
+      "Đưa một khoảng có cơ sở thay vì né hẳn",
+      "Dựa trên mặt bằng thị trường và năng lực",
+      "Hỏi lại về phạm vi công việc và gói đãi ngộ",
+      "Thái độ cởi mở, sẵn sàng trao đổi"
+    ]
+  },
+  {
+    "code": "hr-08",
+    "track": "hr",
+    "difficulty": 3,
+    "topic": "Hỏi ngược",
+    "content": "Bạn có câu hỏi nào cho chúng tôi không?",
+    "key_points": [
+      "Có ít nhất hai câu, không trả lời là không có",
+      "Hỏi về công việc thật: đội ngũ, quy trình review, tháng đầu",
+      "Hỏi về cách đánh giá và cơ hội phát triển",
+      "Tránh hỏi điều đã có sẵn trong tin tuyển dụng"
+    ]
+  }
+]

@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { api } from '@/api'
+import { dateTime, day, errorText, score } from '@/format'
+import type { InterviewSession, Stats } from '@/types'
+
+const router = useRouter()
+const stats = ref<Stats | null>(null)
+const sessions = ref<InterviewSession[]>([])
+const page = ref(1)
+const lastPage = ref(1)
+const confirming = ref<number | null>(null)
+const busy = ref(false)
+const error = ref('')
+
+const stateLabel = { preparing: 'Đang soạn câu hỏi', in_progress: 'Đang làm dở', failed: 'Không soạn được câu hỏi', completed: '' }
+
+async function act(work: () => Promise<unknown>) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await work()
+  } catch (e) {
+    error.value = errorText(e)
+  } finally {
+    busy.value = false
+  }
+}
+async function load() {
+  const [s, list] = await Promise.all([api.stats(), api.sessions(page.value)])
+  stats.value = s
+  sessions.value = list.data
+  lastPage.value = list.meta.last_page
+}
+const go = (step: number) => act(() => ((page.value += step), load()))
+const practiceWeak = () =>
+  act(async () => {
+    const s = await api.createSession({ source: 'weak', level: 2, question_count: 5 })
+    await router.push({ name: 'session', params: { id: s.id } })
+  })
+const remove = (id: number) =>
+  act(async () => {
+    await api.deleteSession(id)
+    confirming.value = null
+    if (sessions.value.length === 1 && page.value > 1) page.value--
+    await load()
+  })
+onMounted(() => act(load))
+</script>
+
+<template>
+  <section class="band deep">
+    <div class="stack">
+      <h1 class="hero">
+        <template v-if="!stats">{{ error || 'Đang tải…' }}</template>
+        <template v-else-if="stats.recent_average === null">Chưa có buổi nào hoàn thành</template>
+        <template v-else>{{ score(stats.recent_average) }} điểm trung bình {{ Math.min(5, stats.sessions_count) }} buổi gần nhất</template>
+      </h1>
+      <div v-if="stats?.recent.length" class="chart">
+        <RouterLink v-for="s in stats.recent" :key="s.id" :to="`/phong/${s.id}`" :aria-label="`Buổi ${day(s.completed_at)}, ${score(s.score)} điểm`">
+          {{ score(s.score) }}<i :style="{ height: `${s.score * 7.5 + 1}%` }" />{{ day(s.completed_at) }}
+        </RouterLink>
+      </div>
+      <p class="row">
+        <button v-if="stats?.weak_count" class="go" :disabled="busy" @click="practiceWeak">Luyện lại {{ Math.min(5, stats.weak_count) }} câu dưới 6 điểm</button>
+        <RouterLink v-else-if="stats" to="/" class="btn go">Bắt đầu một buổi</RouterLink>
+        <button v-if="error" class="ghost" @click="act(load)">Tải lại</button>
+      </p>
+    </div>
+  </section>
+
+  <section v-if="stats" class="band">
+    <div class="two">
+      <div class="stack">
+        <h2>Chủ đề từ yếu đến mạnh</h2>
+        <p v-if="!stats.topics.length" class="mut">Cần ít nhất một buổi hoàn thành để so sánh.</p>
+        <div v-for="t in stats.topics" :key="t.topic" class="bar" :class="{ weak: t.average < 6 }">
+          <span>{{ t.topic }} <span class="mut">({{ t.total }} câu)</span></span><strong>{{ score(t.average) }}</strong>
+          <i><b :style="{ width: `${t.average * 10}%` }" /></i>
+        </div>
+      </div>
+      <div>
+        <h2>Các buổi của bạn</h2>
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <p v-if="!sessions.length" class="mut">Danh sách buổi luyện sẽ nằm ở đây.</p>
+        <div v-for="s in sessions" :key="s.id" class="session">
+          <RouterLink :to="`/phong/${s.id}`">
+            <strong>{{ s.title }}, {{ s.level_label }}</strong><br />
+            <span class="mut">{{ stateLabel[s.status] || `${score(s.average_score)} điểm` }}, {{ dateTime(s.created_at) }}</span>
+          </RouterLink>
+          <div v-if="confirming === s.id" class="row">
+            <button class="go" :disabled="busy" @click="remove(s.id)">Xoá hẳn</button><button @click="confirming = null">Giữ lại</button>
+          </div>
+          <button v-else :aria-label="`Xoá buổi ${s.title}`" @click="confirming = s.id">Xoá</button>
+        </div>
+        <p v-if="lastPage > 1" class="row pager">
+          <button :disabled="busy || page <= 1" @click="go(-1)">Mới hơn</button>
+          <span>Trang {{ page }} trên {{ lastPage }}</span>
+          <button :disabled="busy || page >= lastPage" @click="go(1)">Cũ hơn</button>
+        </p>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; }
+.chart a { flex: 1; max-width: 72px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 14px; }
+.chart i { display: block; background: var(--lime); border-radius: 4px 4px 0 0; }
+.chart a:last-child i { background: var(--coral); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px clamp(28px, 5vw, 64px); align-items: start; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.bar i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.bar b { display: block; height: 100%; background: var(--fill); }
+.bar.weak b { background: var(--coral); }
+.session { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 14px 0; }
+.session a { text-decoration: none; flex: 1 1 200px; }
+.session a:hover strong { text-decoration: underline; }
+.pager { margin-top: 16px; }
+</style>
