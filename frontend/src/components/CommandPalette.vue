@@ -2,10 +2,12 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { api } from '@/api'
+import { glossary, loadGlossary } from '@/glossary'
+import { showTerm } from '@/help'
 import { matches } from '@/search'
 import { useAuth } from '@/stores/auth'
 
-interface Item { label: string; hint: string; words: string; to: RouteLocationRaw }
+interface Item { label: string; hint: string; words: string; to?: RouteLocationRaw; run?: () => void }
 
 const auth = useAuth()
 const router = useRouter()
@@ -21,10 +23,17 @@ const pages = computed<Item[]>(() => [
   { label: 'Luyện phỏng vấn', hint: 'Trang', words: 'bat dau', to: '/luyen' },
   ...(auth.user ? [{ label: 'Tiến bộ', hint: 'Trang', words: 'diem lich su thong ke', to: '/tien-bo' }] : []),
 ])
-const items = computed(() => [...pages.value, ...loaded.value].filter((i) => matches(query.value, i.label, i.words)).slice(0, 9))
+/** Gõ một từ lạ là ra giải thích ngay, khỏi phải nhớ nó nằm ở bài nào. */
+const terms = computed<Item[]>(() => (query.value.trim() ? (glossary.value?.entries ?? []).filter((e) => !e.does || !e.lesson).map((e) => ({ label: e.term, hint: e.lesson ? `Giải thích, ${e.lesson.title}` : 'Giải thích', words: '', run: () => showTerm(e) })) : []))
+/** Tên trùng với chữ đang gõ thì lên đầu, bài chỉ nhắc tới chữ đó thì xếp sau. */
+const items = computed(() => {
+  const found = [...pages.value, ...loaded.value, ...terms.value].filter((i) => matches(query.value, i.label, i.words))
+  return [...found.filter((i) => matches(query.value, i.label)), ...found.filter((i) => !matches(query.value, i.label))].slice(0, 9)
+})
 watch(query, () => (active.value = 0))
 
 async function load() {
+  loadGlossary()
   if (loaded.value.length) return
   failed.value = false
   try {
@@ -48,7 +57,8 @@ async function open() {
 function choose(item?: Item) {
   if (!item) return
   dialog.value?.close()
-  router.push(item.to)
+  if (item.run) item.run()
+  else router.push(item.to!)
 }
 function move(step: number) {
   active.value = (active.value + step + items.value.length) % (items.value.length || 1)
@@ -68,12 +78,12 @@ defineExpose({ open })
   <dialog ref="dialog" aria-label="Tìm nhanh" @click.self="dialog?.close()">
     <div class="box">
       <input
-        ref="input" v-model="query" type="text" role="combobox" aria-label="Tìm bài học, mảng phỏng vấn hoặc trang" aria-expanded="true" aria-controls="ket-qua"
-        :aria-activedescendant="items.length ? `kq-${active}` : undefined" placeholder="Tìm bài học, mảng phỏng vấn…" autocomplete="off"
+        ref="input" v-model="query" type="text" role="combobox" aria-label="Tìm bài học, thuật ngữ, mảng phỏng vấn hoặc trang" aria-expanded="true" aria-controls="ket-qua"
+        :aria-activedescendant="items.length ? `kq-${active}` : undefined" placeholder="Tìm bài học, thuật ngữ, mảng phỏng vấn…" autocomplete="off"
         @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="choose(items[active])"
       />
       <ul id="ket-qua" role="listbox" aria-label="Kết quả">
-        <li v-for="(item, i) in items" :id="`kq-${i}`" :key="item.label" role="option" :aria-selected="i === active" @mousemove="active = i" @click="choose(item)">
+        <li v-for="(item, i) in items" :id="`kq-${i}`" :key="`${item.hint} ${item.label} ${i}`" role="option" :aria-selected="i === active" @mousemove="active = i" @click="choose(item)">
           <span>{{ item.label }}</span><span class="hint">{{ item.hint }}</span>
         </li>
       </ul>

@@ -9,6 +9,7 @@ use App\Models\Question;
 use App\Models\ReviewCard;
 use App\Models\User;
 use App\Services\ReviewScheduler;
+use Database\Seeders\QuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -180,5 +181,17 @@ class PracticeFeaturesTest extends TestCase
         $this->actingAs(User::factory()->create())->deleteJson("/api/sessions/{$session['id']}/share")->assertNotFound();
         $this->actingAs($this->user)->deleteJson("/api/sessions/{$session['id']}/share")->assertNoContent();
         $this->getJson("/api/shared/{$token}")->assertNotFound();
+    }
+
+    public function test_questions_carry_the_lesson_to_review_and_old_databases_are_backfilled(): void
+    {
+        Question::query()->update(['lesson' => 'vue']);
+        $this->assertSame('vue', $this->start()['questions'][0]['lesson']);
+
+        $this->seed(QuestionSeeder::class);
+        Question::where('code', 'sql-04')->update(['lesson' => null, 'content' => 'Admin đã sửa']);
+        $this->seed(QuestionSeeder::class);
+        $question = Question::firstWhere('code', 'sql-04');
+        $this->assertSame(['index', 'Admin đã sửa'], [$question->lesson, $question->content]);
     }
 }

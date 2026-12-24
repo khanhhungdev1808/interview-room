@@ -11,7 +11,8 @@
       "reactive chỉ nhận object, array, Map, Set và trả về một Proxy",
       "Destructure hoặc gán lại biến reactive thì mất tính phản ứng, dùng toRefs để giữ",
       "Template tự bỏ .value cho ref ở cấp cao nhất"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-02",
@@ -25,7 +26,8 @@
       "method chạy lại mỗi lần component render",
       "computed nên thuần, không gây side effect",
       "Việc bất đồng bộ hoặc side effect thì dùng watch"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-03",
@@ -40,7 +42,8 @@
       "Không sửa trực tiếp props trong con (one-way data flow)",
       "v-model trên component là prop modelValue cộng sự kiện update:modelValue",
       "Cách nhau nhiều tầng thì dùng provide/inject hoặc Pinia"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-04",
@@ -54,7 +57,8 @@
       "v-show luôn render, chỉ đổi CSS display",
       "Bật tắt thường xuyên thì v-show rẻ hơn, hiếm khi hiện thì v-if hợp hơn",
       "v-if huỷ và tạo lại component con nên vòng đời chạy lại"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-05",
@@ -68,7 +72,8 @@
       "Dùng index thì khi chèn, xoá hoặc sắp xếp, key trỏ sang dữ liệu khác",
       "Hậu quả là state cục bộ hoặc giá trị input bị gắn nhầm dòng",
       "Nên dùng id ổn định và duy nhất"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-06",
@@ -82,7 +87,8 @@
       "watch mặc định lazy, watchEffect chạy ngay lần đầu",
       "watch cho biết cả giá trị cũ và mới",
       "Cần dọn dẹp tác vụ cũ, ví dụ huỷ request, trước lần chạy sau"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-07",
@@ -96,7 +102,8 @@
       "State chỉ một component dùng thì để cục bộ",
       "Pinia gồm state, getters và actions, không cần mutations như Vuex",
       "Destructure store phải qua storeToRefs để giữ tính phản ứng"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "vue-08",
@@ -111,7 +118,8 @@
       "Dùng shallowRef hoặc markRaw khi dữ liệu lớn không cần phản ứng sâu",
       "Giữ props ổn định, cân nhắc v-memo hoặc v-once",
       "Debounce ô tìm kiếm, đưa lọc và sắp xếp về server"
-    ]
+    ],
+    "lesson": "vue"
   },
   {
     "code": "react-01",
@@ -125,7 +133,8 @@
       "state do chính component quản lý và cập nhật qua hàm set",
       "Cha render lại hoặc state thay đổi thì component render lại",
       "Cần chia sẻ state thì nâng nó lên component cha chung"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-02",
@@ -140,7 +149,8 @@
       "Mảng rỗng: chạy sau khi mount, Strict Mode ở môi trường dev chạy thêm một lần",
       "Có giá trị: chạy lại khi giá trị đó đổi",
       "Hàm cleanup chạy trước lần effect kế tiếp và khi unmount"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-03",
@@ -154,7 +164,8 @@
       "key phải ổn định và duy nhất trong các phần tử anh em",
       "Dùng index dễ sai state khi danh sách chèn, xoá, đổi thứ tự",
       "Không dùng Math.random vì mỗi lần render sẽ mount lại"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-04",
@@ -168,7 +179,8 @@
       "Uncontrolled: DOM giữ giá trị, đọc qua ref hoặc FormData",
       "Controlled tiện validate và phản hồi ngay khi gõ",
       "Uncontrolled ít render hơn, hợp với form đơn giản hoặc input file"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-05",
@@ -183,7 +195,8 @@
       "React.memo bỏ qua render nếu props không đổi theo so sánh nông",
       "Chúng thường phải phối hợp mới có tác dụng",
       "Không nên rải khắp nơi, cần đo trước vì chúng cũng có chi phí"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-06",
@@ -197,7 +210,8 @@
       "Cả ba lần đều đọc cùng giá trị count của lần render hiện tại (closure)",
       "React gom các cập nhật rồi render một lần (batching)",
       "Muốn tăng 3 thì dùng setCount(c => c + 1)"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-07",
@@ -211,7 +225,8 @@
       "Chỉ gọi trong function component hoặc custom Hook",
       "React xác định Hook dựa vào thứ tự gọi giữa các lần render",
       "Custom Hook đặt tên bắt đầu bằng use để linter kiểm tra được"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "react-08",
@@ -226,7 +241,8 @@
       "Debounce để giảm số request",
       "Có thể dùng thư viện như TanStack Query để lo cache và huỷ",
       "Xử lý trạng thái đang tải, lỗi và rỗng"
-    ]
+    ],
+    "lesson": "react"
   },
   {
     "code": "laravel-01",
@@ -241,7 +257,8 @@
       "Đi qua middleware",
       "Router khớp route và gọi controller",
       "Response đi ngược lại qua middleware rồi trả về client"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-02",
@@ -255,7 +272,8 @@
       "Có thể xử lý trước hoặc sau khi gọi $next($request)",
       "Ví dụ: auth, throttle, kiểm tra vai trò, CORS",
       "Gắn được toàn cục, theo nhóm hoặc theo từng route"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-03",
@@ -269,7 +287,8 @@
       "belongsTo: khai báo ở model đang giữ khoá ngoại",
       "belongsToMany: cần bảng trung gian (pivot)",
       "Nêu được ví dụ thực tế"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-04",
@@ -283,7 +302,8 @@
       "Ví dụ gửi thêm is_admin hoặc role_id",
       "Khai báo $fillable hoặc $guarded",
       "Chỉ dùng dữ liệu đã validate, tránh $request->all()"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-05",
@@ -298,7 +318,8 @@
       "Chỉ cần đếm thì dùng withCount()",
       "Phát hiện bằng Debugbar, Telescope hoặc query log",
       "Model::preventLazyLoading() giúp chặn ở môi trường dev"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-06",
@@ -312,7 +333,8 @@
       "Phân quyền bằng Policy hoặc Gate, có thể gọi trong authorize()",
       "Controller chỉ lấy $request->validated() và điều phối",
       "Nghiệp vụ phức tạp tách sang service hoặc action"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "laravel-07",
@@ -327,7 +349,8 @@
       "Cấu hình tries, backoff và timeout",
       "Job thất bại nằm ở failed_jobs, có thể chạy lại bằng queue:retry",
       "Job nên idempotent vì có thể chạy hơn một lần"
-    ]
+    ],
+    "lesson": "message-queue"
   },
   {
     "code": "laravel-08",
@@ -341,7 +364,8 @@
       "Interface phải được bind vào lớp cụ thể trong service provider",
       "singleton dùng chung một instance, bind tạo mới mỗi lần",
       "Giảm phụ thuộc cứng, dễ thay thế và dễ mock khi test"
-    ]
+    ],
+    "lesson": "laravel"
   },
   {
     "code": "spring-01",
@@ -355,7 +379,8 @@
       "DI là cách container đưa dependency vào bean",
       "Ưu tiên constructor injection vì field để final được và dễ test",
       "Lợi ích: giảm phụ thuộc cứng, dễ thay implementation"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-02",
@@ -369,7 +394,8 @@
       "@Service thể hiện tầng nghiệp vụ, chủ yếu mang ý nghĩa ngữ nghĩa",
       "@Repository dịch exception của tầng dữ liệu sang DataAccessException",
       "@Controller xử lý web request, @RestController gồm thêm @ResponseBody"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-03",
@@ -383,7 +409,8 @@
       "Starter gom sẵn dependency tương thích phiên bản",
       "Có server nhúng như Tomcat nên chạy bằng một file jar",
       "@SpringBootApplication gộp @Configuration, @EnableAutoConfiguration và @ComponentScan"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-04",
@@ -397,7 +424,8 @@
       "Tách hợp đồng API khỏi cấu trúc database",
       "Tránh vòng lặp vô hạn khi serialize quan hệ hai chiều",
       "Tránh LazyInitializationException hoặc query ngoài ý muốn"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-05",
@@ -412,7 +440,8 @@
       "Checked exception cần khai báo rollbackFor",
       "Gọi method trong cùng lớp (self-invocation) không đi qua proxy nên không có tác dụng",
       "Method private không áp dụng được"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-06",
@@ -427,7 +456,8 @@
       "Lỗi xảy ra khi đụng quan hệ lazy sau khi persistence context đã đóng",
       "Sửa bằng JOIN FETCH, @EntityGraph hoặc query thẳng ra DTO",
       "Lazy trong vòng lặp dễ gây N+1"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-07",
@@ -442,7 +472,8 @@
       "Trả định dạng lỗi thống nhất",
       "Lỗi validate bắt MethodArgumentNotValidException",
       "Không để lộ stack trace, chỉ ghi log ở server"
-    ]
+    ],
+    "lesson": "spring-boot"
   },
   {
     "code": "spring-08",
@@ -457,7 +488,8 @@
       "Một filter kiểm tra chữ ký, hạn dùng rồi đặt Authentication vào SecurityContext",
       "Khó thu hồi trước hạn, nên để hạn ngắn kèm refresh token hoặc blacklist",
       "Payload chỉ được mã hoá Base64URL, không bí mật"
-    ]
+    ],
+    "lesson": "auth"
   },
   {
     "code": "sql-01",
@@ -471,7 +503,8 @@
       "LEFT JOIN giữ mọi dòng bảng trái, không khớp thì cột phải là NULL",
       "Ví dụ: liệt kê cả khách hàng chưa có đơn",
       "Đặt điều kiện bảng phải trong WHERE có thể vô tình biến LEFT thành INNER"
-    ]
+    ],
+    "lesson": "sql"
   },
   {
     "code": "sql-02",
@@ -485,7 +518,8 @@
       "HAVING lọc nhóm sau GROUP BY",
       "Hàm tổng hợp như COUNT, SUM dùng ở HAVING, không dùng trực tiếp trong WHERE",
       "Lọc được bằng WHERE thì nên lọc sớm để giảm dữ liệu"
-    ]
+    ],
+    "lesson": "sql"
   },
   {
     "code": "sql-03",
@@ -499,7 +533,8 @@
       "Khoá ngoại tham chiếu sang bảng khác, giữ toàn vẹn tham chiếu",
       "unique cấm trùng, một bảng có thể có nhiều",
       "Nói được cách ON DELETE xử lý, ví dụ CASCADE hoặc RESTRICT"
-    ]
+    ],
+    "lesson": "postgresql"
   },
   {
     "code": "sql-04",
@@ -514,7 +549,8 @@
       "Index nhiều cột theo quy tắc tiền tố trái",
       "Bọc cột trong hàm hoặc LIKE '%abc' thường không dùng được index B-tree",
       "Kiểm tra bằng EXPLAIN"
-    ]
+    ],
+    "lesson": "index"
   },
   {
     "code": "sql-05",
@@ -528,7 +564,8 @@
       "Consistency: dữ liệu luôn thoả các ràng buộc",
       "Isolation: giao dịch chạy đồng thời không làm hỏng nhau",
       "Durability: đã commit thì không mất dù sập máy"
-    ]
+    ],
+    "lesson": "transaction"
   },
   {
     "code": "sql-06",
@@ -542,7 +579,8 @@
       "1NF: giá trị nguyên tố; 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu",
       "Phi chuẩn hoá khi đọc nhiều và JOIN tốn kém, hoặc cần lưu lịch sử",
       "Ví dụ lưu giá tại thời điểm đặt hàng trong chi tiết đơn"
-    ]
+    ],
+    "lesson": "postgresql"
   },
   {
     "code": "sql-07",
@@ -557,7 +595,8 @@
       "Hoặc khoá bi quan bằng SELECT ... FOR UPDATE trong transaction",
       "Hoặc khoá lạc quan bằng cột version",
       "Đặt trong transaction cùng bước tạo đơn"
-    ]
+    ],
+    "lesson": "transaction"
   },
   {
     "code": "sql-08",
@@ -572,7 +611,8 @@
       "Chỉ lấy cột và số dòng cần, tránh OFFSET quá lớn",
       "Kiểm tra N+1 ở ứng dụng và khoá đang chờ",
       "Đo lại sau khi sửa, sau cùng mới tính cache"
-    ]
+    ],
+    "lesson": "index"
   },
   {
     "code": "web-01",
@@ -587,7 +627,8 @@
       "Gửi HTTP request, server trả response",
       "Trình duyệt dựng DOM và CSSOM rồi layout, paint",
       "Tải thêm CSS, JS, ảnh; JS có thể chặn quá trình dựng trang"
-    ]
+    ],
+    "lesson": "http"
   },
   {
     "code": "web-02",
@@ -601,7 +642,8 @@
       "POST để tạo mới, không idempotent",
       "PUT thay toàn bộ, PATCH sửa một phần",
       "Idempotent: gọi nhiều lần cho cùng kết quả như một lần, gồm GET, PUT, DELETE"
-    ]
+    ],
+    "lesson": "rest"
   },
   {
     "code": "web-03",
@@ -615,7 +657,8 @@
       "var được hoist với giá trị undefined, let và const nằm trong temporal dead zone",
       "const không cho gán lại nhưng object bên trong vẫn sửa được",
       "Nên ưu tiên const, cần gán lại thì let"
-    ]
+    ],
+    "lesson": "javascript"
   },
   {
     "code": "web-04",
@@ -629,7 +672,8 @@
       "Khi stack trống, event loop lấy việc trong hàng đợi",
       "Microtask (Promise) được chạy hết trước macrotask kế tiếp",
       "Vì vậy then chạy trước setTimeout 0"
-    ]
+    ],
+    "lesson": "javascript"
   },
   {
     "code": "web-05",
@@ -644,7 +688,8 @@
       "Server phải trả Access-Control-Allow-Origin phù hợp",
       "Một số request có preflight OPTIONS",
       "Postman không phải trình duyệt nên không áp dụng"
-    ]
+    ],
+    "lesson": "http"
   },
   {
     "code": "web-06",
@@ -658,7 +703,8 @@
       "Phòng XSS: escape output, hạn chế v-html hoặc dangerouslySetInnerHTML, dùng CSP",
       "CSRF: lợi dụng cookie đã đăng nhập để gửi request ngoài ý muốn",
       "Phòng CSRF: CSRF token, cookie SameSite"
-    ]
+    ],
+    "lesson": "auth"
   },
   {
     "code": "web-07",
@@ -672,7 +718,8 @@
       "rebase đặt lại commit lên đầu nhánh khác, lịch sử thẳng",
       "rebase tạo ra commit mới với hash mới",
       "Không rebase nhánh dùng chung đã được người khác lấy về"
-    ]
+    ],
+    "lesson": "git"
   },
   {
     "code": "web-08",
@@ -687,7 +734,8 @@
       "Sinh mã ngắn: base62 từ id hoặc mã ngẫu nhiên có kiểm tra trùng",
       "Bảng lưu mã, URL gốc, thời gian, với unique index trên mã",
       "Đọc nhiều hơn ghi nên cache; nêu khác biệt 301 và 302 khi cần đếm lượt"
-    ]
+    ],
+    "lesson": "rest"
   },
   {
     "code": "hr-01",
@@ -701,7 +749,8 @@
       "Nêu vị trí và công nghệ đang theo",
       "Có một thành quả hoặc dự án cụ thể",
       "Nối với vị trí đang ứng tuyển"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-02",
@@ -715,7 +764,8 @@
       "Nối điều đó với kỹ năng hoặc định hướng của mình",
       "Nói mình đóng góp được gì, không chỉ muốn học",
       "Không trả lời chung chung áp dụng cho công ty nào cũng được"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-03",
@@ -729,7 +779,8 @@
       "Không phải kỹ năng cốt lõi của vị trí",
       "Có ví dụ cụ thể",
       "Đang cải thiện bằng cách nào và kết quả ra sao"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-04",
@@ -744,7 +795,8 @@
       "Nói rõ mình đã làm gì để giải quyết, dựa trên dữ kiện",
       "Kết quả và bài học",
       "Không đổ lỗi"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-05",
@@ -759,7 +811,8 @@
       "Các hướng đã cân nhắc và lý do chọn",
       "Kết quả đo được hoặc quan sát được",
       "Điều sẽ làm khác nếu làm lại"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-06",
@@ -774,7 +827,8 @@
       "Đề xuất phương án: cắt phạm vi, xin hỗ trợ hoặc dời hạn",
       "Ưu tiên phần quan trọng nhất",
       "Rút kinh nghiệm khi ước lượng"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-07",
@@ -788,7 +842,8 @@
       "Dựa trên mặt bằng thị trường và năng lực",
       "Hỏi lại về phạm vi công việc và gói đãi ngộ",
       "Thái độ cởi mở, sẵn sàng trao đổi"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "hr-08",
@@ -802,7 +857,8 @@
       "Hỏi về công việc thật: đội ngũ, quy trình review, tháng đầu",
       "Hỏi về cách đánh giá và cơ hội phát triển",
       "Tránh hỏi điều đã có sẵn trong tin tuyển dụng"
-    ]
+    ],
+    "lesson": null
   },
   {
     "code": "oop-01",
@@ -816,7 +872,8 @@
       "Kế thừa: lớp con dùng lại và mở rộng lớp cha",
       "Đa hình: cùng một lời gọi nhưng hành vi khác nhau tuỳ đối tượng",
       "Trừu tượng: chỉ lộ những gì cần dùng, giấu chi tiết cài đặt"
-    ]
+    ],
+    "lesson": "oop"
   },
   {
     "code": "oop-02",
@@ -830,7 +887,8 @@
       "Abstract class có thuộc tính trạng thái và constructor, interface chỉ có hằng số",
       "Từ Java 8 interface có thể có default method và static method",
       "Abstract class khi các lớp có chung bản chất và code, interface khi cần chung một khả năng"
-    ]
+    ],
+    "lesson": "oop"
   },
   {
     "code": "oop-03",
@@ -844,7 +902,8 @@
       "Overriding: lớp con viết lại phương thức của lớp cha với cùng chữ ký",
       "Overloading được chọn lúc biên dịch, overriding được chọn lúc chạy",
       "Nên dùng @Override để trình biên dịch kiểm tra"
-    ]
+    ],
+    "lesson": "oop"
   },
   {
     "code": "oop-04",
@@ -858,7 +917,8 @@
       "equals so sánh nội dung nếu lớp đã override, mặc định giống ==",
       "Hai object equals thì hashCode phải bằng nhau",
       "Không override hashCode thì HashMap và HashSet hoạt động sai"
-    ]
+    ],
+    "lesson": "java"
   },
   {
     "code": "oop-05",
@@ -872,7 +932,8 @@
       "LinkedList dùng các node liên kết đôi, truy cập theo chỉ số O(n)",
       "Chèn hoặc xoá giữa ArrayList phải dời phần tử",
       "Đa số trường hợp ArrayList nhanh hơn nhờ dữ liệu nằm liền nhau trong bộ nhớ"
-    ]
+    ],
+    "lesson": "java"
   },
   {
     "code": "oop-06",
@@ -888,7 +949,8 @@
       "I: tách interface nhỏ, không ép cài đặt thứ không dùng",
       "D: phụ thuộc vào abstraction thay vì lớp cụ thể",
       "Có ví dụ thật trong dự án"
-    ]
+    ],
+    "lesson": "oop"
   },
   {
     "code": "oop-07",
@@ -902,7 +964,8 @@
       "Mô tả vấn đề trước khi áp dụng",
       "Giải thích các vai trò trong pattern",
       "Nêu cái giá phải trả hoặc khi nào không nên dùng"
-    ]
+    ],
+    "lesson": "oop"
   },
   {
     "code": "oop-08",
@@ -917,7 +980,8 @@
       "Từ Java 8 bucket quá dài chuyển từ danh sách liên kết sang cây đỏ đen",
       "Vượt load factor 0,75 thì tăng gấp đôi và phân bổ lại",
       "Không an toàn khi nhiều thread cùng ghi, cần ConcurrentHashMap"
-    ]
+    ],
+    "lesson": "java"
   },
   {
     "code": "dsa-01",
@@ -932,7 +996,8 @@
       "O(log n): tìm kiếm nhị phân",
       "O(n): duyệt một lượt; O(n²): hai vòng lặp lồng nhau",
       "Bỏ qua hằng số, thường xét trường hợp xấu nhất"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-02",
@@ -946,7 +1011,8 @@
       "Queue: vào trước ra trước (FIFO)",
       "Stack dùng cho call stack, undo, kiểm tra ngoặc",
       "Queue dùng cho hàng đợi công việc, duyệt BFS"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-03",
@@ -960,7 +1026,8 @@
       "So với phần tử giữa rồi bỏ đi một nửa",
       "Độ phức tạp O(log n)",
       "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-04",
@@ -975,7 +1042,8 @@
       "Hash map tốn thêm bộ nhớ",
       "Trường hợp xấu có thể chậm hơn do va chạm",
       "Ví dụ: đếm số lần xuất hiện, bài Two Sum"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-05",
@@ -989,7 +1057,8 @@
       "Quicksort xấu nhất O(n²) khi chọn pivot tệ, mergesort luôn O(n log n)",
       "Mergesort cần thêm bộ nhớ O(n), quicksort sắp gần như tại chỗ",
       "Mergesort ổn định, quicksort thông thường không ổn định"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-06",
@@ -1004,7 +1073,8 @@
       "BFS tìm đường ngắn nhất trên đồ thị không trọng số",
       "DFS hợp để tìm chu trình, sắp xếp topo, duyệt hết khả năng",
       "Cần đánh dấu đỉnh đã thăm, cả hai đều O(V + E)"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-07",
@@ -1018,7 +1088,8 @@
       "Dùng hash map lưu số đã gặp, tìm K trừ số hiện tại, O(n) thời gian và O(n) bộ nhớ",
       "Mảng đã sắp xếp thì dùng hai con trỏ, O(1) bộ nhớ",
       "Hỏi rõ hoặc xử lý số trùng và trường hợp không có đáp án"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "dsa-08",
@@ -1033,7 +1104,8 @@
       "Xác định trạng thái, công thức chuyển và trường hợp cơ sở",
       "Hai hướng: đệ quy có nhớ (top-down) và lập bảng (bottom-up)",
       "Có ví dụ như Fibonacci, đổi tiền, cái túi và nêu độ phức tạp"
-    ]
+    ],
+    "lesson": "data-structures"
   },
   {
     "code": "devops-01",
@@ -1048,7 +1120,8 @@
       "Mở pull request để người khác review trước khi merge",
       "CI chạy test tự động",
       "Cập nhật nhánh thường xuyên để giảm conflict"
-    ]
+    ],
+    "lesson": "git"
   },
   {
     "code": "devops-02",
@@ -1062,7 +1135,8 @@
       "Đọc cả hai phía và hiểu mục đích của từng thay đổi",
       "Hỏi người viết khi không chắc, không chọn bừa một bên",
       "Xoá dấu conflict, chạy lại test rồi mới commit"
-    ]
+    ],
+    "lesson": "git"
   },
   {
     "code": "devops-03",
@@ -1076,7 +1150,8 @@
       "Image là khuôn chỉ đọc, gồm nhiều layer",
       "Container là một bản đang chạy từ image",
       "Container dùng chung kernel nên nhẹ hơn máy ảo"
-    ]
+    ],
+    "lesson": "docker"
   },
   {
     "code": "devops-04",
@@ -1090,7 +1165,8 @@
       "Integration test kiểm tra nhiều phần phối hợp, ví dụ API với database",
       "End-to-end mô phỏng người dùng trên hệ thống thật, chậm và dễ vỡ hơn",
       "Nên nhiều unit test, ít end-to-end hơn"
-    ]
+    ],
+    "lesson": "cicd"
   },
   {
     "code": "devops-05",
@@ -1105,7 +1181,8 @@
       "Các bước: cài dependency, lint, test, build, deploy",
       "Lợi ích: phát hiện lỗi sớm và phát hành đều đặn",
       "Khoá bí mật để trong secrets, không để trong code"
-    ]
+    ],
+    "lesson": "cicd"
   },
   {
     "code": "devops-06",
@@ -1120,7 +1197,8 @@
       "Copy file khai báo dependency trước để tận dụng cache của layer",
       "Dùng .dockerignore",
       "Không chạy bằng root và không đưa secret vào image"
-    ]
+    ],
+    "lesson": "docker"
   },
   {
     "code": "devops-07",
@@ -1135,7 +1213,8 @@
       "Kiểm tra thay đổi gần nhất, rollback nếu do bản mới",
       "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc",
       "Viết test tái hiện lỗi và báo lại cho các bên"
-    ]
+    ],
+    "lesson": "monitoring"
   },
   {
     "code": "devops-08",
@@ -1150,7 +1229,8 @@
       "Migration tương thích ngược: thêm trước, xoá sau",
       "Xử lý xong request và job đang chạy rồi mới tắt bản cũ",
       "Có đường rollback nhanh"
-    ]
+    ],
+    "lesson": "kubernetes"
   },
   {
     "code": "node-01",
@@ -1164,7 +1244,8 @@
       "Gợi ý code và đổi tên an toàn hơn trong dự án lớn",
       "Kiểu bị bỏ đi khi chạy nên không kiểm tra dữ liệu từ API",
       "Lạm dụng any làm mất tác dụng"
-    ]
+    ],
+    "lesson": "typescript"
   },
   {
     "code": "node-02",
@@ -1178,7 +1259,8 @@
       "Event loop chạy tiếp callback khi I/O xong",
       "Phần lớn thời gian của web là chờ I/O",
       "Việc tính toán nặng vẫn làm nghẽn luồng chính"
-    ]
+    ],
+    "lesson": "nodejs"
   },
   {
     "code": "node-03",
@@ -1192,7 +1274,8 @@
       "Ví dụ: ghi log, xác thực, đọc JSON, xử lý lỗi",
       "Phải gọi next() hoặc trả response, nếu không request sẽ treo",
       "Middleware xử lý lỗi có 4 tham số"
-    ]
+    ],
+    "lesson": "nodejs"
   },
   {
     "code": "node-04",
@@ -1206,7 +1289,8 @@
       "interface khai báo lại được để gộp thêm, type thì không",
       "type làm được union, tuple và kiểu tính toán",
       "Chọn theo quy ước của nhóm và giữ nhất quán"
-    ]
+    ],
+    "lesson": "typescript"
   },
   {
     "code": "node-05",
@@ -1221,7 +1305,8 @@
       "Dùng all khi cần đủ mọi kết quả",
       "Dùng allSettled khi chấp nhận một phần thất bại",
       "Chạy song song nhanh hơn await lần lượt"
-    ]
+    ],
+    "lesson": "javascript"
   },
   {
     "code": "node-06",
@@ -1235,7 +1320,8 @@
       "Polling đơn giản hơn, đủ dùng khi cập nhật thưa",
       "Phải xử lý tự nối lại khi mất kết nối",
       "Nhiều máy chủ thì cần kênh chung như Redis pub/sub"
-    ]
+    ],
+    "lesson": "websocket"
   },
   {
     "code": "node-07",
@@ -1250,7 +1336,8 @@
       "Tìm hàm đồng bộ, vòng lặp lớn, JSON khổng lồ, regex tệ",
       "Chuyển việc nặng sang worker thread hoặc queue",
       "Kiểm tra thêm pool kết nối database và garbage collection"
-    ]
+    ],
+    "lesson": "nodejs"
   },
   {
     "code": "node-08",
@@ -1265,7 +1352,8 @@
       "Kiểm tra dữ liệu đầu vào ở biên",
       "Xử lý lỗi và ghi log tập trung",
       "Có thể dùng NestJS để có khuôn và dependency injection"
-    ]
+    ],
+    "lesson": "nodejs"
   },
   {
     "code": "data-01",
@@ -1280,7 +1368,8 @@
       "Có thể làm hàng đợi hoặc bảng xếp hạng",
       "Đặt TTL để dữ liệu tự hết hạn",
       "Không nên là nơi duy nhất giữ dữ liệu quan trọng"
-    ]
+    ],
+    "lesson": "redis"
   },
   {
     "code": "data-02",
@@ -1294,7 +1383,8 @@
       "PostgreSQL mạnh về kiểu dữ liệu, JSONB, truy vấn phức tạp",
       "MySQL phổ biến, dễ vận hành, nhiều nơi hỗ trợ",
       "Chọn theo nhu cầu và kinh nghiệm của nhóm"
-    ]
+    ],
+    "lesson": "postgresql"
   },
   {
     "code": "data-03",
@@ -1308,7 +1398,8 @@
       "Khi thường đọc trọn một tài liệu",
       "Dữ liệu nhiều quan hệ và cần ràng buộc chặt thì chọn database quan hệ",
       "Vẫn cần thiết kế tài liệu và index"
-    ]
+    ],
+    "lesson": "mongodb"
   },
   {
     "code": "data-04",
@@ -1323,7 +1414,8 @@
       "Đặt TTL làm lưới an toàn",
       "Chấp nhận dữ liệu cũ trong thời gian ngắn",
       "Không cache chung dữ liệu riêng của từng người"
-    ]
+    ],
+    "lesson": "cache"
   },
   {
     "code": "data-05",
@@ -1338,7 +1430,8 @@
       "Đặt cột so sánh bằng trước, cột khoảng sau",
       "Có thể phục vụ luôn cả ORDER BY",
       "Kiểm tra lại bằng EXPLAIN"
-    ]
+    ],
+    "lesson": "index"
   },
   {
     "code": "data-06",
@@ -1353,7 +1446,8 @@
       "Database vẫn là nguồn dữ liệu gốc",
       "Đồng bộ qua queue hoặc sự kiện, chấp nhận trễ một chút",
       "Dữ liệu nhỏ có thể dùng full-text của PostgreSQL"
-    ]
+    ],
+    "lesson": "elasticsearch"
   },
   {
     "code": "data-07",
@@ -1367,7 +1461,8 @@
       "Dùng khoá để chỉ một request tính lại",
       "Cho thời gian hết hạn lệch ngẫu nhiên",
       "Trả tạm bản cũ trong lúc làm mới ở nền"
-    ]
+    ],
+    "lesson": "cache"
   },
   {
     "code": "data-08",
@@ -1382,7 +1477,8 @@
       "Thêm cache cho phần đọc nhiều",
       "Nâng cấu hình, thêm bản sao chỉ đọc và lưu ý độ trễ",
       "Phân mảnh dữ liệu là bước cuối vì phức tạp"
-    ]
+    ],
+    "lesson": "index"
   },
   {
     "code": "system-01",
@@ -1397,7 +1493,8 @@
       "Lỗi thì thử lại được mà không mất việc",
       "Giúp chịu được lúc lượng việc tăng đột ngột",
       "Ví dụ: gửi mail, xử lý ảnh, gọi AI"
-    ]
+    ],
+    "lesson": "message-queue"
   },
   {
     "code": "system-02",
@@ -1412,7 +1509,8 @@
       "Partition chia topic để xử lý song song",
       "Trong một group, mỗi partition chỉ do một consumer đọc",
       "Offset đánh dấu vị trí đã đọc"
-    ]
+    ],
+    "lesson": "kafka"
   },
   {
     "code": "system-03",
@@ -1426,7 +1524,8 @@
       "Microservices tách theo nghiệp vụ, triển khai riêng",
       "Microservices thêm lỗi mạng, dữ liệu phân tán, chi phí vận hành",
       "Dự án mới, nhóm nhỏ nên bắt đầu bằng monolith chia module"
-    ]
+    ],
+    "lesson": "microservices"
   },
   {
     "code": "system-04",
@@ -1441,7 +1540,8 @@
       "Kafka giữ sự kiện lại nên đọc lại được",
       "Kafka vận hành phức tạp hơn",
       "Chọn theo nhu cầu, không theo độ nổi tiếng"
-    ]
+    ],
+    "lesson": "kafka"
   },
   {
     "code": "system-05",
@@ -1455,7 +1555,8 @@
       "Dùng mã đơn làm khoá để vào cùng partition",
       "Trong group chỉ một consumer đọc partition đó",
       "Thêm partition về sau có thể đổi nơi khoá được đưa vào"
-    ]
+    ],
+    "lesson": "kafka"
   },
   {
     "code": "system-06",
@@ -1469,7 +1570,8 @@
       "Tin có thể được giao lại khi consumer sập trước khi xác nhận",
       "Lưu mã sự kiện đã xử lý hoặc dùng ràng buộc unique",
       "Ví dụ: không trừ tiền hai lần"
-    ]
+    ],
+    "lesson": "message-queue"
   },
   {
     "code": "system-07",
@@ -1483,7 +1585,8 @@
       "Dùng outbox: ghi sự kiện vào bảng trong cùng transaction với đơn",
       "Một tiến trình khác đọc outbox và gửi lên Kafka",
       "Có thể gửi trùng nên consumer phải idempotent"
-    ]
+    ],
+    "lesson": "kafka"
   },
   {
     "code": "system-08",
@@ -1498,7 +1601,8 @@
       "Circuit breaker để ngừng gọi khi đang lỗi",
       "Tách luồng hoặc pool riêng cho lời gọi đó",
       "Chuyển sang xử lý bất đồng bộ và báo trạng thái cho người dùng"
-    ]
+    ],
+    "lesson": "microservices"
   },
   {
     "code": "ai-01",
@@ -1512,7 +1616,8 @@
       "Context window là giới hạn văn bản mỗi lần gọi",
       "Chi phí và thời gian tăng theo số token",
       "Văn bản dài phải cắt, tóm tắt hoặc chỉ lấy phần liên quan"
-    ]
+    ],
+    "lesson": "llm-api"
   },
   {
     "code": "ai-02",
@@ -1527,7 +1632,8 @@
       "Đọc hiểu, chạy test và kiểm tra trường hợp biên",
       "Không dán khoá bí mật hay dữ liệu khách hàng",
       "Chịu trách nhiệm với code mình nộp"
-    ]
+    ],
+    "lesson": "ai-coding"
   },
   {
     "code": "ai-03",
@@ -1541,7 +1647,8 @@
       "Đưa tài liệu thật vào prompt và yêu cầu dẫn nguồn",
       "Cho phép mô hình trả lời là không biết",
       "Kiểm tra kết quả bằng code hoặc con người ở chỗ quan trọng"
-    ]
+    ],
+    "lesson": "llm-api"
   },
   {
     "code": "ai-04",
@@ -1556,7 +1663,8 @@
       "Tìm đoạn gần nghĩa với câu hỏi",
       "Ghép đoạn vào prompt và trả lời kèm nguồn",
       "Đo riêng chất lượng bước tìm"
-    ]
+    ],
+    "lesson": "rag"
   },
   {
     "code": "ai-05",
@@ -1571,7 +1679,8 @@
       "Chạy qua queue hoặc streaming vì chậm",
       "Đặt timeout, thử lại và có phương án khi lỗi",
       "Kiểm tra kết quả trước khi lưu hay hiển thị"
-    ]
+    ],
+    "lesson": "llm-api"
   },
   {
     "code": "ai-06",
@@ -1586,7 +1695,8 @@
       "Tách dữ liệu khỏi chỉ dẫn, nhưng không coi đó là tuyệt đối an toàn",
       "Giới hạn quyền của công cụ mà mô hình dùng",
       "Cần người duyệt ở thao tác quan trọng"
-    ]
+    ],
+    "lesson": "llm-api"
   },
   {
     "code": "ai-07",
@@ -1601,7 +1711,8 @@
       "Ứng dụng mới là bên chạy công cụ và kiểm soát quyền",
       "Cần giới hạn số bước và chi phí",
       "Quy trình cố định thì code thường tốt hơn"
-    ]
+    ],
+    "lesson": "ai-agent"
   },
   {
     "code": "ai-08",
@@ -1616,6 +1727,7 @@
       "Đo bằng chỉ số rõ ràng, chấm bằng code khi được",
       "Theo dõi phản hồi thật của người dùng",
       "Lưu phiên bản prompt để so sánh và quay lại"
-    ]
+    ],
+    "lesson": "llm-api"
   }
 ]

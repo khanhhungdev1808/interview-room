@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /** @property list<string> $key_points */
-#[Fillable(['code', 'track', 'difficulty', 'topic', 'content', 'content_en', 'key_points', 'is_active'])]
+#[Fillable(['code', 'track', 'difficulty', 'topic', 'content', 'content_en', 'key_points', 'is_active', 'lesson'])]
 class Question extends Model
 {
     /** @use HasFactory<QuestionFactory> */

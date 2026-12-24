@@ -20,6 +20,8 @@ class SessionQuestionResource extends JsonResource
             'hint' => $this->key_points[0] ?? null,
             // Đáp án chỉ gửi về trình duyệt sau khi câu đã chấm hoặc bỏ qua.
             'key_points' => $this->when((bool) $this->answer?->status->isFinal(), $this->key_points),
+            // Bài nên xem lại khi trả lời chưa tốt. Câu do AI soạn thì để trống, giao diện tự đoán từ nội dung.
+            'lesson' => $this->lesson,
             'answer' => $this->answer ? new AnswerResource($this->answer) : null,
         ];
     }

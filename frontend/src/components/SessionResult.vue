@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import AnswerFeedback from './AnswerFeedback.vue'
 import InterviewerScene from './InterviewerScene.vue'
 import PointList from './PointList.vue'
 import RideTrack from './RideTrack.vue'
+import StationArt from './StationArt.vue'
 import SharePanel from './SharePanel.vue'
 import { clock, dateTime, score } from '@/format'
 import { platform } from '@/platform'
+import { glossary, guessLesson, loadGlossary } from '@/glossary'
 import type { InterviewSession } from '@/types'
 
 const props = defineProps<{ session: InterviewSession; shared?: boolean }>()
 const weakest = computed(() => [...(props.session.questions ?? [])].sort((a, b) => (a.answer?.score ?? 0) - (b.answer?.score ?? 0))[0])
 const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các câu đều vững.' : `Ôn lại phần ${weakest.value?.topic} trước.`))
+onMounted(loadGlossary)
+/** Các bài gỡ được nhiều điểm yếu nhất của buổi này, mỗi bài một lần. */
+const lessons = computed(() => {
+  const slugs = (props.session.questions ?? []).filter((q) => (q.answer?.score ?? 0) < 6).map((q) => q.lesson ?? guessLesson(glossary.value, `${q.topic} ${q.content}`))
+  return [...new Set(slugs)].flatMap((slug) => (slug && glossary.value?.lessons.has(slug) ? { slug, title: glossary.value.lessons.get(slug)! } : [])).slice(0, 4)
+})
 </script>
 
 <template>
@@ -48,6 +56,15 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
     </div>
   </section>
 
+  <section v-if="lessons.length && !shared" class="band learn">
+    <div class="stack">
+      <h2>Học lại những bài này trước buổi sau</h2>
+      <div class="cards">
+        <RouterLink v-for="l in lessons" :key="l.slug" :to="`/hoc/${l.slug}`"><StationArt mini :slug="l.slug" line="sys" /><strong>{{ l.title }}</strong></RouterLink>
+      </div>
+    </div>
+  </section>
+
   <section class="band">
     <div>
       <h2 class="list">Từng câu</h2>
@@ -70,6 +87,11 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
 .hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 24px clamp(24px, 4vw, 56px); align-items: center; }
 .face { height: 220px; border-radius: 20px; overflow: hidden; display: flex; justify-content: flex-end; }
 @media (max-width: 860px) { .hero-row { grid-template-columns: minmax(0, 1fr); } .face { display: none; } }
+.learn { padding-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.cards a { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--sun); color: var(--night); text-decoration: none; }
+.cards a:hover strong { text-decoration: underline; }
+.cards .art { aspect-ratio: 1; }
 .soft { background: var(--soft); }
 .overview { font-size: 19px; max-width: 70ch; }
 ol { margin: 8px 0 0; padding-left: 20px; }

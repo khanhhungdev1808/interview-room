@@ -32,6 +32,11 @@ class LessonController extends Controller
         ], $this->library->groups())]);
     }
 
+    public function glossary(): JsonResponse
+    {
+        return response()->json(['data' => $this->library->glossary()]);
+    }
+
     public function show(Request $request, string $slug): JsonResponse
     {
         $lesson = $this->library->find($slug) ?? abort(404);
@@ -40,7 +45,8 @@ class LessonController extends Controller
             ...$lesson,
             // Đáp án chỉ trả về sau khi nộp bài.
             'quiz' => array_map(fn (array $q) => Arr::only($q, ['question', 'options']), $lesson['quiz']),
-            'related' => array_map(fn (string $r) => ['slug' => $r, 'title' => $this->library->find($r)['title'] ?? $r], $lesson['related']),
+            'related' => $this->titles($lesson['related']),
+            'before' => $this->titles($lesson['before']),
             'completed' => in_array($slug, $this->completed($request->user('sanctum')), true),
         ]]);
     }
@@ -84,6 +90,15 @@ class LessonController extends Controller
             'best_score' => max($progress->best_score, $score),
             'completed_at' => $progress->completed_at ?? ($passed ? now() : null),
         ]);
+    }
+
+    /**
+     * @param  list<string>  $slugs
+     * @return list<array{slug: string, title: string}>
+     */
+    private function titles(array $slugs): array
+    {
+        return array_map(fn (string $slug) => ['slug' => $slug, 'title' => $this->library->find($slug)['title'] ?? $slug], $slugs);
     }
 
     /** @return list<string> */

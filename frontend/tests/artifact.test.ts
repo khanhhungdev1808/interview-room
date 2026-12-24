@@ -5,7 +5,7 @@ function setup(docs: Record<string, unknown> = {}, ai?: (prompt: string) => obje
   const written: Record<string, unknown> = {}
   const collection = (path: string) => ({
     doc: (id: string) => ({ set: async (v: unknown) => void (written[`${path}/${id}`] = v), delete: async () => void delete written[`${path}/${id}`] }),
-    get: async () => ({ docs: path.endsWith('/learn') ? [] : Object.entries(docs).map(([id, v]) => ({ id, data: () => Object.freeze(v) })) }),
+    get: async () => ({ docs: path.includes('/lists/') ? [] : Object.entries(docs).map(([id, v]) => ({ id, data: () => Object.freeze(v) })) }),
   })
   vi.stubGlobal('claude', {
     use: async (name: string) =>
@@ -71,4 +71,27 @@ it('học xong một bài thì lưu tiến độ', async () => {
   expect((await api.quiz('kafka', wrong.results.map((r) => r.answer))).passed).toBe(true)
   expect((await api.lesson('kafka')).completed).toBe(true)
   expect(Object.keys(written)).toEqual(['data/users/u1/lists/learn/kafka'])
+})
+
+it('trợ giảng trả lời, nhớ câu trước và lưu lại', async () => {
+  const prompts: string[] = []
+  const written = setup({}, (p) => (prompts.push(p), { short: 'Là dấu trang.', detail: 'Kỹ hơn', example: 'Đọc truyện', next: ['Hỏi tiếp?'] }))
+  const api = await load()
+  const { id, status } = await api.explain({ lesson: 'kafka', passage: 'Offset', question: 'Nghĩa là gì?' })
+  expect(status).toBe('pending')
+  await vi.waitFor(async () => expect((await api.explanation(id)).answer?.short).toBe('Là dấu trang.'))
+  await api.explain({ lesson: 'kafka', question: 'Cho ví dụ khác' })
+  await vi.waitFor(() => expect(prompts).toHaveLength(2))
+  expect(prompts[0]).toContain('trợ giảng')
+  expect(prompts[1]).toContain('Là dấu trang.')
+  expect(await api.explanations('kafka')).toHaveLength(2)
+  expect(Object.keys(written)[0]).toBe(`data/users/u1/lists/asks/${id}`)
+})
+
+it('câu trong ngân hàng dẫn về đúng bài, kể cả khi ôn lại', async () => {
+  setup()
+  const api = await load()
+  const { questions } = await api.createSession({ source: 'bank', track: 'sql', level: 2, question_count: 8 })
+  expect(questions!.every((q) => q.lesson)).toBe(true)
+  expect((await api.lesson('kafka')).before[0]).toMatchObject({ slug: 'message-queue' })
 })

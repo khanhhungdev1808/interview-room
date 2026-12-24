@@ -553,6 +553,164 @@
         "security": []
       }
     },
+    "/glossary": {
+      "get": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Bảng thuật ngữ và phần tóm tắt các bài, để giao diện giải thích ngay trong chữ",
+        "responses": {
+          "200": {
+            "description": "Bảng thuật ngữ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/explanations": {
+      "get": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Các câu đã hỏi trợ giảng trong một bài",
+        "parameters": [
+          {
+            "name": "lesson",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Explanation"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Hỏi trợ giảng về chỗ chưa hiểu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lesson": {
+                    "type": "string"
+                  },
+                  "passage": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Đã nhận, đang trả lời ở queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Explanation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn lượt gọi"
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          }
+        }
+      }
+    },
+    "/explanations/{explanation}": {
+      "get": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Xem câu trả lời của trợ giảng",
+        "parameters": [
+          {
+            "name": "explanation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Câu hỏi và trả lời",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Explanation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tồn tại hoặc không phải của bạn"
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          }
+        }
+      }
+    },
     "/stats": {
       "get": {
         "tags": [
@@ -1610,6 +1768,13 @@
             },
             "description": "Chỉ có sau khi câu đã chấm hoặc bỏ qua"
           },
+          "lesson": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Bài nên xem lại, trống nếu không rõ"
+          },
           "answer": {
             "oneOf": [
               {
@@ -1763,6 +1928,60 @@
                   "string",
                   "null"
                 ]
+              }
+            }
+          }
+        }
+      },
+      "Explanation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "lesson": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "question": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "failed"
+            ]
+          },
+          "answer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "short": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "example": {
+                "type": "string"
+              },
+              "next": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }

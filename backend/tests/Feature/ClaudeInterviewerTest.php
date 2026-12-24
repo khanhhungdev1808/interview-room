@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Data\AnsweredQuestion;
 use App\Data\SessionOptions;
+use App\Data\TutorRequest;
 use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
@@ -105,5 +106,23 @@ class ClaudeInterviewerTest extends TestCase
             [['quote' => 'rollback mọi lỗi', 'kind' => 'wrong', 'comment' => 'Chưa đúng', 'fix' => 'RuntimeException']],
             $result->feedback()['annotations'],
         );
+    }
+
+    public function test_the_tutor_gets_the_lesson_and_answers_in_parts(): void
+    {
+        $this->reply(['short' => 'Là dấu trang.', 'detail' => 'Kỹ hơn', 'example' => 'Đọc truyện', 'next' => ['a', 'b', 'c', 'd']]);
+        $answer = $this->claude()->explain(new TutorRequest('Offset là gì?', 'Offset', ['title' => 'Kafka', 'quiz' => ['đáp án']], [['question' => 'Trước đó', 'answer' => 'x']]));
+
+        $this->assertSame('Là dấu trang.', $answer->short);
+        $this->assertSame(['a', 'b', 'c'], $answer->next);
+        Http::assertSent(fn (Request $r) => str_contains($r['system'], 'trợ giảng')
+            && str_contains($r['messages'][0]['content'], 'Kafka')
+            && str_contains($r['messages'][0]['content'], 'Trước đó')
+            && ! str_contains($r['messages'][0]['content'], 'đáp án'));
+
+        Http::swap(new Factory);
+        $this->reply(['short' => ' ', 'detail' => '', 'example' => '', 'next' => []]);
+        $this->expectException(InterviewerException::class);
+        $this->claude()->explain(new TutorRequest('?', '', null));
     }
 }

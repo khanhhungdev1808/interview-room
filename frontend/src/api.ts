@@ -1,4 +1,4 @@
-import type { BankQuestion, Catalog, InterviewSession, Language, Lesson, LessonGroup, Page, QuizResult, SessionQuestion, Stats, User } from './types'
+import type { BankQuestion, Catalog, Explanation, GlossaryData, InterviewSession, Language, Lesson, LessonGroup, Page, QuizResult, SessionQuestion, Stats, User } from './types'
 
 export class ApiError extends Error {
   constructor(
@@ -86,6 +86,10 @@ export const api = {
   lessons: () => data<LessonGroup[]>(request('GET', '/api/lessons')),
   lesson: (slug: string) => data<Lesson>(request('GET', `/api/lessons/${encodeURIComponent(slug)}`)),
   quiz: (slug: string, answers: number[]) => data<QuizResult>(request('POST', `/api/lessons/${encodeURIComponent(slug)}/quiz`, { answers })),
+  glossary: () => data<GlossaryData>(request('GET', '/api/glossary')),
+  explanations: (lesson?: string) => data<Explanation[]>(request('GET', `/api/explanations${lesson ? `?lesson=${encodeURIComponent(lesson)}` : ''}`)),
+  explain: (body: { lesson?: string; passage?: string; question: string }) => data<Explanation>(request('POST', '/api/explanations', body)),
+  explanation: (id: number) => data<Explanation>(request('GET', `/api/explanations/${id}`)),
   stats: () => data<Stats>(request('GET', '/api/stats')),
   sessions: (page = 1) => request<Page<InterviewSession>>('GET', `/api/sessions?page=${page}`),
   session: (id: number) => data<InterviewSession>(request('GET', `/api/sessions/${id}`)),

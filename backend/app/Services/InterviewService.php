@@ -42,6 +42,7 @@ class InterviewService
             'topic' => $q->topic,
             'content' => $q->contentIn($options->language),
             'key_points' => $q->key_points,
+            'lesson' => $q->lesson,
         ])->all();
 
         return $this->start($user, SessionSource::Bank, $options, $questions, $track);
@@ -172,6 +173,7 @@ class InterviewService
             // Câu trong ngân hàng lấy lại đúng ngôn ngữ của buổi mới; câu do AI soạn thì giữ nguyên.
             'content' => $q->question ? $q->question->contentIn($language) : $q->content,
             'key_points' => $q->question ? $q->question->key_points : $q->key_points,
+            'lesson' => $q->question ? $q->question->lesson : $q->lesson,
         ])->all();
     }
 

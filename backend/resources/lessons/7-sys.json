@@ -9,28 +9,57 @@
       "priority": 1,
       "track": "data",
       "what": "Cache là bản sao dữ liệu đặt ở nơi đọc nhanh hơn, để khỏi tính lại hoặc hỏi lại nguồn gốc.",
+      "simple": "Bạn tính 37 nhân 48 mất một phút. Có người hỏi lại, bạn đọc luôn kết quả ghi trên giấy nháp. Tờ nháp là cache. Nó chỉ đúng khi đề bài chưa đổi, nên phải biết lúc nào cần xé đi.",
       "does": "Giảm thời gian phản hồi và giảm tải cho database.",
       "role": "Có ở nhiều tầng: trình duyệt, CDN, Nginx, Redis và cả trong database. Hợp nhất với dữ liệu đọc nhiều, ít đổi.",
+      "steps": [
+        "Có yêu cầu xem sản phẩm 5, ứng dụng hỏi cache trước.",
+        "Có sẵn thì trả ngay, gọi là cache hit.",
+        "Không có thì lấy từ database, cất một bản vào cache rồi trả.",
+        "Khi sản phẩm bị sửa, xoá bản trong cache để lần sau lấy bản mới."
+      ],
       "code": {
         "language": "php",
-        "text": "$product = Cache::remember(\"product:{$id}\", now()->addMinutes(5),\n    fn () => Product::with('images')->findOrFail($id));\n\n// Khi sửa sản phẩm thì xoá bản cũ\nCache::forget(\"product:{$id}\");"
+        "text": "$product = Cache::remember(\"product:{$id}\", now()->addMinutes(5),\n    fn () => Product::with('images')->findOrFail($id));\n\n// Khi sửa sản phẩm thì xoá bản cũ\nCache::forget(\"product:{$id}\");",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Có khoá này thì trả luôn. Chưa có thì chạy hàm bên dưới rồi cất kết quả trong 5 phút."
+          },
+          {
+            "line": 2,
+            "text": "Chỉ chạy khi cache không có sẵn."
+          },
+          {
+            "line": 4,
+            "text": "Bước hay bị quên nhất, dẫn tới lỗi \"tôi sửa rồi mà web vẫn hiện giá cũ\"."
+          },
+          {
+            "line": 5,
+            "text": "Xoá bản cũ ngay sau khi sửa."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Cache hit, miss",
-          "meaning": "Có sẵn trong cache hoặc không"
+          "meaning": "Có sẵn trong cache hoặc không",
+          "example": "100 người xem sản phẩm 5: người đầu là miss, phải hỏi database. 99 người sau là hit."
         },
         {
           "term": "Invalidation",
-          "meaning": "Bỏ bản cũ khi dữ liệu gốc đổi"
+          "meaning": "Bỏ bản cũ khi dữ liệu gốc đổi",
+          "example": "Bạn sửa giá xong mà web vẫn hiện giá cũ, tức là quên bước này."
         },
         {
           "term": "Cache-aside",
-          "meaning": "Đọc cache trước, thiếu thì lấy database rồi lưu lại"
+          "meaning": "Đọc cache trước, thiếu thì lấy database rồi lưu lại",
+          "example": "Mở tủ lạnh trước, không có thì ra chợ mua rồi cất vào tủ cho lần sau."
         },
         {
           "term": "Stampede",
-          "meaning": "Cache hết hạn, hàng loạt request cùng đổ vào database"
+          "meaning": "Cache hết hạn, hàng loạt request cùng đổ vào database",
+          "example": "Đúng 12 giờ cache trang chủ hết hạn, 5.000 người cùng vào và cả 5.000 request đổ thẳng xuống database."
         }
       ],
       "caution": "Phần khó là biết khi nào bỏ bản cũ. Đừng cache để che một query thiếu index, và không cache chung dữ liệu riêng của từng người.",
@@ -61,6 +90,9 @@
         "redis",
         "index",
         "nginx"
+      ],
+      "before": [
+        "redis"
       ]
     },
     {
@@ -70,32 +102,58 @@
       "priority": 1,
       "track": "system",
       "what": "Message queue là hàng đợi nằm giữa bên giao việc và bên làm việc. RabbitMQ là một phần mềm hàng đợi phổ biến.",
+      "simple": "Quán trà sữa đông khách: thu ngân nhận đơn, dán tờ giấy lên bảng rồi nhận khách tiếp theo ngay. Người pha chế lấy từng tờ mà làm. Khách không phải đứng chờ ở quầy thu ngân, và đông quá thì thêm người pha.",
       "does": "Nhận việc, giữ lại, rồi chuyển cho worker xử lý lần lượt. Lỗi thì thử lại.",
       "role": "Tách việc chậm khỏi request của người dùng: gửi mail, xử lý ảnh, xuất báo cáo, gọi AI. interview-room dùng cách này để chấm bài.",
+      "steps": [
+        "Người dùng bấm nộp bài, máy chủ lưu bài rồi bỏ một việc vào hàng đợi.",
+        "Máy chủ trả lời ngay: đã nhận.",
+        "Worker chạy riêng lấy việc ra xử lý.",
+        "Xong thì báo ack để xoá việc. Lỗi thì việc quay lại hàng đợi để thử lần nữa."
+      ],
       "code": {
         "language": "php",
-        "text": "GradeAnswer::dispatch($answer->id, $answer->attempt);\nreturn response()->json($data, 202); // trả lời ngay\n\n// worker chạy riêng: php artisan queue:work"
+        "text": "GradeAnswer::dispatch($answer->id, $answer->attempt);\nreturn response()->json($data, 202); // trả lời ngay\n\n// worker chạy riêng: php artisan queue:work",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Bỏ việc chấm bài vào hàng đợi, chỉ gửi mã bài chứ không gửi cả bài."
+          },
+          {
+            "line": 2,
+            "text": "Trả lời người dùng ngay với mã 202: đã nhận, xử lý sau."
+          },
+          {
+            "line": 4,
+            "text": "Phải có tiến trình này chạy thì việc mới được làm. Quên bật là bài đứng mãi ở trạng thái đang chấm."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Producer",
-          "meaning": "Bên gửi việc"
+          "meaning": "Bên gửi việc",
+          "example": "Phần xử lý nút Nộp bài là producer: nó bỏ việc chấm vào hàng đợi."
         },
         {
           "term": "Consumer, worker",
-          "meaning": "Bên nhận và xử lý"
+          "meaning": "Bên nhận và xử lý",
+          "example": "php artisan queue:work là một consumer. Bật thêm hai cái nữa thì chấm nhanh gấp ba."
         },
         {
           "term": "Ack",
-          "meaning": "Báo đã xử lý xong để xoá tin"
+          "meaning": "Báo đã xử lý xong để xoá tin",
+          "example": "Nhân viên ký nhận đã giao xong thì đơn mới bị gạch khỏi danh sách."
         },
         {
           "term": "Dead letter queue",
-          "meaning": "Nơi chứa tin lỗi nhiều lần"
+          "meaning": "Nơi chứa tin lỗi nhiều lần",
+          "example": "Một ảnh hỏng làm worker lỗi 5 lần liền. Nó được chuyển sang hàng riêng để người xem, các ảnh khác vẫn chạy."
         },
         {
           "term": "Idempotent",
-          "meaning": "Xử lý hai lần vẫn chỉ có một kết quả"
+          "meaning": "Xử lý hai lần vẫn chỉ có một kết quả",
+          "example": "Lưu mã đơn đã trừ tiền. Tin đến lần hai, thấy mã đã có thì bỏ qua, khách không bị trừ hai lần."
         }
       ],
       "caution": "Tin có thể được giao hơn một lần, nên worker phải chịu được việc chạy trùng. Việc cần kết quả ngay như kiểm tra mật khẩu thì không đưa vào queue.",
@@ -126,7 +184,8 @@
         "kafka",
         "redis",
         "laravel"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "kafka",
@@ -135,32 +194,66 @@
       "priority": 2,
       "track": "system",
       "what": "Kafka là nền tảng truyền sự kiện. Nó giống cuốn nhật ký: bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
+      "simple": "Queue thường giống tờ giấy dán bảng: làm xong thì xé. Kafka giống cuốn sổ trực ghi bằng mực: ai trực cũng đọc được từ đầu, mỗi người tự kẹp thẻ đánh dấu mình đọc tới đâu, và không ai xé trang nào.",
       "does": "Chuyển lượng lớn sự kiện giữa các dịch vụ và giữ lại theo thời hạn cài đặt, nên có thể đọc lại từ đầu.",
       "role": "Giúp các dịch vụ không gọi thẳng nhau. Dịch vụ đơn hàng chỉ ghi \"đã tạo đơn\", còn kho, email và thống kê tự đọc. Email sập thì đơn vẫn tạo được, sau đó đọc tiếp từ chỗ dừng.",
+      "steps": [
+        "Dịch vụ đơn hàng ghi sự kiện \"đã tạo đơn 91\" vào topic orders.",
+        "Kafka nhìn khoá (mã đơn) để chọn partition, rồi ghi vào cuối partition đó.",
+        "Nhóm email và nhóm thống kê đọc độc lập, mỗi nhóm có dấu đọc riêng gọi là offset.",
+        "Nhóm email sập một tiếng rồi bật lại, nó đọc tiếp từ dấu cũ, không mất sự kiện nào."
+      ],
       "code": {
         "language": "java",
-        "text": "// Bên gửi: khoá là mã đơn để giữ đúng thứ tự của từng đơn\nkafka.send(\"orders\", order.id().toString(), new OrderCreated(order.id()));\n\n// Bên nhận, chạy ở dịch vụ khác\n@KafkaListener(topics = \"orders\", groupId = \"email\")\nvoid onOrder(OrderCreated event) {\n    mailer.sendConfirmation(event.orderId());\n}"
+        "text": "// Bên gửi: khoá là mã đơn để giữ đúng thứ tự của từng đơn\nkafka.send(\"orders\", order.id().toString(), new OrderCreated(order.id()));\n\n// Bên nhận, chạy ở dịch vụ khác\n@KafkaListener(topics = \"orders\", groupId = \"email\")\nvoid onOrder(OrderCreated event) {\n    mailer.sendConfirmation(event.orderId());\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Khoá quyết định partition, mà thứ tự chỉ giữ trong một partition."
+          },
+          {
+            "line": 2,
+            "text": "Ba phần: tên topic, khoá, nội dung sự kiện."
+          },
+          {
+            "line": 5,
+            "text": "Hàm bên dưới chạy mỗi khi có sự kiện mới. groupId cho biết nó thuộc nhóm đọc nào."
+          },
+          {
+            "line": 6,
+            "text": "Kafka đưa sự kiện vào đây."
+          },
+          {
+            "line": 7,
+            "text": "Việc riêng của dịch vụ này. Dịch vụ đơn hàng không cần biết tới nó."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Topic",
-          "meaning": "Nhóm sự kiện cùng loại"
+          "meaning": "Nhóm sự kiện cùng loại",
+          "example": "Topic orders chứa mọi sự kiện về đơn hàng, topic payments chứa sự kiện thanh toán."
         },
         {
           "term": "Partition",
-          "meaning": "Phần chia nhỏ của topic để xử lý song song"
+          "meaning": "Phần chia nhỏ của topic để xử lý song song",
+          "example": "Topic orders chia 3 partition thì tối đa 3 máy trong một nhóm cùng đọc. Đơn 91 luôn vào một partition nên các sự kiện của nó giữ đúng thứ tự."
         },
         {
           "term": "Consumer group",
-          "meaning": "Nhóm máy chia nhau đọc một topic"
+          "meaning": "Nhóm máy chia nhau đọc một topic",
+          "example": "Nhóm email có 3 máy thì mỗi máy lo một phần. Nhóm thống kê đọc lại toàn bộ, không liên quan tới nhóm email."
         },
         {
           "term": "Offset",
-          "meaning": "Vị trí đã đọc tới trong partition"
+          "meaning": "Vị trí đã đọc tới trong partition",
+          "example": "Nhóm email đã đọc tới dòng 120. Sập rồi bật lại thì đọc từ dòng 121."
         },
         {
           "term": "Broker",
-          "meaning": "Một máy chủ trong cụm Kafka"
+          "meaning": "Một máy chủ trong cụm Kafka",
+          "example": "Cụm có 3 broker, mỗi partition có bản sao ở máy khác, nên một máy hỏng vẫn không mất dữ liệu."
         }
       ],
       "caution": "Thứ tự chỉ được đảm bảo trong một partition. Chỉ cần gửi mail hay xử lý ảnh thì queue thường là đủ, Kafka tốn công vận hành hơn nhiều.",
@@ -201,6 +294,9 @@
         "message-queue",
         "microservices",
         "spring-boot"
+      ],
+      "before": [
+        "message-queue"
       ]
     },
     {
@@ -210,29 +306,41 @@
       "priority": 2,
       "track": "system",
       "what": "Microservices là cách chia ứng dụng thành nhiều dịch vụ nhỏ, mỗi dịch vụ lo một mảng nghiệp vụ và triển khai độc lập. Ngược lại là monolith: tất cả trong một ứng dụng.",
+      "simple": "Monolith như một nhà hàng làm mọi món trong một bếp. Microservices như khu ẩm thực: mỗi quầy một món, có bếp và người riêng. Quầy phở nghỉ thì quầy bún vẫn bán, nhưng muốn ăn cả hai phải đi hai quầy và tự lo ghép lại.",
       "does": "Cho nhiều đội phát triển và mở rộng từng phần riêng.",
       "role": "Các dịch vụ nói chuyện qua REST, gRPC hoặc Kafka. Phía trước thường có API gateway làm cửa vào chung.",
+      "steps": [
+        "Khách bấm đặt hàng, request tới API gateway.",
+        "Gateway kiểm tra đăng nhập rồi chuyển cho dịch vụ đơn hàng.",
+        "Dịch vụ đơn hàng hỏi dịch vụ kho xem còn hàng không.",
+        "Đơn tạo xong thì phát sự kiện, dịch vụ email và thống kê tự làm phần mình."
+      ],
       "code": null,
       "terms": [
         {
           "term": "Monolith",
-          "meaning": "Ứng dụng một khối"
+          "meaning": "Ứng dụng một khối",
+          "example": "Dự án bạn đang dùng là monolith: đăng nhập, bài học, phỏng vấn nằm chung một ứng dụng Laravel."
         },
         {
           "term": "API gateway",
-          "meaning": "Cửa vào chung, lo định tuyến và xác thực"
+          "meaning": "Cửa vào chung, lo định tuyến và xác thực",
+          "example": "Ứng dụng di động chỉ biết một địa chỉ. Gateway xem đường dẫn rồi chuyển tới dịch vụ đơn hàng hoặc dịch vụ kho."
         },
         {
           "term": "Saga",
-          "meaning": "Chuỗi bước có bước bù khi lỗi, thay cho transaction chung"
+          "meaning": "Chuỗi bước có bước bù khi lỗi, thay cho transaction chung",
+          "example": "Đặt tour: giữ phòng, giữ vé, trừ tiền. Trừ tiền lỗi thì chạy bước huỷ vé rồi huỷ phòng."
         },
         {
           "term": "Circuit breaker",
-          "meaning": "Ngắt tạm lời gọi tới dịch vụ đang hỏng"
+          "meaning": "Ngắt tạm lời gọi tới dịch vụ đang hỏng",
+          "example": "Dịch vụ gợi ý lỗi 10 lần liền thì ngừng gọi trong 30 giây và hiện sản phẩm bán chạy thay thế."
         },
         {
           "term": "Eventual consistency",
-          "meaning": "Dữ liệu các nơi khớp nhau sau một lúc"
+          "meaning": "Dữ liệu các nơi khớp nhau sau một lúc",
+          "example": "Vừa đặt hàng xong, trang thống kê vài giây sau mới tăng số. Chậm một chút nhưng rồi sẽ khớp."
         }
       ],
       "caution": "Đổi lại là lỗi mạng, dữ liệu phân tán, khó dò lỗi và tốn vận hành. Nhóm nhỏ nên bắt đầu bằng monolith chia module rõ ràng.",
@@ -263,6 +371,10 @@
         "kafka",
         "grpc",
         "kubernetes"
+      ],
+      "before": [
+        "rest",
+        "docker"
       ]
     },
     {
@@ -272,28 +384,61 @@
       "priority": 1,
       "track": "devops",
       "what": "Nginx là máy chủ web và reverse proxy, tức lớp đứng trước ứng dụng để nhận request rồi chuyển vào trong.",
+      "simple": "Nginx là lễ tân toà nhà. Khách nào cũng gặp lễ tân trước: hỏi đường thì trả lời luôn (file tĩnh), cần gặp phòng ban thì gọi lên đúng phòng, phòng này đông thì mời sang phòng khác cùng việc.",
       "does": "Phục vụ file tĩnh, xử lý HTTPS, nén dữ liệu, giới hạn lượt gọi và chia request cho nhiều máy chủ.",
       "role": "Là cửa vào của hệ thống. Trong interview-room, Nginx gửi giao diện Vue cho trình duyệt và chuyển /api sang PHP-FPM, nên cả hai chung một địa chỉ và không cần CORS.",
+      "steps": [
+        "Trình duyệt kết nối tới cổng 80 hoặc 443, gặp Nginx.",
+        "Nginx giải mã HTTPS và xem đường dẫn.",
+        "Là file giao diện thì trả luôn từ ổ đĩa.",
+        "Là /api thì chuyển cho một máy chủ phía sau, nhận kết quả rồi trả lại."
+      ],
       "code": {
         "language": "nginx",
-        "text": "upstream app {\n    server 10.0.0.1:8000;\n    server 10.0.0.2:8000;\n}\nserver {\n    listen 80;\n    location /api/ { proxy_pass http://app; }\n    location /     { root /var/www/html; try_files $uri /index.html; }\n}"
+        "text": "upstream app {\n    server 10.0.0.1:8000;\n    server 10.0.0.2:8000;\n}\nserver {\n    listen 80;\n    location /api/ { proxy_pass http://app; }\n    location /     { root /var/www/html; try_files $uri /index.html; }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Nhóm các máy chủ phía sau, đặt tên là app."
+          },
+          {
+            "line": 2,
+            "text": "Máy thứ nhất. Mặc định Nginx chia lần lượt cho từng máy."
+          },
+          {
+            "line": 6,
+            "text": "Nghe ở cổng 80, cổng mặc định của web."
+          },
+          {
+            "line": 7,
+            "text": "Đường dẫn bắt đầu bằng /api/ thì chuyển cho nhóm app."
+          },
+          {
+            "line": 8,
+            "text": "Còn lại là file giao diện. try_files trả index.html khi không có file, để Vue hay React tự xử lý đường dẫn."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Reverse proxy",
-          "meaning": "Đại diện cho máy chủ phía trong"
+          "meaning": "Đại diện cho máy chủ phía trong",
+          "example": "Người dùng chỉ thấy shop.com. Phía sau có 3 máy, họ không biết và không cần biết."
         },
         {
           "term": "Load balancing",
-          "meaning": "Chia request cho nhiều máy"
+          "meaning": "Chia request cho nhiều máy",
+          "example": "Request 1 vào máy A, request 2 vào máy B. Máy B hỏng thì dồn cho máy còn lại."
         },
         {
           "term": "Upstream",
-          "meaning": "Nhóm máy chủ phía sau"
+          "meaning": "Nhóm máy chủ phía sau",
+          "example": "Khối upstream app liệt kê 10.0.0.1 và 10.0.0.2 là hai máy cùng chạy ứng dụng."
         },
         {
           "term": "Round robin",
-          "meaning": "Chia lần lượt từng máy"
+          "meaning": "Chia lần lượt từng máy",
+          "example": "Chia bài: người 1, người 2, người 3, rồi lại người 1."
         }
       ],
       "caution": "Khi có nhiều máy, phiên đăng nhập không được lưu trong RAM của một máy. Đặt nó ở Redis hoặc database.",
@@ -324,6 +469,9 @@
         "http",
         "docker",
         "cache"
+      ],
+      "before": [
+        "http"
       ]
     }
   ]

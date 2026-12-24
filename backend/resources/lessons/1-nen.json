@@ -9,28 +9,53 @@
       "priority": 1,
       "track": "oop",
       "what": "OOP là cách tổ chức code thành các đối tượng, mỗi đối tượng gộp dữ liệu và các hành động trên dữ liệu đó.",
+      "simple": "Hãy nghĩ tới khuôn bánh trung thu. Khuôn là lớp (class), mỗi chiếc bánh làm ra là một đối tượng. Bánh nào cũng có vỏ và nhân, nhưng nhân của từng chiếc có thể khác nhau. Người mua chỉ cần biết bánh ăn được, không cần biết bên trong được nhồi ra sao.",
       "does": "Nó chia chương trình lớn thành những phần có trách nhiệm rõ ràng, giấu chi tiết bên trong và cho phép thay một phần mà ít ảnh hưởng phần khác.",
       "role": "Spring Boot, Laravel và ASP.NET Core đều xây trên OOP. Ví dụ controller chỉ biết interface PaymentGateway, còn lớp cụ thể là MoMo hay VNPay thì đổi được mà không sửa controller.",
+      "steps": [
+        "Bạn viết một lớp, mô tả đối tượng có dữ liệu gì và làm được việc gì.",
+        "Khi chương trình chạy, bạn tạo ra nhiều đối tượng từ lớp đó, mỗi cái giữ dữ liệu riêng.",
+        "Phần khác của chương trình gọi phương thức của đối tượng, không đụng thẳng vào dữ liệu bên trong.",
+        "Cần đổi cách làm thì thay bằng lớp khác có cùng phương thức. Chỗ gọi không phải sửa."
+      ],
       "code": {
         "language": "java",
-        "text": "interface PaymentGateway { void pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public void pay(long amount) { /* gọi API MoMo */ }\n}"
+        "text": "interface PaymentGateway { void pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public void pay(long amount) { /* gọi API MoMo */ }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Interface là bản cam kết: ai muốn làm cổng thanh toán thì phải có phương thức pay. Nó chưa nói làm thế nào."
+          },
+          {
+            "line": 3,
+            "text": "implements nghĩa là lớp này nhận cam kết đó. Sau này thêm VnpayGateway cũng theo cách tương tự."
+          },
+          {
+            "line": 4,
+            "text": "Đây là cách làm cụ thể của riêng MoMo. Nơi gọi chỉ biết pay(), không biết phía sau là MoMo hay VNPay."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Đóng gói",
-          "meaning": "Giấu dữ liệu, chỉ cho truy cập qua phương thức"
+          "meaning": "Giấu dữ liệu, chỉ cho truy cập qua phương thức",
+          "example": "Tài khoản ngân hàng có rutTien(), nhưng không cho ai sửa thẳng số dư. Muốn đổi số dư phải đi qua hàm đó, nên hàm chặn được việc rút quá tay."
         },
         {
           "term": "Kế thừa",
-          "meaning": "Lớp con dùng lại và mở rộng lớp cha"
+          "meaning": "Lớp con dùng lại và mở rộng lớp cha",
+          "example": "Lớp KhachVip kế thừa KhachHang nên có sẵn tên, email, chỉ thêm phần giảm giá."
         },
         {
           "term": "Đa hình",
-          "meaning": "Cùng lời gọi, hành vi khác nhau tuỳ đối tượng"
+          "meaning": "Cùng lời gọi, hành vi khác nhau tuỳ đối tượng",
+          "example": "Gọi thongBao.gui(): nếu là đối tượng Email thì gửi mail, nếu là SMS thì nhắn tin. Chỗ gọi viết y hệt nhau."
         },
         {
           "term": "Trừu tượng",
-          "meaning": "Chỉ lộ phần cần dùng, giấu cách cài đặt"
+          "meaning": "Chỉ lộ phần cần dùng, giấu cách cài đặt",
+          "example": "Bạn bấm nút trên remote để bật tivi, không cần biết mạch điện bên trong. Phương thức công khai chính là các nút đó."
         }
       ],
       "caution": "Đừng kế thừa chỉ để dùng lại vài dòng code. Khi hai lớp không có quan hệ \"là một\", hãy cho lớp này chứa lớp kia (composition).",
@@ -60,7 +85,8 @@
       "related": [
         "data-structures",
         "java"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "data-structures",
@@ -69,28 +95,53 @@
       "priority": 1,
       "track": "dsa",
       "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy tăng nhanh thế nào khi dữ liệu lớn lên.",
+      "simple": "Tìm một số điện thoại trong xấp giấy lộn xộn thì phải lật từng tờ. Danh bạ xếp theo vần ABC thì mở vài lần là thấy. Dữ liệu vẫn vậy, chỉ khác cách sắp xếp. Big O là cách nói xấp giấy dày gấp đôi thì bạn tốn thêm bao nhiêu công.",
       "does": "Chọn đúng cấu trúc giúp thao tác hay dùng nhất chạy nhanh: tra theo khoá thì dùng hash map, xử lý theo thứ tự đến thì dùng queue.",
       "role": "Nhiều lỗi chậm trong web thật đến từ đây. Ví dụ lồng hai vòng lặp để ghép đơn hàng với khách hàng chạy O(n²), đổi sang map theo id khách chỉ còn O(n).",
+      "steps": [
+        "Xác định thao tác bạn làm nhiều nhất: tìm theo khoá, lấy theo thứ tự, hay thêm vào cuối.",
+        "Chọn cấu trúc làm thao tác đó rẻ nhất.",
+        "Đếm số bước theo lượng dữ liệu n. Một vòng lặp thường là O(n), hai vòng lồng nhau thường là O(n²).",
+        "Thử tưởng tượng n tăng từ 100 lên 100.000. Với O(n²), số bước tăng một triệu lần."
+      ],
       "code": {
         "language": "javascript",
-        "text": "// O(n²): mỗi đơn lại dò cả danh sách khách\norders.map(o => customers.find(c => c.id === o.customerId))\n\n// O(n): lập map một lần rồi tra\nconst byId = new Map(customers.map(c => [c.id, c]))\norders.map(o => byId.get(o.customerId))"
+        "text": "// O(n²): mỗi đơn lại dò cả danh sách khách\norders.map(o => customers.find(c => c.id === o.customerId))\n\n// O(n): lập map một lần rồi tra\nconst byId = new Map(customers.map(c => [c.id, c]))\norders.map(o => byId.get(o.customerId))",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Với mỗi đơn, find lại dò từ đầu danh sách khách. 1.000 đơn và 1.000 khách có thể tốn tới 1.000.000 lần so sánh."
+          },
+          {
+            "line": 5,
+            "text": "Đi qua danh sách khách đúng một lần, ghi vào Map theo dạng mã khách dẫn tới khách."
+          },
+          {
+            "line": 6,
+            "text": "Tra Map gần như tức thì, không phải dò. Tổng cộng chỉ khoảng 2.000 bước."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Hash map",
-          "meaning": "Tra theo khoá, trung bình O(1)"
+          "meaning": "Tra theo khoá, trung bình O(1)",
+          "example": "Danh bạ điện thoại: đưa tên vào là ra số ngay, không phải lật từ đầu."
         },
         {
           "term": "Stack",
-          "meaning": "Vào sau ra trước"
+          "meaning": "Vào sau ra trước",
+          "example": "Chồng đĩa: đĩa đặt lên sau cùng được lấy ra trước. Nút Hoàn tác cũng làm việc theo cách này."
         },
         {
           "term": "Queue",
-          "meaning": "Vào trước ra trước"
+          "meaning": "Vào trước ra trước",
+          "example": "Hàng người chờ mua vé: ai đến trước mua trước."
         },
         {
           "term": "O(log n)",
-          "meaning": "Mỗi bước bỏ đi một nửa, như tìm kiếm nhị phân"
+          "meaning": "Mỗi bước bỏ đi một nửa, như tìm kiếm nhị phân",
+          "example": "Đoán số từ 1 tới 1.000, mỗi lần được báo cao hơn hay thấp hơn thì tối đa 10 lần là trúng."
         }
       ],
       "caution": "Big O bỏ qua hằng số. Với vài chục phần tử, cách đơn giản và dễ đọc thường là đủ.",
@@ -120,7 +171,8 @@
       "related": [
         "index",
         "oop"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "git",
@@ -129,28 +181,57 @@
       "priority": 1,
       "track": "devops",
       "what": "Git là hệ thống quản lý phiên bản, lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git để cả nhóm dùng chung.",
+      "simple": "Git giống tính năng lưu tiến trình trong game. Mỗi commit là một điểm lưu, chơi hỏng thì quay lại. Nhánh giống như chép file lưu ra để thử hướng khác, không ảnh hưởng bản chính.",
       "does": "Nó cho phép nhiều người sửa cùng dự án, xem ai đổi gì và quay về bản cũ khi hỏng.",
       "role": "Mọi thay đổi trong nhóm đi qua Git: tách nhánh, commit, mở pull request để review, CI chạy test, rồi mới gộp vào nhánh chính.",
+      "steps": [
+        "Tách một nhánh từ nhánh chính để làm việc riêng.",
+        "Sửa code, chọn những thay đổi muốn lưu rồi commit kèm lời mô tả.",
+        "Đẩy nhánh lên GitHub và mở pull request để người khác xem.",
+        "Mọi thứ ổn thì gộp vào nhánh chính, cả nhóm lấy bản mới về."
+      ],
       "code": {
         "language": "bash",
-        "text": "git switch -c feature/dang-nhap\ngit add -p\ngit commit -m \"Thêm đăng nhập bằng email\"\ngit push -u origin feature/dang-nhap"
+        "text": "git switch -c feature/dang-nhap\ngit add -p\ngit commit -m \"Thêm đăng nhập bằng email\"\ngit push -u origin feature/dang-nhap",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Tạo nhánh mới tên feature/dang-nhap và chuyển sang nhánh đó. Chữ c là create."
+          },
+          {
+            "line": 2,
+            "text": "Xem từng đoạn thay đổi và chọn đoạn nào đưa vào lần lưu này. Nhờ vậy không lưu nhầm code thử nghiệm."
+          },
+          {
+            "line": 3,
+            "text": "Lưu lại một điểm trong lịch sử, chỉ nằm trên máy bạn."
+          },
+          {
+            "line": 4,
+            "text": "Đưa nhánh lên GitHub. -u để lần sau chỉ cần gõ git push."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Branch",
-          "meaning": "Nhánh làm việc riêng, không ảnh hưởng nhánh chính"
+          "meaning": "Nhánh làm việc riêng, không ảnh hưởng nhánh chính",
+          "example": "Bạn làm chức năng giỏ hàng trên nhánh gio-hang. Đang dở dang cũng không làm hỏng bản mọi người đang dùng."
         },
         {
           "term": "Pull request",
-          "meaning": "Lời đề nghị gộp nhánh, kèm review"
+          "meaning": "Lời đề nghị gộp nhánh, kèm review",
+          "example": "Bạn làm xong giỏ hàng, mở pull request. Đồng đội đọc, góp ý vài chỗ rồi mới bấm gộp."
         },
         {
           "term": "Merge",
-          "meaning": "Gộp hai nhánh, giữ nguyên lịch sử"
+          "meaning": "Gộp hai nhánh, giữ nguyên lịch sử",
+          "example": "Nhánh gio-hang được gộp vào main, lịch sử vẫn thấy rõ chỗ hai nhánh nhập lại."
         },
         {
           "term": "Rebase",
-          "meaning": "Đặt lại commit lên đầu nhánh khác, tạo commit mới"
+          "meaning": "Đặt lại commit lên đầu nhánh khác, tạo commit mới",
+          "example": "Bạn tách nhánh từ thứ Hai, main đã có thêm 5 commit. Rebase dời các commit của bạn lên sau 5 commit đó, như thể bạn mới bắt đầu hôm nay."
         }
       ],
       "caution": "Không rebase nhánh dùng chung đã có người lấy về. Không commit file .env hay khoá bí mật, vì xoá ở commit sau thì lịch sử vẫn còn.",
@@ -179,7 +260,8 @@
       ],
       "related": [
         "cicd"
-      ]
+      ],
+      "before": []
     }
   ]
 }

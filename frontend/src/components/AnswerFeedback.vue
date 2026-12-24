@@ -2,6 +2,10 @@
 import { computed } from 'vue'
 import AnswerReview from './AnswerReview.vue'
 import PointList from './PointList.vue'
+import RichText from './RichText.vue'
+import StationArt from './StationArt.vue'
+import { glossary, guessLesson } from '@/glossary'
+import { askTutor } from '@/help'
 import { useDraft } from '@/composables/useDraft'
 import { score } from '@/format'
 import type { Annotation, SessionQuestion } from '@/types'
@@ -21,6 +25,9 @@ const change = computed(() => {
   const by = answer.value.score - before.score
   return by > 0 ? `Tăng ${score(by)} điểm so với bản trước` : by < 0 ? `Giảm ${score(-by)} điểm so với bản trước` : 'Bằng điểm bản trước'
 })
+/** Bài nên xem lại. Trả lời đã vững thì không cần gợi ý. */
+const lesson = computed(() => props.question.lesson ?? guessLesson(glossary.value, `${props.question.topic} ${props.question.content}`))
+const review = computed(() => ((answer.value.score ?? 0) < 8 && lesson.value ? { slug: lesson.value, title: glossary.value?.lessons.get(lesson.value) } : null))
 const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answer ?? '')
 </script>
 
@@ -45,15 +52,20 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
     </div>
 
     <div class="page">
-      <PointList v-if="!has('wrong')" title="Chỗ sai cần sửa" :items="feedback?.wrong" />
-      <PointList title="Còn thiếu" :items="feedback?.missing" />
-      <PointList v-if="!has('good')" title="Đã nói đúng" :items="feedback?.good" />
-      <PointList v-if="answer.status === 'skipped'" title="Ý cần có" :items="question.key_points" />
+      <PointList v-if="!has('wrong')" title="Chỗ sai cần sửa" :items="feedback?.wrong" :lesson="lesson" />
+      <PointList title="Còn thiếu" :items="feedback?.missing" :lesson="lesson" />
+      <PointList v-if="!has('good')" title="Đã nói đúng" :items="feedback?.good" :lesson="lesson" />
+      <PointList v-if="answer.status === 'skipped'" title="Ý cần có" :items="question.key_points" :lesson="lesson" />
       <PointList title="Cách diễn đạt tiếng Anh" :items="feedback?.english" />
       <div v-if="feedback?.model_answer" class="stack">
         <h3>Có thể nói thế này</h3>
-        <p class="model pre">{{ feedback.model_answer }}</p>
+        <p class="model pre"><RichText :text="feedback.model_answer" :lesson="lesson" /></p>
+        <p><button type="button" @click="askTutor({ lesson, about: question.topic, passage: `Câu hỏi phỏng vấn: ${question.content}\nCâu trả lời mẫu: ${feedback.model_answer}` })">Mình chưa hiểu chỗ này</button></p>
       </div>
+      <RouterLink v-if="review?.title" :to="`/hoc/${review.slug}`" class="learn">
+        <StationArt mini :slug="review.slug" line="sys" />
+        <span><strong>Nên xem lại bài {{ review.title }}</strong><br />Giải thích từ đầu, có ví dụ đời thường.</span>
+      </RouterLink>
       <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
       <h3>Hỏi thêm: {{ followUp.question }}</h3>
       <template v-if="followUp.status === 'done'">
@@ -80,6 +92,9 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
 .top { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .top .big { font-size: 76px; line-height: 0.9; }
 .top h2 { flex: 1 1 220px; font-size: 24px; }
+.learn { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 18px; border-radius: 16px; background: var(--sun); color: var(--night); text-decoration: none; }
+.learn:hover strong { text-decoration: underline; }
+.learn .art { aspect-ratio: 1; }
 .change { justify-self: start; background: var(--soft); border-radius: 16px; padding: 5px 14px; font-weight: 600; }
 small { font-size: 20px; color: var(--mut); }
 .versions { margin: 8px 0 0; padding: 0; list-style: none; border-left: 4px solid var(--fill); }

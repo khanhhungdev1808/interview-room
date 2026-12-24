@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api } from '@/api'
 import LessonQuiz from '@/components/LessonQuiz.vue'
 import LineScene from '@/components/LineScene.vue'
+import CodeBlock from '@/components/CodeBlock.vue'
+import LessonSection from '@/components/LessonSection.vue'
+import RichText from '@/components/RichText.vue'
 import SectionIcon from '@/components/SectionIcon.vue'
 import StationArt from '@/components/StationArt.vue'
 import StationStamp from '@/components/StationStamp.vue'
 import { useAction } from '@/composables/useAction'
+import { glossary, loadGlossary, split, type Entry } from '@/glossary'
+import { askTutor } from '@/help'
 import { priorities } from '@/priorities'
 import { useAuth } from '@/stores/auth'
 import { buildLines } from '@/metro'
@@ -37,6 +42,42 @@ onMounted(() => {
 const fresh = ref(false)
 const collected = computed(() => groups.value.flatMap((g) => g.lessons).filter((l) => l.completed).length)
 
+/** Cắt cả bài một lượt để mỗi thuật ngữ chỉ gạch chân ở lần gặp đầu tiên. */
+const rich = computed(() => {
+  const l = lesson.value!
+  const seen = new Set<Entry>()
+  const cut = (text: string) => split(glossary.value, text, l.slug, seen)
+  return { what: cut(l.what), does: cut(l.does), role: cut(l.role), steps: l.steps.map(cut), caution: cut(l.caution), exercise: cut(l.exercise) }
+})
+const isDone = (slug: string) => groups.value.some((g) => g.lessons.some((l) => l.slug === slug && l.completed))
+
+/** Bôi đen chỗ nào trong bài thì hiện nút hỏi đúng chỗ đó. */
+const article = ref<HTMLElement>()
+const picked = ref<{ text: string; left: number; top: number } | null>(null)
+let settle: ReturnType<typeof setTimeout> | undefined
+function selected() {
+  clearTimeout(settle)
+  settle = setTimeout(() => {
+    const selection = getSelection()
+    const text = selection?.toString().trim() ?? ''
+    if (!selection?.rangeCount || text.length < 2 || !article.value?.contains(selection.getRangeAt(0).commonAncestorContainer)) return void (picked.value = null)
+    const box = selection.getRangeAt(0).getBoundingClientRect()
+    picked.value = { text, left: Math.min(Math.max(12, box.left), innerWidth - 230), top: scrollY + box.bottom + 10 }
+  }, 250)
+}
+function askSelected() {
+  askTutor({ lesson: props.slug, passage: picked.value!.text, about: 'Đoạn bạn bôi đen' })
+  picked.value = null
+}
+onMounted(() => {
+  loadGlossary()
+  document.addEventListener('selectionchange', selected)
+})
+onUnmounted(() => {
+  clearTimeout(settle)
+  document.removeEventListener('selectionchange', selected)
+})
+
 function passed() {
   fresh.value = true
   const mine = groups.value.flatMap((g) => g.lessons).find((l) => l.slug === props.slug)
@@ -59,7 +100,8 @@ function passed() {
       <div class="stack">
         <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
         <h1 class="hero">{{ lesson.title }}</h1>
-        <p class="lead">{{ lesson.what }}</p>
+        <p class="lead"><RichText :parts="rich.what" :lesson="slug" /></p>
+        <p v-if="lesson.before.length" class="row before">Nên biết trước: <RouterLink v-for="b in lesson.before" :key="b.slug" :to="`/hoc/${b.slug}`">{{ b.title }}{{ isDone(b.slug) ? ' (đã qua)' : '' }}</RouterLink></p>
       </div>
         <StationArt v-if="line" :slug="slug" :line="line.key" live />
       </div>
@@ -72,22 +114,28 @@ function passed() {
 
     <section class="band">
       <div class="layout">
-        <div class="stack main">
-          <div><h2><SectionIcon name="work" />Nó làm gì</h2><p>{{ lesson.does }}</p></div>
-          <div><h2><SectionIcon name="role" />Vai trò trong hệ thống</h2><p>{{ lesson.role }}</p></div>
-          <div v-if="lesson.code">
-            <h2><SectionIcon name="code" />Ví dụ</h2>
-            <!-- tabindex để người dùng bàn phím cuộn ngang được -->
-            <pre tabindex="0" role="region" :aria-label="`Ví dụ ${lesson.code.language}`"><code>{{ lesson.code.text }}</code></pre>
+        <div ref="article" class="stack main">
+          <div class="simple">
+            <h2><SectionIcon name="simple" />Hiểu nhanh bằng ví dụ đời thường</h2>
+            <p>{{ lesson.simple }}</p>
           </div>
-          <div class="model"><h2><SectionIcon name="care" />Dễ nhầm và khi nào không nên dùng</h2><p>{{ lesson.caution }}</p></div>
-          <div><h2><SectionIcon name="make" />Tự làm thử</h2><p>{{ lesson.exercise }}</p></div>
+          <LessonSection icon="work" title="Nó làm gì" :lesson="slug" :passage="lesson.does"><p><RichText :parts="rich.does" :lesson="slug" /></p></LessonSection>
+          <LessonSection icon="role" title="Vai trò trong hệ thống" :lesson="slug" :passage="lesson.role"><p><RichText :parts="rich.role" :lesson="slug" /></p></LessonSection>
+          <LessonSection icon="steps" title="Diễn ra từng bước" :lesson="slug" :passage="lesson.steps.join('\n')">
+            <ol class="steps"><li v-for="(step, i) in rich.steps" :key="i"><span><RichText :parts="step" :lesson="slug" /></span></li></ol>
+          </LessonSection>
+          <LessonSection v-if="lesson.code" icon="code" title="Ví dụ, giải thích từng dòng" :lesson="slug" :passage="lesson.code.text">
+            <CodeBlock :code="lesson.code" :lesson="slug" />
+          </LessonSection>
+          <LessonSection class="model" icon="care" title="Dễ nhầm và khi nào không nên dùng" :lesson="slug" :passage="lesson.caution"><p><RichText :parts="rich.caution" :lesson="slug" /></p></LessonSection>
+          <LessonSection icon="make" title="Tự làm thử" :lesson="slug" :passage="`Bài tập: ${lesson.exercise}`"><p><RichText :parts="rich.exercise" :lesson="slug" /></p></LessonSection>
         </div>
         <aside>
           <h2><SectionIcon name="words" />Thuật ngữ</h2>
           <dl>
-            <template v-for="t in lesson.terms" :key="t.term"><dt>{{ t.term }}</dt><dd>{{ t.meaning }}</dd></template>
+            <template v-for="t in lesson.terms" :key="t.term"><dt><RichText :parts="[{ text: t.term, entry: { term: t.term, what: t.meaning, example: t.example, lesson } }]" :lesson="slug" /></dt><dd>{{ t.meaning }}</dd></template>
           </dl>
+          <p class="mut tip">Chữ có gạch chấm bên dưới thì bấm được để xem giải thích. Hoặc bôi đen bất kỳ đoạn nào để hỏi.</p>
         </aside>
       </div>
     </section>
@@ -122,6 +170,7 @@ function passed() {
         </p>
       </div>
     </section>
+    <button v-if="picked" type="button" class="go pick" :style="{ left: `${picked.left}px`, top: `${picked.top}px` }" @mousedown.prevent @click="askSelected">Giải thích chỗ này</button>
   </template>
 </template>
 
@@ -136,8 +185,19 @@ h2 { font-size: 22px; margin-bottom: 10px; display: flex; align-items: center; g
 .won { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: center; background: var(--sun); color: var(--night); border-radius: 20px; padding: 22px 28px; animation: up 0.4s ease-out; }
 .won .go { background: var(--night); border-color: var(--night); color: #fff; }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } }
-pre { margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 16px; background: #06231d; color: #e9f3ef; font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
 aside { position: sticky; top: 24px; align-self: start; }
+.before { gap: 6px 14px; font-weight: 500; }
+.before a { text-underline-offset: 4px; }
+.simple { background: var(--sun); color: var(--night); border-radius: 18px; padding: 20px 24px 22px; font-size: 18px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { position: relative; margin: 0; padding: 4px 0 18px 48px; counter-increment: s; min-height: 48px; max-width: 74ch; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); font-weight: 700; box-sizing: border-box; }
+.steps li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 30px; bottom: -2px; width: 6px; background: var(--fill); }
+.steps li:last-child { padding-bottom: 0; }
+.tip { font-size: 15px; margin-top: 18px; }
+.pick { position: absolute; z-index: 6; background: var(--sun); border-color: var(--sun); color: var(--night); box-shadow: 0 6px 20px #0f211d4d; }
+/* Điện thoại đã có menu riêng ngay trên chỗ bôi đen, nên nút của mình nằm ở đáy. */
+@media (hover: none), (max-width: 640px) { .pick { position: fixed; left: 50% !important; top: auto !important; bottom: calc(var(--tab) + 14px); transform: translateX(-50%); white-space: nowrap; } }
 .rail { width: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 26px; }
 .rail a { position: relative; padding: 32px 8px 6px 0; text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; }
 .rail a:hover { text-decoration: underline; }

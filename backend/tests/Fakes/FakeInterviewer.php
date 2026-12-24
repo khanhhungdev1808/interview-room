@@ -7,6 +7,8 @@ use App\Data\GeneratedQuestion;
 use App\Data\GradeResult;
 use App\Data\SessionOptions;
 use App\Data\SessionSummary;
+use App\Data\TutorAnswer;
+use App\Data\TutorRequest;
 use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
@@ -48,6 +50,16 @@ class FakeInterviewer implements Interviewer
         $this->maybeFail();
 
         return array_map(fn (int $i) => new GeneratedQuestion('API', "Câu {$i}?", ['Ý một', 'Ý hai']), range(1, $options->count));
+    }
+
+    public ?TutorRequest $asked = null;
+
+    public function explain(TutorRequest $request): TutorAnswer
+    {
+        $this->maybeFail();
+        $this->asked = $request;
+
+        return new TutorAnswer('Ngắn gọn.', 'Chi tiết.', 'Ví dụ.', ['Hỏi tiếp?']);
     }
 
     public function summarize(array $answers, Level $level): SessionSummary

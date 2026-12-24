@@ -1,0 +1,807 @@
+{
+ "terms": [
+  {
+   "term": "API",
+   "aliases": [
+    "giao diện lập trình"
+   ],
+   "what": "Bộ quy định cách một phần mềm nói chuyện với phần mềm khác: gọi gì, gửi gì, nhận lại gì.",
+   "does": "Cho phép dùng chức năng của bên kia mà không cần biết bên trong viết thế nào.",
+   "role": "Là cây cầu giữa frontend và backend, hoặc giữa ứng dụng của bạn và dịch vụ ngoài như thanh toán, bản đồ."
+  },
+  {
+   "term": "frontend",
+   "aliases": [
+    "giao diện người dùng"
+   ],
+   "what": "Phần chạy trong trình duyệt hoặc điện thoại, tức là những gì người dùng nhìn thấy và bấm được.",
+   "does": "Hiện dữ liệu, nhận thao tác rồi gọi API để lấy hoặc gửi dữ liệu.",
+   "role": "Đứng ở phía người dùng. Không giữ bí mật được, vì ai cũng xem được code của nó."
+  },
+  {
+   "term": "backend",
+   "aliases": [],
+   "what": "Phần chạy trên máy chủ, người dùng không nhìn thấy.",
+   "does": "Kiểm tra quyền, xử lý nghiệp vụ, đọc và ghi database.",
+   "role": "Là nơi quyết định cuối cùng điều gì được phép. Mọi kiểm tra quan trọng phải nằm ở đây."
+  },
+  {
+   "term": "full-stack",
+   "aliases": [
+    "full stack",
+    "fullstack"
+   ],
+   "what": "Cách gọi người hoặc dự án làm cả frontend lẫn backend.",
+   "does": "Một người có thể đi trọn một tính năng, từ nút bấm tới bảng dữ liệu.",
+   "role": "Hợp với nhóm nhỏ, nơi mỗi người lo nhiều phần."
+  },
+  {
+   "term": "máy chủ",
+   "aliases": [
+    "server"
+   ],
+   "what": "Máy tính hoặc chương trình luôn bật để chờ và trả lời yêu cầu từ nơi khác.",
+   "does": "Nhận request, xử lý, gửi kết quả về.",
+   "role": "Là nơi backend và database chạy. Trên thực tế thường là một máy thuê trên cloud."
+  },
+  {
+   "term": "client",
+   "aliases": [
+    "phía client"
+   ],
+   "what": "Bên gửi yêu cầu, ví dụ trình duyệt, ứng dụng điện thoại hoặc một dịch vụ khác.",
+   "does": "Gửi request và dùng kết quả nhận về.",
+   "role": "Là đầu bên kia của máy chủ. Không bao giờ nên tin dữ liệu client gửi lên khi chưa kiểm tra."
+  },
+  {
+   "term": "request",
+   "aliases": [
+    "yêu cầu HTTP"
+   ],
+   "what": "Một lần trình duyệt hoặc ứng dụng gửi yêu cầu tới máy chủ.",
+   "does": "Mang theo đường dẫn, phương thức, header và có thể cả dữ liệu.",
+   "role": "Mọi thao tác trên web đều bắt đầu bằng một request: mở trang, đăng nhập, bấm mua."
+  },
+  {
+   "term": "response",
+   "aliases": [],
+   "what": "Câu trả lời của máy chủ cho một request.",
+   "does": "Cho biết thành công hay lỗi qua mã trạng thái, kèm dữ liệu.",
+   "role": "Là thứ frontend dựa vào để quyết định hiện gì cho người dùng."
+  },
+  {
+   "term": "endpoint",
+   "aliases": [],
+   "what": "Một địa chỉ cụ thể trong API, ví dụ GET /api/orders.",
+   "does": "Mỗi endpoint làm một việc.",
+   "role": "Tập hợp các endpoint chính là những gì backend cung cấp cho bên ngoài."
+  },
+  {
+   "term": "framework",
+   "aliases": [],
+   "what": "Bộ khung dựng sẵn cho một loại ứng dụng, kèm quy ước nên viết code ở đâu.",
+   "does": "Lo sẵn những việc lặp lại như định tuyến, bảo mật, kết nối database.",
+   "role": "Bạn viết code vào các chỗ trống của nó, còn nó quyết định lúc nào gọi code của bạn. Thư viện thì ngược lại: bạn gọi nó."
+  },
+  {
+   "term": "thư viện",
+   "aliases": [
+    "library"
+   ],
+   "what": "Đoạn code người khác viết sẵn để bạn gọi khi cần.",
+   "does": "Tiết kiệm công viết lại những việc phổ biến như xử lý ngày tháng.",
+   "role": "Được tải về dự án qua npm, Composer, pip hay Maven. Cần cập nhật đều vì có thể có lỗ hổng."
+  },
+  {
+   "term": "JSON",
+   "aliases": [],
+   "what": "Cách viết dữ liệu dạng chữ, gồm cặp tên và giá trị, ví dụ {\"ten\": \"An\", \"tuoi\": 20}.",
+   "does": "Giúp hai chương trình viết bằng ngôn ngữ khác nhau vẫn hiểu dữ liệu của nhau.",
+   "role": "Là định dạng hay gặp nhất khi frontend và backend trao đổi."
+  },
+  {
+   "term": "HTML",
+   "aliases": [],
+   "what": "Ngôn ngữ mô tả nội dung trang web: đây là tiêu đề, kia là nút bấm.",
+   "does": "Cho trình duyệt biết trang có những gì.",
+   "role": "Là bộ xương của trang. CSS lo vẻ ngoài, JavaScript lo hành vi."
+  },
+  {
+   "term": "CSS",
+   "aliases": [],
+   "what": "Ngôn ngữ mô tả vẻ ngoài: màu, cỡ chữ, vị trí, khoảng cách.",
+   "does": "Biến nội dung thô thành giao diện dễ nhìn.",
+   "role": "Đi cùng HTML ở frontend, và quyết định trang có hiển thị tốt trên điện thoại hay không."
+  },
+  {
+   "term": "DOM",
+   "aliases": [],
+   "what": "Bản sao của trang web trong bộ nhớ trình duyệt, có dạng cây.",
+   "does": "Cho JavaScript đọc và sửa trang đang hiển thị.",
+   "role": "React và Vue sinh ra để bạn khỏi phải sửa DOM bằng tay."
+  },
+  {
+   "term": "component",
+   "aliases": [],
+   "what": "Một mảnh giao diện dùng lại được, gồm cả hình dạng và hành vi, ví dụ một nút hay một thẻ sản phẩm.",
+   "does": "Chia trang lớn thành phần nhỏ, sửa một nơi là đổi mọi nơi dùng nó.",
+   "role": "Là đơn vị cơ bản khi viết React, Vue hay Angular."
+  },
+  {
+   "term": "render",
+   "aliases": [
+    "dựng giao diện"
+   ],
+   "what": "Việc biến dữ liệu thành giao diện hiển thị được.",
+   "does": "Chạy khi trang mở và mỗi khi dữ liệu đổi.",
+   "role": "Render thừa quá nhiều là nguyên nhân hay gặp khiến trang bị giật."
+  },
+  {
+   "term": "database",
+   "aliases": [
+    "cơ sở dữ liệu"
+   ],
+   "what": "Phần mềm lưu dữ liệu lâu dài và cho phép tìm, sửa một cách an toàn.",
+   "does": "Giữ dữ liệu còn nguyên sau khi tắt máy, và chịu được nhiều người dùng cùng lúc.",
+   "role": "Là nơi giữ sự thật của ứng dụng. Mất code thì viết lại được, mất dữ liệu thì không."
+  },
+  {
+   "term": "query",
+   "aliases": [
+    "truy vấn"
+   ],
+   "what": "Một câu hỏi gửi tới database.",
+   "does": "Lấy, thêm, sửa hoặc xoá dữ liệu.",
+   "role": "Phần lớn trang web chậm là do query chậm hoặc quá nhiều query."
+  },
+  {
+   "term": "ORM",
+   "aliases": [],
+   "what": "Lớp chuyển đổi giữa bảng trong database và object trong code.",
+   "does": "Cho bạn viết $user->orders thay vì viết câu SQL.",
+   "role": "Eloquent, Hibernate, Entity Framework đều là ORM. Tiện, nhưng vẫn phải biết nó sinh ra SQL gì."
+  },
+  {
+   "term": "schema",
+   "aliases": [],
+   "what": "Bản mô tả dữ liệu có những phần nào, kiểu gì.",
+   "does": "Giúp phát hiện dữ liệu sai hình dạng.",
+   "role": "Có ở nhiều nơi: schema của bảng, của JSON, của GraphQL."
+  },
+  {
+   "term": "ràng buộc",
+   "aliases": [
+    "constraint"
+   ],
+   "what": "Quy tắc mà dữ liệu bắt buộc phải tuân theo, ví dụ không trùng email.",
+   "does": "Database từ chối mọi thay đổi vi phạm.",
+   "role": "Là chốt chặn cuối khi code có lỗi hoặc hai người ghi cùng lúc."
+  },
+  {
+   "term": "luồng",
+   "aliases": [
+    "thread"
+   ],
+   "what": "Một dòng thực thi trong chương trình. Nhiều luồng thì làm nhiều việc cùng lúc.",
+   "does": "Tận dụng nhiều nhân của bộ xử lý.",
+   "role": "Nhiều luồng cùng sửa một dữ liệu dễ sinh lỗi, nên phải khoá hoặc tránh dùng chung."
+  },
+  {
+   "term": "tiến trình",
+   "aliases": [
+    "process"
+   ],
+   "what": "Một chương trình đang chạy, có vùng nhớ riêng.",
+   "does": "Cách ly: tiến trình này hỏng thì tiến trình kia vẫn sống.",
+   "role": "Máy chủ web, queue worker, database là những tiến trình khác nhau."
+  },
+  {
+   "term": "bất đồng bộ",
+   "aliases": [
+    "asynchronous",
+    "async"
+   ],
+   "what": "Bắt đầu một việc rồi làm tiếp việc khác, không đứng chờ nó xong.",
+   "does": "Giữ chương trình phản hồi được trong lúc chờ mạng hay ổ đĩa.",
+   "role": "Có mặt khắp nơi: await trong JavaScript, queue ở backend."
+  },
+  {
+   "term": "synchronous",
+   "aliases": [
+    "chạy đồng bộ"
+   ],
+   "what": "Làm xong việc này mới tới việc kia.",
+   "does": "Dễ hiểu, dễ viết, nhưng phải chờ.",
+   "role": "Hợp với việc nhanh. Việc chậm nên chuyển sang bất đồng bộ."
+  },
+  {
+   "term": "callback",
+   "aliases": [],
+   "what": "Hàm bạn đưa cho người khác giữ để họ gọi lại khi có chuyện.",
+   "does": "Báo cho code của bạn biết việc đã xong hoặc sự kiện đã xảy ra.",
+   "role": "Là nền của sự kiện trên giao diện và của lập trình bất đồng bộ."
+  },
+  {
+   "term": "biên dịch",
+   "aliases": [
+    "compile",
+    "trình biên dịch"
+   ],
+   "what": "Dịch code người viết sang dạng máy chạy được, trước khi chạy.",
+   "does": "Bắt được nhiều lỗi sớm.",
+   "role": "Java, C#, Go, Rust và TypeScript có bước này. Python và PHP thường chạy thẳng."
+  },
+  {
+   "term": "build",
+   "aliases": [],
+   "what": "Bước chuẩn bị code để đưa đi chạy: dịch, gộp, nén.",
+   "does": "Tạo ra bản gọn và nhanh hơn bản bạn viết.",
+   "role": "Nằm giữa viết code và deploy, thường do CI làm tự động."
+  },
+  {
+   "term": "deploy",
+   "aliases": [
+    "triển khai"
+   ],
+   "what": "Đưa phiên bản mới lên máy chủ thật cho người dùng.",
+   "does": "Thay bản cũ bằng bản mới.",
+   "role": "Nên làm được bất cứ lúc nào, và quay lại được khi hỏng."
+  },
+  {
+   "term": "production",
+   "aliases": [
+    "môi trường thật"
+   ],
+   "what": "Môi trường mà người dùng thật đang dùng.",
+   "does": "Chạy phiên bản đã kiểm tra.",
+   "role": "Khác với máy của bạn (development) và nơi thử (staging). Lỗi ở đây ảnh hưởng người thật."
+  },
+  {
+   "term": "biến môi trường",
+   "aliases": [
+    "environment variable",
+    ".env"
+   ],
+   "what": "Giá trị cấu hình nằm ngoài code, ví dụ mật khẩu database.",
+   "does": "Cho cùng một code chạy ở nhiều nơi với cấu hình khác nhau.",
+   "role": "Là chỗ đúng để đặt khoá bí mật, thay vì viết vào code rồi đẩy lên Git."
+  },
+  {
+   "term": "proxy",
+   "aliases": [],
+   "what": "Bên đứng giữa, nhận yêu cầu rồi chuyển tiếp.",
+   "does": "Có thể kiểm tra, ghi lại hoặc thêm việc trước và sau khi chuyển.",
+   "role": "Có ở mạng (Nginx đứng trước ứng dụng) và cả trong code (Spring bọc proxy quanh bean, Vue bọc quanh object)."
+  },
+  {
+   "term": "DTO",
+   "aliases": [],
+   "what": "Object chỉ để chở dữ liệu giữa các tầng, không có xử lý.",
+   "does": "Chọn đúng những trường được phép gửi ra ngoài.",
+   "role": "Đứng giữa database và API, tránh lộ trường nhạy cảm như mật khẩu."
+  },
+  {
+   "term": "CRUD",
+   "aliases": [],
+   "what": "Bốn thao tác cơ bản: tạo, đọc, sửa, xoá.",
+   "does": "Mô tả phần việc hay gặp nhất của ứng dụng quản lý.",
+   "role": "Phần lớn màn hình quản trị chính là CRUD trên một bảng."
+  },
+  {
+   "term": "validate",
+   "aliases": [
+    "kiểm tra dữ liệu vào",
+    "validation"
+   ],
+   "what": "Kiểm tra dữ liệu gửi lên có hợp lệ không.",
+   "does": "Chặn email sai, số âm, trường bị thiếu trước khi xử lý.",
+   "role": "Làm ở frontend để báo nhanh, nhưng bắt buộc phải làm lại ở backend."
+  },
+  {
+   "term": "controller",
+   "aliases": [],
+   "what": "Lớp hoặc hàm nhận request và quyết định gọi phần nào xử lý.",
+   "does": "Lấy dữ liệu vào, gọi service, trả kết quả.",
+   "role": "Đứng ở cửa backend. Nên mỏng, phần nghiệp vụ để ở service."
+  },
+  {
+   "term": "MVC",
+   "aliases": [],
+   "what": "Cách chia code thành Model (dữ liệu), View (giao diện) và Controller (điều phối).",
+   "does": "Giúp biết code nào nằm ở đâu.",
+   "role": "Laravel, Spring MVC và ASP.NET đều dựa trên ý này."
+  },
+  {
+   "term": "unit test",
+   "aliases": [
+    "kiểm thử đơn vị"
+   ],
+   "what": "Đoạn code tự kiểm tra một phần nhỏ của chương trình.",
+   "does": "Báo ngay khi bạn sửa chỗ này làm hỏng chỗ kia.",
+   "role": "Chạy nhanh nên chạy mỗi lần đẩy code, thường trong CI."
+  },
+  {
+   "term": "mock",
+   "aliases": [],
+   "what": "Bản giả của một phần phụ thuộc, dùng khi test.",
+   "does": "Cho bạn test phần của mình mà không gọi thật tới ngân hàng hay gửi mail thật.",
+   "role": "Dễ dùng khi code nhận phụ thuộc từ ngoài vào."
+  },
+  {
+   "term": "DNS",
+   "aliases": [],
+   "what": "Danh bạ của Internet, đổi tên miền thành địa chỉ IP.",
+   "does": "Cho bạn gõ google.com thay vì nhớ một dãy số.",
+   "role": "Là bước đầu tiên khi mở bất kỳ trang web nào."
+  },
+  {
+   "term": "TCP",
+   "aliases": [],
+   "what": "Cách truyền dữ liệu qua mạng có bảo đảm: đủ và đúng thứ tự.",
+   "does": "Gửi lại phần bị mất trên đường.",
+   "role": "Là lớp bên dưới của HTTP/1.1 và HTTP/2."
+  },
+  {
+   "term": "TLS",
+   "aliases": [
+    "SSL"
+   ],
+   "what": "Lớp mã hoá đường truyền.",
+   "does": "Khiến người ngồi giữa đường không đọc hay sửa được dữ liệu.",
+   "role": "HTTPS chính là HTTP chạy trong TLS."
+  },
+  {
+   "term": "header",
+   "aliases": [],
+   "what": "Những dòng thông tin kèm theo request hoặc response, tách khỏi nội dung chính.",
+   "does": "Cho biết định dạng dữ liệu, ai đang gọi, được cache bao lâu.",
+   "role": "Token đăng nhập và cookie được gửi trong header."
+  },
+  {
+   "term": "CORS",
+   "aliases": [],
+   "what": "Cơ chế để máy chủ cho phép trang web ở địa chỉ khác gọi tới mình.",
+   "does": "Trình duyệt chặn không cho đọc kết quả nếu máy chủ không cho phép.",
+   "role": "Hay gặp khi frontend và backend chạy khác cổng. Nó chỉ có tác dụng trong trình duyệt."
+  },
+  {
+   "term": "CDN",
+   "aliases": [],
+   "what": "Mạng máy chủ đặt ở nhiều nơi, giữ bản sao file của bạn.",
+   "does": "Người dùng tải từ nơi gần nhất nên nhanh hơn.",
+   "role": "Đứng trước máy chủ chính, lo ảnh, CSS, JavaScript."
+  },
+  {
+   "term": "SEO",
+   "aliases": [],
+   "what": "Việc làm cho trang dễ được Google tìm thấy và xếp cao.",
+   "does": "Tăng lượng người vào từ kết quả tìm kiếm.",
+   "role": "Là lý do nhiều trang công khai chọn dựng HTML ở máy chủ."
+  },
+  {
+   "term": "XSS",
+   "aliases": [],
+   "what": "Lỗ hổng cho phép kẻ xấu chèn script chạy trên trang của bạn.",
+   "does": "Script đó có thể đánh cắp dữ liệu hoặc thao tác thay người dùng.",
+   "role": "Phòng bằng cách luôn hiển thị dữ liệu người dùng như chữ thường, không chèn thẳng vào HTML."
+  },
+  {
+   "term": "CSRF",
+   "aliases": [],
+   "what": "Kiểu tấn công lợi dụng việc bạn đang đăng nhập để gửi yêu cầu mà bạn không hay biết.",
+   "does": "Trang xấu khiến trình duyệt của bạn gửi request kèm cookie thật.",
+   "role": "Phòng bằng token CSRF và cookie SameSite."
+  },
+  {
+   "term": "SQL injection",
+   "aliases": [],
+   "what": "Lỗ hổng khi dữ liệu người dùng bị ghép thẳng vào câu SQL.",
+   "does": "Kẻ xấu gõ một đoạn lệnh vào ô nhập và database chạy luôn đoạn đó.",
+   "role": "Phòng bằng tham số ràng buộc. ORM làm sẵn việc này nếu bạn không tự ghép chuỗi."
+  },
+  {
+   "term": "Base64URL",
+   "aliases": [
+    "Base64"
+   ],
+   "what": "Cách viết dữ liệu bằng chữ cái và số để gửi đi cho tiện.",
+   "does": "Đổi qua đổi lại được, ai cũng làm được.",
+   "role": "Không phải là bảo mật. Phần nội dung của JWT chỉ ở dạng này."
+  },
+  {
+   "term": "mã hoá",
+   "aliases": [
+    "encryption"
+   ],
+   "what": "Biến dữ liệu thành dạng không đọc được nếu thiếu khoá.",
+   "does": "Giữ bí mật khi lưu hoặc truyền đi.",
+   "role": "Khác với băm mật khẩu: mã hoá thì giải ra lại được, còn băm thì không."
+  },
+  {
+   "term": "race condition",
+   "aliases": [],
+   "what": "Lỗi xảy ra khi kết quả phụ thuộc vào việc ai chạy nhanh hơn.",
+   "does": "Ví dụ hai người cùng mua món hàng cuối và cả hai đều thành công.",
+   "role": "Khó tìm vì lúc có lúc không. Phòng bằng transaction, khoá, hoặc cập nhật có điều kiện."
+  },
+  {
+   "term": "tham chiếu",
+   "aliases": [
+    "reference"
+   ],
+   "what": "Con trỏ chỉ tới nơi đối tượng nằm trong bộ nhớ, không phải bản thân đối tượng.",
+   "does": "Hai biến có thể cùng trỏ tới một đối tượng, sửa qua biến này thì biến kia cũng thấy.",
+   "role": "Là lý do so sánh hai object bằng == thường không như bạn nghĩ."
+  },
+  {
+   "term": "constructor",
+   "aliases": [
+    "hàm khởi tạo"
+   ],
+   "what": "Hàm đặc biệt chạy khi tạo đối tượng mới.",
+   "does": "Đặt giá trị ban đầu và nhận các phụ thuộc.",
+   "role": "Tiêm phụ thuộc qua constructor là cách phổ biến ở Spring và Laravel."
+  },
+  {
+   "term": "interface",
+   "aliases": [],
+   "what": "Bản cam kết gồm các phương thức phải có, chưa nói làm thế nào.",
+   "does": "Cho phép đổi phần cài đặt mà nơi gọi không phải sửa.",
+   "role": "Dùng ở ranh giới dễ thay đổi: cổng thanh toán, nơi lưu file, nhà cung cấp AI."
+  },
+  {
+   "term": "load balancer",
+   "aliases": [
+    "cân bằng tải"
+   ],
+   "what": "Thành phần chia request cho nhiều máy chủ.",
+   "does": "Không để một máy quá tải, và bỏ qua máy đang hỏng.",
+   "role": "Đứng trước các máy chủ ứng dụng."
+  },
+  {
+   "term": "độ trễ",
+   "aliases": [
+    "latency"
+   ],
+   "what": "Thời gian từ lúc gửi yêu cầu tới lúc nhận kết quả.",
+   "does": "Cho biết người dùng phải chờ bao lâu.",
+   "role": "Khác với thông lượng, là số yêu cầu xử lý được mỗi giây."
+  },
+  {
+   "term": "debounce",
+   "aliases": [],
+   "what": "Chờ người dùng ngừng thao tác một lúc rồi mới chạy.",
+   "does": "Gõ 10 chữ chỉ gọi API một lần thay vì 10 lần.",
+   "role": "Hay dùng ở ô tìm kiếm."
+  },
+  {
+   "term": "worker",
+   "aliases": [],
+   "what": "Tiến trình chạy nền, lấy việc từ hàng đợi ra làm.",
+   "does": "Xử lý việc chậm như gửi mail, chấm bài.",
+   "role": "Chạy tách khỏi phần trả lời người dùng. Cần nhiều sức hơn thì bật thêm worker."
+  },
+  {
+   "term": "webhook",
+   "aliases": [],
+   "what": "Địa chỉ bạn đưa cho dịch vụ khác để họ gọi khi có sự kiện.",
+   "does": "Ví dụ cổng thanh toán gọi báo khách đã trả tiền.",
+   "role": "Ngược với việc bạn cứ phải hỏi đi hỏi lại. Phải kiểm tra chữ ký để chắc là người thật gọi."
+  },
+  {
+   "term": "terminal",
+   "aliases": [
+    "dòng lệnh",
+    "command line"
+   ],
+   "what": "Cửa sổ gõ lệnh để điều khiển máy tính.",
+   "does": "Chạy Git, Docker, npm và nhiều công cụ khác.",
+   "role": "Máy chủ thường không có giao diện đồ hoạ, nên đây là cách làm việc chính."
+  },
+  {
+   "term": "mã nguồn mở",
+   "aliases": [
+    "open source"
+   ],
+   "what": "Phần mềm công khai mã nguồn, được dùng và sửa theo giấy phép.",
+   "does": "Cho bạn đọc, học và góp vào.",
+   "role": "Phần lớn công cụ trong bản đồ này là mã nguồn mở."
+  },
+  {
+   "term": "phiên đăng nhập",
+   "aliases": [
+    "session"
+   ],
+   "what": "Khoảng thời gian máy chủ nhớ bạn là ai sau khi đăng nhập.",
+   "does": "Khỏi phải nhập mật khẩu ở mỗi trang.",
+   "role": "Dữ liệu phiên nằm ở máy chủ, trình duyệt chỉ giữ một mã trong cookie."
+  },
+  {
+   "term": "port",
+   "aliases": [
+    "cổng mạng"
+   ],
+   "what": "Con số cho biết request dành cho chương trình nào trên một máy.",
+   "does": "Cho nhiều chương trình cùng dùng một địa chỉ máy.",
+   "role": "Web dùng 80 và 443, MySQL 3306, dự án này chạy ở 8080 khi dùng Docker."
+  },
+  {
+   "term": "module",
+   "aliases": [],
+   "what": "Một phần của chương trình được tách riêng, có ranh giới rõ ràng.",
+   "does": "Giúp hiểu và sửa từng phần mà không đụng phần khác.",
+   "role": "Chia module tốt trong một ứng dụng thường nên làm trước khi nghĩ tới microservices."
+  },
+  {
+   "term": "state",
+   "aliases": [],
+   "what": "Dữ liệu hiện tại mà giao diện hoặc chương trình đang giữ.",
+   "does": "Đổi state thì giao diện đổi theo.",
+   "role": "Càng ít nơi giữ state thì càng ít lỗi lệch dữ liệu."
+  },
+  {
+   "term": "side effect",
+   "aliases": [
+    "tác dụng phụ"
+   ],
+   "what": "Việc một hàm làm ngoài chuyện tính ra kết quả: gọi API, sửa biến bên ngoài, ghi file.",
+   "does": "Có ích nhưng khó kiểm soát và khó test.",
+   "role": "React và Vue có chỗ riêng cho nó: useEffect và watch."
+  },
+  {
+   "term": "git pull",
+   "aliases": [],
+   "what": "Lấy thay đổi mới từ kho chung về máy mình.",
+   "does": "Cập nhật để làm trên bản mới nhất.",
+   "role": "Nên làm trước khi bắt đầu việc mới để ít bị conflict."
+  },
+  {
+   "term": "conflict",
+   "aliases": [
+    "xung đột"
+   ],
+   "what": "Hai nhánh cùng sửa một chỗ nên Git không tự gộp được.",
+   "does": "Git đánh dấu chỗ đó để bạn chọn.",
+   "role": "Chuyện bình thường khi làm nhóm. Commit nhỏ và cập nhật thường xuyên thì ít gặp."
+  }
+ ],
+ "names": {
+  "oop": [
+   "OOP",
+   "hướng đối tượng"
+  ],
+  "data-structures": [
+   "Big O",
+   "cấu trúc dữ liệu"
+  ],
+  "git": [
+   "Git"
+  ],
+  "javascript": [
+   "JavaScript"
+  ],
+  "typescript": [
+   "TypeScript"
+  ],
+  "python": [
+   "Python"
+  ],
+  "java": [
+   "Java"
+  ],
+  "csharp": [
+   "C#",
+   ".NET"
+  ],
+  "php": [
+   "PHP"
+  ],
+  "sql": [
+   "SQL"
+  ],
+  "go-rust": [
+   "Rust"
+  ],
+  "react": [
+   "React"
+  ],
+  "nextjs": [
+   "Next.js"
+  ],
+  "vue": [
+   "Vue"
+  ],
+  "angular": [
+   "Angular"
+  ],
+  "nodejs": [
+   "Node.js"
+  ],
+  "spring-boot": [
+   "Spring Boot"
+  ],
+  "laravel": [
+   "Laravel"
+  ],
+  "aspnet-core": [
+   "ASP.NET Core"
+  ],
+  "fastapi": [
+   "FastAPI"
+  ],
+  "postgresql": [
+   "PostgreSQL",
+   "MySQL"
+  ],
+  "index": [],
+  "transaction": [
+   "transaction"
+  ],
+  "redis": [
+   "Redis"
+  ],
+  "mongodb": [
+   "MongoDB"
+  ],
+  "elasticsearch": [
+   "Elasticsearch"
+  ],
+  "http": [
+   "HTTP",
+   "HTTPS"
+  ],
+  "rest": [
+   "REST",
+   "REST API"
+  ],
+  "auth": [
+   "JWT",
+   "OAuth2"
+  ],
+  "websocket": [
+   "WebSocket"
+  ],
+  "graphql": [
+   "GraphQL"
+  ],
+  "grpc": [
+   "gRPC"
+  ],
+  "cache": [
+   "cache"
+  ],
+  "message-queue": [
+   "message queue",
+   "hàng đợi",
+   "queue",
+   "RabbitMQ"
+  ],
+  "kafka": [
+   "Kafka"
+  ],
+  "microservices": [
+   "microservices",
+   "microservice"
+  ],
+  "nginx": [
+   "Nginx"
+  ],
+  "docker": [
+   "Docker"
+  ],
+  "cicd": [
+   "CI/CD",
+   "CI"
+  ],
+  "aws": [
+   "AWS",
+   "cloud"
+  ],
+  "kubernetes": [
+   "Kubernetes",
+   "K8s"
+  ],
+  "terraform": [
+   "Terraform"
+  ],
+  "monitoring": [
+   "Prometheus",
+   "Grafana"
+  ],
+  "vscode": [
+   "VS Code"
+  ],
+  "ai-coding": [
+   "GitHub Copilot",
+   "Claude Code"
+  ],
+  "llm-api": [
+   "LLM"
+  ],
+  "rag": [
+   "RAG"
+  ],
+  "ai-agent": [
+   "AI agent"
+  ]
+ },
+ "everywhere": [
+  "Hash map",
+  "Pull request",
+  "Rebase",
+  "Closure",
+  "Promise",
+  "Event loop",
+  "Union type",
+  "Type hint",
+  "venv",
+  "JVM",
+  "Garbage collector",
+  "Checked exception",
+  "LINQ",
+  "Entity Framework",
+  "PHP-FPM",
+  "Composer",
+  "JOIN",
+  "GROUP BY",
+  "HAVING",
+  "Goroutine",
+  "Virtual DOM",
+  "SSR",
+  "SSG",
+  "Server Component",
+  "Hydration",
+  "Pinia",
+  "computed",
+  "RxJS",
+  "npm",
+  "Worker thread",
+  "Dependency injection",
+  "Auto-configuration",
+  "JPA",
+  "Eloquent",
+  "Migration",
+  "Service container",
+  "Middleware",
+  "Pydantic",
+  "OpenAPI",
+  "Khoá chính",
+  "Khoá ngoại",
+  "JSONB",
+  "EXPLAIN",
+  "B-tree",
+  "TTL",
+  "Inverted index",
+  "Idempotent",
+  "Cookie",
+  "Stateless",
+  "Refresh token",
+  "Polling",
+  "SSE",
+  "Protocol Buffers",
+  "Dead letter queue",
+  "Monolith",
+  "API gateway",
+  "Circuit breaker",
+  "Eventual consistency",
+  "Reverse proxy",
+  "Load balancing",
+  "Multi-stage",
+  "Rollback",
+  "EC2",
+  "S3",
+  "IAM",
+  "Breakpoint",
+  "Hallucination",
+  "Prompt",
+  "Context window",
+  "Structured output",
+  "Embedding",
+  "Vector database",
+  "MCP",
+  "Đóng gói",
+  "Kế thừa",
+  "Đa hình",
+  "Consumer group"
+ ]
+}

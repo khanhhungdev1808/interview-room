@@ -9,28 +9,73 @@
       "priority": 1,
       "track": "devops",
       "what": "Docker đóng gói ứng dụng cùng thư viện và cấu hình vào một image, rồi chạy image đó thành container.",
+      "simple": "Chuyển nhà mà bê từng món thì dễ thiếu, sang nhà mới lại không có ổ cắm phù hợp. Docker đóng cả căn phòng vào một thùng container: mang tới đâu mở ra cũng y như cũ.",
       "does": "Bảo đảm ứng dụng chạy giống nhau trên máy bạn, máy đồng đội và máy chủ.",
       "role": "Nằm giữa code và máy chủ. Docker Compose bật cả hệ thống nhiều thành phần (web, queue, database) bằng một lệnh.",
+      "steps": [
+        "Bạn viết Dockerfile, tức các bước dựng căn phòng.",
+        "docker build chạy từng bước và tạo ra image.",
+        "docker run lấy image đó bật thành container đang chạy.",
+        "Máy khác chỉ cần image là chạy giống hệt, không phải cài lại gì."
+      ],
       "code": {
         "language": "dockerfile",
-        "text": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html"
+        "text": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Bắt đầu từ một image có sẵn Node.js. AS build đặt tên cho giai đoạn này."
+          },
+          {
+            "line": 2,
+            "text": "Chuyển vào thư mục /app trong image."
+          },
+          {
+            "line": 3,
+            "text": "Chép danh sách thư viện trước, để tận dụng cache khi code đổi mà thư viện không đổi."
+          },
+          {
+            "line": 4,
+            "text": "Cài đúng phiên bản thư viện đã khoá."
+          },
+          {
+            "line": 5,
+            "text": "Giờ mới chép code."
+          },
+          {
+            "line": 6,
+            "text": "Tạo ra bản giao diện hoàn chỉnh trong dist."
+          },
+          {
+            "line": 8,
+            "text": "Bắt đầu một image mới, sạch. Mọi thứ ở trên bị bỏ lại."
+          },
+          {
+            "line": 9,
+            "text": "Chỉ lấy kết quả sang, nên image cuối rất nhỏ."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Image",
-          "meaning": "Khuôn chỉ đọc gồm nhiều lớp"
+          "meaning": "Khuôn chỉ đọc gồm nhiều lớp",
+          "example": "Image giống file cài đặt. Từ một image mysql:8.4 bật được nhiều MySQL khác nhau."
         },
         {
           "term": "Container",
-          "meaning": "Bản đang chạy của image"
+          "meaning": "Bản đang chạy của image",
+          "example": "docker compose up bật 5 container: web, app, queue, db, mail. Tắt cái này không ảnh hưởng máy bạn."
         },
         {
           "term": "Volume",
-          "meaning": "Nơi giữ dữ liệu ngoài container"
+          "meaning": "Nơi giữ dữ liệu ngoài container",
+          "example": "Dữ liệu MySQL nằm trong volume db-data. Xoá container rồi tạo lại, tài khoản của bạn vẫn còn."
         },
         {
           "term": "Multi-stage",
-          "meaning": "Build ở bước đầu, chỉ giữ kết quả ở bước cuối"
+          "meaning": "Build ở bước đầu, chỉ giữ kết quả ở bước cuối",
+          "example": "Bước đầu cần Node.js để build giao diện, bước cuối chỉ giữ Nginx và file kết quả, nhẹ hơn nhiều lần."
         }
       ],
       "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image.",
@@ -61,7 +106,8 @@
         "cicd",
         "kubernetes",
         "nginx"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "cicd",
@@ -70,28 +116,65 @@
       "priority": 1,
       "track": "devops",
       "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy.",
+      "simple": "Mỗi lần nộp bài có một giám thị không bao giờ mệt: soát chính tả, chạy thử, thiếu gì báo ngay. Qua hết thì giám thị tự mang bài đi in. Giám thị là CI, mang đi in là CD.",
       "does": "Phát hiện lỗi sớm và biến việc phát hành thành thao tác lặp lại được, không phụ thuộc trí nhớ của ai.",
       "role": "Nằm giữa Git và máy chủ. GitHub Actions, GitLab CI và Jenkins là những công cụ hay gặp.",
+      "steps": [
+        "Bạn đẩy code lên GitHub.",
+        "GitHub mở một máy ảo sạch và chạy các bước bạn khai báo.",
+        "Có bước lỗi thì hiện dấu đỏ trên pull request, chưa cho gộp.",
+        "Mọi bước xanh và đã gộp thì bản mới được đưa lên máy chủ."
+      ],
       "code": {
         "language": "yaml",
-        "text": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm test"
+        "text": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm test",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Chạy khi có người đẩy code hoặc mở pull request."
+          },
+          {
+            "line": 4,
+            "text": "Dùng một máy ảo Ubuntu do GitHub cấp."
+          },
+          {
+            "line": 6,
+            "text": "Lấy code của bạn về máy ảo đó. Quên bước này thì máy trống trơn."
+          },
+          {
+            "line": 7,
+            "text": "Cài Node.js."
+          },
+          {
+            "line": 9,
+            "text": "Cài thư viện đúng phiên bản."
+          },
+          {
+            "line": 10,
+            "text": "Chạy test. Có test hỏng thì cả lượt bị báo đỏ."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Pipeline",
-          "meaning": "Chuỗi bước tự động"
+          "meaning": "Chuỗi bước tự động",
+          "example": "Đẩy code lên: kiểm tra cú pháp, chạy test, build, đưa lên máy chủ. Hỏng bước nào dừng ở bước đó."
         },
         {
           "term": "Artifact",
-          "meaning": "Sản phẩm của bước build"
+          "meaning": "Sản phẩm của bước build",
+          "example": "File jar hoặc thư mục dist được giữ lại để bước deploy dùng, không phải build lần nữa."
         },
         {
           "term": "Secrets",
-          "meaning": "Nơi giữ khoá bí mật cho pipeline"
+          "meaning": "Nơi giữ khoá bí mật cho pipeline",
+          "example": "ANTHROPIC_API_KEY lưu ở phần Secrets của GitHub, log chỉ hiện dấu ***."
         },
         {
           "term": "Rollback",
-          "meaning": "Quay về bản trước"
+          "meaning": "Quay về bản trước",
+          "example": "Bản 1.5 làm lỗi thanh toán, chạy lại bản 1.4 trong một phút rồi mới ngồi tìm nguyên nhân."
         }
       ],
       "caution": "Pipeline chậm quá 10 phút thì mọi người hay bỏ qua. Để bước nhanh (lint, unit test) chạy trước.",
@@ -121,6 +204,9 @@
       "related": [
         "git",
         "docker"
+      ],
+      "before": [
+        "git"
       ]
     },
     {
@@ -130,29 +216,42 @@
       "priority": 2,
       "track": "devops",
       "what": "Cloud là thuê máy chủ, lưu trữ và dịch vụ của bên khác qua mạng, dùng bao nhiêu trả bấy nhiêu. AWS là nhà cung cấp lớn, bên cạnh Azure và Google Cloud.",
+      "simple": "Mua máy phát điện về đặt sau nhà thì tốn tiền và phải tự bảo trì. Dùng điện lưới thì cắm là có, xài bao nhiêu trả bấy nhiêu, nhưng quên tắt máy lạnh cả tháng thì hoá đơn rất đau.",
       "does": "Tạo máy chủ, database, kho file trong vài phút, tăng giảm theo nhu cầu.",
       "role": "Là nơi ứng dụng chạy thật. Một web thông thường có thể gồm EC2 chạy ứng dụng, RDS chạy database, S3 giữ ảnh, CloudFront phân phối file.",
+      "steps": [
+        "Bạn thuê một máy chủ ảo EC2 và chạy ứng dụng trên đó.",
+        "Database để ở RDS, nhà cung cấp lo sao lưu.",
+        "Ảnh người dùng để ở S3, không nằm trên ổ đĩa của máy chủ.",
+        "CloudFront đặt bản sao ở nhiều nơi trên thế giới để tải nhanh hơn.",
+        "Cuối tháng tính tiền theo thời gian chạy và dung lượng."
+      ],
       "code": null,
       "terms": [
         {
           "term": "EC2",
-          "meaning": "Máy chủ ảo"
+          "meaning": "Máy chủ ảo",
+          "example": "Thuê một máy Linux 2 nhân, 4 GB RAM, đăng nhập vào và chạy Docker như máy của mình."
         },
         {
           "term": "S3",
-          "meaning": "Kho lưu file"
+          "meaning": "Kho lưu file",
+          "example": "Ảnh đại diện của người dùng được tải lên S3, database chỉ lưu đường dẫn."
         },
         {
           "term": "RDS",
-          "meaning": "Database được quản lý sẵn"
+          "meaning": "Database được quản lý sẵn",
+          "example": "AWS tự sao lưu database mỗi đêm, bạn không phải tự viết script."
         },
         {
           "term": "Lambda",
-          "meaning": "Chạy hàm mà không cần quản lý máy chủ"
+          "meaning": "Chạy hàm mà không cần quản lý máy chủ",
+          "example": "Có ảnh mới thì một hàm chạy 2 giây để thu nhỏ, chỉ trả tiền cho 2 giây đó."
         },
         {
           "term": "IAM",
-          "meaning": "Quản lý ai được làm gì"
+          "meaning": "Quản lý ai được làm gì",
+          "example": "Tài khoản của ứng dụng chỉ được đọc ghi một kho S3, lộ khoá cũng không xoá được database."
         }
       ],
       "caution": "Quên tắt tài nguyên là mất tiền thật, nên đặt cảnh báo chi phí ngay ngày đầu. Đừng dùng tài khoản root hằng ngày.",
@@ -182,6 +281,9 @@
       "related": [
         "docker",
         "terraform"
+      ],
+      "before": [
+        "docker"
       ]
     },
     {
@@ -191,28 +293,65 @@
       "priority": 3,
       "track": "devops",
       "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
+      "simple": "Kubernetes giống máy điều hoà đặt 25 độ. Bạn chỉ nói con số mình muốn. Nóng lên thì nó làm mát, lạnh quá thì nó nghỉ. Ở đây con số là \"luôn có 3 bản đang chạy\".",
       "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần không gián đoạn.",
       "role": "Nhận image do Docker build ra rồi chạy. Docker Compose lo một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
+      "steps": [
+        "Bạn gửi file khai báo: 3 bản của image shop/web:1.4.",
+        "Kubernetes chọn máy còn chỗ và bật 3 pod.",
+        "Một pod chết, nó thấy chỉ còn 2 nên bật thêm 1.",
+        "Đổi image sang 1.5, nó thay từng pod một, web không bị gián đoạn."
+      ],
       "code": {
         "language": "yaml",
-        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.4"
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.4",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Loại tài nguyên: Deployment lo việc giữ đủ số bản và cập nhật dần."
+          },
+          {
+            "line": 3,
+            "text": "Đặt tên để gọi về sau."
+          },
+          {
+            "line": 5,
+            "text": "Con số bạn muốn."
+          },
+          {
+            "line": 6,
+            "text": "Deployment nhận ra pod của mình bằng nhãn app: web."
+          },
+          {
+            "line": 7,
+            "text": "Khuôn để tạo mỗi pod."
+          },
+          {
+            "line": 12,
+            "text": "Image cần chạy, đã build bằng Docker và đưa lên kho."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Pod",
-          "meaning": "Đơn vị chạy nhỏ nhất, chứa một hay vài container"
+          "meaning": "Đơn vị chạy nhỏ nhất, chứa một hay vài container",
+          "example": "Một pod thường chỉ chứa một container ứng dụng của bạn."
         },
         {
           "term": "Deployment",
-          "meaning": "Khai báo số bản và cách cập nhật"
+          "meaning": "Khai báo số bản và cách cập nhật",
+          "example": "Bạn đổi image từ 1.4 sang 1.5, Deployment thay từng pod, luôn giữ đủ số đang chạy."
         },
         {
           "term": "Service",
-          "meaning": "Địa chỉ ổn định trỏ tới các pod"
+          "meaning": "Địa chỉ ổn định trỏ tới các pod",
+          "example": "Pod chết và được thay bằng pod có địa chỉ khác. Nơi khác vẫn gọi tên web như cũ."
         },
         {
           "term": "Ingress",
-          "meaning": "Cửa vào HTTP từ bên ngoài"
+          "meaning": "Cửa vào HTTP từ bên ngoài",
+          "example": "shop.com/api đi tới service api, shop.com đi tới service web."
         }
       ],
       "caution": "Dự án nhỏ chạy tốt với Docker Compose trên một máy. Dùng Kubernetes quá sớm chỉ thêm việc.",
@@ -242,6 +381,9 @@
       "related": [
         "docker",
         "microservices"
+      ],
+      "before": [
+        "docker"
       ]
     },
     {
@@ -251,28 +393,49 @@
       "priority": 3,
       "track": "devops",
       "what": "Terraform là công cụ khai báo hạ tầng bằng code (Infrastructure as Code).",
+      "simple": "Thay vì gọi thợ và chỉ tay \"đặt cái tủ ở đây\", bạn đưa bản vẽ. Thợ so bản vẽ với căn phòng rồi báo: cần thêm một tủ, dời một bàn. Bạn đồng ý thì họ mới làm. Muốn dựng căn phòng thứ hai y hệt thì đưa lại bản vẽ.",
       "does": "Đọc file mô tả, so với thực tế, rồi tạo, sửa hoặc xoá tài nguyên cloud cho khớp.",
       "role": "Thay việc bấm tay trên trang quản trị cloud. Hạ tầng nằm trong Git nên xem lại, review và dựng lại được.",
+      "steps": [
+        "Bạn viết file mô tả tài nguyên cần có.",
+        "terraform plan so với file state và báo sẽ thêm, sửa, xoá gì.",
+        "Bạn đọc kỹ rồi chạy terraform apply.",
+        "Terraform gọi API của nhà cung cấp cloud để làm, rồi ghi lại vào state."
+      ],
       "code": {
         "language": "hcl",
-        "text": "resource \"aws_s3_bucket\" \"images\" {\n  bucket = \"cua-hang-anh-san-pham\"\n}"
+        "text": "resource \"aws_s3_bucket\" \"images\" {\n  bucket = \"cua-hang-anh-san-pham\"\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Khai báo một kho file S3. aws_s3_bucket là loại, images là tên bạn dùng trong code."
+          },
+          {
+            "line": 2,
+            "text": "Tên thật trên AWS, không được trùng với bất kỳ ai trên thế giới."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Plan",
-          "meaning": "Xem trước những gì sẽ thay đổi"
+          "meaning": "Xem trước những gì sẽ thay đổi",
+          "example": "Màn hình ghi: thêm 1, sửa 0, xoá 1. Thấy chữ xoá database là phải dừng lại ngay."
         },
         {
           "term": "Apply",
-          "meaning": "Thực hiện thay đổi"
+          "meaning": "Thực hiện thay đổi",
+          "example": "Sau khi bạn gõ yes, Terraform mới thật sự tạo kho S3."
         },
         {
           "term": "State",
-          "meaning": "File ghi nhớ tài nguyên đang quản lý"
+          "meaning": "File ghi nhớ tài nguyên đang quản lý",
+          "example": "File này nhớ rằng images trong code chính là kho cua-hang-anh-san-pham trên AWS. Mất nó thì Terraform tưởng chưa có gì."
         },
         {
           "term": "Provider",
-          "meaning": "Phần nối với AWS, Azure..."
+          "meaning": "Phần nối với AWS, Azure...",
+          "example": "Provider aws biết cách gọi API của AWS, provider cloudflare biết cách gọi Cloudflare."
         }
       ],
       "caution": "File state có thể chứa thông tin bí mật và phải dùng chung cho cả nhóm, đừng commit vào Git. Luôn đọc kỹ plan trước khi apply.",
@@ -302,6 +465,9 @@
       "related": [
         "aws",
         "cicd"
+      ],
+      "before": [
+        "aws"
       ]
     },
     {
@@ -311,28 +477,53 @@
       "priority": 3,
       "track": "devops",
       "what": "Đây là bộ công cụ theo dõi hệ thống. Prometheus thu thập số đo theo thời gian, Grafana vẽ biểu đồ và cảnh báo.",
+      "simple": "Lái xe mà không có đồng hồ thì chỉ biết hết xăng khi xe chết máy. Prometheus là các cảm biến, Grafana là bảng đồng hồ, cảnh báo là đèn đỏ nháy khi sắp hết xăng.",
       "does": "Cho biết hệ thống đang khoẻ hay ốm: số request, tỷ lệ lỗi, thời gian phản hồi, mức dùng CPU.",
       "role": "Chạy song song với ứng dụng. Ứng dụng mở đường dẫn /metrics, Prometheus định kỳ đến lấy, Grafana đọc từ Prometheus.",
+      "steps": [
+        "Ứng dụng đếm số request, số lỗi, thời gian xử lý và mở ra ở /metrics.",
+        "Cứ vài giây Prometheus ghé lấy con số và lưu lại.",
+        "Grafana hỏi Prometheus rồi vẽ biểu đồ.",
+        "Tỷ lệ lỗi vượt ngưỡng thì gửi tin nhắn cho người trực."
+      ],
       "code": {
         "language": "text",
-        "text": "# Tỷ lệ lỗi 5xx trong 5 phút (PromQL)\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))"
+        "text": "# Tỷ lệ lỗi 5xx trong 5 phút (PromQL)\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))",
+        "notes": [
+          {
+            "line": 1,
+            "text": "PromQL là ngôn ngữ hỏi dữ liệu của Prometheus."
+          },
+          {
+            "line": 2,
+            "text": "Chỉ đếm request có mã bắt đầu bằng 5, tức lỗi phía máy chủ. rate là số lượng mỗi giây, tính trong 5 phút gần nhất."
+          },
+          {
+            "line": 3,
+            "text": "Chia cho tổng số request để ra tỷ lệ. 0,02 nghĩa là 2% bị lỗi."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Metric",
-          "meaning": "Số đo theo thời gian"
+          "meaning": "Số đo theo thời gian",
+          "example": "Số request mỗi phút, phần trăm CPU, số việc đang chờ trong queue."
         },
         {
           "term": "Log",
-          "meaning": "Dòng ghi lại từng sự kiện"
+          "meaning": "Dòng ghi lại từng sự kiện",
+          "example": "09:15:02 đơn 91 thanh toán thất bại: thẻ hết hạn."
         },
         {
           "term": "Trace",
-          "meaning": "Đường đi của một request qua các dịch vụ"
+          "meaning": "Đường đi của một request qua các dịch vụ",
+          "example": "Request mất 3 giây: Nginx 5 ms, ứng dụng 45 ms, database 2,9 giây. Vậy là biết phải sửa database."
         },
         {
           "term": "p95",
-          "meaning": "95% request nhanh hơn mức này"
+          "meaning": "95% request nhanh hơn mức này",
+          "example": "100 người vào web, 95 người chờ dưới 800 ms, 5 người còn lại chờ lâu hơn."
         }
       ],
       "caution": "Đừng chỉ nhìn trung bình: trung bình 200 ms vẫn có thể giấu 5% người dùng chờ 5 giây. Không ghi mật khẩu hay token vào log.",
@@ -362,6 +553,9 @@
       "related": [
         "nginx",
         "microservices"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -371,28 +565,53 @@
       "priority": 1,
       "track": "web",
       "what": "VS Code là trình soạn code miễn phí của Microsoft, mở rộng bằng extension.",
+      "simple": "Rải console.log giống bật đèn từng phòng để tìm chìa khoá. Debugger giống cho thời gian dừng lại: bạn đi quanh nhà, mở từng ngăn kéo, xem mọi thứ đang nằm ở đâu, rồi cho chạy tiếp từng bước.",
       "does": "Gợi ý code, báo lỗi, chạy terminal, làm việc với Git và gỡ lỗi từng bước ngay trong một cửa sổ.",
       "role": "Là nơi bạn ngồi nhiều nhất trong ngày. Với Java, nhiều người chọn IntelliJ IDEA vì hỗ trợ sâu hơn.",
+      "steps": [
+        "Bấm vào cạnh số dòng để đặt breakpoint.",
+        "Chạy chương trình ở chế độ debug.",
+        "Tới dòng đó chương trình dừng, bạn xem giá trị mọi biến.",
+        "Bấm chạy từng dòng để thấy giá trị sai xuất hiện từ lúc nào."
+      ],
       "code": {
         "language": "json",
-        "text": "// .vscode/launch.json: gỡ lỗi Node.js\n{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    { \"type\": \"node\", \"request\": \"launch\", \"name\": \"Chạy app\", \"program\": \"${workspaceFolder}/index.js\" }\n  ]\n}"
+        "text": "// .vscode/launch.json: gỡ lỗi Node.js\n{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    { \"type\": \"node\", \"request\": \"launch\", \"name\": \"Chạy app\", \"program\": \"${workspaceFolder}/index.js\" }\n  ]\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "File nói cho VS Code biết cách chạy chương trình của bạn khi debug."
+          },
+          {
+            "line": 4,
+            "text": "Danh sách các cách chạy, chọn ở khung Run and Debug."
+          },
+          {
+            "line": 5,
+            "text": "Chạy bằng Node.js, bắt đầu từ index.js. ${workspaceFolder} là thư mục dự án đang mở."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Breakpoint",
-          "meaning": "Điểm dừng để xem giá trị biến"
+          "meaning": "Điểm dừng để xem giá trị biến",
+          "example": "Đặt ở dòng tính tổng tiền, chương trình dừng lại và bạn thấy giá đang là chuỗi \"100\" chứ không phải số."
         },
         {
           "term": "Step over, step into",
-          "meaning": "Chạy qua hoặc đi vào trong hàm"
+          "meaning": "Chạy qua hoặc đi vào trong hàm",
+          "example": "Gặp dòng tinhTong(): step over nhảy qua và lấy kết quả, step into đi vào trong xem từng dòng."
         },
         {
           "term": "Extension",
-          "meaning": "Phần mở rộng tính năng"
+          "meaning": "Phần mở rộng tính năng",
+          "example": "Cài extension Vue để có tô màu và báo lỗi cho file .vue."
         },
         {
           "term": "Call stack",
-          "meaning": "Chuỗi hàm đang gọi nhau"
+          "meaning": "Chuỗi hàm đang gọi nhau",
+          "example": "Lỗi ở hàm C, call stack cho biết A gọi B, B gọi C, nên lần ngược lại được."
         }
       ],
       "caution": "Biết dùng breakpoint giúp tìm lỗi nhanh hơn rải console.log khắp nơi. Extension chạy với quyền của bạn, chỉ cài từ nguồn tin cậy.",
@@ -422,7 +641,8 @@
       "related": [
         "git",
         "ai-coding"
-      ]
+      ],
+      "before": []
     }
   ]
 }

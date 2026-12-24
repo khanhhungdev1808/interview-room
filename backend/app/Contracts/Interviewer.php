@@ -7,6 +7,8 @@ use App\Data\GeneratedQuestion;
 use App\Data\GradeResult;
 use App\Data\SessionOptions;
 use App\Data\SessionSummary;
+use App\Data\TutorAnswer;
+use App\Data\TutorRequest;
 use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
@@ -43,4 +45,11 @@ interface Interviewer
      * @throws InterviewerException
      */
     public function summarize(array $answers, Level $level): SessionSummary;
+
+    /**
+     * Giải thích cho người học chỗ họ chưa hiểu.
+     *
+     * @throws InterviewerException
+     */
+    public function explain(TutorRequest $request): TutorAnswer;
 }

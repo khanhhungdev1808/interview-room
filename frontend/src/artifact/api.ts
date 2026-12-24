@@ -1,7 +1,7 @@
 import type { api as serverApi, NewSession } from '../api'
-import type { InterviewSession, Lesson, LessonGroup, SessionQuestion, Stats } from '../types'
+import type { Explanation, GlossaryData, InterviewSession, Lesson, LessonGroup, SessionQuestion, Stats } from '../types'
 import * as interviewer from './interviewer'
-import { learned, loaded, remove, save, saveLesson, sessions, type StoredItem, type StoredSession } from './store'
+import { asks, learned, loaded, remove, save, saveAsk, saveLesson, sessions, type StoredItem, type StoredSession } from './store'
 
 /** Thay cho src/api.ts khi chạy trong artifact: cùng các hàm, nhưng dữ liệu và luật nghiệp vụ nằm ngay trong trang. */
 export type { NewSession }
@@ -13,10 +13,11 @@ export class ApiError extends Error {
 }
 export const whenSessionExpires = (_callback: () => void) => {}
 
-interface Question { code: string; track: string; difficulty: number; topic: string; content: string; content_en: string; key_points: string[] }
-interface RawLesson extends Omit<Lesson, 'related' | 'completed' | 'quiz'> { short: string; related: string[]; quiz: { question: string; options: string[]; answer: number; explanation: string }[] }
+interface Question { code: string; track: string; difficulty: number; topic: string; content: string; content_en: string; key_points: string[]; lesson: string | null }
+interface RawLesson extends Omit<Lesson, 'related' | 'before' | 'completed' | 'quiz'> { short: string; related: string[]; before: string[]; quiz: { question: string; options: string[]; answer: number; explanation: string }[] }
 const [bank] = Object.values(import.meta.glob<Question[]>('../../../backend/database/data/questions.json', { eager: true, import: 'default' })) as [Question[]]
 const files = import.meta.glob<{ key: string; label: string; lessons: RawLesson[] }>('../../../backend/resources/lessons/*.json', { eager: true, import: 'default' })
+const [words] = Object.values(import.meta.glob<Omit<GlossaryData, 'lessons'>>('../../../backend/resources/glossary.json', { eager: true, import: 'default' })) as [Omit<GlossaryData, 'lessons'>]
 const groups = Object.keys(files).sort().map((name) => files[name]!)
 const lessons = groups.flatMap((g) => g.lessons)
 
@@ -41,6 +42,7 @@ const toQuestion = (i: StoredItem, position: number): SessionQuestion => ({
   content: i.q,
   hint: i.p[0] ?? null,
   key_points: isFinal(i) ? i.p : undefined,
+  lesson: bank.find((q) => q.code === keyOf(i))?.lesson ?? null,
   answer: i.status
     ? { content: i.a || null, status: i.status, duration_seconds: i.sec ?? 0, score: i.score, feedback: i.feedback ?? null, graded_by: i.by ?? null, revisions: i.revisions ?? [], follow_up: i.follow ?? null }
     : null,
@@ -199,7 +201,8 @@ export const api: typeof serverApi = {
   lesson: async (slug) => {
     await loaded()
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
-    return { ...l, related: l.related.map((r) => ({ slug: r, title: lessons.find((x) => x.slug === r)?.title ?? r })), completed: learned.has(slug) }
+    const titles = (slugs: string[]) => slugs.map((r) => ({ slug: r, title: lessons.find((x) => x.slug === r)?.title ?? r }))
+    return { ...l, related: titles(l.related), before: titles(l.before), completed: learned.has(slug) }
   },
   quiz: async (slug, answers) => {
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
@@ -207,6 +210,22 @@ export const api: typeof serverApi = {
     const score = results.filter((r) => r.correct).length
     if (score === results.length) saveLesson(slug)
     return { passed: score === results.length, score, results }
+  },
+
+  glossary: async () => ({ ...words, lessons: lessons.map(({ slug, title, what, does, role, terms }) => ({ slug, title, what, does, role, terms })) }),
+  explanations: async (lesson) => (await loaded(), structuredClone([...asks.values()].filter((a) => a.lesson === (lesson ?? null)).slice(-20))),
+  explanation: async (id) => structuredClone(asks.get(id) ?? fail('Không tìm thấy câu này.', 404)),
+  explain: async ({ lesson, passage, question }) => {
+    await loaded()
+    const slug = lesson ?? null
+    const asked: Explanation = { id: Date.now(), lesson: slug, passage: passage ?? null, question, status: 'pending', answer: null }
+    const history = [...asks.values()].filter((a) => a.lesson === slug && a.answer).slice(-3).map((a) => ({ question: a.question, answer: a.answer!.short }))
+    asks.set(asked.id, asked)
+    interviewer.explain(question, passage ?? '', lessons.find((l) => l.slug === lesson), history).then(
+      (answer) => Object.assign(asked, { status: 'done', answer }),
+      () => (asked.status = 'failed'),
+    ).then(() => saveAsk(asked))
+    return structuredClone(asked)
   },
 
   stats: async () => (await loaded(), stats()),

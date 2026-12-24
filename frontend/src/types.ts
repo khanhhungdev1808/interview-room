@@ -37,6 +37,7 @@ export interface SessionQuestion {
   content: string
   hint: string | null
   key_points?: string[]
+  lesson?: string | null
   answer: Answer | null
 }
 
@@ -94,14 +95,17 @@ export interface Lesson {
   priority: 1 | 2 | 3
   track: string
   what: string
+  simple: string
   does: string
   role: string
-  code: { language: string; text: string } | null
-  terms: { term: string; meaning: string }[]
+  steps: string[]
+  code: { language: string; text: string; notes: { line: number; text: string }[] } | null
+  terms: { term: string; meaning: string; example: string }[]
   caution: string
   exercise: string
   quiz: { question: string; options: string[] }[]
   related: { slug: string; title: string }[]
+  before: { slug: string; title: string }[]
   completed: boolean
 }
 
@@ -109,4 +113,22 @@ export interface QuizResult {
   passed: boolean
   score: number
   results: { correct: boolean; answer: number; explanation: string }[]
+}
+
+export interface GlossaryData {
+  terms: { term: string; aliases: string[]; what: string; does: string; role: string }[]
+  /** Những cách gọi khác nhau của từng bài. */
+  names: Record<string, string[]>
+  /** Thuật ngữ trong bài đủ riêng để nhận ra ở mọi nơi. */
+  everywhere: string[]
+  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: { term: string; meaning: string; example: string }[] }[]
+}
+
+export interface Explanation {
+  id: number
+  lesson: string | null
+  passage: string | null
+  question: string
+  status: 'pending' | 'done' | 'failed'
+  answer: { short: string; detail: string; example: string; next: string[] } | null
 }

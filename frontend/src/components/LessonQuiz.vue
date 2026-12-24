@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { api } from '@/api'
+import RichText from './RichText.vue'
+import { askTutor } from '@/help'
 import { useAction } from '@/composables/useAction'
 import type { Lesson, QuizResult } from '@/types'
 
@@ -23,6 +25,11 @@ function retry() {
   answers.value = answers.value.map((a, i) => (result.value?.results[i]?.correct ? a : -1))
   result.value = null
 }
+const why = (i: number) => {
+  const q = props.lesson.quiz[i]!
+  const r = result.value!.results[i]!
+  askTutor({ lesson: props.lesson.slug, about: 'Câu kiểm tra', passage: `${q.question}\nMình chọn: ${q.options[answers.value[i]!]}\nĐáp án đúng: ${q.options[r.answer]}\n${r.explanation}` })
+}
 const mark = (q: number, o: number) => {
   const r = result.value?.results[q]
   if (!r) return ''
@@ -35,13 +42,14 @@ const mark = (q: number, o: number) => {
   <form class="stack" @submit.prevent="submit">
     <h2>Kiểm tra nhanh</h2>
     <div class="questions">
-    <fieldset v-for="(q, i) in lesson.quiz" :key="i" :disabled="Boolean(result)">
+    <fieldset v-for="(q, i) in lesson.quiz" :key="i">
       <legend>{{ q.question }}</legend>
       <label v-for="(option, o) in q.options" :key="o" :class="mark(i, o)">
-        <input v-model="answers[i]" type="radio" :name="`q${i}`" :value="o" />
+        <input v-model="answers[i]" type="radio" :name="`q${i}`" :value="o" :disabled="Boolean(result)" />
         <span>{{ option }}<b v-if="mark(i, o) === 'right'"> (đáp án đúng)</b><b v-if="mark(i, o) === 'wrong'"> (bạn chọn, chưa đúng)</b></span>
       </label>
-      <p v-if="result" class="mut">{{ result.results[i]?.explanation }}</p>
+      <p v-if="result" class="mut"><RichText :text="result.results[i]?.explanation" :lesson="lesson.slug" /></p>
+      <p v-if="result && !result.results[i]?.correct"><button type="button" @click="why(i)">Vì sao mình sai?</button></p>
     </fieldset>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>

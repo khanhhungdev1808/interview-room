@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CommandPalette from './components/CommandPalette.vue'
+import TermCard from './components/TermCard.vue'
+import TutorPanel from './components/TutorPanel.vue'
 import TabIcon from './components/TabIcon.vue'
 import { focused } from './focus'
 import { platform } from './platform'
@@ -35,6 +37,8 @@ const palette = ref<InstanceType<typeof CommandPalette>>()
     </RouterView>
   </main>
   <CommandPalette ref="palette" />
+  <TermCard />
+  <TutorPanel />
 </template>
 
 <style scoped>

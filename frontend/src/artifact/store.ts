@@ -1,4 +1,4 @@
-import type { Answer, Feedback, Language, Summary } from '@/types'
+import type { Answer, Explanation, Feedback, Language, Summary } from '@/types'
 import { use, type Collection } from './claude'
 
 /** Một câu trong bản lưu. Các khoá ngắn t, q, p, a có từ phiên bản đầu, giữ nguyên để đọc được lịch sử cũ. */
@@ -39,8 +39,10 @@ export interface StoredSession {
 
 export const sessions = new Map<number, StoredSession>()
 export const learned = new Set<string>()
+export const asks = new Map<number, Explanation>()
 let sessionDocs: Collection<StoredSession> | null = null
 let lessonDocs: Collection<{ at: number }> | null = null
+let askDocs: Collection<Explanation> | null = null
 
 export const ready: Promise<void> = (async () => {
   const [db, user] = await Promise.all([use('db'), use('user')])
@@ -48,13 +50,18 @@ export const ready: Promise<void> = (async () => {
   if (!db || !id) return
   sessionDocs = db.collection(`data/users/${id}`)
   lessonDocs = db.collection(`data/users/${id}/lists/learn`)
-  const [old, done] = await Promise.all([sessionDocs.get(), lessonDocs.get()])
+  askDocs = db.collection(`data/users/${id}/lists/asks`)
+  const [old, done, asked] = await Promise.all([sessionDocs.get(), lessonDocs.get(), askDocs.get().catch(() => ({ docs: [] }))])
   for (const doc of old.docs) {
     const s = doc.data()
     // Bản đọc ra bị đóng băng, phải chép lại mới sửa được.
     if (s && Array.isArray(s.items)) sessions.set(Number(doc.id), upgrade(structuredClone(s)))
   }
   done.docs.forEach((doc) => learned.add(doc.id))
+  for (const doc of [...asked.docs].sort((a, b) => Number(a.id) - Number(b.id))) {
+    const a = doc.data()
+    if (a?.question) asks.set(Number(doc.id), structuredClone(a))
+  }
 })().catch(() => {})
 
 /** Chờ dữ liệu cũ tối đa 10 giây rồi vẫn cho dùng. */
@@ -98,4 +105,8 @@ export function saveLesson(slug: string) {
   if (learned.has(slug)) return
   learned.add(slug)
   lessonDocs?.doc(slug).set({ at: Date.now() }).catch(() => {})
+}
+/** Chỉ lưu khi đã có kết quả. Câu hỏi hỏng thì không cần giữ. */
+export function saveAsk(asked: Explanation) {
+  if (asked.status === 'done') askDocs?.doc(String(asked.id)).set(JSON.parse(JSON.stringify(asked))).catch(() => {})
 }

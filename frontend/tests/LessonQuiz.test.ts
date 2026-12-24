@@ -29,6 +29,6 @@ it('trả lời sai thì giữ câu đã đúng, chỉ làm lại câu sai', asy
   await w.find('form').trigger('submit')
   await flushPromises()
   expect(w.emitted('passed')).toBeUndefined()
-  await w.find('button').trigger('click')
+  await w.findAll('button').find((b) => b.text() === 'Làm lại')!.trigger('click')
   expect(w.findAll('input').map((i) => (i.element as HTMLInputElement).checked)).toEqual([false, false, true, false])
 })

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** @property list<string> $key_points */
-#[Fillable(['question_id', 'position', 'topic', 'content', 'key_points'])]
+#[Fillable(['question_id', 'position', 'topic', 'content', 'key_points', 'lesson'])]
 class SessionQuestion extends Model
 {
     protected function casts(): array

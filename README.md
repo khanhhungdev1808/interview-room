@@ -8,7 +8,10 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 
 - **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
 - **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng, mỗi tuyến có một cảnh ngoài cửa sổ tàu. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
-- **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài nói rõ nó là gì, làm gì, vai trò trong hệ thống, khi nào không nên dùng, kèm ví dụ, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
+- **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, khi nào không nên dùng, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
+- **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 260 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
+- **Trợ giảng:** mỗi phần có nút "Chưa hiểu?", hoặc bôi đen một đoạn bất kỳ rồi hỏi bằng lời của bạn. AI trả lời dựa trên đúng bài đang đọc và nhớ các câu bạn vừa hỏi. Làm sai câu kiểm tra thì hỏi được vì sao sai.
+- **Yếu chỗ nào, về đúng bài đó:** câu trả lời dưới 8 điểm có link tới bài cần học, cuối buổi có danh sách bài nên học lại.
 - **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
 - **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so.
 - **Tìm nhanh bằng Ctrl K:** bài học, thuật ngữ, mảng phỏng vấn, gõ không dấu cũng được.
@@ -22,6 +25,8 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 - **Quản trị ngân hàng câu hỏi**, quên mật khẩu, đổi mật khẩu, xoá tài khoản.
 
 ![Một bài học](docs/bai-hoc.png)
+
+![Trợ giảng, câu trả lời mẫu](docs/tro-giang.png)
 
 ![Phòng phỏng vấn](docs/phong.png)
 
@@ -118,6 +123,7 @@ erDiagram
     session_questions ||--o| answers : "có"
     answers ||--o{ answer_revisions : "các bản nộp trước"
     users ||--o{ lesson_progress : "đã học"
+    users ||--o{ explanations : "đã hỏi trợ giảng"
     users ||--o{ review_cards : "ôn theo"
     session_questions ||--o{ review_cards : "lần trả lời gần nhất"
 ```
@@ -135,6 +141,7 @@ erDiagram
 - **Cookie httpOnly thay vì token trong localStorage.** Script lạ không đọc được phiên đăng nhập. Frontend và API chung một origin nên không cần CORS, nhưng phải có CSRF token.
 - **Ẩn đáp án tới khi chấm xong.** API chỉ trả `key_points` cho câu đã chấm hoặc bỏ qua, nên không xem trước được bằng DevTools.
 - **Bài học nằm trong file, không nằm trong database.** Nội dung đi cùng mã nguồn nên sửa qua pull request và có test soát lỗi soạn bài. Database chỉ giữ tiến độ từng người.
+- **Giải thích thuật ngữ viết sẵn, AI chỉ lo phần hỏi thêm.** Bấm vào là hiện ngay, đúng như nội dung đã soát, và vẫn dùng được khi không có API key.
 - **Đồng hồ chạy ở trình duyệt.** Người rành kỹ thuật vẫn lách được. Chấp nhận vì đây là công cụ tự luyện, không phải bài thi.
 - **Giới hạn lượt AI theo người dùng.** Mặc định 15 lần mỗi phút và 100 lần mỗi ngày (`INTERVIEW_DAILY_LIMIT`).
 - **Trả 404 khi mở buổi của người khác.** Mã 403 sẽ để lộ rằng buổi đó có tồn tại.
@@ -149,6 +156,7 @@ backend/app/
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
 backend/resources/lessons/     48 bài học, chia theo nhóm
+backend/resources/glossary.json        Thuật ngữ nền và các tên gọi của từng bài
 backend/database/data/questions.json   Ngân hàng câu hỏi gốc
 frontend/e2e/          Test trên trình duyệt thật
 frontend/src/
@@ -160,7 +168,7 @@ frontend/src/
   artifact/            Phần thay cho máy chủ khi chạy trong artifact của Claude
 ```
 
-Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi.
+Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi. Thêm thuật ngữ nền thì sửa `backend/resources/glossary.json`, thuật ngữ riêng của một bài nằm ngay trong `terms` của bài đó.
 
 Bài mới cần thêm một ô toạ độ trong `frontend/src/metro.ts` và một hình trong `frontend/src/art.ts`. Thiếu hình thì `npm test` sẽ báo.
 

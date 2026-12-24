@@ -9,32 +9,70 @@
       "priority": 1,
       "track": "web",
       "what": "HTTP là giao thức để trình duyệt và máy chủ trao đổi: một bên gửi request, bên kia trả response. HTTPS là HTTP được mã hoá bằng TLS.",
+      "simple": "HTTP giống gửi thư có mẫu sẵn. Phong bì ghi muốn làm gì (GET, POST), gửi tới đâu (đường dẫn), ghi chú thêm (header), bên trong là nội dung. Thư trả lời luôn mở đầu bằng một con số cho biết kết quả.",
       "does": "Quy định phương thức (GET, POST...), mã trạng thái, header và phần nội dung.",
       "role": "Là nền của mọi thứ trên web: API, tải trang, cookie đăng nhập, cache trình duyệt.",
+      "steps": [
+        "Trình duyệt tra tên miền ra địa chỉ máy chủ và mở kết nối.",
+        "Nó gửi request: phương thức, đường dẫn, header, nội dung.",
+        "Máy chủ xử lý rồi trả mã trạng thái kèm dữ liệu.",
+        "Trình duyệt đọc mã. 200 thì hiện, 404 thì báo không thấy, 301 thì sang địa chỉ mới."
+      ],
       "code": {
         "language": "http",
-        "text": "POST /api/orders HTTP/1.1\nHost: shop.example.com\nContent-Type: application/json\n\n{\"product_id\": 5}\n\nHTTP/1.1 201 Created\nLocation: /api/orders/91"
+        "text": "POST /api/orders HTTP/1.1\nHost: shop.example.com\nContent-Type: application/json\n\n{\"product_id\": 5}\n\nHTTP/1.1 201 Created\nLocation: /api/orders/91",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Muốn tạo mới, ở địa chỉ /api/orders."
+          },
+          {
+            "line": 2,
+            "text": "Tên miền cần gặp. Một máy chủ có thể chứa nhiều web."
+          },
+          {
+            "line": 3,
+            "text": "Báo nội dung bên dưới là JSON."
+          },
+          {
+            "line": 5,
+            "text": "Nội dung gửi đi. Phải có một dòng trống ngăn với header."
+          },
+          {
+            "line": 7,
+            "text": "Máy chủ trả lời: đã tạo."
+          },
+          {
+            "line": 8,
+            "text": "Đơn mới nằm ở địa chỉ này."
+          }
+        ]
       },
       "terms": [
         {
           "term": "2xx",
-          "meaning": "Thành công"
+          "meaning": "Thành công",
+          "example": "200 là ổn, 201 là đã tạo xong, 204 là xong và không có gì để trả."
         },
         {
           "term": "4xx",
-          "meaning": "Lỗi phía client"
+          "meaning": "Lỗi phía client",
+          "example": "404 là sai địa chỉ, 422 là dữ liệu bạn gửi chưa hợp lệ. Sửa ở phía gửi."
         },
         {
           "term": "5xx",
-          "meaning": "Lỗi phía máy chủ"
+          "meaning": "Lỗi phía máy chủ",
+          "example": "500 là code máy chủ bị lỗi, 503 là máy chủ đang quá tải. Người dùng không tự sửa được."
         },
         {
           "term": "Idempotent",
-          "meaning": "Gọi nhiều lần cho kết quả như một lần"
+          "meaning": "Gọi nhiều lần cho kết quả như một lần",
+          "example": "Bấm nút thang máy 5 lần thì thang vẫn chỉ tới một lần. DELETE cũng vậy: xoá hai lần thì kết quả vẫn là đã xoá."
         },
         {
           "term": "Cookie",
-          "meaning": "Dữ liệu nhỏ trình duyệt tự gửi kèm"
+          "meaning": "Dữ liệu nhỏ trình duyệt tự gửi kèm",
+          "example": "Đăng nhập xong, trình duyệt giữ một mã và tự gửi kèm ở mọi trang sau, nên bạn không phải đăng nhập lại."
         }
       ],
       "caution": "401 là chưa đăng nhập, 403 là đã đăng nhập nhưng không có quyền. HTTPS bảo vệ đường truyền, không bảo vệ lỗi trong code của bạn.",
@@ -65,7 +103,8 @@
         "rest",
         "auth",
         "nginx"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "rest",
@@ -74,28 +113,61 @@
       "priority": 1,
       "track": "web",
       "what": "REST là phong cách thiết kế API xoay quanh tài nguyên, mỗi tài nguyên có địa chỉ riêng và thao tác bằng phương thức HTTP.",
+      "simple": "Hãy coi API như một thư viện. Đường dẫn là vị trí quyển sách, phương thức là việc bạn muốn làm: xem, thêm, sửa, bỏ. Quy ước giống nhau ở mọi kệ, nên biết cách dùng một kệ là dùng được cả thư viện.",
       "does": "Cho frontend, ứng dụng di động và hệ thống khác dùng chung một cách lấy và sửa dữ liệu.",
       "role": "Là hợp đồng giữa frontend và backend. Thống nhất sớm thì hai bên làm song song được.",
+      "steps": [
+        "Hai bên thống nhất danh sách tài nguyên: đơn hàng, sản phẩm, khách.",
+        "Frontend gọi GET /api/orders để lấy danh sách.",
+        "Backend kiểm tra quyền, lấy dữ liệu, trả JSON kèm mã 200.",
+        "Có lỗi thì trả đúng mã 4xx hoặc 5xx, để frontend biết phải hiện gì."
+      ],
       "code": {
         "language": "http",
-        "text": "GET    /api/orders?page=2     lấy danh sách\nPOST   /api/orders            tạo mới\nGET    /api/orders/91         xem một đơn\nPATCH  /api/orders/91         sửa một phần\nDELETE /api/orders/91         xoá"
+        "text": "GET    /api/orders?page=2     lấy danh sách\nPOST   /api/orders            tạo mới\nGET    /api/orders/91         xem một đơn\nPATCH  /api/orders/91         sửa một phần\nDELETE /api/orders/91         xoá",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Xem danh sách, trang 2. Phần sau dấu hỏi là tuỳ chọn thêm."
+          },
+          {
+            "line": 2,
+            "text": "Tạo đơn mới, dữ liệu nằm trong nội dung."
+          },
+          {
+            "line": 3,
+            "text": "Xem riêng đơn 91."
+          },
+          {
+            "line": 4,
+            "text": "Chỉ sửa những trường gửi lên."
+          },
+          {
+            "line": 5,
+            "text": "Xoá đơn 91."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Resource",
-          "meaning": "Đối tượng mà API đại diện, như order"
+          "meaning": "Đối tượng mà API đại diện, như order",
+          "example": "/api/orders/91 là đơn hàng số 91. Đơn hàng là resource, 91 là mã của nó."
         },
         {
           "term": "Stateless",
-          "meaning": "Mỗi request tự mang đủ thông tin"
+          "meaning": "Mỗi request tự mang đủ thông tin",
+          "example": "Gửi 10 request tới 10 máy khác nhau vẫn được, vì request nào cũng tự mang token cho biết bạn là ai."
         },
         {
           "term": "Pagination",
-          "meaning": "Chia trang danh sách dài"
+          "meaning": "Chia trang danh sách dài",
+          "example": "Có 5.000 đơn thì mỗi lần chỉ trả 20 đơn, kèm thông tin còn trang sau hay không."
         },
         {
           "term": "OpenAPI",
-          "meaning": "Chuẩn mô tả API để sinh tài liệu"
+          "meaning": "Chuẩn mô tả API để sinh tài liệu",
+          "example": "File openapi.json của dự án này mô tả mọi API: gửi gì, nhận gì, lỗi gì."
         }
       ],
       "caution": "Tránh đặt động từ trong đường dẫn như /getOrders. Đừng trả mã 200 kèm \"success\": false, hãy dùng đúng mã lỗi.",
@@ -125,6 +197,9 @@
       "related": [
         "http",
         "graphql"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -134,28 +209,53 @@
       "priority": 1,
       "track": "spring",
       "what": "Đây là các cách để máy chủ biết ai đang gọi. Session lưu trạng thái ở máy chủ. JWT là token tự chứa thông tin, có chữ ký. OAuth2 là giao thức cấp quyền cho ứng dụng khác.",
+      "simple": "Session giống gửi xe lấy vé số: bãi xe giữ sổ, bạn chỉ cầm con số. JWT giống giấy mời có dấu đỏ: thông tin ghi luôn trên giấy, bảo vệ chỉ cần xem dấu thật hay giả. Muốn huỷ vé số thì gạch trong sổ, còn giấy mời đã phát ra thì khó đòi lại.",
       "does": "Xác thực người dùng, giữ đăng nhập và cho phép \"Đăng nhập bằng Google\" mà không đưa mật khẩu cho bạn.",
       "role": "Nằm ở cửa vào của mọi API. Web cùng domain thường dùng cookie session. API cho di động hoặc nhiều dịch vụ hay dùng token.",
+      "steps": [
+        "Bạn gửi email và mật khẩu.",
+        "Máy chủ kiểm tra, rồi tạo phiên và gửi cookie, hoặc ký một token gửi về.",
+        "Các request sau tự mang theo cookie hoặc token.",
+        "Máy chủ tra phiên, hoặc kiểm tra chữ ký, để biết đó là bạn. Sau đó mới xét bạn có quyền làm việc này không."
+      ],
       "code": {
         "language": "text",
-        "text": "Authorization: Bearer eyJhbGciOi...\n\nphần đầu . nội dung . chữ ký\n{\"sub\": \"7\", \"role\": \"user\", \"exp\": 1767225600}"
+        "text": "Authorization: Bearer eyJhbGciOi...\n\nphần đầu . nội dung . chữ ký\n{\"sub\": \"7\", \"role\": \"user\", \"exp\": 1767225600}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Token gửi kèm trong header. Bearer nghĩa là ai cầm token này thì được coi là chủ của nó."
+          },
+          {
+            "line": 3,
+            "text": "JWT gồm ba phần cách nhau bằng dấu chấm."
+          },
+          {
+            "line": 4,
+            "text": "Nội dung sau khi giải mã: sub là mã người dùng, exp là lúc hết hạn. Ai cũng đọc được phần này."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Authentication",
-          "meaning": "Xác định bạn là ai"
+          "meaning": "Xác định bạn là ai",
+          "example": "Bảo vệ xem căn cước để biết bạn đúng là An."
         },
         {
           "term": "Authorization",
-          "meaning": "Bạn được làm gì"
+          "meaning": "Bạn được làm gì",
+          "example": "Biết bạn là An rồi, bảo vệ xem An có được vào phòng máy chủ hay không."
         },
         {
           "term": "Refresh token",
-          "meaning": "Token dài hạn để xin token mới"
+          "meaning": "Token dài hạn để xin token mới",
+          "example": "Access token hết hạn sau 15 phút. Ứng dụng lặng lẽ dùng refresh token xin cái mới, bạn không phải đăng nhập lại."
         },
         {
           "term": "OpenID Connect",
-          "meaning": "Lớp đăng nhập xây trên OAuth2"
+          "meaning": "Lớp đăng nhập xây trên OAuth2",
+          "example": "Nút Đăng nhập bằng Google: Google xác nhận bạn là ai và đưa tên, email cho trang web."
         }
       ],
       "caution": "Nội dung JWT ai cũng đọc được, chữ ký chỉ chống sửa. JWT khó thu hồi trước hạn, nên để hạn ngắn. Lưu token trong localStorage thì dính XSS là mất.",
@@ -185,6 +285,9 @@
       "related": [
         "http",
         "spring-boot"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -194,28 +297,57 @@
       "priority": 1,
       "track": "node",
       "what": "WebSocket là kết nối hai chiều giữ mở giữa trình duyệt và máy chủ.",
+      "simple": "HTTP giống nhắn tin hỏi \"có gì mới chưa?\" rồi chờ trả lời, muốn biết tiếp phải hỏi lại. WebSocket giống gọi điện và giữ máy: có chuyện gì thì bên kia nói luôn.",
       "does": "Máy chủ chủ động gửi dữ liệu xuống ngay khi có, không cần trình duyệt hỏi.",
       "role": "Dùng cho chat, thông báo tức thì, bảng giá, chỉnh sửa chung. Các phần khác của ứng dụng vẫn dùng REST.",
+      "steps": [
+        "Trình duyệt gửi một request HTTP xin nâng cấp lên WebSocket.",
+        "Máy chủ đồng ý, kết nối được giữ mở.",
+        "Từ đó hai bên gửi tin cho nhau bất cứ lúc nào.",
+        "Mất mạng thì kết nối đứt, code của bạn phải tự nối lại."
+      ],
       "code": {
         "language": "javascript",
-        "text": "const ws = new WebSocket('wss://example.com/chat')\nws.onmessage = e => showMessage(JSON.parse(e.data))\nws.onclose = () => setTimeout(connect, 2000) // tự nối lại\nws.send(JSON.stringify({ text: 'Chào bạn' }))"
+        "text": "const ws = new WebSocket('wss://example.com/chat')\nws.onmessage = e => showMessage(JSON.parse(e.data))\nws.onclose = () => setTimeout(connect, 2000) // tự nối lại\nws.send(JSON.stringify({ text: 'Chào bạn' }))",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Mở kết nối. wss là bản có mã hoá, giống https."
+          },
+          {
+            "line": 2,
+            "text": "Mỗi khi có tin tới thì chạy hàm này."
+          },
+          {
+            "line": 3,
+            "text": "Bị ngắt thì chờ 2 giây rồi gọi lại hàm kết nối do bạn viết."
+          },
+          {
+            "line": 4,
+            "text": "Gửi tin đi. Phải đổi object thành chuỗi trước."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Handshake",
-          "meaning": "Bước nâng cấp từ HTTP lên WebSocket"
+          "meaning": "Bước nâng cấp từ HTTP lên WebSocket",
+          "example": "Trình duyệt hỏi: chuyển sang WebSocket nhé? Máy chủ trả lời mã 101, từ đó kết nối được giữ mở."
         },
         {
           "term": "Heartbeat",
-          "meaning": "Tin nhỏ định kỳ để biết còn kết nối"
+          "meaning": "Tin nhỏ định kỳ để biết còn kết nối",
+          "example": "Cứ 30 giây gửi một tin rỗng. Lâu quá không thấy trả lời thì coi như mất kết nối và nối lại."
         },
         {
           "term": "Polling",
-          "meaning": "Cách cũ: hỏi máy chủ theo chu kỳ"
+          "meaning": "Cách cũ: hỏi máy chủ theo chu kỳ",
+          "example": "Cứ 1,5 giây dự án này hỏi máy chủ: bài chấm xong chưa?"
         },
         {
           "term": "SSE",
-          "meaning": "Máy chủ gửi một chiều xuống trình duyệt"
+          "meaning": "Máy chủ gửi một chiều xuống trình duyệt",
+          "example": "Trang tỷ số bóng đá: chỉ máy chủ gửi xuống, người xem không gửi gì lên nên SSE là đủ."
         }
       ],
       "caution": "Nhiều máy chủ thì cần kênh chung như Redis để tin tới đúng người. Cập nhật thưa thì polling đơn giản hơn: interview-room đang hỏi lại mỗi 1,5 giây khi chờ chấm.",
@@ -246,6 +378,9 @@
         "http",
         "redis",
         "nodejs"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -255,28 +390,61 @@
       "priority": 2,
       "track": "web",
       "what": "GraphQL là ngôn ngữ truy vấn cho API: client ghi rõ cần những trường nào và nhận đúng những trường đó.",
+      "simple": "REST giống cơm phần: gọi suất số 3 là nhận đủ món trong suất, kể cả món không ăn. GraphQL giống quán tự chọn: bạn chỉ từng món, khay đưa ra đúng những món đó.",
       "does": "Gom dữ liệu từ nhiều tài nguyên trong một lần gọi, tránh lấy thừa hoặc phải gọi nhiều lần.",
       "role": "Hợp khi có nhiều loại client (web, di động) cần dữ liệu khác nhau từ cùng một backend.",
+      "steps": [
+        "Backend công bố schema: có những kiểu dữ liệu và trường nào.",
+        "Client viết truy vấn liệt kê đúng các trường cần.",
+        "Máy chủ chạy từng resolver để lấy từng phần.",
+        "Kết quả JSON có hình dạng y hệt câu truy vấn."
+      ],
       "code": {
         "language": "graphql",
-        "text": "query {\n  order(id: 91) {\n    total\n    customer { name }\n    items { product { name } quantity }\n  }\n}"
+        "text": "query {\n  order(id: 91) {\n    total\n    customer { name }\n    items { product { name } quantity }\n  }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Đây là truy vấn đọc. Muốn sửa dữ liệu thì dùng mutation."
+          },
+          {
+            "line": 2,
+            "text": "Lấy đơn 91."
+          },
+          {
+            "line": 3,
+            "text": "Chỉ xin tổng tiền, không xin các trường khác của đơn."
+          },
+          {
+            "line": 4,
+            "text": "Đi luôn sang khách hàng, chỉ lấy tên."
+          },
+          {
+            "line": 5,
+            "text": "Lấy các món trong đơn, mỗi món lấy tên sản phẩm và số lượng."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Schema",
-          "meaning": "Mô tả kiểu dữ liệu và các truy vấn cho phép"
+          "meaning": "Mô tả kiểu dữ liệu và các truy vấn cho phép",
+          "example": "Ghi rằng Order có total kiểu số, có customer kiểu Customer. Xin trường không có trong đó là báo lỗi."
         },
         {
           "term": "Resolver",
-          "meaning": "Hàm lấy dữ liệu cho từng trường"
+          "meaning": "Hàm lấy dữ liệu cho từng trường",
+          "example": "Trường customer của đơn có một resolver riêng, nó nhận mã khách rồi đi lấy khách."
         },
         {
           "term": "Mutation",
-          "meaning": "Thao tác thay đổi dữ liệu"
+          "meaning": "Thao tác thay đổi dữ liệu",
+          "example": "mutation { cancelOrder(id: 91) { status } } huỷ đơn rồi trả về trạng thái mới."
         },
         {
           "term": "DataLoader",
-          "meaning": "Gom nhiều lần tải để tránh N+1"
+          "meaning": "Gom nhiều lần tải để tránh N+1",
+          "example": "Danh sách 50 đơn cần tên khách: gom 50 mã lại hỏi database một lần thay vì 50 lần."
         }
       ],
       "caution": "Khó cache bằng HTTP hơn REST, và truy vấn lồng sâu có thể làm quá tải máy chủ nên phải giới hạn. Ứng dụng nhỏ thì REST đơn giản hơn.",
@@ -305,6 +473,9 @@
       ],
       "related": [
         "rest"
+      ],
+      "before": [
+        "rest"
       ]
     },
     {
@@ -314,28 +485,57 @@
       "priority": 3,
       "track": "system",
       "what": "gRPC là framework để dịch vụ này gọi hàm của dịch vụ khác qua mạng, dùng HTTP/2 và dữ liệu nhị phân Protocol Buffers.",
+      "simple": "REST giống gửi thư viết tay, ai đọc cũng hiểu nhưng dài. gRPC giống hai kho hàng dùng chung mẫu phiếu mã hoá: người ngoài nhìn không hiểu, nhưng hai bên đọc rất nhanh và không bao giờ nhầm ô.",
       "does": "Truyền gọn, nhanh, có hợp đồng kiểu chặt và sinh code cho nhiều ngôn ngữ.",
       "role": "Dùng giữa các microservice bên trong hệ thống. Phía ngoài cho trình duyệt thường vẫn là REST hoặc GraphQL.",
+      "steps": [
+        "Hai bên thống nhất file .proto, mô tả hàm và dữ liệu.",
+        "Công cụ sinh code cho từng ngôn ngữ từ file đó.",
+        "Dịch vụ A gọi hàm như gọi hàm trong máy mình.",
+        "Dữ liệu được nén thành nhị phân, gửi qua HTTP/2, dịch vụ B xử lý và trả lời."
+      ],
       "code": {
         "language": "protobuf",
-        "text": "service Inventory {\n  rpc CheckStock (StockRequest) returns (StockReply);\n}\nmessage StockRequest { int64 product_id = 1; }\nmessage StockReply { int32 available = 1; }"
+        "text": "service Inventory {\n  rpc CheckStock (StockRequest) returns (StockReply);\n}\nmessage StockRequest { int64 product_id = 1; }\nmessage StockReply { int32 available = 1; }",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Một dịch vụ tên Inventory."
+          },
+          {
+            "line": 2,
+            "text": "Có hàm CheckStock, nhận StockRequest và trả StockReply."
+          },
+          {
+            "line": 4,
+            "text": "Mẫu dữ liệu gửi đi. Số 1 là mã của trường trong bản nhị phân, đã dùng rồi thì không đổi."
+          },
+          {
+            "line": 5,
+            "text": "Mẫu dữ liệu trả về."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Protocol Buffers",
-          "meaning": "Định dạng nhị phân có schema"
+          "meaning": "Định dạng nhị phân có schema",
+          "example": "Cùng một thông tin, JSON có thể dài 80 byte còn bản nhị phân chỉ khoảng 20 byte."
         },
         {
           "term": "Stub",
-          "meaning": "Code client được sinh tự động"
+          "meaning": "Code client được sinh tự động",
+          "example": "Bạn gọi client.CheckStock(...) như hàm bình thường, stub lo phần gửi qua mạng."
         },
         {
           "term": "Streaming",
-          "meaning": "Gửi nhiều tin trên một kết nối"
+          "meaning": "Gửi nhiều tin trên một kết nối",
+          "example": "Gửi từng phần của file lớn, hoặc nhận vị trí tài xế liên tục trên một kết nối."
         },
         {
           "term": "Deadline",
-          "meaning": "Hạn chót cho một lời gọi"
+          "meaning": "Hạn chót cho một lời gọi",
+          "example": "Đặt hạn 2 giây: quá 2 giây mà kho chưa trả lời thì huỷ, không để khách chờ mãi."
         }
       ],
       "caution": "Khó đọc bằng mắt và trình duyệt không gọi trực tiếp được, phải qua lớp trung gian như gRPC-Web.",
@@ -364,6 +564,10 @@
       ],
       "related": [
         "microservices",
+        "rest"
+      ],
+      "before": [
+        "http",
         "rest"
       ]
     }

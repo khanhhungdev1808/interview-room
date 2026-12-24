@@ -12,7 +12,11 @@ class QuestionSeeder extends Seeder
     public function run(): void
     {
         foreach (File::json(database_path('data/questions.json')) as $question) {
-            Question::firstOrCreate(['code' => $question['code']], $question);
+            $saved = Question::firstOrCreate(['code' => $question['code']], $question);
+            // Database tạo từ phiên bản trước chưa biết câu nào thuộc bài nào.
+            if (! $saved->wasRecentlyCreated && $saved->lesson === null && $question['lesson'] !== null) {
+                $saved->update(['lesson' => $question['lesson']]);
+            }
         }
     }
 }

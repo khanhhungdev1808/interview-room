@@ -9,28 +9,61 @@
       "priority": 1,
       "track": "data",
       "what": "Đây là hai database quan hệ mã nguồn mở: dữ liệu nằm trong bảng, có kiểu, có ràng buộc và nối với nhau bằng khoá.",
+      "simple": "Database quan hệ giống một tủ hồ sơ có thủ thư rất nguyên tắc. Mỗi ngăn (bảng) có mẫu phiếu cố định. Phiếu thiếu ô bắt buộc hoặc ghi mã khách không tồn tại thì thủ thư không nhận.",
       "does": "Lưu dữ liệu bền vững, bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
       "role": "Là nơi giữ dữ liệu gốc của ứng dụng: người dùng, đơn hàng, thanh toán. Cache và công cụ tìm kiếm chỉ là bản sao phục vụ tốc độ.",
+      "steps": [
+        "Bạn tạo bảng với các cột, kiểu dữ liệu và ràng buộc.",
+        "Ứng dụng gửi lệnh INSERT, database kiểm tra mọi ràng buộc.",
+        "Hợp lệ thì ghi vào nhật ký trên đĩa trước, sau đó mới báo thành công.",
+        "Khi đọc, database tự chọn cách nhanh nhất: dùng index hay quét bảng."
+      ],
       "code": {
         "language": "sql",
-        "text": "CREATE TABLE products (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  attributes JSONB\n);"
+        "text": "CREATE TABLE products (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  attributes JSONB\n);",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Tạo bảng sản phẩm."
+          },
+          {
+            "line": 2,
+            "text": "Mã tự tăng do database cấp, và là khoá chính nên không trùng."
+          },
+          {
+            "line": 3,
+            "text": "Tên bắt buộc phải có."
+          },
+          {
+            "line": 4,
+            "text": "Database từ chối giá âm, dù code của bạn có lỗi."
+          },
+          {
+            "line": 5,
+            "text": "Chỗ chứa thuộc tính linh hoạt như màu, cỡ, chất liệu."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Khoá chính",
-          "meaning": "Định danh duy nhất của dòng"
+          "meaning": "Định danh duy nhất của dòng",
+          "example": "Hai người cùng tên An, nhưng mã 15 và 27 thì không thể nhầm."
         },
         {
           "term": "Khoá ngoại",
-          "meaning": "Trỏ sang dòng ở bảng khác"
+          "meaning": "Trỏ sang dòng ở bảng khác",
+          "example": "Đơn hàng ghi customer_id = 15. Database không cho xoá khách 15 khi còn đơn, trừ khi bạn dặn khác."
         },
         {
           "term": "JSONB",
-          "meaning": "Kiểu JSON truy vấn và đánh index được của PostgreSQL"
+          "meaning": "Kiểu JSON truy vấn và đánh index được của PostgreSQL",
+          "example": "Áo có cỡ và màu, laptop có RAM và ổ cứng. Để chung trong một cột JSONB vẫn tìm được theo RAM."
         },
         {
           "term": "EXPLAIN",
-          "meaning": "Lệnh xem database định chạy query thế nào"
+          "meaning": "Lệnh xem database định chạy query thế nào",
+          "example": "EXPLAIN SELECT ... hiện Seq Scan nghĩa là đang đọc cả bảng, có thể bạn thiếu index."
         }
       ],
       "caution": "Cả hai đều tốt cho web thông thường. PostgreSQL mạnh hơn ở kiểu dữ liệu và truy vấn phức tạp, MySQL rất phổ biến và dễ tìm chỗ đặt. Đừng lưu tiền bằng float.",
@@ -61,6 +94,9 @@
         "sql",
         "index",
         "transaction"
+      ],
+      "before": [
+        "sql"
       ]
     },
     {
@@ -70,28 +106,61 @@
       "priority": 1,
       "track": "sql",
       "what": "Index là cấu trúc phụ giúp database tìm dòng nhanh, giống mục lục ở cuối sách.",
+      "simple": "Tìm chữ \"Kafka\" trong sách 800 trang mà không có mục lục thì phải lật từng trang. Có mục lục ở cuối sách thì mở vài trang là tới. Đổi lại, mỗi lần tác giả sửa sách phải sửa cả mục lục.",
       "does": "Thay vì đọc cả bảng, database đi theo cây B-tree tới đúng chỗ.",
       "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index.",
+      "steps": [
+        "Bạn tạo index trên cột hay dùng để tìm.",
+        "Database dựng một cây đã sắp thứ tự, mỗi nút trỏ tới dòng thật trong bảng.",
+        "Khi tìm customer_id = 7, nó đi từ gốc cây xuống, mỗi bước bỏ đi phần lớn dữ liệu.",
+        "Tới đúng chỗ thì theo con trỏ lấy dòng. Vài bước thay vì đọc cả triệu dòng."
+      ],
       "code": {
         "language": "sql",
-        "text": "CREATE INDEX idx_orders_customer_date\n  ON orders (customer_id, created_at);\n\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 10;"
+        "text": "CREATE INDEX idx_orders_customer_date\n  ON orders (customer_id, created_at);\n\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 10;",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Tạo index và đặt tên."
+          },
+          {
+            "line": 2,
+            "text": "Sắp theo khách trước, trong mỗi khách sắp theo ngày. Thứ tự cột rất quan trọng."
+          },
+          {
+            "line": 4,
+            "text": "Bảo database chạy thật rồi kể lại nó đã làm thế nào, mất bao lâu."
+          },
+          {
+            "line": 6,
+            "text": "Khớp cột đầu của index nên tìm rất nhanh."
+          },
+          {
+            "line": 7,
+            "text": "Trong index đã sắp sẵn theo ngày nên lấy 10 dòng đầu là xong, khỏi sắp xếp lại."
+          }
+        ]
       },
       "terms": [
         {
           "term": "B-tree",
-          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng"
+          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng",
+          "example": "Bảng 1 triệu dòng, đi từ gốc xuống khoảng 3 đến 4 tầng là tới dòng cần tìm."
         },
         {
           "term": "Index nhiều cột",
-          "meaning": "Dùng được theo thứ tự cột từ trái sang"
+          "meaning": "Dùng được theo thứ tự cột từ trái sang",
+          "example": "Danh bạ xếp theo họ rồi tới tên: tìm theo họ thì nhanh, chỉ biết tên thì phải đọc hết."
         },
         {
           "term": "Full table scan",
-          "meaning": "Đọc toàn bộ bảng"
+          "meaning": "Đọc toàn bộ bảng",
+          "example": "Tìm một người trong danh bạ mà lật từng trang từ đầu tới cuối."
         },
         {
           "term": "Selectivity",
-          "meaning": "Mức độ lọc được nhiều hay ít dòng"
+          "meaning": "Mức độ lọc được nhiều hay ít dòng",
+          "example": "Cột email mỗi người một giá trị nên lọc rất tốt. Cột giới tính chỉ vài giá trị nên lọc xong vẫn còn nửa bảng."
         }
       ],
       "caution": "Index trên cột chỉ có vài giá trị thường ít tác dụng. LIKE có dấu % ở đầu không dùng được index B-tree.",
@@ -122,6 +191,10 @@
         "sql",
         "postgresql",
         "cache"
+      ],
+      "before": [
+        "sql",
+        "data-structures"
       ]
     },
     {
@@ -131,28 +204,65 @@
       "priority": 1,
       "track": "sql",
       "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra.",
+      "simple": "Chuyển tiền gồm hai việc: trừ tài khoản A, cộng tài khoản B. Nếu mất điện ngay giữa hai việc thì tiền biến mất. Transaction buộc hai việc vào một gói: hoặc xong cả hai, hoặc coi như chưa làm gì.",
       "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi.",
       "role": "Bắt buộc ở những chỗ như chuyển tiền, trừ kho, đặt vé. interview-room chốt điểm và cập nhật lịch ôn trong cùng một transaction.",
+      "steps": [
+        "BEGIN mở gói.",
+        "Các lệnh chạy, nhưng người khác chưa thấy thay đổi.",
+        "Có lỗi thì ROLLBACK, mọi thứ trở về như cũ.",
+        "Ổn hết thì COMMIT, thay đổi được ghi bền và mọi người thấy cùng lúc."
+      ],
       "code": {
         "language": "sql",
-        "text": "BEGIN;\nUPDATE products SET stock = stock - 1\n  WHERE id = 5 AND stock > 0;\n-- kiểm tra đúng 1 dòng bị ảnh hưởng, nếu 0 thì ROLLBACK\nINSERT INTO orders (product_id, user_id) VALUES (5, 7);\nCOMMIT;"
+        "text": "BEGIN;\nUPDATE products SET stock = stock - 1\n  WHERE id = 5 AND stock > 0;\n-- kiểm tra đúng 1 dòng bị ảnh hưởng, nếu 0 thì ROLLBACK\nINSERT INTO orders (product_id, user_id) VALUES (5, 7);\nCOMMIT;",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Mở transaction."
+          },
+          {
+            "line": 2,
+            "text": "Trừ kho 1 cái."
+          },
+          {
+            "line": 3,
+            "text": "Điều kiện stock > 0 là chốt chống bán lố: hết hàng thì không dòng nào bị sửa."
+          },
+          {
+            "line": 4,
+            "text": "Code của bạn xem lệnh trên sửa được mấy dòng. 0 dòng nghĩa là hết hàng, phải huỷ."
+          },
+          {
+            "line": 5,
+            "text": "Chỉ tạo đơn khi đã trừ được kho."
+          },
+          {
+            "line": 6,
+            "text": "Chốt cả hai việc cùng lúc."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Atomicity",
-          "meaning": "Xong hết hoặc không gì cả"
+          "meaning": "Xong hết hoặc không gì cả",
+          "example": "Trừ tiền A xong mà cộng tiền B lỗi thì tiền của A được trả lại như chưa có gì."
         },
         {
           "term": "Consistency",
-          "meaning": "Dữ liệu luôn thoả ràng buộc"
+          "meaning": "Dữ liệu luôn thoả ràng buộc",
+          "example": "Có quy tắc số dư không âm thì mọi giao dịch làm âm số dư đều bị từ chối."
         },
         {
           "term": "Isolation",
-          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau"
+          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau",
+          "example": "Hai người cùng rút tiền một tài khoản, kết quả vẫn đúng như thể họ rút lần lượt."
         },
         {
           "term": "Durability",
-          "meaning": "Đã commit thì không mất"
+          "meaning": "Đã commit thì không mất",
+          "example": "Máy báo chuyển thành công rồi mất điện, bật lại vẫn thấy giao dịch đó."
         }
       ],
       "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu, và rollback không thu hồi được thư đã gửi.",
@@ -182,6 +292,9 @@
       "related": [
         "postgresql",
         "message-queue"
+      ],
+      "before": [
+        "sql"
       ]
     },
     {
@@ -191,28 +304,57 @@
       "priority": 1,
       "track": "data",
       "what": "Redis là kho dữ liệu dạng khoá và giá trị nằm trong RAM, đọc ghi rất nhanh.",
+      "simple": "Database là kho hàng ở ngoại thành, Redis là kệ ngay cạnh quầy thu ngân. Món nào khách hỏi liên tục thì để sẵn trên kệ. Kệ nhỏ và mất điện có thể mất đồ, nên hàng gốc vẫn phải ở kho.",
       "does": "Lưu cache, phiên đăng nhập, bộ đếm giới hạn lượt gọi, bảng xếp hạng và hàng đợi công việc.",
       "role": "Đứng cạnh database chính để giảm tải. Nhiều máy chủ web cùng dùng một Redis nên chia sẻ được phiên và cache.",
+      "steps": [
+        "Ứng dụng hỏi Redis: có product:5 không?",
+        "Có thì dùng ngay, thường dưới một phần nghìn giây.",
+        "Không có thì hỏi database, rồi cất một bản vào Redis kèm thời hạn.",
+        "Hết hạn, bản đó tự biến mất và vòng lặp bắt đầu lại."
+      ],
       "code": {
         "language": "bash",
-        "text": "SET product:5 '{\"name\":\"Áo thun\"}' EX 300   # tự hết hạn sau 5 phút\nGET product:5\nINCR rate:user:7                             # bộ đếm lượt gọi\nZADD bang_xep_hang 120 \"hung\"                # bảng xếp hạng"
+        "text": "SET product:5 '{\"name\":\"Áo thun\"}' EX 300   # tự hết hạn sau 5 phút\nGET product:5\nINCR rate:user:7                             # bộ đếm lượt gọi\nZADD bang_xep_hang 120 \"hung\"                # bảng xếp hạng",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Lưu dữ liệu dưới khoá product:5. EX 300 là tự xoá sau 300 giây."
+          },
+          {
+            "line": 2,
+            "text": "Lấy ra. Hết hạn rồi thì nhận về rỗng."
+          },
+          {
+            "line": 3,
+            "text": "Cộng thêm 1. Dùng để đếm người dùng 7 đã gọi bao nhiêu lần."
+          },
+          {
+            "line": 4,
+            "text": "Thêm hung với 120 điểm vào bảng tự sắp theo điểm."
+          }
+        ]
       },
       "terms": [
         {
           "term": "TTL",
-          "meaning": "Thời gian sống của khoá"
+          "meaning": "Thời gian sống của khoá",
+          "example": "Mã xác nhận gửi qua tin nhắn đặt TTL 5 phút, hết giờ là tự biến mất."
         },
         {
           "term": "Eviction",
-          "meaning": "Cách bỏ bớt dữ liệu khi đầy RAM"
+          "meaning": "Cách bỏ bớt dữ liệu khi đầy RAM",
+          "example": "RAM đầy thì Redis bỏ những khoá lâu rồi không ai hỏi để lấy chỗ."
         },
         {
           "term": "Sorted set",
-          "meaning": "Tập hợp có điểm, tự sắp thứ tự"
+          "meaning": "Tập hợp có điểm, tự sắp thứ tự",
+          "example": "Bảng xếp hạng game: cộng điểm cho An là vị trí của An tự đổi, lấy top 10 rất nhanh."
         },
         {
           "term": "RDB, AOF",
-          "meaning": "Hai cách ghi dữ liệu xuống đĩa"
+          "meaning": "Hai cách ghi dữ liệu xuống đĩa",
+          "example": "RDB như chụp ảnh toàn bộ mỗi vài phút. AOF như ghi lại từng thao tác để làm lại khi cần."
         }
       ],
       "caution": "Đừng xem Redis là nơi duy nhất giữ dữ liệu quan trọng, trừ khi đã cấu hình lưu bền và hiểu mức mất mát có thể có.",
@@ -242,6 +384,9 @@
       "related": [
         "cache",
         "message-queue"
+      ],
+      "before": [
+        "sql"
       ]
     },
     {
@@ -251,28 +396,53 @@
       "priority": 2,
       "track": "data",
       "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON, không bắt mọi tài liệu có cấu trúc như nhau.",
+      "simple": "Database quan hệ như tờ khai có ô kẻ sẵn. MongoDB như kẹp hồ sơ: mỗi kẹp muốn bỏ gì vào cũng được, và mọi giấy tờ của một người nằm chung một kẹp nên rút ra là đủ.",
       "does": "Lưu và truy vấn những dữ liệu lồng nhau hoặc hay đổi hình dạng.",
       "role": "Hợp với nội dung linh hoạt như danh mục sản phẩm nhiều thuộc tính, log, dữ liệu sự kiện. Hay đi cùng Node.js.",
+      "steps": [
+        "Ứng dụng gửi một document dạng JSON.",
+        "MongoDB lưu nguyên khối vào collection, không cần tạo bảng trước.",
+        "Khi đọc, bạn lấy ra trọn document kèm dữ liệu con.",
+        "Muốn tìm nhanh thì vẫn phải tạo index như database quan hệ."
+      ],
       "code": {
         "language": "javascript",
-        "text": "db.products.insertOne({\n  name: 'Áo thun',\n  variants: [{ size: 'M', stock: 3 }, { size: 'L', stock: 0 }],\n})\ndb.products.find({ variants: { $elemMatch: { size: 'M', stock: { $gt: 0 } } } })"
+        "text": "db.products.insertOne({\n  name: 'Áo thun',\n  variants: [{ size: 'M', stock: 3 }, { size: 'L', stock: 0 }],\n})\ndb.products.find({ variants: { $elemMatch: { size: 'M', stock: { $gt: 0 } } } })",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Thêm một sản phẩm vào nhóm products."
+          },
+          {
+            "line": 3,
+            "text": "Các cỡ áo nằm luôn trong sản phẩm, không cần bảng riêng."
+          },
+          {
+            "line": 5,
+            "text": "Tìm sản phẩm có một biến thể vừa là cỡ M vừa còn hàng. $elemMatch bắt buộc cả hai điều kiện cùng đúng trên một biến thể, $gt là lớn hơn."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Document",
-          "meaning": "Một bản ghi dạng JSON"
+          "meaning": "Một bản ghi dạng JSON",
+          "example": "Một sản phẩm kèm luôn danh sách ảnh và các cỡ, nằm trong một khối JSON."
         },
         {
           "term": "Collection",
-          "meaning": "Nhóm tài liệu, gần như bảng"
+          "meaning": "Nhóm tài liệu, gần như bảng",
+          "example": "Collection products chứa mọi sản phẩm, mỗi cái có thể có trường khác nhau."
         },
         {
           "term": "Embed",
-          "meaning": "Nhúng dữ liệu con vào tài liệu cha"
+          "meaning": "Nhúng dữ liệu con vào tài liệu cha",
+          "example": "Địa chỉ giao hàng nằm luôn trong đơn, đọc đơn là có, không phải tìm ở chỗ khác."
         },
         {
           "term": "Replica set",
-          "meaning": "Nhiều bản sao để dự phòng"
+          "meaning": "Nhiều bản sao để dự phòng",
+          "example": "Ba máy cùng giữ một dữ liệu. Máy chính hỏng thì một trong hai máy kia lên thay."
         }
       ],
       "caution": "Dữ liệu nhiều quan hệ và cần ràng buộc chặt như đơn hàng, thanh toán thường hợp với database quan hệ hơn. \"Không cần schema\" không có nghĩa là không cần thiết kế.",
@@ -302,6 +472,9 @@
       "related": [
         "postgresql",
         "nodejs"
+      ],
+      "before": [
+        "sql"
       ]
     },
     {
@@ -311,28 +484,49 @@
       "priority": 2,
       "track": "data",
       "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược: từ mỗi từ biết nó nằm ở tài liệu nào.",
+      "simple": "Hãy nghĩ tới bảng tra ở cuối sách giáo khoa: chữ \"quang hợp\" ghi trang 12, 45, 78. Elasticsearch lập sẵn bảng như thế cho mọi từ trong mọi tài liệu, nên hỏi từ nào là biết ngay nó nằm ở đâu.",
       "does": "Tìm toàn văn, chấp nhận gõ sai, xếp hạng theo độ liên quan, lọc và thống kê nhanh.",
       "role": "Đứng cạnh database chính. Database giữ dữ liệu gốc, rồi đồng bộ sang Elasticsearch để phục vụ ô tìm kiếm. Cũng hay dùng để gom log.",
+      "steps": [
+        "Sản phẩm mới được lưu vào database như bình thường.",
+        "Một bản sao được gửi sang Elasticsearch.",
+        "Nó tách tên sản phẩm thành từng từ, chuẩn hoá rồi ghi vào chỉ mục.",
+        "Khách gõ \"ao thun\", nó tra từng từ, chấm điểm độ liên quan và trả kết quả tốt nhất lên đầu."
+      ],
       "code": {
         "language": "json",
-        "text": "{\n  \"query\": {\n    \"match\": { \"name\": { \"query\": \"ao thun\", \"fuzziness\": \"AUTO\" } }\n  }\n}"
+        "text": "{\n  \"query\": {\n    \"match\": { \"name\": { \"query\": \"ao thun\", \"fuzziness\": \"AUTO\" } }\n  }\n}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Mọi câu tìm kiếm nằm trong query."
+          },
+          {
+            "line": 3,
+            "text": "Tìm trong trường name các từ \"ao thun\". fuzziness AUTO cho phép gõ sai một vài chữ."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Inverted index",
-          "meaning": "Bảng từ từng từ tới các tài liệu chứa nó"
+          "meaning": "Bảng từ từng từ tới các tài liệu chứa nó",
+          "example": "Từ \"thun\" dẫn tới sản phẩm 3, 8, 21. Khách gõ thun là lấy ngay ba sản phẩm đó."
         },
         {
           "term": "Analyzer",
-          "meaning": "Bước tách từ và chuẩn hoá chữ"
+          "meaning": "Bước tách từ và chuẩn hoá chữ",
+          "example": "\"Áo Thun NAM\" được tách thành áo, thun, nam và đổi về chữ thường trước khi lưu."
         },
         {
           "term": "Relevance score",
-          "meaning": "Điểm độ liên quan"
+          "meaning": "Điểm độ liên quan",
+          "example": "Sản phẩm có từ khoá trong tên được xếp trên sản phẩm chỉ nhắc tới nó trong mô tả."
         },
         {
           "term": "Shard",
-          "meaning": "Mảnh chia nhỏ của chỉ mục"
+          "meaning": "Mảnh chia nhỏ của chỉ mục",
+          "example": "Chỉ mục 100 triệu dòng chia làm 5 shard nằm trên 5 máy, mỗi máy tìm phần của mình rồi gộp lại."
         }
       ],
       "caution": "Dữ liệu trễ hơn database một chút vì phải đồng bộ. Dự án nhỏ dùng tìm kiếm toàn văn có sẵn của PostgreSQL là đủ.",
@@ -361,6 +555,9 @@
       ],
       "related": [
         "postgresql",
+        "index"
+      ],
+      "before": [
         "index"
       ]
     }

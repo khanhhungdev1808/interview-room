@@ -9,28 +9,57 @@
       "priority": 1,
       "track": "react",
       "what": "React là thư viện JavaScript để dựng giao diện từ các component, tức những mảnh giao diện dùng lại được.",
+      "simple": "Giao diện React như một bảng tỷ số điện tử. Bạn chỉ đổi con số, bảng tự sáng lại đúng những ô cần đổi. Bạn không phải leo lên tháo từng bóng đèn.",
       "does": "Bạn mô tả giao diện ứng với dữ liệu hiện tại, khi dữ liệu đổi React tính phần khác biệt và cập nhật DOM.",
       "role": "Là lớp giao diện trong trình duyệt, gọi API của backend để lấy dữ liệu. React chỉ lo phần hiển thị, còn định tuyến và quản lý dữ liệu cần thêm thư viện.",
+      "steps": [
+        "Component chạy lần đầu, trả về mô tả giao diện, React vẽ ra trang.",
+        "Người dùng bấm nút, code gọi hàm set để đổi state.",
+        "React chạy lại component với state mới, có bản mô tả mới.",
+        "React so bản mới với bản cũ và chỉ sửa chỗ khác nhau trên trang thật."
+      ],
       "code": {
         "language": "jsx",
-        "text": "function Counter() {\n  const [count, setCount] = useState(0)\n  return (\n    <button onClick={() => setCount(c => c + 1)}>\n      Đã bấm {count} lần\n    </button>\n  )\n}"
+        "text": "function Counter() {\n  const [count, setCount] = useState(0)\n  return (\n    <button onClick={() => setCount(c => c + 1)}>\n      Đã bấm {count} lần\n    </button>\n  )\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Một component là một hàm trả về giao diện. Tên phải viết hoa chữ đầu."
+          },
+          {
+            "line": 2,
+            "text": "Xin React giữ giúp một con số, bắt đầu từ 0. Nhận về giá trị hiện tại và hàm để đổi nó."
+          },
+          {
+            "line": 4,
+            "text": "Khi bấm thì đổi count. Viết c => c + 1 để luôn cộng vào giá trị mới nhất."
+          },
+          {
+            "line": 5,
+            "text": "Dấu ngoặc nhọn chèn giá trị JavaScript vào giữa giao diện."
+          }
+        ]
       },
       "terms": [
         {
           "term": "State",
-          "meaning": "Dữ liệu riêng của component, đổi thì vẽ lại"
+          "meaning": "Dữ liệu riêng của component, đổi thì vẽ lại",
+          "example": "Số lượng trong giỏ hàng. Bấm nút cộng, số đổi và phần giao diện đó tự vẽ lại."
         },
         {
           "term": "Props",
-          "meaning": "Dữ liệu cha truyền xuống con"
+          "meaning": "Dữ liệu cha truyền xuống con",
+          "example": "Trang danh sách truyền ten và gia xuống từng thẻ sản phẩm. Thẻ chỉ hiện ra, không tự sửa."
         },
         {
           "term": "Hook",
-          "meaning": "Hàm như useState, useEffect"
+          "meaning": "Hàm như useState, useEffect",
+          "example": "useState để nhớ dữ liệu, useEffect để đồng bộ với bên ngoài. Bạn cũng tự viết được, ví dụ useCart."
         },
         {
           "term": "Virtual DOM",
-          "meaning": "Bản mô tả giao diện để so sánh trước khi sửa DOM"
+          "meaning": "Bản mô tả giao diện để so sánh trước khi sửa DOM",
+          "example": "Danh sách 100 dòng đổi một dòng: React so hai bản mô tả và chỉ sửa đúng dòng đó trên trang."
         }
       ],
       "caution": "useEffect dành cho việc đồng bộ với bên ngoài như request hay timer. Giá trị tính được từ state thì tính thẳng khi render, không cần effect.",
@@ -61,6 +90,9 @@
         "nextjs",
         "typescript",
         "vue"
+      ],
+      "before": [
+        "javascript"
       ]
     },
     {
@@ -70,28 +102,61 @@
       "priority": 2,
       "track": "react",
       "what": "Next.js là framework xây trên React, có sẵn định tuyến, dựng trang ở máy chủ và công cụ build.",
+      "simple": "React thuần gửi cho khách một thùng linh kiện kèm hướng dẫn, khách tự lắp mới dùng được. Next.js lắp sẵn ở xưởng rồi mới giao, khách mở ra là thấy ngay, còn phần nút bấm thì được đấu điện sau vài giây.",
       "does": "Nó tạo HTML ở máy chủ trước khi gửi xuống, nhờ đó trang hiện nhanh và công cụ tìm kiếm đọc được nội dung.",
       "role": "Đứng giữa trình duyệt và backend: vừa là frontend, vừa có thể xử lý API nhỏ. Hợp với trang bán hàng, blog, trang giới thiệu cần SEO.",
+      "steps": [
+        "Trình duyệt xin trang /san-pham/5.",
+        "Next.js ở máy chủ lấy dữ liệu sản phẩm và dựng sẵn HTML.",
+        "Trình duyệt nhận HTML và hiện nội dung ngay, Google cũng đọc được.",
+        "JavaScript tải về sau và gắn tương tác vào HTML đó. Bước này gọi là hydration."
+      ],
       "code": {
         "language": "jsx",
-        "text": "// app/san-pham/[id]/page.jsx, chạy ở máy chủ\nexport default async function Page({ params }) {\n  const { id } = await params\n  const res = await fetch(`https://api.example.com/products/${id}`)\n  const product = await res.json()\n  return <h1>{product.name}</h1>\n}"
+        "text": "// app/san-pham/[id]/page.jsx, chạy ở máy chủ\nexport default async function Page({ params }) {\n  const { id } = await params\n  const res = await fetch(`https://api.example.com/products/${id}`)\n  const product = await res.json()\n  return <h1>{product.name}</h1>\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Vị trí file quyết định đường dẫn. [id] là phần thay đổi, ví dụ /san-pham/5."
+          },
+          {
+            "line": 2,
+            "text": "Component này chạy ở máy chủ nên được phép async và gọi dữ liệu thẳng."
+          },
+          {
+            "line": 3,
+            "text": "Lấy phần id trên đường dẫn."
+          },
+          {
+            "line": 4,
+            "text": "Gọi API từ máy chủ. Trình duyệt của khách không thấy request này."
+          },
+          {
+            "line": 6,
+            "text": "HTML có sẵn tên sản phẩm khi tới tay người dùng."
+          }
+        ]
       },
       "terms": [
         {
           "term": "SSR",
-          "meaning": "Dựng HTML ở máy chủ cho mỗi request"
+          "meaning": "Dựng HTML ở máy chủ cho mỗi request",
+          "example": "Trang giá vàng: mỗi lần có người mở, máy chủ dựng HTML với giá mới nhất."
         },
         {
           "term": "SSG",
-          "meaning": "Dựng sẵn HTML lúc build"
+          "meaning": "Dựng sẵn HTML lúc build",
+          "example": "Blog 50 bài: dựng sẵn 50 file HTML lúc build, ai vào cũng nhận file có sẵn nên rất nhanh."
         },
         {
           "term": "Server Component",
-          "meaning": "Component chỉ chạy ở máy chủ"
+          "meaning": "Component chỉ chạy ở máy chủ",
+          "example": "Component đọc thẳng database rồi gửi HTML xuống. Code của nó không bao giờ tới trình duyệt."
         },
         {
           "term": "Hydration",
-          "meaning": "Gắn tương tác vào HTML có sẵn"
+          "meaning": "Gắn tương tác vào HTML có sẵn",
+          "example": "Trang hiện ra rồi mà bấm nút chưa ăn trong nửa giây đầu là vì chưa hydration xong."
         }
       ],
       "caution": "Trang quản trị nằm sau đăng nhập thường không cần SEO, React với Vite là đủ và đơn giản hơn.",
@@ -121,6 +186,9 @@
       "related": [
         "react",
         "http"
+      ],
+      "before": [
+        "react"
       ]
     },
     {
@@ -130,28 +198,61 @@
       "priority": 1,
       "track": "vue",
       "what": "Vue là framework JavaScript dựng giao diện, nổi bật ở cú pháp template gần HTML và hệ thống phản ứng (reactivity).",
+      "simple": "Vue giống bảng tính Excel. Ô tổng có công thức từ các ô khác, bạn sửa giá thì tổng tự đổi. Bạn không phải bảo Excel tính lại. ref là ô nhập số, computed là ô có công thức.",
       "does": "Vue theo dõi dữ liệu nào được dùng ở đâu, dữ liệu đổi thì chỉ cập nhật phần liên quan.",
       "role": "Vai trò giống React: lớp giao diện gọi API backend. Hay đi cùng Laravel. Bộ công cụ chính thức gồm Vue Router và Pinia nên ít phải tự chọn thư viện.",
+      "steps": [
+        "Vue đọc template và ghi nhớ dữ liệu nào được dùng ở đâu.",
+        "Người dùng gõ vào ô giá, v-model cập nhật ref.",
+        "Vue biết computed total phụ thuộc vào giá nên tính lại.",
+        "Chỉ chữ hiển thị tổng tiền được sửa trên trang."
+      ],
       "code": {
         "language": "vue",
-        "text": "<script setup>\nimport { ref, computed } from 'vue'\nconst price = ref(100)\nconst total = computed(() => price.value * 1.1)\n</script>\n\n<template>\n  <input v-model.number=\"price\" />\n  <p>Tổng: {{ total }}</p>\n</template>"
+        "text": "<script setup>\nimport { ref, computed } from 'vue'\nconst price = ref(100)\nconst total = computed(() => price.value * 1.1)\n</script>\n\n<template>\n  <input v-model.number=\"price\" />\n  <p>Tổng: {{ total }}</p>\n</template>",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Phần logic của component. Biến khai báo ở đây dùng được ngay trong template."
+          },
+          {
+            "line": 3,
+            "text": "Bọc số 100 lại để Vue biết khi nào nó đổi."
+          },
+          {
+            "line": 4,
+            "text": "Công thức tính tổng. Trong script phải viết price.value vì price là cái hộp, không phải con số."
+          },
+          {
+            "line": 8,
+            "text": "Nối ô nhập với price theo hai chiều. .number đổi chữ gõ vào thành số."
+          },
+          {
+            "line": 9,
+            "text": "Hiện giá trị ra trang. Trong template không cần .value."
+          }
+        ]
       },
       "terms": [
         {
           "term": "ref",
-          "meaning": "Bọc giá trị để Vue theo dõi, đọc qua .value"
+          "meaning": "Bọc giá trị để Vue theo dõi, đọc qua .value",
+          "example": "const count = ref(0). Trong script đọc count.value, trong template viết count là đủ."
         },
         {
           "term": "computed",
-          "meaning": "Giá trị tính từ dữ liệu khác, có cache"
+          "meaning": "Giá trị tính từ dữ liệu khác, có cache",
+          "example": "Tổng tiền tính từ giá và số lượng. Sửa một trong hai thì tổng tự đổi, không sửa thì không tính lại."
         },
         {
           "term": "Pinia",
-          "meaning": "Nơi giữ state dùng chung"
+          "meaning": "Nơi giữ state dùng chung",
+          "example": "Giỏ hàng cần ở cả đầu trang và trang thanh toán thì để trong Pinia cho hai nơi cùng đọc."
         },
         {
           "term": "Composable",
-          "meaning": "Hàm gói logic dùng lại, giống custom Hook"
+          "meaning": "Hàm gói logic dùng lại, giống custom Hook",
+          "example": "useCart() gói việc thêm, xoá, tính tổng. Component nào cần thì gọi."
         }
       ],
       "caution": "Destructure một object reactive sẽ mất tính phản ứng, dùng toRefs hoặc storeToRefs.",
@@ -181,6 +282,9 @@
       "related": [
         "react",
         "laravel"
+      ],
+      "before": [
+        "javascript"
       ]
     },
     {
@@ -190,28 +294,57 @@
       "priority": 3,
       "track": "web",
       "what": "Angular là framework frontend đầy đủ của Google, viết bằng TypeScript.",
+      "simple": "React là thùng gỗ và dụng cụ để bạn tự đóng tủ theo ý mình. Angular là bộ tủ có sẵn bản vẽ: ngăn nào để đâu đã quy định. Ít tự do hơn, nhưng mười thợ khác nhau đóng ra vẫn giống nhau.",
       "does": "Có sẵn định tuyến, form, gọi HTTP và dependency injection, theo một khuôn thống nhất.",
       "role": "Hay dùng ở hệ thống doanh nghiệp lớn có nhiều đội, thường đi cùng .NET hoặc Java. Khuôn chung giúp dự án nào cũng có cấu trúc giống nhau.",
+      "steps": [
+        "Angular khởi động, đọc danh sách component và service.",
+        "Khi tạo component, nó đưa sẵn các service mà component cần.",
+        "Người dùng thao tác, signal đổi giá trị.",
+        "Angular cập nhật những chỗ trong giao diện có dùng signal đó."
+      ],
       "code": {
         "language": "typescript",
-        "text": "@Component({\n  selector: 'app-hello',\n  template: `<button (click)=\"count.set(count() + 1)\">{{ count() }}</button>`,\n})\nexport class HelloComponent {\n  count = signal(0)\n}"
+        "text": "@Component({\n  selector: 'app-hello',\n  template: `<button (click)=\"count.set(count() + 1)\">{{ count() }}</button>`,\n})\nexport class HelloComponent {\n  count = signal(0)\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Dấu @ là decorator: gắn thông tin cho lớp bên dưới, báo rằng đây là một component."
+          },
+          {
+            "line": 2,
+            "text": "Tên thẻ để dùng component này: <app-hello>."
+          },
+          {
+            "line": 3,
+            "text": "Giao diện. (click) là bắt sự kiện bấm, {{ }} là hiện giá trị."
+          },
+          {
+            "line": 6,
+            "text": "Giá trị được theo dõi. Đọc bằng count(), đổi bằng count.set()."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Service",
-          "meaning": "Lớp chứa logic, được tiêm vào component"
+          "meaning": "Lớp chứa logic, được tiêm vào component",
+          "example": "CartService giữ giỏ hàng. Component nào khai báo cần nó thì Angular đưa đúng một bản dùng chung."
         },
         {
           "term": "Signal",
-          "meaning": "Giá trị phản ứng, đổi thì giao diện cập nhật"
+          "meaning": "Giá trị phản ứng, đổi thì giao diện cập nhật",
+          "example": "count = signal(0): đọc bằng count(), đổi bằng count.set(1), giao diện cập nhật theo."
         },
         {
           "term": "RxJS",
-          "meaning": "Thư viện xử lý luồng sự kiện"
+          "meaning": "Thư viện xử lý luồng sự kiện",
+          "example": "Ô tìm kiếm phát ra chữ mỗi lần gõ. RxJS giúp chờ 300 mili giây rồi mới gọi API."
         },
         {
           "term": "Directive",
-          "meaning": "Chỉ dẫn gắn hành vi vào phần tử"
+          "meaning": "Chỉ dẫn gắn hành vi vào phần tử",
+          "example": "appHighlight gắn vào một thẻ thì thẻ đó sáng lên khi rê chuột."
         }
       ],
       "caution": "Angular khác AngularJS (bản 1 đã ngừng hỗ trợ). Học Angular tốn thời gian hơn React hay Vue, nên học khi công việc yêu cầu.",
@@ -241,6 +374,9 @@
       "related": [
         "typescript",
         "aspnet-core"
+      ],
+      "before": [
+        "typescript"
       ]
     }
   ]

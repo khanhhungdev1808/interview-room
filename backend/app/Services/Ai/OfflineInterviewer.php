@@ -6,6 +6,8 @@ use App\Contracts\Interviewer;
 use App\Data\GradeResult;
 use App\Data\SessionOptions;
 use App\Data\SessionSummary;
+use App\Data\TutorAnswer;
+use App\Data\TutorRequest;
 use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
@@ -70,6 +72,11 @@ class OfflineInterviewer implements Interviewer
     public function summarize(array $answers, Level $level): SessionSummary
     {
         throw new InterviewerException('Cần API key để nhận xét cả buổi.');
+    }
+
+    public function explain(TutorRequest $request): TutorAnswer
+    {
+        throw new InterviewerException('Cần API key để hỏi trợ giảng.');
     }
 
     /** @return list<string> */

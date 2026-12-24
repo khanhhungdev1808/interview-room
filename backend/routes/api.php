@@ -10,6 +10,7 @@ use App\Http\Controllers\LessonController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SharedSessionController;
 use App\Http\Controllers\StatsController;
+use App\Http\Controllers\TutorController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:auth')->group(function () {
@@ -19,6 +20,7 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('reset-password', [PasswordResetController::class, 'reset']);
 });
 Route::get('catalog', CatalogController::class);
+Route::get('glossary', [LessonController::class, 'glossary']);
 Route::get('lessons', [LessonController::class, 'index']);
 Route::get('lessons/{slug}', [LessonController::class, 'show']);
 Route::post('lessons/{slug}/quiz', [LessonController::class, 'quiz'])->middleware('throttle:30,1');
@@ -33,6 +35,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('stats', StatsController::class);
+
+    Route::get('explanations', [TutorController::class, 'index']);
+    Route::post('explanations', [TutorController::class, 'store'])->middleware('throttle:ai');
+    Route::get('explanations/{explanation}', [TutorController::class, 'show'])->whereNumber('explanation');
 
     Route::get('sessions', [InterviewSessionController::class, 'index']);
     Route::post('sessions', [InterviewSessionController::class, 'store'])->middleware('throttle:ai-questions');

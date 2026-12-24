@@ -9,28 +9,61 @@
       "priority": 1,
       "track": "node",
       "what": "Node.js là môi trường chạy JavaScript ngoài trình duyệt, chủ yếu ở máy chủ.",
+      "simple": "Một nhân viên phục vụ giỏi có thể trông mười bàn: ghi món bàn 1, đưa vào bếp, rồi sang bàn 2 ngay chứ không đứng chờ bếp. Nhưng nếu một bàn bắt anh ấy ngồi tính hoá đơn tay 10 phút thì cả quán phải chờ.",
       "does": "Xử lý nhiều kết nối cùng lúc nhờ I/O không chặn: trong lúc chờ database, nó phục vụ request khác.",
       "role": "Làm backend với Express hoặc NestJS, làm máy chủ WebSocket, và là nền của công cụ frontend như Vite. Một ngôn ngữ cho cả hai phía.",
+      "steps": [
+        "Request tới, event loop gọi hàm xử lý của bạn.",
+        "Hàm cần dữ liệu nên gửi query đi, rồi nhường chỗ cho request khác.",
+        "Database trả lời, phần còn lại của hàm được xếp vào hàng chờ chạy tiếp.",
+        "Hàm chạy nốt và gửi phản hồi."
+      ],
       "code": {
         "language": "javascript",
-        "text": "import express from 'express'\nconst app = express()\n\napp.get('/api/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)\n  if (!user) return res.status(404).json({ message: 'Không có' })\n  res.json(user)\n})"
+        "text": "import express from 'express'\nconst app = express()\n\napp.get('/api/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)\n  if (!user) return res.status(404).json({ message: 'Không có' })\n  res.json(user)\n})",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Express là thư viện giúp viết máy chủ web gọn hơn."
+          },
+          {
+            "line": 4,
+            "text": "Khi có người GET /api/users/7 thì chạy hàm này. :id là phần thay đổi trên đường dẫn."
+          },
+          {
+            "line": 5,
+            "text": "Chờ database. Trong lúc chờ, Node.js phục vụ người khác."
+          },
+          {
+            "line": 6,
+            "text": "Không thấy thì trả 404 rồi return để dừng, tránh chạy tiếp xuống dưới."
+          },
+          {
+            "line": 7,
+            "text": "Đổi object thành JSON và gửi về."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Event loop",
-          "meaning": "Vòng lặp lần lượt chạy việc đã sẵn sàng"
+          "meaning": "Vòng lặp lần lượt chạy việc đã sẵn sàng",
+          "example": "Trong lúc chờ database trả lời khách A, nó xử lý request của khách B."
         },
         {
           "term": "npm",
-          "meaning": "Kho và công cụ quản lý thư viện"
+          "meaning": "Kho và công cụ quản lý thư viện",
+          "example": "npm install express tải thư viện về thư mục node_modules và ghi vào package.json."
         },
         {
           "term": "Middleware",
-          "meaning": "Hàm chạy xen giữa request và response"
+          "meaning": "Hàm chạy xen giữa request và response",
+          "example": "Một hàm kiểm tra đăng nhập chạy trước mọi route /admin. Chưa đăng nhập thì trả 401, không đi tiếp."
         },
         {
           "term": "Worker thread",
-          "meaning": "Luồng phụ cho việc tính toán nặng"
+          "meaning": "Luồng phụ cho việc tính toán nặng",
+          "example": "Nén video chạy ở luồng phụ, nên trong lúc đó web vẫn trả lời người khác."
         }
       ],
       "caution": "Tính toán nặng trên luồng chính làm mọi request phải chờ. Đẩy việc đó sang worker thread hoặc queue.",
@@ -61,6 +94,10 @@
         "javascript",
         "typescript",
         "websocket"
+      ],
+      "before": [
+        "javascript",
+        "http"
       ]
     },
     {
@@ -70,28 +107,65 @@
       "priority": 1,
       "track": "spring",
       "what": "Spring Boot là framework Java giúp dựng ứng dụng Spring nhanh, cấu hình sẵn những phần hay dùng.",
+      "simple": "Tự lắp máy tính thì phải chọn từng linh kiện và lo chúng có hợp nhau không. Spring Boot như mua máy lắp sẵn: cắm điện là chạy, muốn thay card màn hình vẫn thay được.",
       "does": "Tự cấu hình dựa trên thư viện có trong dự án, kèm máy chủ web nhúng nên chạy bằng một file jar.",
       "role": "Là tầng backend: nhận HTTP, xử lý nghiệp vụ, gọi database qua Spring Data JPA, bảo mật bằng Spring Security, nối Kafka qua Spring Kafka.",
+      "steps": [
+        "Bạn chạy file jar, ứng dụng khởi động kèm luôn máy chủ web bên trong.",
+        "Spring quét các lớp có dấu @, tạo ra bean và đưa bean này vào bean kia.",
+        "Request POST /api/orders tới, Spring tìm đúng phương thức để gọi.",
+        "Dữ liệu được kiểm tra, service xử lý, kết quả đổi thành JSON và trả về."
+      ],
       "code": {
         "language": "java",
-        "text": "@RestController\n@RequestMapping(\"/api/orders\")\nclass OrderController {\n    private final OrderService orders;\n\n    OrderController(OrderService orders) { this.orders = orders; }\n\n    @PostMapping\n    ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrder body) {\n        return ResponseEntity.status(201).body(orders.create(body));\n    }\n}"
+        "text": "@RestController\n@RequestMapping(\"/api/orders\")\nclass OrderController {\n    private final OrderService orders;\n\n    OrderController(OrderService orders) { this.orders = orders; }\n\n    @PostMapping\n    ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrder body) {\n        return ResponseEntity.status(201).body(orders.create(body));\n    }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Báo cho Spring: lớp này nhận request và trả JSON."
+          },
+          {
+            "line": 2,
+            "text": "Mọi đường dẫn trong lớp này bắt đầu bằng /api/orders."
+          },
+          {
+            "line": 6,
+            "text": "Spring thấy cần OrderService thì tự đưa vào. Bạn không phải viết new. Đây chính là dependency injection."
+          },
+          {
+            "line": 8,
+            "text": "Phương thức bên dưới xử lý request POST."
+          },
+          {
+            "line": 9,
+            "text": "Đổi JSON gửi lên thành object CreateOrder rồi kiểm tra. Sai thì trả 400 trước khi vào hàm."
+          },
+          {
+            "line": 10,
+            "text": "201 nghĩa là đã tạo xong."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Bean",
-          "meaning": "Đối tượng do Spring tạo và quản lý"
+          "meaning": "Đối tượng do Spring tạo và quản lý",
+          "example": "Lớp OrderService có @Service thì Spring tạo sẵn một đối tượng và ai cần cũng dùng chung."
         },
         {
           "term": "Dependency injection",
-          "meaning": "Spring đưa bean cần thiết vào constructor"
+          "meaning": "Spring đưa bean cần thiết vào constructor",
+          "example": "Controller ghi cần OrderService trong constructor, Spring tự đưa vào. Khi test, bạn đưa bản giả vào thay."
         },
         {
           "term": "Auto-configuration",
-          "meaning": "Tự cấu hình theo thư viện có mặt"
+          "meaning": "Tự cấu hình theo thư viện có mặt",
+          "example": "Thêm thư viện MySQL và khai báo địa chỉ, Spring Boot tự dựng kết nối mà bạn không viết dòng cấu hình nào."
         },
         {
           "term": "JPA",
-          "meaning": "Chuẩn ánh xạ đối tượng Java với bảng"
+          "meaning": "Chuẩn ánh xạ đối tượng Java với bảng",
+          "example": "Lớp Order gắn @Entity ứng với bảng orders, mỗi trường là một cột."
         }
       ],
       "caution": "Gọi phương thức @Transactional từ trong cùng một lớp sẽ không mở transaction, vì lời gọi không đi qua proxy.",
@@ -122,6 +196,10 @@
         "java",
         "kafka",
         "transaction"
+      ],
+      "before": [
+        "java",
+        "rest"
       ]
     },
     {
@@ -131,28 +209,58 @@
       "priority": 1,
       "track": "laravel",
       "what": "Laravel là framework PHP đầy đủ, chú trọng viết nhanh và dễ đọc.",
+      "simple": "Laravel giống một quán ăn đã có sẵn quy trình: lễ tân (route) chỉ bàn, bảo vệ (middleware) kiểm tra vé, phục vụ (controller) ghi món, bếp (service) nấu, thủ kho (Eloquent) lấy nguyên liệu. Bạn chỉ cần viết món.",
       "does": "Có sẵn định tuyến, ORM Eloquent, validate, đăng nhập, queue, gửi mail và công cụ test.",
       "role": "Là tầng backend. Có thể trả HTML hoặc làm API cho Vue, React. Trong interview-room, Laravel nhận bài, đẩy việc chấm vào queue rồi trả lời ngay.",
+      "steps": [
+        "Request vào public/index.php, Laravel khởi động.",
+        "Middleware kiểm tra: đã đăng nhập chưa, gọi có nhanh quá không.",
+        "Route tìm đúng controller, Form Request kiểm tra dữ liệu.",
+        "Controller gọi model hoặc service, việc chậm thì đẩy vào queue.",
+        "Kết quả đổi thành JSON rồi đi ngược ra ngoài."
+      ],
       "code": {
         "language": "php",
-        "text": "public function store(StoreOrderRequest $request): JsonResponse\n{\n    $order = $request->user()->orders()->create($request->validated());\n    SendOrderMail::dispatch($order);\n\n    return (new OrderResource($order))->response()->setStatusCode(201);\n}"
+        "text": "public function store(StoreOrderRequest $request): JsonResponse\n{\n    $order = $request->user()->orders()->create($request->validated());\n    SendOrderMail::dispatch($order);\n\n    return (new OrderResource($order))->response()->setStatusCode(201);\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "StoreOrderRequest kiểm tra dữ liệu trước. Vào được trong hàm tức là dữ liệu đã hợp lệ."
+          },
+          {
+            "line": 3,
+            "text": "Tạo đơn gắn luôn với người đang đăng nhập. validated() chỉ lấy những trường đã kiểm tra."
+          },
+          {
+            "line": 4,
+            "text": "Đẩy việc gửi mail vào hàng đợi rồi đi tiếp ngay, không chờ gửi xong."
+          },
+          {
+            "line": 6,
+            "text": "OrderResource quyết định trả ra những trường nào. 201 là đã tạo."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Eloquent",
-          "meaning": "ORM, mỗi model ứng với một bảng"
+          "meaning": "ORM, mỗi model ứng với một bảng",
+          "example": "Order::where('paid', true)->get() trả về danh sách đơn đã trả mà không phải viết SQL."
         },
         {
           "term": "Migration",
-          "meaning": "File mô tả thay đổi cấu trúc database"
+          "meaning": "File mô tả thay đổi cấu trúc database",
+          "example": "File migration ghi: thêm cột phone vào bảng users. Đồng đội chạy php artisan migrate là database giống bạn."
         },
         {
           "term": "Service container",
-          "meaning": "Nơi tạo và đưa phụ thuộc vào lớp"
+          "meaning": "Nơi tạo và đưa phụ thuộc vào lớp",
+          "example": "Constructor ghi cần PaymentGateway, container xem bảng đăng ký rồi đưa MomoGateway vào."
         },
         {
           "term": "Artisan",
-          "meaning": "Công cụ dòng lệnh của Laravel"
+          "meaning": "Công cụ dòng lệnh của Laravel",
+          "example": "php artisan make:model Order -m tạo sẵn file model và migration."
         }
       ],
       "caution": "Truy cập quan hệ trong vòng lặp gây N+1 query, dùng with() để nạp trước. Trong code ngoài file config, dùng config() chứ không gọi env().",
@@ -183,6 +291,10 @@
         "php",
         "message-queue",
         "vue"
+      ],
+      "before": [
+        "php",
+        "rest"
       ]
     },
     {
@@ -192,28 +304,57 @@
       "priority": 3,
       "track": "spring",
       "what": "ASP.NET Core là framework web của .NET, chạy được trên Windows, Linux và macOS.",
+      "simple": "Đây là dây chuyền ở sân bay: khách (request) đi qua từng cửa kiểm tra vé, hành lý, an ninh rồi mới lên máy bay. Mỗi cửa là một middleware. Cửa nào thấy không ổn thì chặn lại ngay.",
       "does": "Dựng API và trang web bằng C#, có sẵn dependency injection, middleware và cấu hình.",
       "role": "Vai trò như Spring Boot nhưng cho hệ sinh thái .NET. Hay đi cùng SQL Server, Azure và Angular trong dự án doanh nghiệp.",
+      "steps": [
+        "Ứng dụng khởi động, dựng danh sách middleware theo thứ tự bạn viết.",
+        "Request đi qua từng middleware.",
+        "Tới endpoint khớp với đường dẫn, hàm của bạn chạy.",
+        "Phản hồi đi ngược lại qua các middleware rồi ra ngoài."
+      ],
       "code": {
         "language": "csharp",
-        "text": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/api/hello/{name}\", (string name) =>\n    Results.Ok(new { message = $\"Chào {name}\" }));\n\napp.Run();"
+        "text": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/api/hello/{name}\", (string name) =>\n    Results.Ok(new { message = $\"Chào {name}\" }));\n\napp.Run();",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Dựng ứng dụng web với cấu hình mặc định."
+          },
+          {
+            "line": 3,
+            "text": "Khi có GET /api/hello/Hung thì name nhận giá trị Hung."
+          },
+          {
+            "line": 4,
+            "text": "Trả mã 200 kèm một object, .NET tự đổi thành JSON."
+          },
+          {
+            "line": 6,
+            "text": "Bắt đầu lắng nghe request. Chương trình đứng ở đây cho tới khi bạn tắt."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Middleware",
-          "meaning": "Chuỗi bước xử lý request"
+          "meaning": "Chuỗi bước xử lý request",
+          "example": "Middleware ghi log đo thời gian của mọi request, bạn không phải thêm vào từng hàm."
         },
         {
           "term": "Minimal API",
-          "meaning": "Cách khai báo API ngắn gọn"
+          "meaning": "Cách khai báo API ngắn gọn",
+          "example": "Ba dòng code là có một API trả JSON, không cần tạo lớp controller."
         },
         {
           "term": "Entity Framework Core",
-          "meaning": "ORM thường dùng kèm"
+          "meaning": "ORM thường dùng kèm",
+          "example": "db.Orders.Add(don) rồi SaveChanges() là đơn được lưu xuống bảng."
         },
         {
           "term": "Kestrel",
-          "meaning": "Máy chủ web đi kèm"
+          "meaning": "Máy chủ web đi kèm",
+          "example": "Chạy dotnet run là Kestrel bắt đầu nghe ở một cổng trên máy bạn."
         }
       ],
       "caution": "Đã biết Spring Boot thì chuyển sang khá dễ, vì khái niệm DI, middleware, ORM đều tương tự.",
@@ -243,6 +384,10 @@
       "related": [
         "csharp",
         "spring-boot"
+      ],
+      "before": [
+        "csharp",
+        "http"
       ]
     },
     {
@@ -252,28 +397,57 @@
       "priority": 2,
       "track": "ai",
       "what": "FastAPI là framework Python để viết API, dựa trên type hint.",
+      "simple": "FastAPI giống tờ khai có người soát ngay tại quầy: ô tuổi mà ghi chữ là bị trả lại liền, kèm chỉ rõ ô nào sai. Nhờ mẫu tờ khai đó, nó còn tự in được sách hướng dẫn cho người khác.",
       "does": "Tự kiểm tra dữ liệu vào theo kiểu đã khai báo và tự sinh tài liệu API.",
       "role": "Hay được chọn để bọc mô hình AI thành dịch vụ: web chính gọi sang FastAPI, FastAPI gọi mô hình rồi trả JSON.",
+      "steps": [
+        "Bạn khai báo dữ liệu vào bằng một lớp Pydantic.",
+        "Request tới, FastAPI đổi JSON và kiểm tra từng trường.",
+        "Sai thì trả lỗi 422 kèm vị trí sai, đúng thì gọi hàm của bạn.",
+        "Mở /docs là thấy tài liệu và thử gọi API được luôn."
+      ],
       "code": {
         "language": "python",
-        "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Review(BaseModel):\n    text: str\n    stars: int\n\n@app.post(\"/reviews\")\nasync def create(review: Review):\n    return {\"ok\": True, \"length\": len(review.text)}"
+        "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Review(BaseModel):\n    text: str\n    stars: int\n\n@app.post(\"/reviews\")\nasync def create(review: Review):\n    return {\"ok\": True, \"length\": len(review.text)}",
+        "notes": [
+          {
+            "line": 6,
+            "text": "Mẫu dữ liệu: text phải là chữ, stars phải là số nguyên."
+          },
+          {
+            "line": 10,
+            "text": "Hàm bên dưới xử lý POST /reviews."
+          },
+          {
+            "line": 11,
+            "text": "Khai báo review: Review là đủ để FastAPI tự đọc và kiểm tra."
+          },
+          {
+            "line": 12,
+            "text": "Trả dict, FastAPI đổi thành JSON."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Pydantic",
-          "meaning": "Thư viện kiểm tra và ép kiểu dữ liệu"
+          "meaning": "Thư viện kiểm tra và ép kiểu dữ liệu",
+          "example": "Khai báo tuoi: int. Gửi \"hai mươi\" thì nhận lỗi chỉ đúng trường tuoi, gửi \"20\" thì được đổi thành số 20."
         },
         {
           "term": "OpenAPI",
-          "meaning": "Chuẩn mô tả API, FastAPI tự sinh"
+          "meaning": "Chuẩn mô tả API, FastAPI tự sinh",
+          "example": "Mở /docs thấy danh sách API kèm nút thử, và frontend có thể sinh code gọi API từ mô tả đó."
         },
         {
           "term": "Uvicorn",
-          "meaning": "Máy chủ chạy ứng dụng"
+          "meaning": "Máy chủ chạy ứng dụng",
+          "example": "uvicorn main:app chạy ứng dụng của bạn ở cổng 8000."
         },
         {
           "term": "Depends",
-          "meaning": "Cách tiêm phụ thuộc của FastAPI"
+          "meaning": "Cách tiêm phụ thuộc của FastAPI",
+          "example": "Hàm lay_nguoi_dung kiểm tra token. API nào ghi Depends(lay_nguoi_dung) thì tự có người dùng sẵn."
         }
       ],
       "caution": "Gọi hàm chặn (blocking) bên trong async def sẽ làm treo cả tiến trình. Dùng thư viện bất đồng bộ hoặc khai báo bằng def thường.",
@@ -303,6 +477,10 @@
       "related": [
         "python",
         "llm-api"
+      ],
+      "before": [
+        "python",
+        "rest"
       ]
     }
   ]

@@ -9,28 +9,57 @@
       "priority": 1,
       "track": "web",
       "what": "JavaScript là ngôn ngữ duy nhất mọi trình duyệt chạy trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
+      "simple": "Trình duyệt giống một đầu bếp chỉ có hai tay. Trong lúc chờ nước sôi (chờ máy chủ trả lời), anh ấy không đứng nhìn mà đi thái rau. Nước sôi thì chuông kêu và anh ấy quay lại. Cái chuông đó chính là Promise.",
       "does": "Nó làm trang web phản hồi thao tác: kiểm tra form, gọi API, cập nhật giao diện mà không tải lại trang.",
       "role": "Là nền của React, Vue, Angular và Node.js. Không vững JavaScript thì gặp lỗi bất đồng bộ hoặc closure trong React sẽ rất khó hiểu.",
+      "steps": [
+        "Trình duyệt tải trang rồi chạy JavaScript từ trên xuống.",
+        "Code đăng ký chờ: khi người dùng bấm nút thì chạy hàm này.",
+        "Người dùng bấm, hàm gửi request đi. Trong lúc chờ, trang vẫn cuộn và gõ được bình thường.",
+        "Dữ liệu về tới, phần code sau await chạy tiếp và cập nhật trang."
+      ],
       "code": {
         "language": "javascript",
-        "text": "async function loadUser(id) {\n  const res = await fetch(`/api/users/${id}`)\n  if (!res.ok) throw new Error('Không tải được')\n  return res.json()\n}"
+        "text": "async function loadUser(id) {\n  const res = await fetch(`/api/users/${id}`)\n  if (!res.ok) throw new Error('Không tải được')\n  return res.json()\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "async báo rằng trong hàm có việc phải chờ. Hàm như vậy luôn trả về một Promise."
+          },
+          {
+            "line": 2,
+            "text": "Gửi request rồi tạm dừng hàm này tới khi có phản hồi. Các phần khác của trang vẫn chạy."
+          },
+          {
+            "line": 3,
+            "text": "fetch không coi lỗi 404 hay 500 là lỗi, nên phải tự kiểm tra."
+          },
+          {
+            "line": 4,
+            "text": "Đọc phần nội dung và đổi từ chữ JSON sang object để dùng."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Closure",
-          "meaning": "Hàm nhớ được biến ở nơi nó được tạo ra"
+          "meaning": "Hàm nhớ được biến ở nơi nó được tạo ra",
+          "example": "Hàm taoBoDem() trả về một hàm khác. Mỗi lần gọi hàm đó, số đếm vẫn tăng tiếp vì nó còn nhớ biến dem ở bên ngoài."
         },
         {
           "term": "Promise",
-          "meaning": "Kết quả sẽ có trong tương lai"
+          "meaning": "Kết quả sẽ có trong tương lai",
+          "example": "Bạn gọi trà sữa và nhận thẻ rung. Thẻ chưa phải ly trà, nhưng bảo đảm sẽ có trà hoặc có lời xin lỗi."
         },
         {
           "term": "Event loop",
-          "meaning": "Cơ chế lần lượt chạy các việc đang chờ trên một luồng"
+          "meaning": "Cơ chế lần lượt chạy các việc đang chờ trên một luồng",
+          "example": "Nhân viên quầy làm xong khách này mới gọi số tiếp theo. Một khách hỏi quá lâu là cả hàng phải chờ."
         },
         {
           "term": "Hoisting",
-          "meaning": "Khai báo được ghi nhận trước khi code chạy"
+          "meaning": "Khai báo được ghi nhận trước khi code chạy",
+          "example": "Gọi hàm chao() ở dòng 1 dù nó được viết ở dòng 20 vẫn chạy. Nhưng dùng biến khai báo bằng let trước dòng khai báo thì báo lỗi."
         }
       ],
       "caution": "fetch không báo lỗi khi máy chủ trả 404 hay 500, phải tự kiểm tra res.ok.",
@@ -60,6 +89,9 @@
       "related": [
         "typescript",
         "nodejs"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -69,28 +101,57 @@
       "priority": 1,
       "track": "node",
       "what": "TypeScript là JavaScript có thêm kiểu dữ liệu. Code được kiểm tra kiểu rồi bỏ phần kiểu đi để chạy như JavaScript.",
+      "simple": "TypeScript giống người soát vé ở cửa. Vé ghi ghế A12 mà bạn định vào khu B thì bị chặn ngay ngoài cửa, không phải vào trong rồi mới phát hiện ngồi nhầm. Khi phim đã chiếu (chương trình chạy) thì người soát vé không còn ở đó.",
       "does": "Nó báo lỗi ngay khi đang viết: gọi sai tên thuộc tính, quên trường hợp null, truyền nhầm kiểu.",
       "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về, nên khi backend đổi tên trường, frontend báo lỗi lúc build thay vì lúc người dùng bấm.",
+      "steps": [
+        "Bạn khai báo dữ liệu có hình dạng thế nào.",
+        "Trong lúc gõ, trình soạn code so từng chỗ dùng với khai báo đó và gạch đỏ chỗ sai.",
+        "Khi build, toàn bộ dự án được kiểm tra lại một lượt.",
+        "Phần khai báo kiểu bị bỏ đi, chỉ còn JavaScript thường để chạy."
+      ],
       "code": {
         "language": "typescript",
-        "text": "type Status = 'dang_xu_ly' | 'xong' | 'loi'\n\ninterface Order { id: number; status: Status; note?: string }\n\nfunction label(o: Order): string {\n  return o.note ?? `Đơn ${o.id}: ${o.status}`\n}"
+        "text": "type Status = 'dang_xu_ly' | 'xong' | 'loi'\n\ninterface Order { id: number; status: Status; note?: string }\n\nfunction label(o: Order): string {\n  return o.note ?? `Đơn ${o.id}: ${o.status}`\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Status chỉ được là một trong ba chữ này. Gõ nhầm thành 'xongg' là báo lỗi ngay."
+          },
+          {
+            "line": 3,
+            "text": "Mô tả một đơn hàng gồm những gì. Dấu hỏi ở note? nghĩa là có thể không có."
+          },
+          {
+            "line": 5,
+            "text": "Hàm nhận một Order và cam kết trả về chuỗi. Truyền thứ khác vào là không build được."
+          },
+          {
+            "line": 6,
+            "text": "Dấu ?? nghĩa là: nếu note không có thì dùng phần bên phải."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Union type",
-          "meaning": "Giá trị thuộc một trong nhiều kiểu"
+          "meaning": "Giá trị thuộc một trong nhiều kiểu",
+          "example": "Trạng thái đơn chỉ được là 'moi' | 'dang_giao' | 'xong'. Gõ 'dang-giao' là gạch đỏ ngay."
         },
         {
           "term": "Generic",
-          "meaning": "Kiểu nhận tham số, như Array<T>"
+          "meaning": "Kiểu nhận tham số, như Array<T>",
+          "example": "Array<string> là danh sách chữ, Array<Order> là danh sách đơn. Cùng một khuôn, thay phần trong ngoặc nhọn."
         },
         {
           "term": "Narrowing",
-          "meaning": "Thu hẹp kiểu sau khi kiểm tra"
+          "meaning": "Thu hẹp kiểu sau khi kiểm tra",
+          "example": "note có thể là chuỗi hoặc không có. Sau if (note) thì bên trong khối đó TypeScript biết chắc nó là chuỗi."
         },
         {
           "term": "unknown",
-          "meaning": "Kiểu chưa biết, buộc kiểm tra trước khi dùng"
+          "meaning": "Kiểu chưa biết, buộc kiểm tra trước khi dùng",
+          "example": "Dữ liệu từ JSON.parse nên coi là unknown: phải kiểm tra có trường name không rồi mới được dùng."
         }
       ],
       "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên, TypeScript không tự làm việc đó. Lạm dụng any thì coi như tắt TypeScript.",
@@ -120,6 +181,9 @@
       "related": [
         "javascript",
         "react"
+      ],
+      "before": [
+        "javascript"
       ]
     },
     {
@@ -129,28 +193,53 @@
       "priority": 2,
       "track": "ai",
       "what": "Python là ngôn ngữ kiểu động, cú pháp gọn, có kho thư viện rất lớn về dữ liệu và AI.",
+      "simple": "Python giống một căn bếp đầy đủ đồ nghề. Muốn làm bánh thì đã có sẵn máy trộn, lò nướng của người khác làm rất tốt, bạn chỉ cần ghép lại. Bản thân căn bếp không nhanh, nhưng các máy trong đó thì nhanh.",
       "does": "Dùng để viết script tự động hoá, xử lý dữ liệu, huấn luyện và gọi mô hình AI, làm backend với FastAPI hoặc Django.",
       "role": "Trong hệ thống web, Python thường là một dịch vụ riêng lo phần AI hoặc dữ liệu, còn web chính viết bằng Java, PHP hay Node.js và gọi sang qua API hoặc queue.",
+      "steps": [
+        "Tạo môi trường riêng (venv) cho dự án để thư viện không lẫn nhau.",
+        "Cài thư viện cần dùng bằng pip.",
+        "Python đọc file và chạy lần lượt từng dòng, không cần bước build.",
+        "Việc tính toán nặng được chuyển cho phần lõi viết bằng C bên trong thư viện."
+      ],
       "code": {
         "language": "python",
-        "text": "from collections import Counter\n\ndef top_words(text: str, n: int = 3) -> list[tuple[str, int]]:\n    return Counter(text.lower().split()).most_common(n)"
+        "text": "from collections import Counter\n\ndef top_words(text: str, n: int = 3) -> list[tuple[str, int]]:\n    return Counter(text.lower().split()).most_common(n)",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Lấy công cụ đếm có sẵn, khỏi tự viết vòng lặp đếm."
+          },
+          {
+            "line": 3,
+            "text": "text: str và -> list là ghi chú kiểu. Python không bắt buộc, nhưng giúp người đọc và công cụ kiểm tra."
+          },
+          {
+            "line": 4,
+            "text": "Đọc từ trong ra: đổi chữ thường, tách thành từ, đếm từng từ, rồi lấy n từ xuất hiện nhiều nhất."
+          }
+        ]
       },
       "terms": [
         {
           "term": "venv",
-          "meaning": "Môi trường thư viện riêng cho từng dự án"
+          "meaning": "Môi trường thư viện riêng cho từng dự án",
+          "example": "Dự án A cần Django 4, dự án B cần Django 5. Mỗi dự án một venv thì hai bên không đụng nhau."
         },
         {
           "term": "pip",
-          "meaning": "Công cụ cài thư viện"
+          "meaning": "Công cụ cài thư viện",
+          "example": "pip install requests tải thư viện gọi API về cho dự án."
         },
         {
           "term": "Type hint",
-          "meaning": "Ghi chú kiểu, giúp công cụ kiểm tra"
+          "meaning": "Ghi chú kiểu, giúp công cụ kiểm tra",
+          "example": "def tong(a: int, b: int) -> int cho người đọc biết phải đưa số vào. Python vẫn chạy nếu bạn đưa chữ, nhưng công cụ kiểm tra sẽ nhắc."
         },
         {
           "term": "GIL",
-          "meaning": "Khoá khiến các luồng trong CPython thường không chạy song song code Python"
+          "meaning": "Khoá khiến các luồng trong CPython thường không chạy song song code Python",
+          "example": "Mở 4 luồng để tính toán vẫn chỉ dùng hết một nhân CPU. Muốn dùng 4 nhân thì chạy 4 tiến trình."
         }
       ],
       "caution": "Python thuần chậm hơn Java hay Go ở việc tính toán nặng. Các thư viện như NumPy nhanh vì phần lõi viết bằng C.",
@@ -180,7 +269,8 @@
       "related": [
         "fastapi",
         "llm-api"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "java",
@@ -189,28 +279,61 @@
       "priority": 1,
       "track": "oop",
       "what": "Java là ngôn ngữ hướng đối tượng, kiểu tĩnh, chạy trên máy ảo JVM nên cùng một bản build chạy được trên nhiều hệ điều hành.",
+      "simple": "Java giống một bản nhạc viết theo ký hiệu chuẩn. Nhạc công nước nào cũng chơi được vì cùng đọc một loại ký hiệu. Bản nhạc là bytecode, còn nhạc công là máy ảo JVM trên từng máy.",
       "does": "Dùng cho backend lớn, hệ thống ngân hàng, bảo hiểm và một phần ứng dụng Android.",
       "role": "Thường đi cùng Spring Boot để làm backend. Kiểu tĩnh và công cụ trưởng thành giúp nhiều đội cùng bảo trì một hệ thống trong nhiều năm.",
+      "steps": [
+        "Bạn viết file .java.",
+        "Trình biên dịch kiểm tra kiểu rồi tạo ra bytecode, tức file .class.",
+        "JVM trên máy đích đọc bytecode và chạy. Đoạn nào chạy nhiều được dịch tiếp sang mã máy cho nhanh.",
+        "Trong lúc chạy, garbage collector dọn những đối tượng không còn ai dùng."
+      ],
       "code": {
         "language": "java",
-        "text": "record Student(String name, double score) {}\n\nList<String> passed = students.stream()\n    .filter(s -> s.score() >= 5)\n    .map(Student::name)\n    .toList();"
+        "text": "record Student(String name, double score) {}\n\nList<String> passed = students.stream()\n    .filter(s -> s.score() >= 5)\n    .map(Student::name)\n    .toList();",
+        "notes": [
+          {
+            "line": 1,
+            "text": "record là cách viết ngắn cho lớp chỉ để chứa dữ liệu, Java tự tạo hàm lấy dữ liệu và equals."
+          },
+          {
+            "line": 3,
+            "text": "Biến danh sách thành một dòng chảy để xử lý lần lượt từng bước."
+          },
+          {
+            "line": 4,
+            "text": "Chỉ giữ sinh viên từ 5 điểm trở lên."
+          },
+          {
+            "line": 5,
+            "text": "Từ mỗi sinh viên chỉ lấy tên. Student::name là cách viết ngắn của s -> s.name()."
+          },
+          {
+            "line": 6,
+            "text": "Gom kết quả lại thành danh sách mới. Danh sách gốc không đổi."
+          }
+        ]
       },
       "terms": [
         {
           "term": "JVM",
-          "meaning": "Máy ảo chạy bytecode của Java"
+          "meaning": "Máy ảo chạy bytecode của Java",
+          "example": "Cùng một file app.jar chạy được trên Windows của bạn và Linux trên máy chủ, vì mỗi máy có JVM riêng."
         },
         {
           "term": "Garbage collector",
-          "meaning": "Tự dọn đối tượng không còn dùng"
+          "meaning": "Tự dọn đối tượng không còn dùng",
+          "example": "Bạn tạo 1 triệu đối tượng tạm trong vòng lặp mà không phải tự xoá. JVM thấy không ai dùng nữa thì dọn."
         },
         {
           "term": "Stream API",
-          "meaning": "Xử lý danh sách theo kiểu khai báo"
+          "meaning": "Xử lý danh sách theo kiểu khai báo",
+          "example": "Từ danh sách đơn, lấy đơn đã trả, cộng tiền lại, viết thành một chuỗi các bước thay cho vòng lặp for."
         },
         {
           "term": "Checked exception",
-          "meaning": "Ngoại lệ buộc phải xử lý hoặc khai báo"
+          "meaning": "Ngoại lệ buộc phải xử lý hoặc khai báo",
+          "example": "Mở file có thể ném IOException. Java bắt bạn viết try/catch hoặc khai báo throws, không thì không build được."
         }
       ],
       "caution": "So sánh nội dung chuỗi phải dùng equals, dùng == là so sánh tham chiếu. Đã override equals thì phải override cả hashCode.",
@@ -240,6 +363,9 @@
       "related": [
         "spring-boot",
         "oop"
+      ],
+      "before": [
+        "oop"
       ]
     },
     {
@@ -249,28 +375,57 @@
       "priority": 2,
       "track": "oop",
       "what": "C# là ngôn ngữ hướng đối tượng kiểu tĩnh của Microsoft, chạy trên nền tảng .NET.",
+      "simple": "Nếu Java và C# là hai hãng xe thì cách lái gần như nhau: vô lăng, chân ga, chân phanh đều ở chỗ quen thuộc. Biết lái xe này thì đổi sang xe kia chỉ mất vài buổi làm quen nút bấm.",
       "does": "Dùng làm backend web, phần mềm doanh nghiệp, ứng dụng Windows và game với Unity.",
       "role": "Vai trò gần giống Java: xương sống cho hệ thống doanh nghiệp. Nhiều công ty gia công ở Việt Nam làm dự án .NET cho khách nước ngoài.",
+      "steps": [
+        "Bạn viết file .cs, trình biên dịch kiểm tra kiểu.",
+        "Code được đổi thành mã trung gian gọi là IL.",
+        "Môi trường .NET trên máy đích dịch IL sang mã máy và chạy.",
+        "Thư viện cần thêm được tải về từ NuGet."
+      ],
       "code": {
         "language": "csharp",
-        "text": "var passed = students\n    .Where(s => s.Score >= 5)\n    .OrderByDescending(s => s.Score)\n    .Select(s => s.Name)\n    .ToList();"
+        "text": "var passed = students\n    .Where(s => s.Score >= 5)\n    .OrderByDescending(s => s.Score)\n    .Select(s => s.Name)\n    .ToList();",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Giữ lại sinh viên từ 5 điểm. Giống WHERE trong SQL."
+          },
+          {
+            "line": 3,
+            "text": "Sắp xếp điểm từ cao xuống thấp."
+          },
+          {
+            "line": 4,
+            "text": "Chỉ lấy tên của từng người."
+          },
+          {
+            "line": 5,
+            "text": "Tới đây LINQ mới thật sự chạy và tạo danh sách. Các dòng trên chỉ mới mô tả việc cần làm."
+          }
+        ]
       },
       "terms": [
         {
           "term": "LINQ",
-          "meaning": "Cú pháp truy vấn dữ liệu ngay trong C#"
+          "meaning": "Cú pháp truy vấn dữ liệu ngay trong C#",
+          "example": "orders.Where(o => o.Paid).Sum(o => o.Total) đọc như một câu: lấy đơn đã trả, cộng tổng tiền."
         },
         {
           "term": "async/await",
-          "meaning": "Chờ việc I/O mà không giữ luồng"
+          "meaning": "Chờ việc I/O mà không giữ luồng",
+          "example": "await db.SaveAsync(): trong lúc chờ database, luồng này đi phục vụ request khác."
         },
         {
           "term": "NuGet",
-          "meaning": "Kho thư viện của .NET"
+          "meaning": "Kho thư viện của .NET",
+          "example": "Cần đọc file Excel thì tìm và cài một gói trên NuGet, giống npm bên JavaScript."
         },
         {
           "term": "Entity Framework",
-          "meaning": "ORM phổ biến của .NET"
+          "meaning": "ORM phổ biến của .NET",
+          "example": "db.Orders.Where(...) được đổi thành câu SELECT gửi tới SQL Server."
         }
       ],
       "caution": ".NET Framework là bản cũ chỉ chạy Windows. .NET hiện nay (trước gọi là .NET Core) chạy đa nền tảng, dự án mới nên dùng bản này.",
@@ -300,6 +455,9 @@
       "related": [
         "aspnet-core",
         "java"
+      ],
+      "before": [
+        "oop"
       ]
     },
     {
@@ -309,28 +467,57 @@
       "priority": 2,
       "track": "laravel",
       "what": "PHP là ngôn ngữ kịch bản chạy ở máy chủ, sinh ra để làm web.",
+      "simple": "PHP làm việc như quầy phở. Mỗi khách (request) đến thì nấu một tô mới từ đầu, đưa xong là rửa sạch bàn. Khách sau không ăn phải đồ thừa của khách trước, và một tô hỏng không ảnh hưởng tô khác.",
       "does": "Nhận request, xử lý nghiệp vụ, đọc database rồi trả về HTML hoặc JSON.",
       "role": "Trong mô hình phổ biến, Nginx chuyển request cho PHP-FPM, mỗi request chạy độc lập rồi kết thúc. Nhờ vậy lỗi của một request khó làm hỏng request khác.",
+      "steps": [
+        "Trình duyệt gửi request tới Nginx.",
+        "Nginx chuyển cho một tiến trình PHP-FPM đang rảnh.",
+        "PHP chạy từ đầu: nạp ứng dụng, xử lý, hỏi database.",
+        "Trả kết quả về rồi xoá hết biến trong bộ nhớ, sẵn sàng cho request sau."
+      ],
       "code": {
         "language": "php",
-        "text": "final readonly class Money\n{\n    public function __construct(public int $amount) {}\n\n    public function add(Money $other): self\n    {\n        return new self($this->amount + $other->amount);\n    }\n}"
+        "text": "final readonly class Money\n{\n    public function __construct(public int $amount) {}\n\n    public function add(Money $other): self\n    {\n        return new self($this->amount + $other->amount);\n    }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "final là không cho kế thừa, readonly là tạo xong thì không sửa được. Hợp với tiền vì tránh bị đổi ngầm."
+          },
+          {
+            "line": 3,
+            "text": "Hàm chạy khi tạo đối tượng. Viết public int $amount ngay trong ngoặc là vừa khai báo vừa gán."
+          },
+          {
+            "line": 5,
+            "text": "Nhận một Money khác và trả về Money. self nghĩa là chính lớp này."
+          },
+          {
+            "line": 7,
+            "text": "Không sửa số tiền cũ mà tạo ra số tiền mới."
+          }
+        ]
       },
       "terms": [
         {
           "term": "PHP-FPM",
-          "meaning": "Tiến trình nhận và chạy request PHP"
+          "meaning": "Tiến trình nhận và chạy request PHP",
+          "example": "Máy chủ có 20 tiến trình PHP-FPM thì cùng lúc xử lý được 20 request, request thứ 21 phải chờ."
         },
         {
           "term": "Composer",
-          "meaning": "Công cụ quản lý thư viện"
+          "meaning": "Công cụ quản lý thư viện",
+          "example": "composer install đọc file composer.lock và cài đúng phiên bản cả nhóm đang dùng."
         },
         {
           "term": "PSR",
-          "meaning": "Bộ quy ước chung của cộng đồng PHP"
+          "meaning": "Bộ quy ước chung của cộng đồng PHP",
+          "example": "PSR-12 quy định thụt 4 dấu cách, nên code của các dự án PHP khác nhau nhìn vẫn quen mắt."
         },
         {
           "term": "OPcache",
-          "meaning": "Lưu code đã biên dịch để chạy nhanh hơn"
+          "meaning": "Lưu code đã biên dịch để chạy nhanh hơn",
+          "example": "Không có OPcache thì mỗi request PHP phải đọc và dịch lại hàng trăm file."
         }
       ],
       "caution": "PHP hiện đại có kiểu dữ liệu, enum và readonly, khác xa PHP kiểu cũ trộn SQL vào HTML. Đừng nối chuỗi để tạo SQL vì dễ bị SQL injection.",
@@ -360,6 +547,9 @@
       "related": [
         "laravel",
         "nginx"
+      ],
+      "before": [
+        "http"
       ]
     },
     {
@@ -369,28 +559,65 @@
       "priority": 1,
       "track": "sql",
       "what": "SQL là ngôn ngữ để hỏi và thay đổi dữ liệu trong database quan hệ như PostgreSQL và MySQL.",
+      "simple": "Bạn nói với thủ thư: \"Cho tôi tên các khách có hơn 3 đơn, xếp từ nhiều tới ít\". Bạn không chỉ thủ thư đi kệ nào. SQL cũng vậy: bạn nói muốn gì, database tự tìm cách lấy nhanh nhất.",
       "does": "Bạn mô tả dữ liệu muốn lấy, database tự chọn cách lấy: lọc, ghép bảng, gom nhóm, sắp xếp.",
       "role": "Gần như ứng dụng nào cũng có database phía sau. ORM như Eloquent hay Hibernate cũng sinh ra SQL, nên khi trang chậm bạn vẫn phải đọc được câu SQL thật.",
+      "steps": [
+        "Database lấy bảng ở FROM rồi ghép với các bảng JOIN.",
+        "WHERE bỏ những dòng không cần.",
+        "GROUP BY gom các dòng thành nhóm, HAVING bỏ những nhóm không đạt.",
+        "SELECT chọn cột, ORDER BY sắp xếp, cuối cùng LIMIT cắt bớt. Thứ tự chạy khác với thứ tự bạn viết."
+      ],
       "code": {
         "language": "sql",
-        "text": "SELECT c.name, COUNT(o.id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COUNT(o.id) > 3\nORDER BY so_don DESC;"
+        "text": "SELECT c.name, COUNT(o.id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COUNT(o.id) > 3\nORDER BY so_don DESC;",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Lấy tên khách và số đơn. AS so_don đặt tên cho cột mới."
+          },
+          {
+            "line": 2,
+            "text": "Bắt đầu từ bảng khách. Chữ c là tên gọi tắt."
+          },
+          {
+            "line": 3,
+            "text": "Ghép đơn vào khách theo mã. LEFT giữ cả khách chưa có đơn nào."
+          },
+          {
+            "line": 4,
+            "text": "Gom mọi dòng của cùng một khách thành một nhóm để đếm được."
+          },
+          {
+            "line": 5,
+            "text": "Sau khi đếm xong, chỉ giữ nhóm có hơn 3 đơn."
+          },
+          {
+            "line": 6,
+            "text": "Sắp xếp từ nhiều xuống ít, DESC là giảm dần."
+          }
+        ]
       },
       "terms": [
         {
           "term": "JOIN",
-          "meaning": "Ghép dòng của các bảng theo điều kiện"
+          "meaning": "Ghép dòng của các bảng theo điều kiện",
+          "example": "Bảng đơn chỉ có mã khách. JOIN với bảng khách để hiện tên thay vì con số."
         },
         {
           "term": "GROUP BY",
-          "meaning": "Gom dòng để tính tổng hợp"
+          "meaning": "Gom dòng để tính tổng hợp",
+          "example": "1.000 đơn gom theo khách thành 200 nhóm, rồi đếm mỗi nhóm có bao nhiêu đơn."
         },
         {
           "term": "HAVING",
-          "meaning": "Lọc sau khi gom nhóm"
+          "meaning": "Lọc sau khi gom nhóm",
+          "example": "Đếm đơn của từng khách xong, chỉ giữ khách có hơn 3 đơn."
         },
         {
           "term": "NULL",
-          "meaning": "Không có giá trị, so sánh bằng IS NULL"
+          "meaning": "Không có giá trị, so sánh bằng IS NULL",
+          "example": "Khách chưa nhập số điện thoại thì cột đó là NULL, khác với chuỗi rỗng. Viết phone = NULL không ra kết quả nào."
         }
       ],
       "caution": "WHERE lọc trước khi gom nhóm, HAVING lọc sau. Đặt điều kiện của bảng phải trong WHERE có thể biến LEFT JOIN thành INNER JOIN.",
@@ -420,7 +647,8 @@
       "related": [
         "index",
         "transaction"
-      ]
+      ],
+      "before": []
     },
     {
       "slug": "go-rust",
@@ -429,28 +657,53 @@
       "priority": 3,
       "track": "system",
       "what": "Go là ngôn ngữ đơn giản của Google cho dịch vụ mạng. Rust là ngôn ngữ hệ thống, an toàn bộ nhớ mà không cần garbage collector.",
+      "simple": "Go giống chiếc xe máy: học nhanh, chạy khoẻ, dễ sửa. Rust giống xe đua: phải học lâu và người giám sát rất khắt khe trước khi cho ra đường, nhưng đã ra đường thì nhanh và khó hỏng vặt.",
       "does": "Go làm API và công cụ hạ tầng chịu tải cao. Rust làm phần cần tốc độ và kiểm soát bộ nhớ sát phần cứng.",
       "role": "Docker, Kubernetes và Terraform viết bằng Go. Rust hay xuất hiện ở công cụ dòng lệnh, trình duyệt và phần lõi hiệu năng cao.",
+      "steps": [
+        "Bạn viết code, trình biên dịch tạo ra một file chạy duy nhất.",
+        "Với Rust, trình biên dịch còn kiểm tra ai đang giữ dữ liệu nào. Sai quy tắc thì không cho build.",
+        "Chép file đó lên máy chủ là chạy, không cần cài thêm môi trường.",
+        "Go chạy nhiều việc cùng lúc bằng goroutine, mỗi cái rất nhẹ."
+      ],
       "code": {
         "language": "go",
-        "text": "func main() {\n    ch := make(chan string)\n    go func() { ch <- \"xong việc nền\" }()\n    fmt.Println(<-ch)\n}"
+        "text": "func main() {\n    ch := make(chan string)\n    go func() { ch <- \"xong việc nền\" }()\n    fmt.Println(<-ch)\n}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Tạo một ống truyền chữ. := là vừa khai báo vừa gán, Go tự đoán kiểu."
+          },
+          {
+            "line": 3,
+            "text": "Chữ go cho hàm này chạy nền, chương trình chính không đứng chờ ở đây. Làm xong thì gửi kết quả vào ống."
+          },
+          {
+            "line": 4,
+            "text": "<-ch là chờ tới khi có thứ gì đó ra khỏi ống, rồi in nó."
+          }
+        ]
       },
       "terms": [
         {
           "term": "Goroutine",
-          "meaning": "Luồng rất nhẹ của Go"
+          "meaning": "Luồng rất nhẹ của Go",
+          "example": "Máy chủ Go nhận 10.000 kết nối, mỗi kết nối một goroutine, vẫn chạy nhẹ nhàng."
         },
         {
           "term": "Channel",
-          "meaning": "Ống truyền dữ liệu giữa các goroutine"
+          "meaning": "Ống truyền dữ liệu giữa các goroutine",
+          "example": "Một goroutine tải ảnh rồi gửi vào channel, goroutine khác đứng nhận và thu nhỏ."
         },
         {
           "term": "Ownership",
-          "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ"
+          "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ",
+          "example": "Đưa biến a cho hàm khác giữ thì a không dùng được nữa ở chỗ cũ, giống đưa hẳn quyển sách cho bạn."
         },
         {
           "term": "Borrow checker",
-          "meaning": "Phần kiểm tra mượn dữ liệu của Rust lúc biên dịch"
+          "meaning": "Phần kiểm tra mượn dữ liệu của Rust lúc biên dịch",
+          "example": "Bạn đang cho mượn dữ liệu để đọc thì Rust không cho ai sửa nó, và báo ngay lúc biên dịch."
         }
       ],
       "caution": "Với web nghiệp vụ thông thường, Java, PHP hay Node.js ra sản phẩm nhanh hơn. Học Go hoặc Rust khi công việc thật sự cần.",
@@ -480,7 +733,8 @@
       "related": [
         "kubernetes",
         "microservices"
-      ]
+      ],
+      "before": []
     }
   ]
 }

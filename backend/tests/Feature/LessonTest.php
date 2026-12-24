@@ -6,6 +6,7 @@ use App\Enums\Track;
 use App\Models\User;
 use App\Services\LessonLibrary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class LessonTest extends TestCase
@@ -27,20 +28,52 @@ class LessonTest extends TestCase
         $this->assertSame($slugs, array_unique($slugs));
 
         foreach ($lessons as $lesson) {
-            foreach (['title', 'short', 'what', 'does', 'role', 'caution', 'exercise'] as $field) {
+            foreach (['title', 'short', 'what', 'simple', 'does', 'role', 'caution', 'exercise'] as $field) {
                 $this->assertNotEmpty($lesson[$field], "{$lesson['slug']}: {$field}");
             }
             $this->assertContains($lesson['priority'], [1, 2, 3], $lesson['slug']);
             $this->assertNotNull(Track::tryFrom($lesson['track']), $lesson['slug']);
             $this->assertGreaterThanOrEqual(3, count($lesson['terms']), $lesson['slug']);
+            foreach ($lesson['terms'] as $term) {
+                $this->assertNotEmpty($term['meaning'] && $term['example'], "{$lesson['slug']}: {$term['term']}");
+            }
             $this->assertGreaterThanOrEqual(2, count($lesson['quiz']), $lesson['slug']);
             foreach ($lesson['quiz'] as $question) {
                 $this->assertArrayHasKey($question['answer'], $question['options'], $lesson['slug']);
                 $this->assertSame($question['options'], array_unique($question['options']), $lesson['slug']);
             }
-            foreach ($lesson['related'] as $related) {
-                $this->assertContains($related, $slugs, $lesson['slug']);
+            foreach ([...$lesson['related'], ...$lesson['before']] as $other) {
+                $this->assertContains($other, $slugs, $lesson['slug']);
+                $this->assertNotSame($lesson['slug'], $other);
             }
+            $this->assertGreaterThanOrEqual(3, count($lesson['steps']), $lesson['slug']);
+            if ($lesson['code']) {
+                $this->assertNotEmpty($lesson['code']['notes'], $lesson['slug']);
+                $lines = explode("\n", $lesson['code']['text']);
+                foreach ($lesson['code']['notes'] as $note) {
+                    $this->assertNotEmpty(trim($lines[$note['line'] - 1] ?? ''), "{$lesson['slug']}: dòng {$note['line']}");
+                }
+            }
+        }
+    }
+
+    public function test_the_glossary_covers_every_lesson_and_has_no_duplicates(): void
+    {
+        $data = $this->getJson('/api/glossary')->assertOk()->json('data');
+        $this->assertEqualsCanonicalizing(array_column($data['lessons'], 'slug'), array_keys($data['names']));
+
+        $words = array_map(mb_strtolower(...), [...array_merge(...array_map(fn (array $t) => [$t['term'], ...$t['aliases']], $data['terms'])), ...array_merge(...array_values($data['names']))]);
+        $this->assertSame([], array_values(array_diff_assoc($words, array_unique($words))));
+        foreach ($data['terms'] as $term) {
+            $this->assertNotEmpty($term['what'] && $term['does'] && $term['role'], $term['term']);
+        }
+    }
+
+    public function test_every_technical_question_points_to_a_lesson(): void
+    {
+        $library = app(LessonLibrary::class);
+        foreach (File::json(database_path('data/questions.json')) as $question) {
+            $question['track'] === 'hr' ? $this->assertNull($question['lesson']) : $this->assertNotNull($library->find((string) $question['lesson']), $question['code']);
         }
     }
 

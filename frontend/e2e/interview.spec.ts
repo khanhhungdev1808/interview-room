@@ -102,6 +102,42 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await expect(page.getByText(/^[1-9]\d* trên 48 ga đã qua/)).toBeVisible()
 })
 
+test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {
+  await login(page)
+  await page.goto('/hoc/kafka')
+  // Bấm thuật ngữ thì ra thẻ giải thích, Esc trả con trỏ về đúng chữ vừa bấm.
+  const term = page.getByRole('button', { name: 'partition, xem giải thích', exact: true }).first()
+  await term.click()
+  const card = page.getByRole('dialog', { name: 'Giải thích: Partition' })
+  await expect(card.getByText('Ví dụ:')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(term).toBeFocused()
+
+  // Máy chủ thử nghiệm không có AI, trợ giảng vẫn đưa được giải thích có sẵn.
+  await page.getByRole('button', { name: /^Chưa hiểu/ }).nth(2).click()
+  const tutor = page.getByRole('dialog', { name: 'Trợ giảng' })
+  await expect(tutor.getByText('Giải thích có sẵn')).toBeVisible()
+  await expect(tutor.getByText('chưa bật AI')).toBeVisible()
+  await tutor.getByRole('button', { name: 'Đóng' }).click()
+
+  // Gõ một từ lạ trong ô tìm nhanh cũng ra.
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('cors')
+  await page.getByRole('option', { name: /CORS/ }).first().click()
+  await expect(page.getByRole('dialog', { name: 'Giải thích: CORS' })).toBeVisible()
+})
+
+test('trả lời chưa tốt thì được dẫn về đúng bài', async ({ page }) => {
+  await login(page)
+  await page.goto('/luyen?mang=laravel')
+  await page.getByRole('radio', { name: '3', exact: true }).check()
+  await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
+  await page.getByRole('button', { name: 'Bỏ qua' }).click()
+  const link = page.getByRole('link', { name: /^Nên xem lại bài/ })
+  await expect(link).toHaveAttribute('href', /^\/hoc\//)
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
