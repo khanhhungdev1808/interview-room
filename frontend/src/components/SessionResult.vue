@@ -2,8 +2,10 @@
 import { computed } from 'vue'
 import AnswerFeedback from './AnswerFeedback.vue'
 import PointList from './PointList.vue'
+import RideTrack from './RideTrack.vue'
 import SharePanel from './SharePanel.vue'
 import { clock, dateTime, score } from '@/format'
+import { platform } from '@/platform'
 import type { InterviewSession } from '@/types'
 
 const props = defineProps<{ session: InterviewSession; shared?: boolean }>()
@@ -18,8 +20,9 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
         {{ session.title }}, cấp {{ session.level_label }}, {{ session.question_count }} câu{{ session.language === 'en' ? ', bằng tiếng Anh' : '' }}<template v-if="session.completed_at">, {{ dateTime(session.completed_at) }}</template>
       </p>
       <h1 class="hero">{{ score(session.average_score) }} trên 10. {{ shared ? '' : verdict }}</h1>
+      <RideTrack :stops="(session.questions ?? []).map((q) => ({ label: q.topic, score: q.answer?.score ?? null }))" :at="-1" />
       <p class="row">
-        <RouterLink to="/" class="btn go">{{ shared ? 'Tự luyện một buổi' : 'Luyện tiếp' }}</RouterLink>
+        <RouterLink to="/luyen" class="btn go">{{ shared ? 'Tự luyện một buổi' : 'Luyện tiếp' }}</RouterLink>
         <RouterLink v-if="!shared" to="/tien-bo" class="btn ghost">Xem tiến bộ</RouterLink>
       </p>
     </div>
@@ -50,12 +53,11 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
           <span>{{ q.content }}<br /><span class="mut">{{ q.topic }}, {{ clock(q.answer?.duration_seconds ?? 0) }}</span></span>
         </summary>
         <div class="stack body">
-          <p v-if="q.answer?.content" class="mut pre">{{ q.answer.content }}</p>
           <AnswerFeedback v-if="q.answer" :question="q" readonly />
         </div>
       </details>
     </div>
-    <SharePanel v-if="!shared" :session="session" class="share" />
+    <SharePanel v-if="!shared && platform.sharing" :session="session" class="share" />
   </section>
 </template>
 
@@ -69,6 +71,5 @@ details { border-top: 1px solid var(--line); padding: 14px 0; }
 summary { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: baseline; min-height: 44px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary .big { font-size: 26px; }
-.body { padding: 12px 0 16px 66px; }
-@media (max-width: 600px) { .body { padding-left: 0; } }
+.body { padding: 18px 0 24px; }
 </style>

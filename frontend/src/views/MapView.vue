@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { api } from '@/api'
+import ChoiceGroup from '@/components/ChoiceGroup.vue'
+import MetroMap from '@/components/MetroMap.vue'
+import { useAction } from '@/composables/useAction'
+import { buildLines, lineColor, nextLesson } from '@/metro'
+import { platform } from '@/platform'
+import { priorities } from '@/priorities'
+import { matches } from '@/search'
+import { useAuth } from '@/stores/auth'
+import type { LessonGroup, Stats } from '@/types'
+
+const auth = useAuth()
+const router = useRouter()
+const { busy, error, act } = useAction()
+const groups = ref<LessonGroup[]>([])
+const stats = ref<Stats | null>(null)
+const picked = ref('')
+const search = ref('')
+const priority = ref<0 | 1 | 2 | 3>(0)
+
+const load = () =>
+  act(async () => {
+    const [g, s] = await Promise.all([api.lessons(), auth.user ? api.stats().catch(() => null) : null])
+    groups.value = g
+    stats.value = s
+  })
+onMounted(load)
+
+const lines = computed(() => buildLines(groups.value))
+const all = computed(() => groups.value.flatMap((g) => g.lessons))
+const next = computed(() => nextLesson(groups.value))
+const current = computed(() => all.value.find((l) => l.slug === picked.value) ?? next.value ?? all.value[0])
+const line = computed(() => lines.value.find((l) => l.stations.some((s) => s.lesson === current.value)))
+const done = computed(() => all.value.filter((l) => l.completed).length)
+const shown = computed(() =>
+  groups.value
+    .map((g) => ({ ...g, lessons: g.lessons.filter((l) => (!priority.value || l.priority === priority.value) && matches(search.value, l.title, l.what, ...l.terms)) }))
+    .filter((g) => g.lessons.length),
+)
+
+const open = (slug: string) => router.push(`/hoc/${slug}`)
+const review = () =>
+  act(async () => {
+    const session = await api.createSession({ source: 'review', level: 2, question_count: 5 })
+    await router.push({ name: 'session', params: { id: session.id } })
+  })
+</script>
+
+<template>
+  <section v-if="!current" class="band sun waiting">
+    <div class="stack">
+      <h1 class="hero">{{ error || 'Đang mở bản đồ…' }}</h1>
+      <p v-if="error"><button class="go" @click="load">Thử lại</button></p>
+    </div>
+  </section>
+
+  <template v-else>
+    <section class="band sun top">
+      <div class="split">
+        <div class="stack station" aria-live="polite">
+          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ current === next ? 'Ga tiếp theo' : current.completed ? 'Ga đã qua' : 'Ga đang chọn' }}, tuyến {{ line!.name }}</p>
+          <h1>{{ current.title }}</h1>
+          <p class="what">{{ current.what }}</p>
+          <p class="row">
+            <RouterLink :to="`/hoc/${current.slug}`" class="btn go">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
+            <RouterLink :to="{ name: 'practice', query: { mang: current.track } }" class="btn ghost">Phỏng vấn phần này</RouterLink>
+          </p>
+        </div>
+
+        <aside class="ticket">
+          <template v-if="stats">
+            <p class="head"><strong class="big">Vé hôm nay</strong><span>{{ stats.activity.streak ? `Chuỗi ${stats.activity.streak} ngày` : 'Bắt đầu chuỗi mới' }}</span></p>
+            <p class="line"><span>{{ stats.due_count ? `${stats.due_count} câu đến hạn ôn` : 'Không có câu đến hạn' }}</span><button v-if="stats.due_count" class="go" :disabled="busy" @click="review">Ôn ngay</button></p>
+            <p class="line"><span>{{ done }} trên {{ all.length }} ga đã qua</span></p>
+          </template>
+          <template v-else>
+            <p class="head"><strong class="big">Học, rồi bị hỏi như thật</strong></p>
+            <p class="line"><span>{{ all.length }} ga kiến thức, đọc ngay không cần đăng nhập. Có tài khoản thì lưu được tiến độ và lịch ôn.</span></p>
+            <p v-if="platform.accounts" class="line"><RouterLink to="/dang-ky" class="btn go">Tạo tài khoản</RouterLink></p>
+          </template>
+          <p v-if="error" class="error" role="alert">{{ error }}</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="map">
+      <MetroMap :lines="lines" :selected="current.slug" @select="picked = $event" @open="open" />
+      <p class="mut">Bấm một ga để xem, bấm lần nữa để vào học. Ga tô đặc là đã qua, nét chấm nối tới các bài liên quan.</p>
+    </section>
+
+    <section class="band">
+      <div class="stack">
+        <div class="tools">
+          <label>Tìm bài hoặc thuật ngữ<input v-model="search" type="search" name="search" placeholder="kafka, index, partition…" /></label>
+          <ChoiceGroup v-model="priority" legend="Nên học lúc nào" :options="[{ value: 0, label: 'Tất cả' }, { value: 1, label: priorities[1] }, { value: 2, label: priorities[2] }, { value: 3, label: priorities[3] }]" />
+        </div>
+        <p v-if="!shown.length" role="status">Không có bài nào khớp. Thử từ khoá ngắn hơn hoặc chọn "Tất cả".</p>
+        <div class="lines">
+          <section v-for="g in shown" :key="g.key" :style="{ '--rail': lineColor(g.key) }">
+            <h2>{{ g.label }} <small>{{ groups.find((x) => x.key === g.key)!.lessons.filter((l) => l.completed).length }}/{{ groups.find((x) => x.key === g.key)!.lessons.length }}</small></h2>
+            <ul>
+              <li v-for="l in g.lessons" :key="l.slug" :class="{ done: l.completed }">
+                <RouterLink :to="`/hoc/${l.slug}`"><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+  </template>
+</template>
+
+<style scoped>
+.waiting { min-height: 60vh; }
+.top { padding-block: clamp(22px, 3vw, 34px); }
+.split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px clamp(28px, 5vw, 72px); align-items: center; }
+.station { gap: 12px; }
+.station h1 { font-size: clamp(38px, 5.4vw, 66px); line-height: 0.98; letter-spacing: -0.025em; }
+.where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.where i { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--night); color-scheme: light; }
+.what { font-size: 18px; max-width: 60ch; }
+.ticket { background: #fff; color: var(--night); border-radius: 18px; padding: 18px 22px; display: grid; gap: 12px; color-scheme: light; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.head .big { font-size: 24px; }
+.line { border-top: 2px dashed #b9c4bf; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.map { max-width: 1280px; margin-inline: auto; padding: 12px max(3vw, 16px) 0; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 36px; }
+.tools label:first-child { display: grid; gap: 8px; font-weight: 600; align-content: start; }
+.tools input[type='search'] { font-weight: 400; }
+.lines { columns: 3 280px; column-gap: 44px; margin-top: 20px; }
+.lines section { break-inside: avoid; padding-bottom: 32px; }
+h2 { font-size: 22px; }
+small { font-weight: 500; font-size: 16px; color: var(--mut); }
+ul { list-style: none; margin: 12px 0 0; padding: 0; }
+li { margin: 0; position: relative; padding-left: 38px; }
+li::before { content: ''; position: absolute; left: 9px; top: 0; bottom: 0; width: 8px; background: var(--rail); }
+li:first-child::before { top: 50%; }
+li:last-child::before { bottom: 50%; }
+li:only-child::before { display: none; }
+li::after { content: ''; position: absolute; left: 3px; top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--ink); background: var(--bg); }
+li.done::after { background: var(--ink); }
+li a { display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: space-between; align-items: center; min-height: 48px; padding: 6px 0; text-decoration: none; }
+li a:hover strong { text-decoration: underline; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } .map { display: none; } }
+</style>

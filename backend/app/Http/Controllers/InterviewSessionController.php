@@ -64,6 +64,6 @@ class InterviewSessionController extends Controller
 
     private function detail(InterviewSession $session): InterviewSessionResource
     {
-        return new InterviewSessionResource($session->load('questions.answer'));
+        return new InterviewSessionResource($session->load('questions.answer.revisions'));
     }
 }

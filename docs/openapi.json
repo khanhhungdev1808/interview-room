@@ -1690,6 +1690,50 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "annotations": {
+                "type": "array",
+                "description": "Nhận xét gắn vào từng đoạn; quote luôn là nguyên văn trong câu trả lời",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "quote": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "good",
+                        "wrong",
+                        "unclear"
+                      ]
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "fix": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "revisions": {
+            "type": "array",
+            "description": "Các bản đã chấm trước đó",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attempt": {
+                  "type": "integer"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "integer"
+                }
               }
             }
           },

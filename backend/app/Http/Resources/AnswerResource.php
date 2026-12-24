@@ -15,6 +15,7 @@ class AnswerResource extends JsonResource
         return [
             'content' => $this->content,
             'status' => $this->status,
+            'revisions' => $this->revisions->map->only('attempt', 'content', 'score'),
             'duration_seconds' => $this->duration_seconds,
             'score' => $this->score,
             'feedback' => $this->feedback,

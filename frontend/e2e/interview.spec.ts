@@ -17,6 +17,8 @@ test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) =
   await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-dai')
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
 
+  await expect(page.getByText('0 trên 48 ga đã qua')).toBeVisible()
+  await page.getByRole('link', { name: 'Luyện tập' }).click()
   await page.getByRole('radio', { name: '3', exact: true }).check()
   await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
   await expect(page.getByText('Câu 1 trên 3')).toBeVisible()
@@ -51,7 +53,7 @@ test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) =
 
 test('ôn câu đến hạn từ trang chủ', async ({ page }) => {
   await login(page)
-  await expect(page.getByText('đến hạn ôn hôm nay')).toBeVisible()
+  await expect(page.getByText(/\d+ câu đến hạn ôn/)).toBeVisible()
   await page.getByRole('button', { name: 'Ôn ngay' }).click()
   await expect(page.getByText(/^Câu 1 trên/)).toBeVisible()
 })
@@ -68,11 +70,11 @@ test('trang riêng tư đưa khách về đăng nhập rồi quay lại đúng c
 
 test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({ page }) => {
   await login(page)
-  await page.getByRole('link', { name: 'Học', exact: true }).click()
+  await page.getByRole('link', { name: 'Bản đồ', exact: true }).click()
   await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('phan tan partition')
   await expect(page.getByText('Không có bài nào khớp')).toBeVisible()
   await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('partition')
-  await page.getByRole('link', { name: /^Kafka/ }).click()
+  await page.getByRole('link', { name: /^Kafka/ }).last().click()
 
   // Chọn sai trước để lấy đáp án, rồi làm lại cho đúng.
   const groups = page.locator('fieldset')
@@ -89,7 +91,7 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
   await page.goto('/hoc')
-  await expect(page.getByText('1 trên 48 bài đã xong')).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* trên 48 ga đã qua/)).toBeVisible()
 })
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -97,7 +99,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
-    for (const url of ['/', '/hoc', '/hoc/kafka', '/tien-bo', '/tai-khoan', '/phong/1']) {
+    for (const url of ['/', '/luyen', '/hoc/kafka', '/tien-bo', '/tai-khoan', '/phong/1']) {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)

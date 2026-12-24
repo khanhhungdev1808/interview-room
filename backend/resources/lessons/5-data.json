@@ -5,6 +5,7 @@
     {
       "slug": "postgresql",
       "title": "PostgreSQL và MySQL",
+      "short": "PostgreSQL",
       "priority": 1,
       "track": "data",
       "what": "Đây là hai database quan hệ mã nguồn mở: dữ liệu nằm trong bảng, có kiểu, có ràng buộc và nối với nhau bằng khoá.",
@@ -65,6 +66,7 @@
     {
       "slug": "index",
       "title": "Index",
+      "short": "Index",
       "priority": 1,
       "track": "sql",
       "what": "Index là cấu trúc phụ giúp database tìm dòng nhanh, giống mục lục ở cuối sách.",
@@ -125,6 +127,7 @@
     {
       "slug": "transaction",
       "title": "Transaction và ACID",
+      "short": "Transaction",
       "priority": 1,
       "track": "sql",
       "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra.",
@@ -184,6 +187,7 @@
     {
       "slug": "redis",
       "title": "Redis",
+      "short": "Redis",
       "priority": 1,
       "track": "data",
       "what": "Redis là kho dữ liệu dạng khoá và giá trị nằm trong RAM, đọc ghi rất nhanh.",
@@ -243,6 +247,7 @@
     {
       "slug": "mongodb",
       "title": "MongoDB",
+      "short": "MongoDB",
       "priority": 2,
       "track": "data",
       "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON, không bắt mọi tài liệu có cấu trúc như nhau.",
@@ -302,6 +307,7 @@
     {
       "slug": "elasticsearch",
       "title": "Elasticsearch",
+      "short": "Elasticsearch",
       "priority": 2,
       "track": "data",
       "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược: từ mỗi từ biết nó nằm ở tài liệu nào.",

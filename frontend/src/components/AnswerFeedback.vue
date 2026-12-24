@@ -1,42 +1,52 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AnswerReview from './AnswerReview.vue'
 import PointList from './PointList.vue'
 import { useDraft } from '@/composables/useDraft'
 import { score } from '@/format'
-import type { SessionQuestion } from '@/types'
+import type { Annotation, SessionQuestion } from '@/types'
 
 const props = defineProps<{ question: SessionQuestion; busy?: boolean; readonly?: boolean }>()
-const emit = defineEmits<{ followUp: [content: string] }>()
+const emit = defineEmits<{ followUp: [content: string]; edit: [quote: string] }>()
 
 const answer = computed(() => props.question.answer!)
 const feedback = computed(() => answer.value.feedback)
 const followUp = computed(() => answer.value.follow_up)
+/** Đã nhận xét ngay trên từng dòng thì không lặp lại thành danh sách. */
+const has = (kind: Annotation['kind']) => Boolean(feedback.value?.annotations?.some((a) => a.kind === kind))
 const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answer ?? '')
 </script>
 
 <template>
-  <div class="stack wide">
-    <div class="top">
-      <p class="big">{{ score(answer.score) }}<small>/10</small></p>
-      <div>
+  <div class="sheet">
+    <div class="page">
+      <div class="top">
+        <p class="big">{{ score(answer.score) }}<small>/10</small></p>
         <h2>{{ answer.status === 'skipped' ? 'Bạn đã bỏ qua câu này.' : feedback?.verdict }}</h2>
-        <p v-if="answer.graded_by === 'demo'" class="mut">Dữ liệu mẫu, không phải bài được AI chấm.</p>
-        <p v-if="answer.graded_by === 'offline'" class="mut">Điểm ước lượng bằng từ khoá, không phải AI chấm. Hãy tự đối chiếu với các ý bên dưới.</p>
+      </div>
+      <p v-if="answer.graded_by === 'demo'" class="mut">Dữ liệu mẫu, không phải bài được AI chấm.</p>
+      <p v-if="answer.graded_by === 'offline'" class="mut">Điểm ước lượng bằng từ khoá, không phải AI chấm. Hãy tự đối chiếu với các ý bên cạnh.</p>
+      <AnswerReview v-if="answer.content" :answer="answer" :editable="!readonly" @edit="emit('edit', $event)" />
+      <div v-if="answer.revisions?.length">
+        <h3>Các bản đã nộp</h3>
+        <ol class="versions">
+          <li v-for="r in answer.revisions" :key="r.attempt"><details><summary>Bản {{ r.attempt }}, {{ score(r.score) }} điểm</summary><p class="pre mut">{{ r.content }}</p></details></li>
+          <li><strong>Bản này, {{ score(answer.score) }} điểm</strong></li>
+        </ol>
       </div>
     </div>
-    <div class="cols">
-      <PointList title="Chỗ sai cần sửa" :items="feedback?.wrong" />
-      <PointList title="Còn thiếu" :items="feedback?.missing" />
-      <PointList title="Đã nói đúng" :items="feedback?.good" />
-      <PointList v-if="answer.status === 'skipped'" title="Ý cần có" :items="question.key_points" />
-    </div>
-    <PointList title="Cách diễn đạt tiếng Anh" :items="feedback?.english" />
-    <div v-if="feedback?.model_answer" class="stack">
-      <h3>Có thể trả lời như sau</h3>
-      <p class="model pre">{{ feedback.model_answer }}</p>
-    </div>
 
-    <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
+    <div class="page">
+      <PointList v-if="!has('wrong')" title="Chỗ sai cần sửa" :items="feedback?.wrong" />
+      <PointList title="Còn thiếu" :items="feedback?.missing" />
+      <PointList v-if="!has('good')" title="Đã nói đúng" :items="feedback?.good" />
+      <PointList v-if="answer.status === 'skipped'" title="Ý cần có" :items="question.key_points" />
+      <PointList title="Cách diễn đạt tiếng Anh" :items="feedback?.english" />
+      <div v-if="feedback?.model_answer" class="stack">
+        <h3>Có thể nói thế này</h3>
+        <p class="model pre">{{ feedback.model_answer }}</p>
+      </div>
+      <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
       <h3>Hỏi thêm: {{ followUp.question }}</h3>
       <template v-if="followUp.status === 'done'">
         <p class="mut pre">{{ followUp.answer }}</p>
@@ -52,14 +62,21 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
         </div>
       </form>
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.wide { gap: 24px; }
-.top { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 36px; align-items: center; }
-.top .big { font-size: 72px; line-height: 1; }
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 28px clamp(28px, 4vw, 60px); }
+.page { display: grid; gap: 22px; align-content: start; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.top .big { font-size: 76px; line-height: 0.9; }
+.top h2 { flex: 1 1 220px; font-size: 24px; }
 small { font-size: 20px; color: var(--mut); }
+.versions { margin: 8px 0 0; padding: 0; list-style: none; border-left: 4px solid var(--fill); }
+.versions li { position: relative; padding: 4px 0 4px 22px; margin: 0; }
+.versions li::before { content: ''; position: absolute; left: -11px; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); }
+.versions li:last-child::before { background: var(--fill); }
+summary { cursor: pointer; min-height: 32px; }
 .follow { border-top: 1px solid var(--line); padding-top: 22px; }
-@media (max-width: 600px) { .top { grid-template-columns: minmax(0, 1fr); } }
 </style>

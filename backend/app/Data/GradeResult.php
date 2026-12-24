@@ -11,6 +11,7 @@ final readonly class GradeResult
      * @param  list<string>  $good
      * @param  list<string>  $missing
      * @param  list<string>  $wrong
+     * @param  list<Annotation>  $annotations
      * @param  list<string>  $english  Góp ý cách diễn đạt, chỉ có khi phỏng vấn bằng tiếng Anh
      */
     public function __construct(
@@ -22,10 +23,11 @@ final readonly class GradeResult
         public string $modelAnswer,
         public string $followUp,
         public array $english = [],
+        public array $annotations = [],
     ) {}
 
     /** @param  array<string, mixed>  $data */
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, string $answer = ''): self
     {
         if (! is_numeric($data['score'] ?? null)) {
             throw new InterviewerException('Kết quả chấm thiếu điểm.');
@@ -40,6 +42,7 @@ final readonly class GradeResult
             modelAnswer: Clean::text($data['model_answer'] ?? ''),
             followUp: Clean::text($data['follow_up'] ?? ''),
             english: Clean::list($data['english'] ?? []),
+            annotations: Annotation::listFrom($data['annotations'] ?? [], $answer),
         );
     }
 
@@ -53,6 +56,7 @@ final readonly class GradeResult
             'wrong' => $this->wrong,
             'model_answer' => $this->modelAnswer,
             'english' => $this->english,
+            'annotations' => array_map(get_object_vars(...), $this->annotations),
         ];
     }
 }

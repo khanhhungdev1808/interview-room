@@ -220,6 +220,14 @@ class InterviewService
                 throw ValidationException::withMessages(['content' => 'Câu này đang được chấm.']);
             }
 
+            if ($previous?->status === AnswerStatus::Graded) {
+                $previous->revisions()->create([
+                    'attempt' => $previous->attempt,
+                    'content' => (string) $previous->content,
+                    'score' => (int) $previous->score,
+                ]);
+            }
+
             return $question->answer()->updateOrCreate([], [
                 'score' => null,
                 'feedback' => null,

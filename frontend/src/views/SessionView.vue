@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api } from '@/api'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import AnswerForm from '@/components/AnswerForm.vue'
+import InterviewerScene, { type Mood } from '@/components/InterviewerScene.vue'
+import RideTrack from '@/components/RideTrack.vue'
 import SessionResult from '@/components/SessionResult.vue'
 import { useAction } from '@/composables/useAction'
 import { usePolling } from '@/composables/usePolling'
@@ -15,6 +17,8 @@ const props = defineProps<{ id: number }>()
 const session = ref<InterviewSession | null>(null)
 const index = ref(0)
 const redoing = ref(false)
+const fixing = ref('')
+const typing = ref(false)
 const { busy, error, act } = useAction()
 const { voiceFor, read, hush } = useReadAloud()
 
@@ -29,6 +33,23 @@ const waiting = computed(
     current.value?.answer?.status === 'grading' ||
     current.value?.answer?.follow_up?.status === 'grading',
 )
+
+const stops = computed(() => questions.value.map((q) => ({ label: q.topic, score: isFinal(q) ? (q.answer?.score ?? null) : null })))
+const mood = computed<Mood>(() => (waiting.value ? 'think' : typing.value ? 'listen' : 'ask'))
+
+/** Người phỏng vấn gật đầu khi bạn đang gõ hoặc nói, dừng một lúc thì thôi. */
+let quiet: ReturnType<typeof setTimeout> | undefined
+function heard() {
+  typing.value = true
+  clearTimeout(quiet)
+  quiet = setTimeout(() => (typing.value = false), 2500)
+}
+onUnmounted(() => clearTimeout(quiet))
+function redo(quote = '') {
+  fixing.value = quote
+  redoing.value = true
+  window.scrollTo(0, 0)
+}
 
 async function load() {
   const fresh = await api.session(props.id)
@@ -53,6 +74,7 @@ const submit = (content: string, seconds: number) =>
     const q = current.value!
     replace(await api.answer(props.id, q.id, { content, duration_seconds: seconds }))
     redoing.value = false
+    fixing.value = ''
   })
 const skip = (seconds: number) =>
   act(async () => {
@@ -88,7 +110,7 @@ const next = () =>
       </template>
       <template v-else>
         <h1 class="hero">Chưa soạn được câu hỏi.</h1>
-        <p><RouterLink to="/" class="btn go">Thử lại từ đầu</RouterLink></p>
+        <p><RouterLink to="/luyen" class="btn go">Thử lại từ đầu</RouterLink></p>
       </template>
     </div>
   </section>
@@ -96,45 +118,74 @@ const next = () =>
   <SessionResult v-else-if="session.status === 'completed'" :session="session" />
 
   <template v-else-if="current">
-    <section class="band deep">
-      <div class="stack">
-        <div class="steps" aria-hidden="true"><i v-for="(q, i) in questions" :key="q.id" :class="{ done: i < index, now: i === index }" /></div>
-        <p class="say">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
-        <h1 class="hero" :lang="session.language">{{ current.content }}</h1>
-        <p v-if="voiceFor(session.language)"><button class="ghost" @click="read(current.content, session.language)">Nghe câu hỏi</button></p>
-      </div>
-    </section>
-    <section class="band">
-      <div v-if="current.answer?.status === 'grading'" class="stack">
-        <h3 role="status">Người phỏng vấn đang chấm…</h3>
-        <p class="mut pre">{{ current.answer.content }}</p>
-      </div>
-      <div v-else-if="isFinal(current) && !redoing" class="stack">
-        <AnswerFeedback :key="current.id" :question="current" :busy="busy" @follow-up="followUp" />
-        <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <div class="row">
+    <section v-if="isFinal(current) && !redoing" class="desk">
+      <div class="inner">
+        <RideTrack :stops="stops" :at="index" />
+        <article class="paper">
+          <p class="mut">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
+          <h1 class="asked" :lang="session.language">{{ current.content }}</h1>
+          <AnswerFeedback :key="current.id" :question="current" :busy="busy" @follow-up="followUp" @edit="redo" />
+          <p v-if="error" class="error" role="alert">{{ error }}</p>
+        </article>
+        <div class="row actions">
           <button class="go" :disabled="busy" @click="next">{{ isLast ? 'Xem kết quả' : 'Câu tiếp theo' }}</button>
-          <button :disabled="busy" @click="redoing = true">Trả lời lại câu này</button>
+          <button :disabled="busy" @click="redo()">Sửa và nộp lại</button>
         </div>
       </div>
-      <AnswerForm
-        v-else
-        :key="current.id"
-        :question="current"
-        :language="session.language"
-        :limit="session.seconds_per_question"
-        :busy="busy"
-        :error="error || (current.answer?.status === 'failed' ? 'Chưa chấm được câu này. Bài của bạn vẫn còn đây, bấm nộp để thử lại.' : '')"
-        @submit="submit"
-        @skip="skip"
-      />
+    </section>
+
+    <section v-else class="room">
+      <div class="scene"><InterviewerScene :mood="mood" /></div>
+      <div class="inner">
+        <RideTrack :stops="stops" :at="index" />
+        <div class="bubble">
+          <p>Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
+          <h1 :lang="session.language">{{ current.content }}</h1>
+          <p v-if="voiceFor(session.language)"><button @click="read(current.content, session.language)">Nghe câu hỏi</button></p>
+        </div>
+        <div v-if="current.answer?.status === 'grading'" class="wait" role="status">
+          <h2>Đang ghi nhận xét vào sổ…</h2>
+          <p class="pre">{{ current.answer.content }}</p>
+        </div>
+        <AnswerForm
+          v-else
+          :key="current.id"
+          :question="current"
+          :language="session.language"
+          :limit="session.seconds_per_question"
+          :focus-on="fixing"
+          :busy="busy"
+          :error="error || (current.answer?.status === 'failed' ? 'Chưa chấm được câu này. Bài của bạn vẫn còn đây, bấm nộp để thử lại.' : '')"
+          @typing="heard"
+          @submit="submit"
+          @skip="skip"
+        />
+      </div>
     </section>
   </template>
 </template>
 
 <style scoped>
-.steps { display: flex; gap: 6px; margin-bottom: 8px; }
-.steps i { flex: 1; height: 6px; border-radius: 3px; background: #ffffff33; }
-.steps .done { background: var(--lime); }
-.steps .now { background: var(--coral); }
+.inner { max-width: 1200px; margin-inline: auto; }
+.room { position: relative; background: #4a3560; color: #fff6ea; padding: 24px max(4vw, 16px) 28px; min-height: calc(100dvh - 66px); display: grid; }
+.room .scene { position: absolute; inset: 0; overflow: hidden; }
+.room .inner { position: relative; width: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 26px; }
+.bubble { align-self: start; width: min(560px, 48%); background: #fff6ea; color: #2b1d2f; border-radius: 28px 28px 8px 28px; padding: 26px 30px 28px; display: grid; gap: 12px; animation: pop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.bubble h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
+.bubble button { border-color: #2b1d2f; }
+@keyframes pop { from { transform: scale(0.94) translateY(10px); opacity: 0; } }
+.wait { background: #2b1d2f; border-radius: 24px; padding: 22px 26px; display: grid; gap: 10px; }
+.desk { background: #8c4f3f; padding: 24px max(4vw, 16px) 36px; color: #fff6ea; min-height: calc(100dvh - 66px); }
+.desk .inner { display: grid; gap: 24px; }
+.paper { background: var(--bg); color: var(--ink); border-radius: 18px; padding: clamp(20px, 3.4vw, 44px); display: grid; gap: 16px; box-shadow: 10px 12px 0 #5f3329; }
+.asked { font-size: 24px; margin-bottom: 10px; }
+.actions .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
+.actions button { border-color: #fff6ea; }
+@media (max-width: 860px) {
+  .room { padding-top: 16px; min-height: 0; background: #8c4f3f; }
+  .room .scene { inset: 0 0 auto; height: 330px; }
+  .room .inner { gap: 16px; }
+  .bubble { width: 100%; margin-top: 210px; border-radius: 28px 8px 28px 28px; }
+  .paper { box-shadow: none; }
+}
 </style>

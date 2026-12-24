@@ -44,6 +44,6 @@ class AnswerController extends Controller
 
     private function detail(SessionQuestion $question): SessionQuestionResource
     {
-        return new SessionQuestionResource($question->load('answer'));
+        return new SessionQuestionResource($question->load('answer.revisions'));
     }
 }

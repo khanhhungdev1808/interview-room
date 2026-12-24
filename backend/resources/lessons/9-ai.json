@@ -5,6 +5,7 @@
     {
       "slug": "ai-coding",
       "title": "Viết code cùng AI",
+      "short": "Code cùng AI",
       "priority": 1,
       "track": "ai",
       "what": "Đây là việc dùng công cụ như Claude Code, GitHub Copilot hay Cursor để đọc, viết và sửa code bằng lời yêu cầu.",
@@ -61,6 +62,7 @@
     {
       "slug": "llm-api",
       "title": "Gọi LLM qua API",
+      "short": "LLM API",
       "priority": 1,
       "track": "ai",
       "what": "LLM là mô hình ngôn ngữ lớn như Claude hay GPT. Gọi qua API nghĩa là ứng dụng của bạn gửi văn bản lên và nhận câu trả lời về.",
@@ -124,6 +126,7 @@
     {
       "slug": "rag",
       "title": "RAG",
+      "short": "RAG",
       "priority": 2,
       "track": "ai",
       "what": "RAG (Retrieval-Augmented Generation) là cách cho mô hình tra tài liệu của bạn trước rồi mới trả lời.",
@@ -183,6 +186,7 @@
     {
       "slug": "ai-agent",
       "title": "AI agent",
+      "short": "AI agent",
       "priority": 2,
       "track": "ai",
       "what": "AI agent là chương trình cho mô hình tự chọn bước tiếp theo và dùng công cụ như tìm kiếm, gọi API, chạy code, lặp lại tới khi xong việc.",

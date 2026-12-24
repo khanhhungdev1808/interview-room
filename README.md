@@ -2,12 +2,15 @@
 
 Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu bằng chữ hoặc giọng nói, AI chấm trên thang 10, chỉ ra ý sai, ý thiếu, rồi hỏi xoáy thêm. Câu nào yếu sẽ tự quay lại đúng ngày cần ôn.
 
-![Trang chủ](docs/trang-chu.png)
+![Bản đồ kiến thức, dữ liệu mẫu](docs/ban-do.png)
 
 ## Tính năng
 
+- **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách theo tuyến.
 - **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài nói rõ nó là gì, làm gì, vai trò trong hệ thống, khi nào không nên dùng, kèm ví dụ, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
 - **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
+- **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so.
+- **Tìm nhanh bằng Ctrl K:** bài học, thuật ngữ, mảng phỏng vấn, gõ không dấu cũng được.
 - **Bị hỏi về chính dự án của mình:** dán tin tuyển dụng hoặc mô tả dự án, AI soạn câu hỏi riêng.
 - **Phỏng vấn bằng tiếng Anh:** chấm kiến thức bằng tiếng Việt và góp ý cách diễn đạt.
 - **Tính giờ:** hết giờ thì tự nộp, tải lại trang không được thêm giờ.
@@ -17,7 +20,9 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 - **Chia sẻ kết quả** bằng link, ngừng chia sẻ lúc nào cũng được.
 - **Quản trị ngân hàng câu hỏi**, quên mật khẩu, đổi mật khẩu, xoá tài khoản.
 
-![Trang học, dữ liệu mẫu](docs/hoc.png)
+![Phòng phỏng vấn](docs/phong.png)
+
+![Bài chấm từng dòng, nhận xét mẫu](docs/review.png)
 
 ![Trang tiến bộ, dữ liệu mẫu](docs/tien-bo.png)
 
@@ -97,6 +102,7 @@ erDiagram
     interview_sessions ||--|{ session_questions : "gồm"
     questions |o--o{ session_questions : "được chụp thành"
     session_questions ||--o| answers : "có"
+    answers ||--o{ answer_revisions : "các bản nộp trước"
     users ||--o{ lesson_progress : "đã học"
     users ||--o{ review_cards : "ôn theo"
     session_questions ||--o{ review_cards : "lần trả lời gần nhất"
@@ -107,6 +113,7 @@ erDiagram
 - **Chấm bài qua queue.** Gọi AI mất nhiều giây. Làm ngay trong request sẽ giữ PHP worker và dễ timeout. Job tự thử lại tối đa 3 lần.
 - **Cột `attempt` chống ghi đè.** Người dùng có thể nộp lại khi job cũ còn sót. Mỗi job chỉ được ghi vào đúng lần nộp của nó.
 - **Chụp lại câu hỏi vào `session_questions`.** Sửa ngân hàng câu hỏi không làm sai lịch sử cũ. Đổi lại, dữ liệu bị lặp một phần.
+- **Chỉ nhận trích dẫn có thật.** Nhận xét của AI phải kèm một đoạn chép nguyên văn từ bài làm. Đoạn nào không có trong bài thì bị bỏ, nên không có nhận xét về câu bạn chưa từng viết.
 - **Lịch ôn theo hộp Leitner.** Dễ hiểu và dễ kiểm thử hơn SM-2, đủ dùng khi mỗi câu chỉ có một điểm số. Lịch được cập nhật trong cùng transaction chốt điểm, nên bấm kết thúc hai lần không đẩy câu đi hai lần.
 - **Lưu giờ UTC, tính ngày theo giờ Việt Nam.** Luyện lúc 6 giờ sáng ở Việt Nam vẫn là hôm qua theo UTC, tính sai thì mất chuỗi ngày.
 - **Quên mật khẩu không để lộ tài khoản.** Nội dung và thời gian phản hồi giống nhau dù email có tồn tại hay không.
@@ -133,12 +140,20 @@ frontend/e2e/          Test trên trình duyệt thật
 frontend/src/
   views, components    Màn hình
   composables          Polling, lưu nháp, đồng hồ, giọng nói
+  metro.ts             Vị trí các ga và tuyến trên bản đồ
   api.ts               Mọi lời gọi API
+  artifact/            Phần thay cho máy chủ khi chạy trong artifact của Claude
 ```
 
 Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi.
 
+Bài mới cần thêm một ô toạ độ trong `frontend/src/metro.ts` để hiện trên bản đồ.
+
 Thêm câu hỏi ở trang quản trị, hoặc thêm vào `questions.json` rồi chạy `php artisan db:seed`. Lệnh này chỉ thêm câu còn thiếu, không ghi đè câu đã sửa ở trang quản trị.
+
+## Bản chạy trong artifact của Claude
+
+`npm run build:artifact` tạo `frontend/dist-artifact` từ cùng giao diện này. Bản đó không có máy chủ: `src/artifact/api.ts` giữ luật nghiệp vụ ngay trong trang, dữ liệu và AI dùng khả năng có sẵn của artifact. Vì vậy, luật chọn câu và lịch ôn nằm ở hai nơi, sửa một bên thì phải sửa bên kia.
 
 ## Hướng phát triển
 

@@ -5,6 +5,7 @@
     {
       "slug": "docker",
       "title": "Docker",
+      "short": "Docker",
       "priority": 1,
       "track": "devops",
       "what": "Docker đóng gói ứng dụng cùng thư viện và cấu hình vào một image, rồi chạy image đó thành container.",
@@ -65,6 +66,7 @@
     {
       "slug": "cicd",
       "title": "CI/CD",
+      "short": "CI/CD",
       "priority": 1,
       "track": "devops",
       "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy.",
@@ -124,6 +126,7 @@
     {
       "slug": "aws",
       "title": "AWS và cloud",
+      "short": "AWS",
       "priority": 2,
       "track": "devops",
       "what": "Cloud là thuê máy chủ, lưu trữ và dịch vụ của bên khác qua mạng, dùng bao nhiêu trả bấy nhiêu. AWS là nhà cung cấp lớn, bên cạnh Azure và Google Cloud.",
@@ -184,6 +187,7 @@
     {
       "slug": "kubernetes",
       "title": "Kubernetes",
+      "short": "Kubernetes",
       "priority": 3,
       "track": "devops",
       "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
@@ -243,6 +247,7 @@
     {
       "slug": "terraform",
       "title": "Terraform",
+      "short": "Terraform",
       "priority": 3,
       "track": "devops",
       "what": "Terraform là công cụ khai báo hạ tầng bằng code (Infrastructure as Code).",
@@ -302,6 +307,7 @@
     {
       "slug": "monitoring",
       "title": "Prometheus, Grafana và log",
+      "short": "Giám sát",
       "priority": 3,
       "track": "devops",
       "what": "Đây là bộ công cụ theo dõi hệ thống. Prometheus thu thập số đo theo thời gian, Grafana vẽ biểu đồ và cảnh báo.",
@@ -361,6 +367,7 @@
     {
       "slug": "vscode",
       "title": "VS Code và debug",
+      "short": "Debug",
       "priority": 1,
       "track": "web",
       "what": "VS Code là trình soạn code miễn phí của Microsoft, mở rộng bằng extension.",

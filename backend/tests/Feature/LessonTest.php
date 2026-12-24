@@ -27,7 +27,7 @@ class LessonTest extends TestCase
         $this->assertSame($slugs, array_unique($slugs));
 
         foreach ($lessons as $lesson) {
-            foreach (['title', 'what', 'does', 'role', 'caution', 'exercise'] as $field) {
+            foreach (['title', 'short', 'what', 'does', 'role', 'caution', 'exercise'] as $field) {
                 $this->assertNotEmpty($lesson[$field], "{$lesson['slug']}: {$field}");
             }
             $this->assertContains($lesson['priority'], [1, 2, 3], $lesson['slug']);

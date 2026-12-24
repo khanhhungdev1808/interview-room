@@ -56,7 +56,7 @@ onMounted(() => act(load))
       <p class="row">
         <button v-if="stats?.due_count" class="go" :disabled="busy" @click="practice('review')">Ôn {{ Math.min(5, stats.due_count) }} câu đến hạn</button>
         <button v-if="stats?.weak_count" :class="stats.due_count ? 'ghost' : 'go'" :disabled="busy" @click="practice('weak')">Luyện lại {{ Math.min(5, stats.weak_count) }} câu dưới 6 điểm</button>
-        <RouterLink v-if="stats && !stats.weak_count && !stats.due_count" to="/" class="btn go">Bắt đầu một buổi</RouterLink>
+        <RouterLink v-if="stats && !stats.weak_count && !stats.due_count" to="/luyen" class="btn go">Bắt đầu một buổi</RouterLink>
         <button v-if="error" class="ghost" @click="act(load)">Tải lại</button>
       </p>
     </div>
@@ -102,8 +102,8 @@ onMounted(() => act(load))
 <style scoped>
 .chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; }
 .chart a { flex: 1; max-width: 72px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 14px; }
-.chart i { display: block; background: var(--lime); border-radius: 4px 4px 0 0; }
-.chart a:last-child i { background: var(--coral); }
+.chart i { display: block; background: var(--lime); border-radius: 6px 6px 0 0; }
+.chart a:last-child i { background: var(--sun); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px clamp(28px, 5vw, 64px); align-items: start; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
 .bar i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }

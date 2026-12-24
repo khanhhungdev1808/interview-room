@@ -5,6 +5,7 @@
     {
       "slug": "oop",
       "title": "Lập trình hướng đối tượng",
+      "short": "OOP",
       "priority": 1,
       "track": "oop",
       "what": "OOP là cách tổ chức code thành các đối tượng, mỗi đối tượng gộp dữ liệu và các hành động trên dữ liệu đó.",
@@ -64,6 +65,7 @@
     {
       "slug": "data-structures",
       "title": "Cấu trúc dữ liệu và Big O",
+      "short": "Big O",
       "priority": 1,
       "track": "dsa",
       "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy tăng nhanh thế nào khi dữ liệu lớn lên.",
@@ -123,6 +125,7 @@
     {
       "slug": "git",
       "title": "Git và làm việc nhóm",
+      "short": "Git",
       "priority": 1,
       "track": "devops",
       "what": "Git là hệ thống quản lý phiên bản, lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git để cả nhóm dùng chung.",

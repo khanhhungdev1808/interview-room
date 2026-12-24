@@ -7,6 +7,7 @@ use App\Enums\FollowUpStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'session_question_id', 'content', 'duration_seconds', 'status', 'attempt', 'score', 'feedback', 'graded_by', 'graded_at',
@@ -25,6 +26,12 @@ class Answer extends Model
             'duration_seconds' => 'integer',
             'graded_at' => 'datetime',
         ];
+    }
+
+    /** @return HasMany<AnswerRevision, $this> */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(AnswerRevision::class)->orderBy('attempt');
     }
 
     /** @return BelongsTo<SessionQuestion, $this> */

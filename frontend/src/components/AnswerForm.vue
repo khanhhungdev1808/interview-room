@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useDraft } from '@/composables/useDraft'
 import { useSpeech } from '@/composables/useSpeech'
 import { useStopwatch } from '@/composables/useStopwatch'
 import { clock } from '@/format'
 import type { Language, SessionQuestion } from '@/types'
 
-const props = defineProps<{ question: SessionQuestion; language: Language; limit: number | null; busy: boolean; error: string }>()
-const emit = defineEmits<{ submit: [content: string, seconds: number]; skip: [seconds: number] }>()
+const props = defineProps<{ question: SessionQuestion; language: Language; limit: number | null; busy: boolean; error: string; focusOn?: string }>()
+const emit = defineEmits<{ typing: []; submit: [content: string, seconds: number]; skip: [seconds: number] }>()
 
 const text = useDraft(`draft:answer:${props.question.id}`, props.question.answer?.content ?? '')
 const { supported, listening, speechError, toggle, stop } = useSpeech(text, props.language)
 const { elapsed, remaining, reset } = useStopwatch(`start:${props.question.id}:${props.question.answer ? 'lai' : 'dau'}`, props.limit, timeUp)
 const showHint = ref(false)
 const notice = ref('')
+
+const box = ref<HTMLTextAreaElement>()
+watch([text, listening], () => emit('typing'))
+/** Từ nút "Sửa chỗ này": bôi đen đúng đoạn cần viết lại. */
+onMounted(() => {
+  const start = props.focusOn ? text.value.indexOf(props.focusOn) : -1
+  if (start < 0) return
+  box.value?.focus()
+  box.value?.setSelectionRange(start, start + props.focusOn!.length)
+})
 
 const words = computed(() => text.value.split(/\s+/).filter(Boolean).length)
 const status = computed(() => props.error || notice.value || speechError.value)
@@ -47,7 +57,7 @@ function timeUp() {
       <span v-else class="mut">{{ clock(elapsed) }}</span>
     </div>
     <textarea
-      id="answer" v-model="text" rows="9" maxlength="5000" :lang="language"
+      id="answer" ref="box" v-model="text" rows="4" maxlength="5000" :lang="language"
       :placeholder="language === 'en' ? 'Answer in English as if you were speaking to the interviewer.' : 'Trả lời như đang nói với người phỏng vấn. Khoảng 1 đến 2 phút là vừa.'"
       @keydown.ctrl.enter="submit" @keydown.meta.enter="submit"
     />
@@ -65,7 +75,15 @@ function timeUp() {
 </template>
 
 <style scoped>
+form { background: #2b1d2f; color: #fff6ea; border-radius: 24px; padding: 18px 22px 20px; gap: 12px; }
 .head { justify-content: space-between; }
 .left { font-weight: 600; font-variant-numeric: tabular-nums; }
 .count { margin-left: auto; }
+.mut { color: #d9c9d3; }
+.error { color: #ffb3a3; }
+textarea { background: #fff6ea; color: #2b1d2f; border: 0; border-radius: 16px; font-size: 18px; min-height: 116px; field-sizing: content; max-height: 40vh; }
+textarea::placeholder { color: #6d5a68; }
+button { border-color: #ffffff66; }
+.go { background: var(--sun); border-color: var(--sun); color: var(--night); }
+.model { background: #45324b; }
 </style>

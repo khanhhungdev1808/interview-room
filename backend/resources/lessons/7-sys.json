@@ -5,6 +5,7 @@
     {
       "slug": "cache",
       "title": "Cache",
+      "short": "Cache",
       "priority": 1,
       "track": "data",
       "what": "Cache là bản sao dữ liệu đặt ở nơi đọc nhanh hơn, để khỏi tính lại hoặc hỏi lại nguồn gốc.",
@@ -65,6 +66,7 @@
     {
       "slug": "message-queue",
       "title": "Message queue và RabbitMQ",
+      "short": "Queue",
       "priority": 1,
       "track": "system",
       "what": "Message queue là hàng đợi nằm giữa bên giao việc và bên làm việc. RabbitMQ là một phần mềm hàng đợi phổ biến.",
@@ -129,6 +131,7 @@
     {
       "slug": "kafka",
       "title": "Kafka",
+      "short": "Kafka",
       "priority": 2,
       "track": "system",
       "what": "Kafka là nền tảng truyền sự kiện. Nó giống cuốn nhật ký: bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
@@ -203,6 +206,7 @@
     {
       "slug": "microservices",
       "title": "Microservices",
+      "short": "Microservices",
       "priority": 2,
       "track": "system",
       "what": "Microservices là cách chia ứng dụng thành nhiều dịch vụ nhỏ, mỗi dịch vụ lo một mảng nghiệp vụ và triển khai độc lập. Ngược lại là monolith: tất cả trong một ứng dụng.",
@@ -264,6 +268,7 @@
     {
       "slug": "nginx",
       "title": "Nginx và cân bằng tải",
+      "short": "Nginx",
       "priority": 1,
       "track": "devops",
       "what": "Nginx là máy chủ web và reverse proxy, tức lớp đứng trước ứng dụng để nhận request rồi chuyển vào trong.",

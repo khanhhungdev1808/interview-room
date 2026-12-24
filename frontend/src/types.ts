@@ -8,7 +8,9 @@ export interface Catalog {
   ai_enabled: boolean
 }
 
-export interface Feedback { verdict: string; good: string[]; missing: string[]; wrong: string[]; model_answer: string; english?: string[] }
+export interface Annotation { quote: string; kind: 'good' | 'wrong' | 'unclear'; comment: string; fix: string }
+
+export interface Feedback { verdict: string; good: string[]; missing: string[]; wrong: string[]; model_answer: string; english?: string[]; annotations?: Annotation[] }
 
 export interface FollowUp {
   question: string
@@ -24,6 +26,7 @@ export interface Answer {
   score: number | null
   feedback: Feedback | null
   graded_by: string | null
+  revisions?: { attempt: number; content: string; score: number }[]
   follow_up: FollowUp | null
 }
 
@@ -82,7 +85,7 @@ export interface Page<T> { data: T[]; meta: { last_page: number; total: number }
 export interface LessonGroup {
   key: string
   label: string
-  lessons: { slug: string; title: string; priority: 1 | 2 | 3; what: string; terms: string[]; completed: boolean }[]
+  lessons: { slug: string; title: string; short: string; priority: 1 | 2 | 3; track: string; what: string; terms: string[]; related: string[]; completed: boolean }[]
 }
 
 export interface Lesson {

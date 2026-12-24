@@ -5,6 +5,7 @@
     {
       "slug": "javascript",
       "title": "JavaScript",
+      "short": "JavaScript",
       "priority": 1,
       "track": "web",
       "what": "JavaScript là ngôn ngữ duy nhất mọi trình duyệt chạy trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
@@ -64,6 +65,7 @@
     {
       "slug": "typescript",
       "title": "TypeScript",
+      "short": "TypeScript",
       "priority": 1,
       "track": "node",
       "what": "TypeScript là JavaScript có thêm kiểu dữ liệu. Code được kiểm tra kiểu rồi bỏ phần kiểu đi để chạy như JavaScript.",
@@ -123,6 +125,7 @@
     {
       "slug": "python",
       "title": "Python",
+      "short": "Python",
       "priority": 2,
       "track": "ai",
       "what": "Python là ngôn ngữ kiểu động, cú pháp gọn, có kho thư viện rất lớn về dữ liệu và AI.",
@@ -182,6 +185,7 @@
     {
       "slug": "java",
       "title": "Java",
+      "short": "Java",
       "priority": 1,
       "track": "oop",
       "what": "Java là ngôn ngữ hướng đối tượng, kiểu tĩnh, chạy trên máy ảo JVM nên cùng một bản build chạy được trên nhiều hệ điều hành.",
@@ -241,6 +245,7 @@
     {
       "slug": "csharp",
       "title": "C# và .NET",
+      "short": "C#",
       "priority": 2,
       "track": "oop",
       "what": "C# là ngôn ngữ hướng đối tượng kiểu tĩnh của Microsoft, chạy trên nền tảng .NET.",
@@ -300,6 +305,7 @@
     {
       "slug": "php",
       "title": "PHP",
+      "short": "PHP",
       "priority": 2,
       "track": "laravel",
       "what": "PHP là ngôn ngữ kịch bản chạy ở máy chủ, sinh ra để làm web.",
@@ -359,6 +365,7 @@
     {
       "slug": "sql",
       "title": "SQL",
+      "short": "SQL",
       "priority": 1,
       "track": "sql",
       "what": "SQL là ngôn ngữ để hỏi và thay đổi dữ liệu trong database quan hệ như PostgreSQL và MySQL.",
@@ -418,6 +425,7 @@
     {
       "slug": "go-rust",
       "title": "Go và Rust",
+      "short": "Go, Rust",
       "priority": 3,
       "track": "system",
       "what": "Go là ngôn ngữ đơn giản của Google cho dịch vụ mạng. Rust là ngôn ngữ hệ thống, an toàn bộ nhớ mà không cần garbage collector.",

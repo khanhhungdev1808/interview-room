@@ -5,6 +5,7 @@
     {
       "slug": "http",
       "title": "HTTP và HTTPS",
+      "short": "HTTP",
       "priority": 1,
       "track": "web",
       "what": "HTTP là giao thức để trình duyệt và máy chủ trao đổi: một bên gửi request, bên kia trả response. HTTPS là HTTP được mã hoá bằng TLS.",
@@ -69,6 +70,7 @@
     {
       "slug": "rest",
       "title": "REST API",
+      "short": "REST",
       "priority": 1,
       "track": "web",
       "what": "REST là phong cách thiết kế API xoay quanh tài nguyên, mỗi tài nguyên có địa chỉ riêng và thao tác bằng phương thức HTTP.",
@@ -128,6 +130,7 @@
     {
       "slug": "auth",
       "title": "Session, JWT và OAuth2",
+      "short": "JWT, OAuth2",
       "priority": 1,
       "track": "spring",
       "what": "Đây là các cách để máy chủ biết ai đang gọi. Session lưu trạng thái ở máy chủ. JWT là token tự chứa thông tin, có chữ ký. OAuth2 là giao thức cấp quyền cho ứng dụng khác.",
@@ -187,6 +190,7 @@
     {
       "slug": "websocket",
       "title": "WebSocket",
+      "short": "WebSocket",
       "priority": 1,
       "track": "node",
       "what": "WebSocket là kết nối hai chiều giữ mở giữa trình duyệt và máy chủ.",
@@ -247,6 +251,7 @@
     {
       "slug": "graphql",
       "title": "GraphQL",
+      "short": "GraphQL",
       "priority": 2,
       "track": "web",
       "what": "GraphQL là ngôn ngữ truy vấn cho API: client ghi rõ cần những trường nào và nhận đúng những trường đó.",
@@ -305,6 +310,7 @@
     {
       "slug": "grpc",
       "title": "gRPC",
+      "short": "gRPC",
       "priority": 3,
       "track": "system",
       "what": "gRPC là framework để dịch vụ này gọi hàm của dịch vụ khác qua mạng, dùng HTTP/2 và dữ liệu nhị phân Protocol Buffers.",

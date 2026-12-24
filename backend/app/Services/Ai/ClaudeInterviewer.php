@@ -49,11 +49,20 @@ class ClaudeInterviewer implements Interviewer
             'wrong' => self::strings(),
             'model_answer' => ['type' => 'string'],
             'follow_up' => ['type' => 'string'],
+            'annotations' => ['type' => 'array', 'items' => self::object([
+                'quote' => ['type' => 'string'],
+                'kind' => ['type' => 'string', 'enum' => ['good', 'wrong', 'unclear']],
+                'comment' => ['type' => 'string'],
+                'fix' => ['type' => 'string'],
+            ])],
         ];
         $instruction = "Chấm câu trả lời của ứng viên cấp {$level->label()} theo thang 0-10: 0-2 sai hoặc lạc đề, 3-5 đúng một phần, "
             .'6-7 đạt, 8-9 tốt, 10 xuất sắc. Ý đúng ngoài danh sách vẫn được tính. Không trừ điểm lỗi chính tả. '
             .'verdict là một câu nhận xét chính. model_answer là câu trả lời mẫu nói trong khoảng 1 phút, không bịa kinh nghiệm cá nhân. '
-            .'follow_up là một câu hỏi đào sâu dựa trên chính câu trả lời này.';
+            .'follow_up là một câu hỏi đào sâu dựa trên chính câu trả lời này. '
+            .'annotations nhận xét từng chỗ như review code, tối đa 6 chỗ: quote chép NGUYÊN VĂN một đoạn ngắn liền mạch trong cau_tra_loi, không trùng nhau; '
+            .'kind là good (đúng và nên giữ), wrong (sai), unclear (mơ hồ hoặc nói thiếu); comment giải thích ngắn; '
+            .'fix là câu nên nói thay, để trống nếu kind là good.';
 
         if ($language === Language::English) {
             $schema['english'] = self::strings();
@@ -66,7 +75,7 @@ class ClaudeInterviewer implements Interviewer
             $instruction,
             ['cau_hoi' => $question, 'y_can_co' => $keyPoints, 'cau_tra_loi' => $answer],
             $schema,
-        ));
+        ), $answer);
     }
 
     public function commentFollowUp(string $question, string $followUp, string $answer, Level $level, Language $language): string

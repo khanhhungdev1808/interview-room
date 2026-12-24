@@ -89,4 +89,21 @@ class ClaudeInterviewerTest extends TestCase
 
         $this->assertSame([['topic' => 'Vue', 'action' => 'Làm lại todo app']], $summary->priorities);
     }
+
+    public function test_annotations_must_quote_the_answer_word_for_word(): void
+    {
+        $this->reply(['score' => 5, 'annotations' => [
+            ['quote' => 'rollback mọi lỗi', 'kind' => 'wrong', 'comment' => 'Chưa đúng', 'fix' => 'RuntimeException'],
+            ['quote' => 'rollback mọi lỗi', 'kind' => 'good', 'comment' => 'trùng', 'fix' => ''],
+            ['quote' => 'đoạn không có thật', 'kind' => 'good', 'comment' => '', 'fix' => ''],
+            ['quote' => 'dùng proxy', 'kind' => 'lạ', 'comment' => '', 'fix' => ''],
+        ]]);
+
+        $result = $this->claude()->grade('?', ['ý'], 'Spring dùng proxy, rollback mọi lỗi.', Level::Fresher, Language::Vietnamese);
+
+        $this->assertSame(
+            [['quote' => 'rollback mọi lỗi', 'kind' => 'wrong', 'comment' => 'Chưa đúng', 'fix' => 'RuntimeException']],
+            $result->feedback()['annotations'],
+        );
+    }
 }

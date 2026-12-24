@@ -14,7 +14,7 @@ class SharedSessionController extends Controller
     public function show(string $token): InterviewSessionResource
     {
         return new InterviewSessionResource(
-            InterviewSession::query()->where('share_token', $token)->with('questions.answer')->firstOrFail(),
+            InterviewSession::query()->where('share_token', $token)->with('questions.answer.revisions')->firstOrFail(),
         );
     }
 
@@ -22,7 +22,7 @@ class SharedSessionController extends Controller
     {
         Gate::authorize('access', $session);
 
-        return new InterviewSessionResource($interviews->share($session)->load('questions.answer'));
+        return new InterviewSessionResource($interviews->share($session)->load('questions.answer.revisions'));
     }
 
     public function destroy(InterviewSession $session): Response

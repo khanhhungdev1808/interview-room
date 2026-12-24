@@ -28,14 +28,14 @@ function passed() {
   <section v-if="!lesson" class="band deep">
     <div class="stack">
       <h1 class="hero">{{ error || 'Đang mở bài…' }}</h1>
-      <p v-if="error"><RouterLink to="/hoc" class="btn go">Về danh sách bài</RouterLink></p>
+      <p v-if="error"><RouterLink to="/" class="btn go">Về bản đồ</RouterLink></p>
     </div>
   </section>
 
   <template v-else>
     <section class="band deep">
       <div class="stack">
-        <p class="say"><RouterLink to="/hoc">Mọi bài học</RouterLink>, {{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
+        <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, {{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
         <h1 class="hero">{{ lesson.title }}</h1>
         <p class="lead">{{ lesson.what }}</p>
       </div>
@@ -69,7 +69,7 @@ function passed() {
       <div class="stack">
         <h2>Tiếp theo</h2>
         <p class="row">
-          <RouterLink :to="{ name: 'home', query: { mang: lesson.track } }" class="btn go">Luyện phỏng vấn phần này</RouterLink>
+          <RouterLink :to="{ name: 'practice', query: { mang: lesson.track } }" class="btn go">Luyện phỏng vấn phần này</RouterLink>
           <RouterLink v-for="r in lesson.related" :key="r.slug" :to="`/hoc/${r.slug}`" class="btn">{{ r.title }}</RouterLink>
         </p>
       </div>
@@ -83,7 +83,7 @@ function passed() {
 .main { gap: 28px; align-content: start; }
 .main p { max-width: 70ch; }
 h2 { font-size: 22px; margin-bottom: 10px; }
-pre { margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 10px; background: #06231d; color: #e9f3ef; font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+pre { margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 16px; background: #06231d; color: #e9f3ef; font: 14px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
 dl { margin: 0; }
 dt { font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
 dd { margin: 2px 0 12px; color: var(--mut); }

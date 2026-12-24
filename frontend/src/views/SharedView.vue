@@ -16,7 +16,7 @@ onMounted(() => act(async () => (session.value = await api.shared(props.token)))
   <section v-else class="band deep">
     <div class="stack">
       <h1 class="hero">{{ error ? 'Kết quả này không còn được chia sẻ.' : 'Đang mở kết quả…' }}</h1>
-      <p v-if="error"><RouterLink to="/" class="btn go">Tự luyện một buổi</RouterLink></p>
+      <p v-if="error"><RouterLink to="/luyen" class="btn go">Tự luyện một buổi</RouterLink></p>
     </div>
   </section>
 </template>

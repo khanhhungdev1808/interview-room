@@ -124,6 +124,7 @@ class InterviewFlowTest extends TestCase
             ->assertJsonPath('data.answer.score', 9)
             ->assertJsonPath('data.answer.follow_up.comment', null);
         $this->assertDatabaseCount('answers', 1);
+        $this->getJson("/api/sessions/{$session['id']}")->assertJsonPath('data.questions.0.answer.revisions', [['attempt' => 1, 'content' => 'ref', 'score' => 7]]);
     }
 
     public function test_a_completed_session_is_locked_and_completing_twice_is_safe(): void

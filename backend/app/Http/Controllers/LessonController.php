@@ -25,7 +25,7 @@ class LessonController extends Controller
             'key' => $group['key'],
             'label' => $group['label'],
             'lessons' => array_map(fn (array $lesson) => [
-                ...Arr::only($lesson, ['slug', 'title', 'priority', 'what']),
+                ...Arr::only($lesson, ['slug', 'title', 'short', 'priority', 'track', 'what', 'related']),
                 'terms' => array_column($lesson['terms'], 'term'),
                 'completed' => in_array($lesson['slug'], $done, true),
             ], $group['lessons']),

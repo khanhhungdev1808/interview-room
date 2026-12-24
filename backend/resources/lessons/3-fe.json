@@ -5,6 +5,7 @@
     {
       "slug": "react",
       "title": "React",
+      "short": "React",
       "priority": 1,
       "track": "react",
       "what": "React là thư viện JavaScript để dựng giao diện từ các component, tức những mảnh giao diện dùng lại được.",
@@ -65,6 +66,7 @@
     {
       "slug": "nextjs",
       "title": "Next.js",
+      "short": "Next.js",
       "priority": 2,
       "track": "react",
       "what": "Next.js là framework xây trên React, có sẵn định tuyến, dựng trang ở máy chủ và công cụ build.",
@@ -124,6 +126,7 @@
     {
       "slug": "vue",
       "title": "Vue",
+      "short": "Vue",
       "priority": 1,
       "track": "vue",
       "what": "Vue là framework JavaScript dựng giao diện, nổi bật ở cú pháp template gần HTML và hệ thống phản ứng (reactivity).",
@@ -183,6 +186,7 @@
     {
       "slug": "angular",
       "title": "Angular",
+      "short": "Angular",
       "priority": 3,
       "track": "web",
       "what": "Angular là framework frontend đầy đủ của Google, viết bằng TypeScript.",

@@ -5,6 +5,7 @@
     {
       "slug": "nodejs",
       "title": "Node.js",
+      "short": "Node.js",
       "priority": 1,
       "track": "node",
       "what": "Node.js là môi trường chạy JavaScript ngoài trình duyệt, chủ yếu ở máy chủ.",
@@ -65,6 +66,7 @@
     {
       "slug": "spring-boot",
       "title": "Spring Boot",
+      "short": "Spring Boot",
       "priority": 1,
       "track": "spring",
       "what": "Spring Boot là framework Java giúp dựng ứng dụng Spring nhanh, cấu hình sẵn những phần hay dùng.",
@@ -125,6 +127,7 @@
     {
       "slug": "laravel",
       "title": "Laravel",
+      "short": "Laravel",
       "priority": 1,
       "track": "laravel",
       "what": "Laravel là framework PHP đầy đủ, chú trọng viết nhanh và dễ đọc.",
@@ -185,6 +188,7 @@
     {
       "slug": "aspnet-core",
       "title": "ASP.NET Core",
+      "short": "ASP.NET",
       "priority": 3,
       "track": "spring",
       "what": "ASP.NET Core là framework web của .NET, chạy được trên Windows, Linux và macOS.",
@@ -244,6 +248,7 @@
     {
       "slug": "fastapi",
       "title": "FastAPI",
+      "short": "FastAPI",
       "priority": 2,
       "track": "ai",
       "what": "FastAPI là framework Python để viết API, dựa trên type hint.",

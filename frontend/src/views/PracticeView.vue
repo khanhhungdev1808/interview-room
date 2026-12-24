@@ -7,14 +7,13 @@ import { useAction } from '@/composables/useAction'
 import { useDraft } from '@/composables/useDraft'
 import { useStored } from '@/composables/useStored'
 import { useAuth } from '@/stores/auth'
-import type { Catalog, Language, Stats } from '@/types'
+import type { Catalog, Language } from '@/types'
 
 const auth = useAuth()
 const router = useRouter()
 const route = useRoute()
 const { busy, error, act } = useAction()
 const catalog = ref<Catalog | null>(null)
-const stats = ref<Stats | null>(null)
 const choice = useStored('choice', { track: 'vue', level: 2, question_count: 5, language: 'vi', seconds: 0 })
 const preview = ref(0)
 const jobDescription = useDraft('draft:jd')
@@ -31,13 +30,11 @@ const load = () =>
     // Từ một bài học bấm sang thì chọn sẵn mảng của bài đó.
     const wanted = catalog.value.tracks.find((t) => t.value === route.query.mang)
     if (wanted) choice.track = wanted.value
-    // Dải nhắc ôn chỉ là phần thêm, lỗi ở đây không được chặn trang chủ.
-    if (auth.user) stats.value = await api.stats().catch(() => null)
   })
 onMounted(load)
 
 const start = (extra: Pick<NewSession, 'source' | 'track' | 'job_description' | 'candidate_background'>) => {
-  if (!auth.user) return router.push({ name: 'register' })
+  if (!auth.user) return router.push({ name: 'register', query: { tiep: route.fullPath } })
   return act(async () => {
     const session = await api.createSession({
       level: choice.level,
@@ -62,16 +59,6 @@ const startFromText = () => start({ source: 'job_description', job_description: 
   </section>
 
   <template v-else>
-    <section v-if="stats && (stats.due_count || stats.activity.streak)" class="today">
-      <p>
-        <strong v-if="stats.due_count">{{ stats.due_count }} câu đến hạn ôn hôm nay.</strong>
-        <template v-if="stats.activity.streak">
-          Bạn đã luyện {{ stats.activity.streak }} ngày liên tiếp{{ stats.activity.practiced_today ? '.' : ', làm một buổi để giữ chuỗi.' }}
-        </template>
-      </p>
-      <button v-if="stats.due_count" :disabled="busy" @click="start({ source: 'review' })">Ôn ngay</button>
-    </section>
-
     <section class="band deep">
       <div class="split">
         <div class="stack">
@@ -85,9 +72,9 @@ const startFromText = () => start({ source: 'job_description', job_description: 
           <ChoiceGroup v-model="choice.question_count" legend="Số câu" :options="[3, 5, 8].map((n) => ({ value: n, label: `${n}` }))" />
           <ChoiceGroup v-if="catalog.ai_enabled" v-model="choice.language" legend="Ngôn ngữ" :options="[{ value: 'vi', label: 'Việt' }, { value: 'en', label: 'Anh' }]" />
           <ChoiceGroup v-model="choice.seconds" class="full" legend="Thời gian mỗi câu" :options="[{ value: 0, label: 'Thoải mái' }, { value: 60, label: '1 phút' }, { value: 120, label: '2 phút' }, { value: 180, label: '3 phút' }]" />
-          <button class="go full" :disabled="busy">Vào phòng phỏng vấn</button>
+          <button class="go full start" :disabled="busy">Vào phòng phỏng vấn</button>
           <p v-if="error" class="error full" role="alert">{{ error }}</p>
-          <p v-if="!catalog.ai_enabled" class="mut full">Máy chủ chưa có API key nên điểm chỉ ước lượng bằng từ khoá.</p>
+          <p v-if="!catalog.ai_enabled" class="mut full">Ở đây chưa dùng được AI nên điểm chỉ ước lượng bằng từ khoá.</p>
         </form>
       </div>
     </section>
@@ -113,10 +100,9 @@ const startFromText = () => start({ source: 'job_description', job_description: 
 </template>
 
 <style scoped>
-.today { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; background: var(--lime); color: #10211d; padding: 10px max(5vw, 16px); }
-.today button { border-color: #10211d; }
 .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px clamp(24px, 5vw, 64px); align-items: center; }
-.setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: var(--bg); color: var(--ink); border-radius: 14px; padding: clamp(18px, 2.4vw, 26px); }
+.setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: var(--bg); color: var(--ink); border-radius: 20px; padding: clamp(18px, 2.4vw, 26px); }
+.setup .start { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); }
 .full { grid-column: 1 / -1; }
 .empty { min-height: 60vh; }
 h2 + p { margin-top: 10px; }
