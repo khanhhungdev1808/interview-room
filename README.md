@@ -7,7 +7,7 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 ## Tính năng
 
 - **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
-- **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng, mỗi tuyến có một cảnh ngoài cửa sổ tàu. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
+- **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
 - **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, khi nào không nên dùng, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
 - **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 260 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
 - **Trợ giảng:** mỗi phần có nút "Chưa hiểu?", hoặc bôi đen một đoạn bất kỳ rồi hỏi bằng lời của bạn. AI trả lời dựa trên đúng bài đang đọc và nhớ các câu bạn vừa hỏi. Làm sai câu kiểm tra thì hỏi được vì sao sai.
@@ -163,7 +163,7 @@ frontend/src/
   views, components    Màn hình
   composables          Polling, lưu nháp, đồng hồ, giọng nói
   metro.ts             Vị trí các ga và tuyến trên bản đồ
-  art.ts, scenes.ts    Hình cho từng ga và cảnh từng tuyến, chọn từ `assets/`
+  art.ts               Hình cho từng ga, chọn từ `assets/`
   api.ts               Mọi lời gọi API
   artifact/            Phần thay cho máy chủ khi chạy trong artifact của Claude
 ```

@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api } from '@/api'
 import LessonQuiz from '@/components/LessonQuiz.vue'
-import LineScene from '@/components/LineScene.vue'
 import CodeBlock from '@/components/CodeBlock.vue'
 import LessonSection from '@/components/LessonSection.vue'
 import RichText from '@/components/RichText.vue'
@@ -109,8 +108,6 @@ function passed() {
         <RouterLink v-for="s in line.stations" :key="s.lesson.slug" :to="`/hoc/${s.lesson.slug}`" :class="{ done: s.lesson.completed }"><i />{{ s.lesson.short }}</RouterLink>
       </nav>
     </section>
-
-    <LineScene v-if="line" :line="line.key" />
 
     <section class="band">
       <div class="layout">
