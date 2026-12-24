@@ -1,0 +1,304 @@
+{
+  "key": "be",
+  "label": "Backend",
+  "lessons": [
+    {
+      "slug": "nodejs",
+      "title": "Node.js",
+      "priority": 1,
+      "track": "node",
+      "what": "Node.js là môi trường chạy JavaScript ngoài trình duyệt, chủ yếu ở máy chủ.",
+      "does": "Xử lý nhiều kết nối cùng lúc nhờ I/O không chặn: trong lúc chờ database, nó phục vụ request khác.",
+      "role": "Làm backend với Express hoặc NestJS, làm máy chủ WebSocket, và là nền của công cụ frontend như Vite. Một ngôn ngữ cho cả hai phía.",
+      "code": {
+        "language": "javascript",
+        "text": "import express from 'express'\nconst app = express()\n\napp.get('/api/users/:id', async (req, res) => {\n  const user = await db.findUser(req.params.id)\n  if (!user) return res.status(404).json({ message: 'Không có' })\n  res.json(user)\n})"
+      },
+      "terms": [
+        {
+          "term": "Event loop",
+          "meaning": "Vòng lặp lần lượt chạy việc đã sẵn sàng"
+        },
+        {
+          "term": "npm",
+          "meaning": "Kho và công cụ quản lý thư viện"
+        },
+        {
+          "term": "Middleware",
+          "meaning": "Hàm chạy xen giữa request và response"
+        },
+        {
+          "term": "Worker thread",
+          "meaning": "Luồng phụ cho việc tính toán nặng"
+        }
+      ],
+      "caution": "Tính toán nặng trên luồng chính làm mọi request phải chờ. Đẩy việc đó sang worker thread hoặc queue.",
+      "exercise": "Viết API có một route tính số Fibonacci lớn, quan sát route khác bị treo, rồi sửa bằng worker thread.",
+      "quiz": [
+        {
+          "question": "Vì sao Node.js phục vụ được nhiều kết nối với một luồng chính?",
+          "options": [
+            "Mỗi kết nối có một luồng riêng",
+            "Nó lưu mọi request vào ổ đĩa",
+            "Không đứng chờ I/O, xong thì event loop xử lý tiếp"
+          ],
+          "answer": 2,
+          "explanation": "Phần lớn thời gian của web là chờ database và mạng."
+        },
+        {
+          "question": "Việc nào làm Node.js bị treo?",
+          "options": [
+            "Vòng lặp tính toán dài trên luồng chính",
+            "Chờ database trả lời",
+            "Đọc file bằng hàm bất đồng bộ"
+          ],
+          "answer": 0,
+          "explanation": "Luồng chính bận thì không request nào được xử lý."
+        }
+      ],
+      "related": [
+        "javascript",
+        "typescript",
+        "websocket"
+      ]
+    },
+    {
+      "slug": "spring-boot",
+      "title": "Spring Boot",
+      "priority": 1,
+      "track": "spring",
+      "what": "Spring Boot là framework Java giúp dựng ứng dụng Spring nhanh, cấu hình sẵn những phần hay dùng.",
+      "does": "Tự cấu hình dựa trên thư viện có trong dự án, kèm máy chủ web nhúng nên chạy bằng một file jar.",
+      "role": "Là tầng backend: nhận HTTP, xử lý nghiệp vụ, gọi database qua Spring Data JPA, bảo mật bằng Spring Security, nối Kafka qua Spring Kafka.",
+      "code": {
+        "language": "java",
+        "text": "@RestController\n@RequestMapping(\"/api/orders\")\nclass OrderController {\n    private final OrderService orders;\n\n    OrderController(OrderService orders) { this.orders = orders; }\n\n    @PostMapping\n    ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrder body) {\n        return ResponseEntity.status(201).body(orders.create(body));\n    }\n}"
+      },
+      "terms": [
+        {
+          "term": "Bean",
+          "meaning": "Đối tượng do Spring tạo và quản lý"
+        },
+        {
+          "term": "Dependency injection",
+          "meaning": "Spring đưa bean cần thiết vào constructor"
+        },
+        {
+          "term": "Auto-configuration",
+          "meaning": "Tự cấu hình theo thư viện có mặt"
+        },
+        {
+          "term": "JPA",
+          "meaning": "Chuẩn ánh xạ đối tượng Java với bảng"
+        }
+      ],
+      "caution": "Gọi phương thức @Transactional từ trong cùng một lớp sẽ không mở transaction, vì lời gọi không đi qua proxy.",
+      "exercise": "Viết API đơn hàng có validate, xử lý lỗi bằng @RestControllerAdvice và một test với @SpringBootTest.",
+      "quiz": [
+        {
+          "question": "Vì sao nên tiêm phụ thuộc qua constructor?",
+          "options": [
+            "Chạy nhanh hơn hẳn",
+            "Trường để final được và dễ viết test",
+            "Spring bắt buộc như vậy"
+          ],
+          "answer": 1,
+          "explanation": "Thiếu phụ thuộc thì biết ngay lúc tạo đối tượng."
+        },
+        {
+          "question": "@Transactional mất tác dụng khi nào?",
+          "options": [
+            "Khi phương thức là public",
+            "Khi dùng PostgreSQL",
+            "Gọi từ phương thức khác trong cùng lớp"
+          ],
+          "answer": 2,
+          "explanation": "Lời gọi nội bộ không đi qua proxy của Spring."
+        }
+      ],
+      "related": [
+        "java",
+        "kafka",
+        "transaction"
+      ]
+    },
+    {
+      "slug": "laravel",
+      "title": "Laravel",
+      "priority": 1,
+      "track": "laravel",
+      "what": "Laravel là framework PHP đầy đủ, chú trọng viết nhanh và dễ đọc.",
+      "does": "Có sẵn định tuyến, ORM Eloquent, validate, đăng nhập, queue, gửi mail và công cụ test.",
+      "role": "Là tầng backend. Có thể trả HTML hoặc làm API cho Vue, React. Trong interview-room, Laravel nhận bài, đẩy việc chấm vào queue rồi trả lời ngay.",
+      "code": {
+        "language": "php",
+        "text": "public function store(StoreOrderRequest $request): JsonResponse\n{\n    $order = $request->user()->orders()->create($request->validated());\n    SendOrderMail::dispatch($order);\n\n    return (new OrderResource($order))->response()->setStatusCode(201);\n}"
+      },
+      "terms": [
+        {
+          "term": "Eloquent",
+          "meaning": "ORM, mỗi model ứng với một bảng"
+        },
+        {
+          "term": "Migration",
+          "meaning": "File mô tả thay đổi cấu trúc database"
+        },
+        {
+          "term": "Service container",
+          "meaning": "Nơi tạo và đưa phụ thuộc vào lớp"
+        },
+        {
+          "term": "Artisan",
+          "meaning": "Công cụ dòng lệnh của Laravel"
+        }
+      ],
+      "caution": "Truy cập quan hệ trong vòng lặp gây N+1 query, dùng with() để nạp trước. Trong code ngoài file config, dùng config() chứ không gọi env().",
+      "exercise": "Bật Model::preventLazyLoading() trong một dự án cũ và sửa hết những chỗ N+1 lộ ra.",
+      "quiz": [
+        {
+          "question": "N+1 query là gì?",
+          "options": [
+            "Một query lấy danh sách rồi mỗi dòng thêm một query",
+            "Query bị chạy lại khi lỗi",
+            "Hai query chạy song song"
+          ],
+          "answer": 0,
+          "explanation": "100 bài viết kèm tác giả có thể thành 101 query."
+        },
+        {
+          "question": "Việc nào nên đưa vào queue?",
+          "options": [
+            "Gửi email xác nhận đơn hàng",
+            "Kiểm tra mật khẩu khi đăng nhập",
+            "Validate dữ liệu form"
+          ],
+          "answer": 0,
+          "explanation": "Người dùng không cần chờ thư gửi xong mới thấy kết quả."
+        }
+      ],
+      "related": [
+        "php",
+        "message-queue",
+        "vue"
+      ]
+    },
+    {
+      "slug": "aspnet-core",
+      "title": "ASP.NET Core",
+      "priority": 3,
+      "track": "spring",
+      "what": "ASP.NET Core là framework web của .NET, chạy được trên Windows, Linux và macOS.",
+      "does": "Dựng API và trang web bằng C#, có sẵn dependency injection, middleware và cấu hình.",
+      "role": "Vai trò như Spring Boot nhưng cho hệ sinh thái .NET. Hay đi cùng SQL Server, Azure và Angular trong dự án doanh nghiệp.",
+      "code": {
+        "language": "csharp",
+        "text": "var app = WebApplication.CreateBuilder(args).Build();\n\napp.MapGet(\"/api/hello/{name}\", (string name) =>\n    Results.Ok(new { message = $\"Chào {name}\" }));\n\napp.Run();"
+      },
+      "terms": [
+        {
+          "term": "Middleware",
+          "meaning": "Chuỗi bước xử lý request"
+        },
+        {
+          "term": "Minimal API",
+          "meaning": "Cách khai báo API ngắn gọn"
+        },
+        {
+          "term": "Entity Framework Core",
+          "meaning": "ORM thường dùng kèm"
+        },
+        {
+          "term": "Kestrel",
+          "meaning": "Máy chủ web đi kèm"
+        }
+      ],
+      "caution": "Đã biết Spring Boot thì chuyển sang khá dễ, vì khái niệm DI, middleware, ORM đều tương tự.",
+      "exercise": "So sánh cách khai báo một API và cách tiêm service giữa ASP.NET Core và Spring Boot.",
+      "quiz": [
+        {
+          "question": "ASP.NET Core viết bằng ngôn ngữ nào là chính?",
+          "options": [
+            "Java",
+            "TypeScript",
+            "C#"
+          ],
+          "answer": 2,
+          "explanation": "Nó thuộc nền tảng .NET."
+        },
+        {
+          "question": "Middleware trong ASP.NET Core làm gì?",
+          "options": [
+            "Quản lý kho thư viện",
+            "Xử lý request theo chuỗi trước và sau endpoint",
+            "Biên dịch C# sang JavaScript"
+          ],
+          "answer": 1,
+          "explanation": "Ví dụ ghi log, xác thực, bắt lỗi chung."
+        }
+      ],
+      "related": [
+        "csharp",
+        "spring-boot"
+      ]
+    },
+    {
+      "slug": "fastapi",
+      "title": "FastAPI",
+      "priority": 2,
+      "track": "ai",
+      "what": "FastAPI là framework Python để viết API, dựa trên type hint.",
+      "does": "Tự kiểm tra dữ liệu vào theo kiểu đã khai báo và tự sinh tài liệu API.",
+      "role": "Hay được chọn để bọc mô hình AI thành dịch vụ: web chính gọi sang FastAPI, FastAPI gọi mô hình rồi trả JSON.",
+      "code": {
+        "language": "python",
+        "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Review(BaseModel):\n    text: str\n    stars: int\n\n@app.post(\"/reviews\")\nasync def create(review: Review):\n    return {\"ok\": True, \"length\": len(review.text)}"
+      },
+      "terms": [
+        {
+          "term": "Pydantic",
+          "meaning": "Thư viện kiểm tra và ép kiểu dữ liệu"
+        },
+        {
+          "term": "OpenAPI",
+          "meaning": "Chuẩn mô tả API, FastAPI tự sinh"
+        },
+        {
+          "term": "Uvicorn",
+          "meaning": "Máy chủ chạy ứng dụng"
+        },
+        {
+          "term": "Depends",
+          "meaning": "Cách tiêm phụ thuộc của FastAPI"
+        }
+      ],
+      "caution": "Gọi hàm chặn (blocking) bên trong async def sẽ làm treo cả tiến trình. Dùng thư viện bất đồng bộ hoặc khai báo bằng def thường.",
+      "exercise": "Viết API tóm tắt văn bản, mở /docs để thử, rồi gọi nó từ một route Laravel.",
+      "quiz": [
+        {
+          "question": "Gửi stars là chữ \"năm\" thì FastAPI làm gì?",
+          "options": [
+            "Trả lỗi 422 kèm chỗ sai",
+            "Lưu nguyên chữ",
+            "Trả lỗi 500"
+          ],
+          "answer": 0,
+          "explanation": "Pydantic kiểm tra kiểu trước khi vào hàm."
+        },
+        {
+          "question": "Vì sao FastAPI hợp với dịch vụ AI?",
+          "options": [
+            "Nó có sẵn mô hình AI",
+            "Nó chạy không cần máy chủ",
+            "Thư viện AI chủ yếu ở Python và API viết nhanh"
+          ],
+          "answer": 2,
+          "explanation": "Mô hình và API nằm chung một ngôn ngữ."
+        }
+      ],
+      "related": [
+        "python",
+        "llm-api"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "key": "sys",
+  "label": "Kiến trúc hệ thống",
+  "lessons": [
+    {
+      "slug": "cache",
+      "title": "Cache",
+      "priority": 1,
+      "track": "data",
+      "what": "Cache là bản sao dữ liệu đặt ở nơi đọc nhanh hơn, để khỏi tính lại hoặc hỏi lại nguồn gốc.",
+      "does": "Giảm thời gian phản hồi và giảm tải cho database.",
+      "role": "Có ở nhiều tầng: trình duyệt, CDN, Nginx, Redis và cả trong database. Hợp nhất với dữ liệu đọc nhiều, ít đổi.",
+      "code": {
+        "language": "php",
+        "text": "$product = Cache::remember(\"product:{$id}\", now()->addMinutes(5),\n    fn () => Product::with('images')->findOrFail($id));\n\n// Khi sửa sản phẩm thì xoá bản cũ\nCache::forget(\"product:{$id}\");"
+      },
+      "terms": [
+        {
+          "term": "Cache hit, miss",
+          "meaning": "Có sẵn trong cache hoặc không"
+        },
+        {
+          "term": "Invalidation",
+          "meaning": "Bỏ bản cũ khi dữ liệu gốc đổi"
+        },
+        {
+          "term": "Cache-aside",
+          "meaning": "Đọc cache trước, thiếu thì lấy database rồi lưu lại"
+        },
+        {
+          "term": "Stampede",
+          "meaning": "Cache hết hạn, hàng loạt request cùng đổ vào database"
+        }
+      ],
+      "caution": "Phần khó là biết khi nào bỏ bản cũ. Đừng cache để che một query thiếu index, và không cache chung dữ liệu riêng của từng người.",
+      "exercise": "Thêm cache cho API danh mục, rồi viết test chứng minh sửa dữ liệu xong người dùng thấy bản mới.",
+      "quiz": [
+        {
+          "question": "Dữ liệu nào hợp để cache nhất?",
+          "options": [
+            "Số dư tài khoản lúc chuyển tiền",
+            "Danh mục sản phẩm, đọc nhiều ít đổi",
+            "Mã OTP vừa gửi"
+          ],
+          "answer": 1,
+          "explanation": "Đọc nhiều và chấp nhận cũ vài phút."
+        },
+        {
+          "question": "Cache stampede là gì?",
+          "options": [
+            "Nhiều request cùng dồn vào database khi cache hết hạn",
+            "Cache bị tin tặc sửa",
+            "Cache chiếm hết ổ đĩa"
+          ],
+          "answer": 0,
+          "explanation": "Giảm bằng khoá hoặc cho thời gian hết hạn lệch nhau."
+        }
+      ],
+      "related": [
+        "redis",
+        "index",
+        "nginx"
+      ]
+    },
+    {
+      "slug": "message-queue",
+      "title": "Message queue và RabbitMQ",
+      "priority": 1,
+      "track": "system",
+      "what": "Message queue là hàng đợi nằm giữa bên giao việc và bên làm việc. RabbitMQ là một phần mềm hàng đợi phổ biến.",
+      "does": "Nhận việc, giữ lại, rồi chuyển cho worker xử lý lần lượt. Lỗi thì thử lại.",
+      "role": "Tách việc chậm khỏi request của người dùng: gửi mail, xử lý ảnh, xuất báo cáo, gọi AI. interview-room dùng cách này để chấm bài.",
+      "code": {
+        "language": "php",
+        "text": "GradeAnswer::dispatch($answer->id, $answer->attempt);\nreturn response()->json($data, 202); // trả lời ngay\n\n// worker chạy riêng: php artisan queue:work"
+      },
+      "terms": [
+        {
+          "term": "Producer",
+          "meaning": "Bên gửi việc"
+        },
+        {
+          "term": "Consumer, worker",
+          "meaning": "Bên nhận và xử lý"
+        },
+        {
+          "term": "Ack",
+          "meaning": "Báo đã xử lý xong để xoá tin"
+        },
+        {
+          "term": "Dead letter queue",
+          "meaning": "Nơi chứa tin lỗi nhiều lần"
+        },
+        {
+          "term": "Idempotent",
+          "meaning": "Xử lý hai lần vẫn chỉ có một kết quả"
+        }
+      ],
+      "caution": "Tin có thể được giao hơn một lần, nên worker phải chịu được việc chạy trùng. Việc cần kết quả ngay như kiểm tra mật khẩu thì không đưa vào queue.",
+      "exercise": "Đọc GradeAnswer.php trong interview-room và giải thích cột attempt ngăn lỗi gì.",
+      "quiz": [
+        {
+          "question": "Vì sao worker cần idempotent?",
+          "options": [
+            "Để chạy nhanh hơn",
+            "Một tin có thể được xử lý hơn một lần",
+            "Vì RabbitMQ bắt buộc"
+          ],
+          "answer": 1,
+          "explanation": "Worker sập sau khi làm xong nhưng chưa ack thì tin được giao lại."
+        },
+        {
+          "question": "Dead letter queue để làm gì?",
+          "options": [
+            "Giữ tin xử lý lỗi nhiều lần để kiểm tra",
+            "Xoá tin cũ",
+            "Tăng tốc hàng đợi"
+          ],
+          "answer": 0,
+          "explanation": "Tin hỏng không làm nghẽn những tin khác."
+        }
+      ],
+      "related": [
+        "kafka",
+        "redis",
+        "laravel"
+      ]
+    },
+    {
+      "slug": "kafka",
+      "title": "Kafka",
+      "priority": 2,
+      "track": "system",
+      "what": "Kafka là nền tảng truyền sự kiện. Nó giống cuốn nhật ký: bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
+      "does": "Chuyển lượng lớn sự kiện giữa các dịch vụ và giữ lại theo thời hạn cài đặt, nên có thể đọc lại từ đầu.",
+      "role": "Giúp các dịch vụ không gọi thẳng nhau. Dịch vụ đơn hàng chỉ ghi \"đã tạo đơn\", còn kho, email và thống kê tự đọc. Email sập thì đơn vẫn tạo được, sau đó đọc tiếp từ chỗ dừng.",
+      "code": {
+        "language": "java",
+        "text": "// Bên gửi: khoá là mã đơn để giữ đúng thứ tự của từng đơn\nkafka.send(\"orders\", order.id().toString(), new OrderCreated(order.id()));\n\n// Bên nhận, chạy ở dịch vụ khác\n@KafkaListener(topics = \"orders\", groupId = \"email\")\nvoid onOrder(OrderCreated event) {\n    mailer.sendConfirmation(event.orderId());\n}"
+      },
+      "terms": [
+        {
+          "term": "Topic",
+          "meaning": "Nhóm sự kiện cùng loại"
+        },
+        {
+          "term": "Partition",
+          "meaning": "Phần chia nhỏ của topic để xử lý song song"
+        },
+        {
+          "term": "Consumer group",
+          "meaning": "Nhóm máy chia nhau đọc một topic"
+        },
+        {
+          "term": "Offset",
+          "meaning": "Vị trí đã đọc tới trong partition"
+        },
+        {
+          "term": "Broker",
+          "meaning": "Một máy chủ trong cụm Kafka"
+        }
+      ],
+      "caution": "Thứ tự chỉ được đảm bảo trong một partition. Chỉ cần gửi mail hay xử lý ảnh thì queue thường là đủ, Kafka tốn công vận hành hơn nhiều.",
+      "exercise": "Dựng hai dịch vụ Spring Boot và Kafka bằng Docker Compose. Tắt dịch vụ email, tạo vài đơn, bật lại và xem nó đọc tiếp.",
+      "quiz": [
+        {
+          "question": "Muốn các sự kiện của cùng một đơn được đọc đúng thứ tự thì làm gì?",
+          "options": [
+            "Dùng mã đơn làm khoá để vào cùng partition",
+            "Tạo mỗi sự kiện một topic",
+            "Tăng số consumer"
+          ],
+          "answer": 0,
+          "explanation": "Cùng khoá thì vào cùng partition, và trong partition thì có thứ tự."
+        },
+        {
+          "question": "Hai dịch vụ email và thống kê cùng cần mọi sự kiện thì đặt group thế nào?",
+          "options": [
+            "Mỗi dịch vụ một consumer group riêng",
+            "Chung một group",
+            "Không cần group"
+          ],
+          "answer": 0,
+          "explanation": "Chung group thì chúng chia nhau, mỗi bên chỉ nhận một phần."
+        },
+        {
+          "question": "Khác nhau chính giữa Kafka và queue truyền thống?",
+          "options": [
+            "Kafka không cần máy chủ",
+            "Queue không thử lại được",
+            "Kafka giữ sự kiện lại để đọc nhiều lần"
+          ],
+          "answer": 2,
+          "explanation": "Queue thường xoá tin sau khi xử lý xong."
+        }
+      ],
+      "related": [
+        "message-queue",
+        "microservices",
+        "spring-boot"
+      ]
+    },
+    {
+      "slug": "microservices",
+      "title": "Microservices",
+      "priority": 2,
+      "track": "system",
+      "what": "Microservices là cách chia ứng dụng thành nhiều dịch vụ nhỏ, mỗi dịch vụ lo một mảng nghiệp vụ và triển khai độc lập. Ngược lại là monolith: tất cả trong một ứng dụng.",
+      "does": "Cho nhiều đội phát triển và mở rộng từng phần riêng.",
+      "role": "Các dịch vụ nói chuyện qua REST, gRPC hoặc Kafka. Phía trước thường có API gateway làm cửa vào chung.",
+      "code": null,
+      "terms": [
+        {
+          "term": "Monolith",
+          "meaning": "Ứng dụng một khối"
+        },
+        {
+          "term": "API gateway",
+          "meaning": "Cửa vào chung, lo định tuyến và xác thực"
+        },
+        {
+          "term": "Saga",
+          "meaning": "Chuỗi bước có bước bù khi lỗi, thay cho transaction chung"
+        },
+        {
+          "term": "Circuit breaker",
+          "meaning": "Ngắt tạm lời gọi tới dịch vụ đang hỏng"
+        },
+        {
+          "term": "Eventual consistency",
+          "meaning": "Dữ liệu các nơi khớp nhau sau một lúc"
+        }
+      ],
+      "caution": "Đổi lại là lỗi mạng, dữ liệu phân tán, khó dò lỗi và tốn vận hành. Nhóm nhỏ nên bắt đầu bằng monolith chia module rõ ràng.",
+      "exercise": "Vẽ cách tách interview-room thành 3 dịch vụ, rồi liệt kê những rắc rối mới xuất hiện.",
+      "quiz": [
+        {
+          "question": "Nhóm 3 người làm sản phẩm mới nên chọn gì?",
+          "options": [
+            "10 microservice",
+            "Monolith chia module rõ ràng",
+            "Mỗi màn hình một dịch vụ"
+          ],
+          "answer": 1,
+          "explanation": "Chi phí vận hành nhiều dịch vụ lớn hơn lợi ích ở quy mô này."
+        },
+        {
+          "question": "Circuit breaker dùng để làm gì?",
+          "options": [
+            "Tắt điện máy chủ",
+            "Chia nhỏ database",
+            "Ngừng gọi tạm thời một dịch vụ đang lỗi"
+          ],
+          "answer": 2,
+          "explanation": "Tránh để một dịch vụ hỏng kéo sập những dịch vụ khác."
+        }
+      ],
+      "related": [
+        "kafka",
+        "grpc",
+        "kubernetes"
+      ]
+    },
+    {
+      "slug": "nginx",
+      "title": "Nginx và cân bằng tải",
+      "priority": 1,
+      "track": "devops",
+      "what": "Nginx là máy chủ web và reverse proxy, tức lớp đứng trước ứng dụng để nhận request rồi chuyển vào trong.",
+      "does": "Phục vụ file tĩnh, xử lý HTTPS, nén dữ liệu, giới hạn lượt gọi và chia request cho nhiều máy chủ.",
+      "role": "Là cửa vào của hệ thống. Trong interview-room, Nginx gửi giao diện Vue cho trình duyệt và chuyển /api sang PHP-FPM, nên cả hai chung một địa chỉ và không cần CORS.",
+      "code": {
+        "language": "nginx",
+        "text": "upstream app {\n    server 10.0.0.1:8000;\n    server 10.0.0.2:8000;\n}\nserver {\n    listen 80;\n    location /api/ { proxy_pass http://app; }\n    location /     { root /var/www/html; try_files $uri /index.html; }\n}"
+      },
+      "terms": [
+        {
+          "term": "Reverse proxy",
+          "meaning": "Đại diện cho máy chủ phía trong"
+        },
+        {
+          "term": "Load balancing",
+          "meaning": "Chia request cho nhiều máy"
+        },
+        {
+          "term": "Upstream",
+          "meaning": "Nhóm máy chủ phía sau"
+        },
+        {
+          "term": "Round robin",
+          "meaning": "Chia lần lượt từng máy"
+        }
+      ],
+      "caution": "Khi có nhiều máy, phiên đăng nhập không được lưu trong RAM của một máy. Đặt nó ở Redis hoặc database.",
+      "exercise": "Chạy hai bản ứng dụng ở hai cổng, đặt Nginx phía trước rồi tắt một bản xem người dùng có bị ảnh hưởng không.",
+      "quiz": [
+        {
+          "question": "Reverse proxy khác forward proxy ở chỗ nào?",
+          "options": [
+            "Chỉ dùng cho HTTP",
+            "Không xử lý được HTTPS",
+            "Đứng trước máy chủ thay vì trước người dùng"
+          ],
+          "answer": 2,
+          "explanation": "Forward proxy đại diện cho client, reverse proxy đại diện cho máy chủ."
+        },
+        {
+          "question": "Thêm máy chủ thứ hai, người dùng cứ bị đăng xuất. Vì sao?",
+          "options": [
+            "Phiên lưu riêng trong từng máy",
+            "Nginx xoá cookie",
+            "Trình duyệt chặn hai máy"
+          ],
+          "answer": 0,
+          "explanation": "Cần nơi lưu phiên dùng chung như Redis."
+        }
+      ],
+      "related": [
+        "http",
+        "docker",
+        "cache"
+      ]
+    }
+  ]
+}

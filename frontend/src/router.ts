@@ -15,6 +15,8 @@ export const router = createRouter({
     { path: '/quen-mat-khau', name: 'forgot', component: () => import('./views/ForgotPasswordView.vue'), meta: { title: 'Quên mật khẩu' } },
     { path: '/dat-lai-mat-khau', name: 'reset', component: () => import('./views/ResetPasswordView.vue'), meta: { title: 'Đặt lại mật khẩu' } },
     { path: '/phong/:id(\\d+)', name: 'session', component: () => import('./views/SessionView.vue'), props: (r) => ({ id: Number(r.params.id) }), meta: { auth: true, title: 'Buổi phỏng vấn' } },
+    { path: '/hoc', name: 'learn', component: () => import('./views/LearnView.vue'), meta: { title: 'Học' } },
+    { path: '/hoc/:slug', name: 'lesson', component: () => import('./views/LessonView.vue'), props: true, meta: { title: 'Bài học' } },
     { path: '/tien-bo', name: 'progress', component: () => import('./views/ProgressView.vue'), meta: { auth: true, title: 'Tiến bộ' } },
     { path: '/tai-khoan', name: 'account', component: () => import('./views/AccountView.vue'), meta: { auth: true, title: 'Tài khoản' } },
     { path: '/quan-tri', name: 'admin', component: () => import('./views/AdminView.vue'), meta: { auth: true, admin: true, title: 'Ngân hàng câu hỏi' } },

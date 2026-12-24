@@ -1,0 +1,182 @@
+{
+  "key": "nen",
+  "label": "Nền tảng",
+  "lessons": [
+    {
+      "slug": "oop",
+      "title": "Lập trình hướng đối tượng",
+      "priority": 1,
+      "track": "oop",
+      "what": "OOP là cách tổ chức code thành các đối tượng, mỗi đối tượng gộp dữ liệu và các hành động trên dữ liệu đó.",
+      "does": "Nó chia chương trình lớn thành những phần có trách nhiệm rõ ràng, giấu chi tiết bên trong và cho phép thay một phần mà ít ảnh hưởng phần khác.",
+      "role": "Spring Boot, Laravel và ASP.NET Core đều xây trên OOP. Ví dụ controller chỉ biết interface PaymentGateway, còn lớp cụ thể là MoMo hay VNPay thì đổi được mà không sửa controller.",
+      "code": {
+        "language": "java",
+        "text": "interface PaymentGateway { void pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public void pay(long amount) { /* gọi API MoMo */ }\n}"
+      },
+      "terms": [
+        {
+          "term": "Đóng gói",
+          "meaning": "Giấu dữ liệu, chỉ cho truy cập qua phương thức"
+        },
+        {
+          "term": "Kế thừa",
+          "meaning": "Lớp con dùng lại và mở rộng lớp cha"
+        },
+        {
+          "term": "Đa hình",
+          "meaning": "Cùng lời gọi, hành vi khác nhau tuỳ đối tượng"
+        },
+        {
+          "term": "Trừu tượng",
+          "meaning": "Chỉ lộ phần cần dùng, giấu cách cài đặt"
+        }
+      ],
+      "caution": "Đừng kế thừa chỉ để dùng lại vài dòng code. Khi hai lớp không có quan hệ \"là một\", hãy cho lớp này chứa lớp kia (composition).",
+      "exercise": "Lấy một dự án cũ, tìm chỗ có if theo loại thanh toán hoặc loại người dùng, rồi thay bằng interface và nhiều lớp cài đặt.",
+      "quiz": [
+        {
+          "question": "Gọi shape.area() mà hình tròn và hình vuông tính khác nhau là ví dụ của tính chất nào?",
+          "options": [
+            "Đóng gói",
+            "Kế thừa nhiều lớp",
+            "Đa hình"
+          ],
+          "answer": 2,
+          "explanation": "Cùng một lời gọi nhưng mỗi đối tượng có cách làm riêng."
+        },
+        {
+          "question": "Khi nào nên dùng composition thay cho kế thừa?",
+          "options": [
+            "Khi lớp cha có ít phương thức",
+            "Khi hai lớp không có quan hệ \"là một\"",
+            "Khi dùng ngôn ngữ có kiểu động"
+          ],
+          "answer": 1,
+          "explanation": "Kế thừa ràng buộc rất chặt, chỉ hợp khi lớp con thật sự là một dạng của lớp cha."
+        }
+      ],
+      "related": [
+        "data-structures",
+        "java"
+      ]
+    },
+    {
+      "slug": "data-structures",
+      "title": "Cấu trúc dữ liệu và Big O",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy tăng nhanh thế nào khi dữ liệu lớn lên.",
+      "does": "Chọn đúng cấu trúc giúp thao tác hay dùng nhất chạy nhanh: tra theo khoá thì dùng hash map, xử lý theo thứ tự đến thì dùng queue.",
+      "role": "Nhiều lỗi chậm trong web thật đến từ đây. Ví dụ lồng hai vòng lặp để ghép đơn hàng với khách hàng chạy O(n²), đổi sang map theo id khách chỉ còn O(n).",
+      "code": {
+        "language": "javascript",
+        "text": "// O(n²): mỗi đơn lại dò cả danh sách khách\norders.map(o => customers.find(c => c.id === o.customerId))\n\n// O(n): lập map một lần rồi tra\nconst byId = new Map(customers.map(c => [c.id, c]))\norders.map(o => byId.get(o.customerId))"
+      },
+      "terms": [
+        {
+          "term": "Hash map",
+          "meaning": "Tra theo khoá, trung bình O(1)"
+        },
+        {
+          "term": "Stack",
+          "meaning": "Vào sau ra trước"
+        },
+        {
+          "term": "Queue",
+          "meaning": "Vào trước ra trước"
+        },
+        {
+          "term": "O(log n)",
+          "meaning": "Mỗi bước bỏ đi một nửa, như tìm kiếm nhị phân"
+        }
+      ],
+      "caution": "Big O bỏ qua hằng số. Với vài chục phần tử, cách đơn giản và dễ đọc thường là đủ.",
+      "exercise": "Giải bài Two Sum bằng hai cách, đo thời gian với mảng 100.000 phần tử.",
+      "quiz": [
+        {
+          "question": "Cần kiểm tra một email đã có trong 1 triệu email hay chưa, nhiều lần. Nên dùng gì?",
+          "options": [
+            "Tập hợp băm (hash set)",
+            "Mảng chưa sắp xếp",
+            "Stack"
+          ],
+          "answer": 0,
+          "explanation": "Hash set tra trung bình O(1), còn mảng phải dò O(n)."
+        },
+        {
+          "question": "Tìm kiếm nhị phân yêu cầu điều gì?",
+          "options": [
+            "Dữ liệu đã được sắp xếp",
+            "Dữ liệu không trùng nhau",
+            "Dữ liệu là số nguyên"
+          ],
+          "answer": 0,
+          "explanation": "Phải có thứ tự thì mới biết nên bỏ nửa nào."
+        }
+      ],
+      "related": [
+        "index",
+        "oop"
+      ]
+    },
+    {
+      "slug": "git",
+      "title": "Git và làm việc nhóm",
+      "priority": 1,
+      "track": "devops",
+      "what": "Git là hệ thống quản lý phiên bản, lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git để cả nhóm dùng chung.",
+      "does": "Nó cho phép nhiều người sửa cùng dự án, xem ai đổi gì và quay về bản cũ khi hỏng.",
+      "role": "Mọi thay đổi trong nhóm đi qua Git: tách nhánh, commit, mở pull request để review, CI chạy test, rồi mới gộp vào nhánh chính.",
+      "code": {
+        "language": "bash",
+        "text": "git switch -c feature/dang-nhap\ngit add -p\ngit commit -m \"Thêm đăng nhập bằng email\"\ngit push -u origin feature/dang-nhap"
+      },
+      "terms": [
+        {
+          "term": "Branch",
+          "meaning": "Nhánh làm việc riêng, không ảnh hưởng nhánh chính"
+        },
+        {
+          "term": "Pull request",
+          "meaning": "Lời đề nghị gộp nhánh, kèm review"
+        },
+        {
+          "term": "Merge",
+          "meaning": "Gộp hai nhánh, giữ nguyên lịch sử"
+        },
+        {
+          "term": "Rebase",
+          "meaning": "Đặt lại commit lên đầu nhánh khác, tạo commit mới"
+        }
+      ],
+      "caution": "Không rebase nhánh dùng chung đã có người lấy về. Không commit file .env hay khoá bí mật, vì xoá ở commit sau thì lịch sử vẫn còn.",
+      "exercise": "Cố ý tạo một conflict giữa hai nhánh, tự gộp rồi chạy lại dự án để chắc là không hỏng.",
+      "quiz": [
+        {
+          "question": "Lỡ commit API key lên GitHub, việc cần làm đầu tiên là gì?",
+          "options": [
+            "Thu hồi khoá đó và tạo khoá mới",
+            "Xoá key ở commit tiếp theo",
+            "Chuyển repo sang private"
+          ],
+          "answer": 0,
+          "explanation": "Khoá vẫn nằm trong lịch sử và có thể đã bị lấy, nên phải vô hiệu nó trước."
+        },
+        {
+          "question": "Vì sao không nên rebase nhánh dùng chung?",
+          "options": [
+            "Commit cũ bị thay bằng commit mới, lịch sử người khác bị lệch",
+            "Rebase làm mất code trong nhánh chính",
+            "Rebase chỉ chạy được trên máy chủ"
+          ],
+          "answer": 0,
+          "explanation": "Rebase tạo commit có mã mới, bản của đồng đội không còn khớp."
+        }
+      ],
+      "related": [
+        "cicd"
+      ]
+    }
+  ]
+}

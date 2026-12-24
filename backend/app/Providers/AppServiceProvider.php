@@ -6,6 +6,7 @@ use App\Contracts\Interviewer;
 use App\Models\User;
 use App\Services\Ai\ClaudeInterviewer;
 use App\Services\Ai\OfflineInterviewer;
+use App\Services\LessonLibrary;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(LessonLibrary::class);
+
         $this->app->bind(Interviewer::class, fn () => match (config('interview.driver')) {
             'claude' => new ClaudeInterviewer(
                 (string) config('interview.claude.key'),

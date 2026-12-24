@@ -6,7 +6,8 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 
 ## Tính năng
 
-- **80 câu hỏi, 10 mảng:** Vue, React, Laravel, Spring Boot, SQL, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
+- **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài nói rõ nó là gì, làm gì, vai trò trong hệ thống, khi nào không nên dùng, kèm ví dụ, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
+- **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
 - **Bị hỏi về chính dự án của mình:** dán tin tuyển dụng hoặc mô tả dự án, AI soạn câu hỏi riêng.
 - **Phỏng vấn bằng tiếng Anh:** chấm kiến thức bằng tiếng Việt và góp ý cách diễn đạt.
 - **Tính giờ:** hết giờ thì tự nộp, tải lại trang không được thêm giờ.
@@ -15,6 +16,8 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 - **Tiến bộ:** điểm từng buổi, lịch luyện, chuỗi ngày liên tiếp, chủ đề yếu nhất.
 - **Chia sẻ kết quả** bằng link, ngừng chia sẻ lúc nào cũng được.
 - **Quản trị ngân hàng câu hỏi**, quên mật khẩu, đổi mật khẩu, xoá tài khoản.
+
+![Trang học, dữ liệu mẫu](docs/hoc.png)
 
 ![Trang tiến bộ, dữ liệu mẫu](docs/tien-bo.png)
 
@@ -94,6 +97,7 @@ erDiagram
     interview_sessions ||--|{ session_questions : "gồm"
     questions |o--o{ session_questions : "được chụp thành"
     session_questions ||--o| answers : "có"
+    users ||--o{ lesson_progress : "đã học"
     users ||--o{ review_cards : "ôn theo"
     session_questions ||--o{ review_cards : "lần trả lời gần nhất"
 ```
@@ -109,6 +113,7 @@ erDiagram
 - **Interface `Interviewer`.** Đổi nhà cung cấp AI hoặc thay bằng bản giả khi test mà không sửa phần còn lại.
 - **Cookie httpOnly thay vì token trong localStorage.** Script lạ không đọc được phiên đăng nhập. Frontend và API chung một origin nên không cần CORS, nhưng phải có CSRF token.
 - **Ẩn đáp án tới khi chấm xong.** API chỉ trả `key_points` cho câu đã chấm hoặc bỏ qua, nên không xem trước được bằng DevTools.
+- **Bài học nằm trong file, không nằm trong database.** Nội dung đi cùng mã nguồn nên sửa qua pull request và có test soát lỗi soạn bài. Database chỉ giữ tiến độ từng người.
 - **Đồng hồ chạy ở trình duyệt.** Người rành kỹ thuật vẫn lách được. Chấp nhận vì đây là công cụ tự luyện, không phải bài thi.
 - **Giới hạn lượt AI theo người dùng.** Mặc định 15 lần mỗi phút và 100 lần mỗi ngày (`INTERVIEW_DAILY_LIMIT`).
 - **Trả 404 khi mở buổi của người khác.** Mã 403 sẽ để lộ rằng buổi đó có tồn tại.
@@ -122,6 +127,7 @@ backend/app/
   Services/Ai          Chấm bằng Claude hoặc bằng từ khoá
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
+backend/resources/lessons/     48 bài học, chia theo nhóm
 backend/database/data/questions.json   Ngân hàng câu hỏi gốc
 frontend/e2e/          Test trên trình duyệt thật
 frontend/src/
@@ -129,6 +135,8 @@ frontend/src/
   composables          Polling, lưu nháp, đồng hồ, giọng nói
   api.ts               Mọi lời gọi API
 ```
+
+Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi.
 
 Thêm câu hỏi ở trang quản trị, hoặc thêm vào `questions.json` rồi chạy `php artisan db:seed`. Lệnh này chỉ thêm câu còn thiếu, không ghi đè câu đã sửa ở trang quản trị.
 

@@ -13,6 +13,10 @@ enum Track: string
     case Oop = 'oop';
     case Dsa = 'dsa';
     case Devops = 'devops';
+    case Node = 'node';
+    case Data = 'data';
+    case System = 'system';
+    case Ai = 'ai';
     case Hr = 'hr';
 
     public function label(): string
@@ -27,6 +31,10 @@ enum Track: string
             self::Oop => 'OOP và Java',
             self::Dsa => 'Cấu trúc dữ liệu',
             self::Devops => 'Git và DevOps',
+            self::Node => 'TypeScript và Node.js',
+            self::Data => 'PostgreSQL và Redis',
+            self::System => 'Kafka và hệ thống phân tán',
+            self::Ai => 'AI cho lập trình viên',
             self::Hr => 'Hành vi và HR',
         };
     }

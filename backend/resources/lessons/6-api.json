@@ -1,0 +1,365 @@
+{
+  "key": "api",
+  "label": "API và giao tiếp",
+  "lessons": [
+    {
+      "slug": "http",
+      "title": "HTTP và HTTPS",
+      "priority": 1,
+      "track": "web",
+      "what": "HTTP là giao thức để trình duyệt và máy chủ trao đổi: một bên gửi request, bên kia trả response. HTTPS là HTTP được mã hoá bằng TLS.",
+      "does": "Quy định phương thức (GET, POST...), mã trạng thái, header và phần nội dung.",
+      "role": "Là nền của mọi thứ trên web: API, tải trang, cookie đăng nhập, cache trình duyệt.",
+      "code": {
+        "language": "http",
+        "text": "POST /api/orders HTTP/1.1\nHost: shop.example.com\nContent-Type: application/json\n\n{\"product_id\": 5}\n\nHTTP/1.1 201 Created\nLocation: /api/orders/91"
+      },
+      "terms": [
+        {
+          "term": "2xx",
+          "meaning": "Thành công"
+        },
+        {
+          "term": "4xx",
+          "meaning": "Lỗi phía client"
+        },
+        {
+          "term": "5xx",
+          "meaning": "Lỗi phía máy chủ"
+        },
+        {
+          "term": "Idempotent",
+          "meaning": "Gọi nhiều lần cho kết quả như một lần"
+        },
+        {
+          "term": "Cookie",
+          "meaning": "Dữ liệu nhỏ trình duyệt tự gửi kèm"
+        }
+      ],
+      "caution": "401 là chưa đăng nhập, 403 là đã đăng nhập nhưng không có quyền. HTTPS bảo vệ đường truyền, không bảo vệ lỗi trong code của bạn.",
+      "exercise": "Mở tab Network, chọn một request bất kỳ và giải thích từng header chính.",
+      "quiz": [
+        {
+          "question": "Đã đăng nhập nhưng vào trang admin bị chặn, trả mã nào?",
+          "options": [
+            "401",
+            "403",
+            "500"
+          ],
+          "answer": 1,
+          "explanation": "Biết bạn là ai nhưng bạn không có quyền."
+        },
+        {
+          "question": "Phương thức nào không idempotent theo chuẩn?",
+          "options": [
+            "POST",
+            "PUT",
+            "DELETE"
+          ],
+          "answer": 0,
+          "explanation": "Gửi POST hai lần có thể tạo hai đơn hàng."
+        }
+      ],
+      "related": [
+        "rest",
+        "auth",
+        "nginx"
+      ]
+    },
+    {
+      "slug": "rest",
+      "title": "REST API",
+      "priority": 1,
+      "track": "web",
+      "what": "REST là phong cách thiết kế API xoay quanh tài nguyên, mỗi tài nguyên có địa chỉ riêng và thao tác bằng phương thức HTTP.",
+      "does": "Cho frontend, ứng dụng di động và hệ thống khác dùng chung một cách lấy và sửa dữ liệu.",
+      "role": "Là hợp đồng giữa frontend và backend. Thống nhất sớm thì hai bên làm song song được.",
+      "code": {
+        "language": "http",
+        "text": "GET    /api/orders?page=2     lấy danh sách\nPOST   /api/orders            tạo mới\nGET    /api/orders/91         xem một đơn\nPATCH  /api/orders/91         sửa một phần\nDELETE /api/orders/91         xoá"
+      },
+      "terms": [
+        {
+          "term": "Resource",
+          "meaning": "Đối tượng mà API đại diện, như order"
+        },
+        {
+          "term": "Stateless",
+          "meaning": "Mỗi request tự mang đủ thông tin"
+        },
+        {
+          "term": "Pagination",
+          "meaning": "Chia trang danh sách dài"
+        },
+        {
+          "term": "OpenAPI",
+          "meaning": "Chuẩn mô tả API để sinh tài liệu"
+        }
+      ],
+      "caution": "Tránh đặt động từ trong đường dẫn như /getOrders. Đừng trả mã 200 kèm \"success\": false, hãy dùng đúng mã lỗi.",
+      "exercise": "Mở docs/openapi.json của interview-room và tìm ra vì sao nộp câu trả lời lại trả mã 202.",
+      "quiz": [
+        {
+          "question": "Đường dẫn nào đúng kiểu REST để xoá đơn 91?",
+          "options": [
+            "GET /deleteOrder?id=91",
+            "POST /orders/delete/91",
+            "DELETE /orders/91"
+          ],
+          "answer": 2,
+          "explanation": "Động từ nằm ở phương thức, danh từ nằm ở đường dẫn."
+        },
+        {
+          "question": "Mã 202 nghĩa là gì?",
+          "options": [
+            "Đã tạo xong",
+            "Đã nhận, đang xử lý sau",
+            "Bị từ chối"
+          ],
+          "answer": 1,
+          "explanation": "Hợp với việc chạy qua queue."
+        }
+      ],
+      "related": [
+        "http",
+        "graphql"
+      ]
+    },
+    {
+      "slug": "auth",
+      "title": "Session, JWT và OAuth2",
+      "priority": 1,
+      "track": "spring",
+      "what": "Đây là các cách để máy chủ biết ai đang gọi. Session lưu trạng thái ở máy chủ. JWT là token tự chứa thông tin, có chữ ký. OAuth2 là giao thức cấp quyền cho ứng dụng khác.",
+      "does": "Xác thực người dùng, giữ đăng nhập và cho phép \"Đăng nhập bằng Google\" mà không đưa mật khẩu cho bạn.",
+      "role": "Nằm ở cửa vào của mọi API. Web cùng domain thường dùng cookie session. API cho di động hoặc nhiều dịch vụ hay dùng token.",
+      "code": {
+        "language": "text",
+        "text": "Authorization: Bearer eyJhbGciOi...\n\nphần đầu . nội dung . chữ ký\n{\"sub\": \"7\", \"role\": \"user\", \"exp\": 1767225600}"
+      },
+      "terms": [
+        {
+          "term": "Authentication",
+          "meaning": "Xác định bạn là ai"
+        },
+        {
+          "term": "Authorization",
+          "meaning": "Bạn được làm gì"
+        },
+        {
+          "term": "Refresh token",
+          "meaning": "Token dài hạn để xin token mới"
+        },
+        {
+          "term": "OpenID Connect",
+          "meaning": "Lớp đăng nhập xây trên OAuth2"
+        }
+      ],
+      "caution": "Nội dung JWT ai cũng đọc được, chữ ký chỉ chống sửa. JWT khó thu hồi trước hạn, nên để hạn ngắn. Lưu token trong localStorage thì dính XSS là mất.",
+      "exercise": "Dán một JWT mẫu vào công cụ giải mã để thấy nội dung không hề được mã hoá.",
+      "quiz": [
+        {
+          "question": "Có nên để mật khẩu trong JWT không?",
+          "options": [
+            "Có, vì JWT đã mã hoá",
+            "Có, nếu token hết hạn sớm",
+            "Không, nội dung JWT ai cũng đọc được"
+          ],
+          "answer": 2,
+          "explanation": "Nó chỉ được mã hoá Base64URL và ký tên."
+        },
+        {
+          "question": "OAuth2 chủ yếu giải quyết việc gì?",
+          "options": [
+            "Cấp quyền có giới hạn cho ứng dụng khác",
+            "Mã hoá database",
+            "Nén dữ liệu"
+          ],
+          "answer": 0,
+          "explanation": "Người dùng không phải đưa mật khẩu cho bên thứ ba."
+        }
+      ],
+      "related": [
+        "http",
+        "spring-boot"
+      ]
+    },
+    {
+      "slug": "websocket",
+      "title": "WebSocket",
+      "priority": 1,
+      "track": "node",
+      "what": "WebSocket là kết nối hai chiều giữ mở giữa trình duyệt và máy chủ.",
+      "does": "Máy chủ chủ động gửi dữ liệu xuống ngay khi có, không cần trình duyệt hỏi.",
+      "role": "Dùng cho chat, thông báo tức thì, bảng giá, chỉnh sửa chung. Các phần khác của ứng dụng vẫn dùng REST.",
+      "code": {
+        "language": "javascript",
+        "text": "const ws = new WebSocket('wss://example.com/chat')\nws.onmessage = e => showMessage(JSON.parse(e.data))\nws.onclose = () => setTimeout(connect, 2000) // tự nối lại\nws.send(JSON.stringify({ text: 'Chào bạn' }))"
+      },
+      "terms": [
+        {
+          "term": "Handshake",
+          "meaning": "Bước nâng cấp từ HTTP lên WebSocket"
+        },
+        {
+          "term": "Heartbeat",
+          "meaning": "Tin nhỏ định kỳ để biết còn kết nối"
+        },
+        {
+          "term": "Polling",
+          "meaning": "Cách cũ: hỏi máy chủ theo chu kỳ"
+        },
+        {
+          "term": "SSE",
+          "meaning": "Máy chủ gửi một chiều xuống trình duyệt"
+        }
+      ],
+      "caution": "Nhiều máy chủ thì cần kênh chung như Redis để tin tới đúng người. Cập nhật thưa thì polling đơn giản hơn: interview-room đang hỏi lại mỗi 1,5 giây khi chờ chấm.",
+      "exercise": "Làm phòng chat hai cửa sổ bằng Node.js, tắt máy chủ rồi bật lại để kiểm tra tự nối lại.",
+      "quiz": [
+        {
+          "question": "Tính năng nào cần WebSocket nhất?",
+          "options": [
+            "Xem trang giới thiệu",
+            "Chat nhiều người",
+            "Tải ảnh đại diện"
+          ],
+          "answer": 1,
+          "explanation": "Cả hai phía đều gửi tin bất kỳ lúc nào."
+        },
+        {
+          "question": "Chạy 3 máy chủ WebSocket thì cần thêm gì?",
+          "options": [
+            "Ba tên miền",
+            "Tắt HTTPS",
+            "Kênh chung để chuyển tin giữa các máy"
+          ],
+          "answer": 2,
+          "explanation": "Người gửi và người nhận có thể nối vào hai máy khác nhau."
+        }
+      ],
+      "related": [
+        "http",
+        "redis",
+        "nodejs"
+      ]
+    },
+    {
+      "slug": "graphql",
+      "title": "GraphQL",
+      "priority": 2,
+      "track": "web",
+      "what": "GraphQL là ngôn ngữ truy vấn cho API: client ghi rõ cần những trường nào và nhận đúng những trường đó.",
+      "does": "Gom dữ liệu từ nhiều tài nguyên trong một lần gọi, tránh lấy thừa hoặc phải gọi nhiều lần.",
+      "role": "Hợp khi có nhiều loại client (web, di động) cần dữ liệu khác nhau từ cùng một backend.",
+      "code": {
+        "language": "graphql",
+        "text": "query {\n  order(id: 91) {\n    total\n    customer { name }\n    items { product { name } quantity }\n  }\n}"
+      },
+      "terms": [
+        {
+          "term": "Schema",
+          "meaning": "Mô tả kiểu dữ liệu và các truy vấn cho phép"
+        },
+        {
+          "term": "Resolver",
+          "meaning": "Hàm lấy dữ liệu cho từng trường"
+        },
+        {
+          "term": "Mutation",
+          "meaning": "Thao tác thay đổi dữ liệu"
+        },
+        {
+          "term": "DataLoader",
+          "meaning": "Gom nhiều lần tải để tránh N+1"
+        }
+      ],
+      "caution": "Khó cache bằng HTTP hơn REST, và truy vấn lồng sâu có thể làm quá tải máy chủ nên phải giới hạn. Ứng dụng nhỏ thì REST đơn giản hơn.",
+      "exercise": "Thử truy vấn trên GitHub GraphQL Explorer: lấy tên 5 repo và số sao trong một lần gọi.",
+      "quiz": [
+        {
+          "question": "GraphQL giải quyết vấn đề gì của REST?",
+          "options": [
+            "Thiếu mã hoá",
+            "Không dùng được JSON",
+            "Lấy thừa dữ liệu hoặc phải gọi nhiều lần"
+          ],
+          "answer": 2,
+          "explanation": "Client tự chọn trường cần lấy."
+        },
+        {
+          "question": "Rủi ro khi mở GraphQL công khai?",
+          "options": [
+            "Không thể đăng nhập",
+            "Truy vấn lồng sâu làm quá tải",
+            "Không trả được danh sách"
+          ],
+          "answer": 1,
+          "explanation": "Cần giới hạn độ sâu và chi phí truy vấn."
+        }
+      ],
+      "related": [
+        "rest"
+      ]
+    },
+    {
+      "slug": "grpc",
+      "title": "gRPC",
+      "priority": 3,
+      "track": "system",
+      "what": "gRPC là framework để dịch vụ này gọi hàm của dịch vụ khác qua mạng, dùng HTTP/2 và dữ liệu nhị phân Protocol Buffers.",
+      "does": "Truyền gọn, nhanh, có hợp đồng kiểu chặt và sinh code cho nhiều ngôn ngữ.",
+      "role": "Dùng giữa các microservice bên trong hệ thống. Phía ngoài cho trình duyệt thường vẫn là REST hoặc GraphQL.",
+      "code": {
+        "language": "protobuf",
+        "text": "service Inventory {\n  rpc CheckStock (StockRequest) returns (StockReply);\n}\nmessage StockRequest { int64 product_id = 1; }\nmessage StockReply { int32 available = 1; }"
+      },
+      "terms": [
+        {
+          "term": "Protocol Buffers",
+          "meaning": "Định dạng nhị phân có schema"
+        },
+        {
+          "term": "Stub",
+          "meaning": "Code client được sinh tự động"
+        },
+        {
+          "term": "Streaming",
+          "meaning": "Gửi nhiều tin trên một kết nối"
+        },
+        {
+          "term": "Deadline",
+          "meaning": "Hạn chót cho một lời gọi"
+        }
+      ],
+      "caution": "Khó đọc bằng mắt và trình duyệt không gọi trực tiếp được, phải qua lớp trung gian như gRPC-Web.",
+      "exercise": "Đọc file .proto mẫu và giải thích vì sao không được đổi số thứ tự của trường.",
+      "quiz": [
+        {
+          "question": "gRPC hợp nhất ở đâu?",
+          "options": [
+            "Trang web tĩnh",
+            "API công khai cho người mới học",
+            "Giữa các dịch vụ nội bộ"
+          ],
+          "answer": 2,
+          "explanation": "Hai bên cùng kiểm soát và cần nhanh, chặt chẽ."
+        },
+        {
+          "question": "File .proto dùng để làm gì?",
+          "options": [
+            "Lưu dữ liệu người dùng",
+            "Cấu hình máy chủ web",
+            "Định nghĩa hợp đồng và sinh code"
+          ],
+          "answer": 2,
+          "explanation": "Client và server cùng sinh code từ một file."
+        }
+      ],
+      "related": [
+        "microservices",
+        "rest"
+      ]
+    }
+  ]
+}

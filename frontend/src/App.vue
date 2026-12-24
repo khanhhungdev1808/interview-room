@@ -11,11 +11,13 @@ const auth = useAuth()
     <nav class="row" aria-label="Chính">
       <template v-if="auth.user">
         <RouterLink to="/" class="btn">Luyện tập</RouterLink>
+        <RouterLink to="/hoc" class="btn" active-class="router-link-exact-active">Học</RouterLink>
         <RouterLink to="/tien-bo" class="btn">Tiến bộ</RouterLink>
         <RouterLink v-if="auth.user.is_admin" to="/quan-tri" class="btn">Câu hỏi</RouterLink>
         <RouterLink to="/tai-khoan" class="btn">Tài khoản</RouterLink>
       </template>
       <template v-else>
+        <RouterLink to="/hoc" class="btn" active-class="router-link-exact-active">Học</RouterLink>
         <RouterLink to="/dang-nhap" class="btn">Đăng nhập</RouterLink>
         <RouterLink to="/dang-ky" class="btn">Đăng ký</RouterLink>
       </template>

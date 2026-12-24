@@ -34,6 +34,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return HasMany<LessonProgress, $this> */
+    public function lessonProgress(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
     /** @return HasMany<ReviewCard, $this> */
     public function reviewCards(): HasMany
     {

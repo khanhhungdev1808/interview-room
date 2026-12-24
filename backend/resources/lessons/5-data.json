@@ -1,0 +1,362 @@
+{
+  "key": "data",
+  "label": "Dữ liệu",
+  "lessons": [
+    {
+      "slug": "postgresql",
+      "title": "PostgreSQL và MySQL",
+      "priority": 1,
+      "track": "data",
+      "what": "Đây là hai database quan hệ mã nguồn mở: dữ liệu nằm trong bảng, có kiểu, có ràng buộc và nối với nhau bằng khoá.",
+      "does": "Lưu dữ liệu bền vững, bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
+      "role": "Là nơi giữ dữ liệu gốc của ứng dụng: người dùng, đơn hàng, thanh toán. Cache và công cụ tìm kiếm chỉ là bản sao phục vụ tốc độ.",
+      "code": {
+        "language": "sql",
+        "text": "CREATE TABLE products (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  attributes JSONB\n);"
+      },
+      "terms": [
+        {
+          "term": "Khoá chính",
+          "meaning": "Định danh duy nhất của dòng"
+        },
+        {
+          "term": "Khoá ngoại",
+          "meaning": "Trỏ sang dòng ở bảng khác"
+        },
+        {
+          "term": "JSONB",
+          "meaning": "Kiểu JSON truy vấn và đánh index được của PostgreSQL"
+        },
+        {
+          "term": "EXPLAIN",
+          "meaning": "Lệnh xem database định chạy query thế nào"
+        }
+      ],
+      "caution": "Cả hai đều tốt cho web thông thường. PostgreSQL mạnh hơn ở kiểu dữ liệu và truy vấn phức tạp, MySQL rất phổ biến và dễ tìm chỗ đặt. Đừng lưu tiền bằng float.",
+      "exercise": "Chạy interview-room trên PostgreSQL thay MySQL và ghi lại những chỗ phải đổi.",
+      "quiz": [
+        {
+          "question": "Nên lưu tiền bằng kiểu nào?",
+          "options": [
+            "Số nguyên hoặc DECIMAL",
+            "FLOAT",
+            "TEXT"
+          ],
+          "answer": 0,
+          "explanation": "Float làm tròn nhị phân nên cộng tiền có thể lệch."
+        },
+        {
+          "question": "Ràng buộc nên đặt ở đâu?",
+          "options": [
+            "Chỉ ở giao diện",
+            "Cả ở ứng dụng lẫn database",
+            "Chỉ ở ứng dụng"
+          ],
+          "answer": 1,
+          "explanation": "Database là chốt cuối, vì có thể có nhiều nơi cùng ghi vào."
+        }
+      ],
+      "related": [
+        "sql",
+        "index",
+        "transaction"
+      ]
+    },
+    {
+      "slug": "index",
+      "title": "Index",
+      "priority": 1,
+      "track": "sql",
+      "what": "Index là cấu trúc phụ giúp database tìm dòng nhanh, giống mục lục ở cuối sách.",
+      "does": "Thay vì đọc cả bảng, database đi theo cây B-tree tới đúng chỗ.",
+      "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index.",
+      "code": {
+        "language": "sql",
+        "text": "CREATE INDEX idx_orders_customer_date\n  ON orders (customer_id, created_at);\n\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 10;"
+      },
+      "terms": [
+        {
+          "term": "B-tree",
+          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng"
+        },
+        {
+          "term": "Index nhiều cột",
+          "meaning": "Dùng được theo thứ tự cột từ trái sang"
+        },
+        {
+          "term": "Full table scan",
+          "meaning": "Đọc toàn bộ bảng"
+        },
+        {
+          "term": "Selectivity",
+          "meaning": "Mức độ lọc được nhiều hay ít dòng"
+        }
+      ],
+      "caution": "Index trên cột chỉ có vài giá trị thường ít tác dụng. LIKE có dấu % ở đầu không dùng được index B-tree.",
+      "exercise": "Tạo bảng 1 triệu dòng, đo một query trước và sau khi thêm index bằng EXPLAIN ANALYZE.",
+      "quiz": [
+        {
+          "question": "Index (customer_id, created_at) hỗ trợ tốt điều kiện nào?",
+          "options": [
+            "WHERE customer_id = 7",
+            "WHERE created_at > hôm qua",
+            "WHERE note LIKE '%gấp%'"
+          ],
+          "answer": 0,
+          "explanation": "Phải bắt đầu từ cột bên trái của index."
+        },
+        {
+          "question": "Cái giá của index là gì?",
+          "options": [
+            "Đọc chậm hơn",
+            "Mất ràng buộc dữ liệu",
+            "Ghi chậm hơn và tốn dung lượng"
+          ],
+          "answer": 2,
+          "explanation": "Mỗi lần thêm, sửa, xoá phải cập nhật cả index."
+        }
+      ],
+      "related": [
+        "sql",
+        "postgresql",
+        "cache"
+      ]
+    },
+    {
+      "slug": "transaction",
+      "title": "Transaction và ACID",
+      "priority": 1,
+      "track": "sql",
+      "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra.",
+      "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi.",
+      "role": "Bắt buộc ở những chỗ như chuyển tiền, trừ kho, đặt vé. interview-room chốt điểm và cập nhật lịch ôn trong cùng một transaction.",
+      "code": {
+        "language": "sql",
+        "text": "BEGIN;\nUPDATE products SET stock = stock - 1\n  WHERE id = 5 AND stock > 0;\n-- kiểm tra đúng 1 dòng bị ảnh hưởng, nếu 0 thì ROLLBACK\nINSERT INTO orders (product_id, user_id) VALUES (5, 7);\nCOMMIT;"
+      },
+      "terms": [
+        {
+          "term": "Atomicity",
+          "meaning": "Xong hết hoặc không gì cả"
+        },
+        {
+          "term": "Consistency",
+          "meaning": "Dữ liệu luôn thoả ràng buộc"
+        },
+        {
+          "term": "Isolation",
+          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau"
+        },
+        {
+          "term": "Durability",
+          "meaning": "Đã commit thì không mất"
+        }
+      ],
+      "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu, và rollback không thu hồi được thư đã gửi.",
+      "exercise": "Mở hai cửa sổ database, cùng mua sản phẩm cuối, xem SELECT ... FOR UPDATE thay đổi kết quả ra sao.",
+      "quiz": [
+        {
+          "question": "Cách nào tránh bán quá số tồn?",
+          "options": [
+            "UPDATE có điều kiện stock > 0 rồi kiểm tra số dòng",
+            "Đọc tồn kho rồi trừ ở ứng dụng",
+            "Tăng tốc độ máy chủ"
+          ],
+          "answer": 0,
+          "explanation": "Đọc rồi trừ để hở khoảng giữa cho người khác chen vào."
+        },
+        {
+          "question": "Vì sao không gửi mail trong transaction?",
+          "options": [
+            "Rollback không thu hồi được thư",
+            "Database không cho phép",
+            "Mail làm hỏng index"
+          ],
+          "answer": 0,
+          "explanation": "Gửi sau khi commit, tốt nhất là qua queue."
+        }
+      ],
+      "related": [
+        "postgresql",
+        "message-queue"
+      ]
+    },
+    {
+      "slug": "redis",
+      "title": "Redis",
+      "priority": 1,
+      "track": "data",
+      "what": "Redis là kho dữ liệu dạng khoá và giá trị nằm trong RAM, đọc ghi rất nhanh.",
+      "does": "Lưu cache, phiên đăng nhập, bộ đếm giới hạn lượt gọi, bảng xếp hạng và hàng đợi công việc.",
+      "role": "Đứng cạnh database chính để giảm tải. Nhiều máy chủ web cùng dùng một Redis nên chia sẻ được phiên và cache.",
+      "code": {
+        "language": "bash",
+        "text": "SET product:5 '{\"name\":\"Áo thun\"}' EX 300   # tự hết hạn sau 5 phút\nGET product:5\nINCR rate:user:7                             # bộ đếm lượt gọi\nZADD bang_xep_hang 120 \"hung\"                # bảng xếp hạng"
+      },
+      "terms": [
+        {
+          "term": "TTL",
+          "meaning": "Thời gian sống của khoá"
+        },
+        {
+          "term": "Eviction",
+          "meaning": "Cách bỏ bớt dữ liệu khi đầy RAM"
+        },
+        {
+          "term": "Sorted set",
+          "meaning": "Tập hợp có điểm, tự sắp thứ tự"
+        },
+        {
+          "term": "RDB, AOF",
+          "meaning": "Hai cách ghi dữ liệu xuống đĩa"
+        }
+      ],
+      "caution": "Đừng xem Redis là nơi duy nhất giữ dữ liệu quan trọng, trừ khi đã cấu hình lưu bền và hiểu mức mất mát có thể có.",
+      "exercise": "Thêm cache Redis cho danh sách câu hỏi, đo thời gian trước và sau.",
+      "quiz": [
+        {
+          "question": "Vì sao Redis nhanh?",
+          "options": [
+            "Nó dùng SQL tối ưu",
+            "Nó chạy trong trình duyệt",
+            "Dữ liệu nằm trong RAM và cấu trúc đơn giản"
+          ],
+          "answer": 2,
+          "explanation": "Không phải đọc ổ đĩa cho mỗi lần truy cập."
+        },
+        {
+          "question": "TTL dùng để làm gì?",
+          "options": [
+            "Mã hoá dữ liệu",
+            "Khoá bảng",
+            "Cho dữ liệu tự hết hạn"
+          ],
+          "answer": 2,
+          "explanation": "Nhờ vậy cache cũ tự biến mất."
+        }
+      ],
+      "related": [
+        "cache",
+        "message-queue"
+      ]
+    },
+    {
+      "slug": "mongodb",
+      "title": "MongoDB",
+      "priority": 2,
+      "track": "data",
+      "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON, không bắt mọi tài liệu có cấu trúc như nhau.",
+      "does": "Lưu và truy vấn những dữ liệu lồng nhau hoặc hay đổi hình dạng.",
+      "role": "Hợp với nội dung linh hoạt như danh mục sản phẩm nhiều thuộc tính, log, dữ liệu sự kiện. Hay đi cùng Node.js.",
+      "code": {
+        "language": "javascript",
+        "text": "db.products.insertOne({\n  name: 'Áo thun',\n  variants: [{ size: 'M', stock: 3 }, { size: 'L', stock: 0 }],\n})\ndb.products.find({ variants: { $elemMatch: { size: 'M', stock: { $gt: 0 } } } })"
+      },
+      "terms": [
+        {
+          "term": "Document",
+          "meaning": "Một bản ghi dạng JSON"
+        },
+        {
+          "term": "Collection",
+          "meaning": "Nhóm tài liệu, gần như bảng"
+        },
+        {
+          "term": "Embed",
+          "meaning": "Nhúng dữ liệu con vào tài liệu cha"
+        },
+        {
+          "term": "Replica set",
+          "meaning": "Nhiều bản sao để dự phòng"
+        }
+      ],
+      "caution": "Dữ liệu nhiều quan hệ và cần ràng buộc chặt như đơn hàng, thanh toán thường hợp với database quan hệ hơn. \"Không cần schema\" không có nghĩa là không cần thiết kế.",
+      "exercise": "Mô hình hoá một bài viết và bình luận theo hai cách: nhúng và tham chiếu, nêu khi nào chọn cách nào.",
+      "quiz": [
+        {
+          "question": "Khi nào nên nhúng dữ liệu con?",
+          "options": [
+            "Khi luôn đọc cùng cha và số lượng có giới hạn",
+            "Khi dữ liệu con dùng chung ở nhiều nơi",
+            "Khi dữ liệu con tăng vô hạn"
+          ],
+          "answer": 0,
+          "explanation": "Tài liệu có giới hạn kích thước, danh sách vô hạn thì nên tách."
+        },
+        {
+          "question": "Bài toán nào hợp với database quan hệ hơn?",
+          "options": [
+            "Log sự kiện nhiều hình dạng",
+            "Danh mục có thuộc tính khác nhau",
+            "Đơn hàng, thanh toán, công nợ"
+          ],
+          "answer": 2,
+          "explanation": "Cần ràng buộc và ghép nhiều bảng."
+        }
+      ],
+      "related": [
+        "postgresql",
+        "nodejs"
+      ]
+    },
+    {
+      "slug": "elasticsearch",
+      "title": "Elasticsearch",
+      "priority": 2,
+      "track": "data",
+      "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược: từ mỗi từ biết nó nằm ở tài liệu nào.",
+      "does": "Tìm toàn văn, chấp nhận gõ sai, xếp hạng theo độ liên quan, lọc và thống kê nhanh.",
+      "role": "Đứng cạnh database chính. Database giữ dữ liệu gốc, rồi đồng bộ sang Elasticsearch để phục vụ ô tìm kiếm. Cũng hay dùng để gom log.",
+      "code": {
+        "language": "json",
+        "text": "{\n  \"query\": {\n    \"match\": { \"name\": { \"query\": \"ao thun\", \"fuzziness\": \"AUTO\" } }\n  }\n}"
+      },
+      "terms": [
+        {
+          "term": "Inverted index",
+          "meaning": "Bảng từ từng từ tới các tài liệu chứa nó"
+        },
+        {
+          "term": "Analyzer",
+          "meaning": "Bước tách từ và chuẩn hoá chữ"
+        },
+        {
+          "term": "Relevance score",
+          "meaning": "Điểm độ liên quan"
+        },
+        {
+          "term": "Shard",
+          "meaning": "Mảnh chia nhỏ của chỉ mục"
+        }
+      ],
+      "caution": "Dữ liệu trễ hơn database một chút vì phải đồng bộ. Dự án nhỏ dùng tìm kiếm toàn văn có sẵn của PostgreSQL là đủ.",
+      "exercise": "Làm ô tìm kiếm sản phẩm bằng full-text của PostgreSQL trước, rồi liệt kê điều còn thiếu so với Elasticsearch.",
+      "quiz": [
+        {
+          "question": "Vì sao không dùng LIKE '%từ%' cho tìm kiếm lớn?",
+          "options": [
+            "Phải quét cả bảng và không xếp hạng theo độ liên quan",
+            "LIKE không chạy với tiếng Việt",
+            "LIKE chỉ có ở MySQL"
+          ],
+          "answer": 0,
+          "explanation": "Dấu % ở đầu làm index B-tree vô dụng."
+        },
+        {
+          "question": "Dữ liệu gốc nên nằm ở đâu?",
+          "options": [
+            "Chỉ Elasticsearch",
+            "Database chính, Elasticsearch là bản sao để tìm",
+            "Trong cache trình duyệt"
+          ],
+          "answer": 1,
+          "explanation": "Mất chỉ mục thì dựng lại được từ database."
+        }
+      ],
+      "related": [
+        "postgresql",
+        "index"
+      ]
+    }
+  ]
+}

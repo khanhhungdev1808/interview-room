@@ -66,12 +66,38 @@ test('trang riêng tư đưa khách về đăng nhập rồi quay lại đúng c
   await expect(page).toHaveURL(/5174\/$/)
 })
 
+test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({ page }) => {
+  await login(page)
+  await page.getByRole('link', { name: 'Học', exact: true }).click()
+  await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('phan tan partition')
+  await expect(page.getByText('Không có bài nào khớp')).toBeVisible()
+  await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('partition')
+  await page.getByRole('link', { name: /^Kafka/ }).click()
+
+  // Chọn sai trước để lấy đáp án, rồi làm lại cho đúng.
+  const groups = page.locator('fieldset')
+  await expect(groups).toHaveCount(3)
+  for (let i = 0; i < 3; i++) await groups.nth(i).getByRole('radio').first().check()
+  await page.getByRole('button', { name: 'Chấm bài' }).click()
+  await expect(page.getByText('đáp án đúng')).toHaveCount(3)
+  const right = await groups.evaluateAll((all) => all.map((f) => [...f.querySelectorAll('label')].findIndex((l) => l.textContent!.includes('đáp án đúng'))))
+  await page.getByRole('button', { name: 'Làm lại' }).click()
+  for (let i = 0; i < 3; i++) await groups.nth(i).getByRole('radio').nth(right[i]!).check()
+  await page.getByRole('button', { name: 'Chấm bài' }).click()
+  await expect(page.getByText('Đúng hết, bài này đã xong.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
+  await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
+  await page.goto('/hoc')
+  await expect(page.getByText('1 trên 48 bài đã xong')).toBeVisible()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
-    for (const url of ['/', '/tien-bo', '/tai-khoan', '/phong/1']) {
+    for (const url of ['/', '/hoc', '/hoc/kafka', '/tien-bo', '/tai-khoan', '/phong/1']) {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)

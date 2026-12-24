@@ -6,6 +6,7 @@ use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\InterviewSessionController;
+use App\Http\Controllers\LessonController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SharedSessionController;
 use App\Http\Controllers\StatsController;
@@ -18,6 +19,9 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('reset-password', [PasswordResetController::class, 'reset']);
 });
 Route::get('catalog', CatalogController::class);
+Route::get('lessons', [LessonController::class, 'index']);
+Route::get('lessons/{slug}', [LessonController::class, 'show']);
+Route::post('lessons/{slug}/quiz', [LessonController::class, 'quiz'])->middleware('throttle:30,1');
 Route::get('shared/{token}', [SharedSessionController::class, 'show'])->middleware('throttle:60,1');
 
 Route::middleware('auth:sanctum')->group(function () {

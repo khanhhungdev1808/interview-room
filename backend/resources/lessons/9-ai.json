@@ -1,0 +1,243 @@
+{
+  "key": "ai",
+  "label": "AI cho lập trình viên",
+  "lessons": [
+    {
+      "slug": "ai-coding",
+      "title": "Viết code cùng AI",
+      "priority": 1,
+      "track": "ai",
+      "what": "Đây là việc dùng công cụ như Claude Code, GitHub Copilot hay Cursor để đọc, viết và sửa code bằng lời yêu cầu.",
+      "does": "Gợi ý từng dòng, hoặc tự làm cả nhiệm vụ: đọc dự án, sửa nhiều file, chạy test.",
+      "role": "Tăng tốc phần quen tay, còn bạn chịu trách nhiệm về yêu cầu, thiết kế và chất lượng. Phỏng vấn vẫn hỏi bạn, không hỏi công cụ.",
+      "code": null,
+      "terms": [
+        {
+          "term": "Prompt",
+          "meaning": "Lời yêu cầu gửi cho AI"
+        },
+        {
+          "term": "Context",
+          "meaning": "Những gì AI được biết: file, lỗi, quy ước"
+        },
+        {
+          "term": "Hallucination",
+          "meaning": "AI tự tin đưa ra thứ không có thật"
+        },
+        {
+          "term": "Agent",
+          "meaning": "AI tự làm nhiều bước và dùng công cụ"
+        }
+      ],
+      "caution": "Đừng nhận code mình không giải thích được. Kiểm tra kỹ thư viện lạ, phân quyền và chỗ ghép chuỗi SQL. Không dán khoá bí mật hay dữ liệu khách hàng.",
+      "exercise": "Nhờ AI viết một hàm, tự viết test cho trường hợp biên trước khi xem code của nó.",
+      "quiz": [
+        {
+          "question": "AI gợi ý một thư viện bạn chưa từng nghe, nên làm gì?",
+          "options": [
+            "Cài ngay cho nhanh",
+            "Kiểm tra nó có thật và còn được bảo trì không",
+            "Đổi ngôn ngữ khác"
+          ],
+          "answer": 1,
+          "explanation": "AI có thể bịa tên thư viện, và kẻ xấu có thể đăng ký đúng tên đó."
+        },
+        {
+          "question": "Cách nào giúp AI trả lời đúng hơn?",
+          "options": [
+            "Viết yêu cầu thật ngắn",
+            "Đưa file liên quan, lỗi cụ thể và kết quả mong muốn",
+            "Hỏi lại cùng câu nhiều lần"
+          ],
+          "answer": 1,
+          "explanation": "Thiếu ngữ cảnh thì AI phải đoán."
+        }
+      ],
+      "related": [
+        "llm-api",
+        "ai-agent"
+      ]
+    },
+    {
+      "slug": "llm-api",
+      "title": "Gọi LLM qua API",
+      "priority": 1,
+      "track": "ai",
+      "what": "LLM là mô hình ngôn ngữ lớn như Claude hay GPT. Gọi qua API nghĩa là ứng dụng của bạn gửi văn bản lên và nhận câu trả lời về.",
+      "does": "Tóm tắt, phân loại, trích thông tin, chấm bài, trò chuyện mà không cần tự huấn luyện mô hình.",
+      "role": "Là một dịch vụ bên ngoài, chậm và tính tiền theo token. Vì vậy interview-room gọi qua queue, giới hạn lượt mỗi ngày và kiểm tra kết quả trước khi lưu.",
+      "code": {
+        "language": "php",
+        "text": "$response = Http::withHeaders([\n    'x-api-key' => config('interview.claude.key'),\n    'anthropic-version' => config('interview.claude.version'),\n])->timeout(60)->post('https://api.anthropic.com/v1/messages', [\n    'model' => config('interview.claude.model'),\n    'max_tokens' => 1024,\n    'messages' => [['role' => 'user', 'content' => 'Tóm tắt đoạn sau...']],\n]);"
+      },
+      "terms": [
+        {
+          "term": "Token",
+          "meaning": "Mảnh chữ mô hình xử lý, dùng để tính tiền"
+        },
+        {
+          "term": "Context window",
+          "meaning": "Lượng văn bản tối đa mỗi lần"
+        },
+        {
+          "term": "System prompt",
+          "meaning": "Chỉ dẫn chung cho mô hình"
+        },
+        {
+          "term": "Structured output",
+          "meaning": "Ép kết quả theo JSON schema"
+        },
+        {
+          "term": "Streaming",
+          "meaning": "Nhận câu trả lời dần từng phần"
+        }
+      ],
+      "caution": "Khoá API phải nằm ở máy chủ, để ở frontend là ai cũng lấy được. Dữ liệu người dùng có thể chứa câu lệnh lừa mô hình (prompt injection).",
+      "exercise": "Đọc ClaudeInterviewer.php trong interview-room và liệt kê mọi trường hợp lỗi nó xử lý.",
+      "quiz": [
+        {
+          "question": "Vì sao không gọi LLM thẳng từ trình duyệt với khoá của bạn?",
+          "options": [
+            "Trình duyệt không gửi được JSON",
+            "LLM chỉ nhận tiếng Anh",
+            "Ai cũng xem được khoá và dùng tiền của bạn"
+          ],
+          "answer": 2,
+          "explanation": "Đi qua backend để giữ khoá và giới hạn lượt gọi."
+        },
+        {
+          "question": "Prompt injection là gì?",
+          "options": [
+            "Gửi quá nhiều token",
+            "Lỗi mạng khi gọi API",
+            "Nội dung người dùng chứa lệnh khiến mô hình làm sai"
+          ],
+          "answer": 2,
+          "explanation": "Tách dữ liệu khỏi chỉ dẫn và không trao quyền nguy hiểm cho mô hình."
+        }
+      ],
+      "related": [
+        "rag",
+        "message-queue"
+      ]
+    },
+    {
+      "slug": "rag",
+      "title": "RAG",
+      "priority": 2,
+      "track": "ai",
+      "what": "RAG (Retrieval-Augmented Generation) là cách cho mô hình tra tài liệu của bạn trước rồi mới trả lời.",
+      "does": "Tìm những đoạn liên quan, đưa vào prompt, để câu trả lời dựa trên nội dung thật và dẫn được nguồn.",
+      "role": "Dùng cho trợ lý hỏi đáp nội bộ, chăm sóc khách hàng, tra quy chế. Gồm hai phần: chuẩn bị (cắt đoạn, tạo embedding, lưu) và trả lời (tìm, ghép prompt, sinh câu trả lời).",
+      "code": {
+        "language": "text",
+        "text": "Chuẩn bị:  tài liệu -> cắt đoạn -> embedding -> kho vector\nTrả lời:   câu hỏi -> embedding -> tìm đoạn gần nghĩa\n           -> đưa vào prompt -> LLM trả lời kèm nguồn"
+      },
+      "terms": [
+        {
+          "term": "Embedding",
+          "meaning": "Dãy số biểu diễn ý nghĩa của văn bản"
+        },
+        {
+          "term": "Vector database",
+          "meaning": "Kho tìm theo độ gần nghĩa, ví dụ pgvector"
+        },
+        {
+          "term": "Chunk",
+          "meaning": "Đoạn nhỏ cắt từ tài liệu"
+        },
+        {
+          "term": "Rerank",
+          "meaning": "Xếp lại các đoạn tìm được cho sát hơn"
+        }
+      ],
+      "caution": "Tìm sai đoạn thì mô hình trả lời sai, nên đo chất lượng bước tìm trước. Tài liệu ngắn thì đưa thẳng vào prompt, khỏi cần RAG.",
+      "exercise": "Làm hỏi đáp trên 10 trang quy chế trường bằng pgvector, soạn 10 câu hỏi có đáp án để đo tỷ lệ đúng.",
+      "quiz": [
+        {
+          "question": "RAG trả lời sai, nên kiểm tra gì trước?",
+          "options": [
+            "Màu giao diện",
+            "Số lượng người dùng",
+            "Các đoạn tìm được có đúng nội dung không"
+          ],
+          "answer": 2,
+          "explanation": "Mô hình chỉ trả lời tốt khi được đưa đúng tài liệu."
+        },
+        {
+          "question": "Embedding là gì?",
+          "options": [
+            "Bản nén của file PDF",
+            "Mật khẩu của mô hình",
+            "Dãy số biểu diễn ý nghĩa để so độ gần nhau"
+          ],
+          "answer": 2,
+          "explanation": "Hai câu gần nghĩa có hai dãy số gần nhau."
+        }
+      ],
+      "related": [
+        "llm-api",
+        "postgresql"
+      ]
+    },
+    {
+      "slug": "ai-agent",
+      "title": "AI agent",
+      "priority": 2,
+      "track": "ai",
+      "what": "AI agent là chương trình cho mô hình tự chọn bước tiếp theo và dùng công cụ như tìm kiếm, gọi API, chạy code, lặp lại tới khi xong việc.",
+      "does": "Làm những việc nhiều bước mà bạn không viết sẵn được quy trình cố định.",
+      "role": "Mô hình là phần quyết định, còn code của bạn cung cấp công cụ, giới hạn quyền và điểm dừng. MCP là chuẩn mở để nối mô hình với công cụ và dữ liệu.",
+      "code": {
+        "language": "text",
+        "text": "lặp lại:\n  mô hình xem mục tiêu và kết quả trước đó\n  nếu cần công cụ -> code của bạn chạy và trả kết quả về\n  nếu xong -> trả lời người dùng\ndừng khi xong, quá số bước, hoặc cần người duyệt"
+      },
+      "terms": [
+        {
+          "term": "Tool use",
+          "meaning": "Mô hình yêu cầu chạy một hàm bạn cho phép"
+        },
+        {
+          "term": "MCP",
+          "meaning": "Chuẩn nối mô hình với công cụ và dữ liệu"
+        },
+        {
+          "term": "Guardrail",
+          "meaning": "Giới hạn để agent không làm việc nguy hiểm"
+        },
+        {
+          "term": "Human in the loop",
+          "meaning": "Có người duyệt ở bước quan trọng"
+        }
+      ],
+      "caution": "Quy trình cố định thì viết code thường, vừa rẻ vừa chắc. Không cho agent quyền xoá dữ liệu hay chuyển tiền mà không có người duyệt.",
+      "exercise": "Viết agent có hai công cụ: tra thời tiết và ghi chú, giới hạn tối đa 5 bước.",
+      "quiz": [
+        {
+          "question": "Ai thực sự chạy công cụ mà agent yêu cầu?",
+          "options": [
+            "Mô hình tự chạy trong đầu",
+            "Code của ứng dụng",
+            "Trình duyệt của người dùng"
+          ],
+          "answer": 1,
+          "explanation": "Vì vậy bạn kiểm soát được quyền và kiểm tra tham số."
+        },
+        {
+          "question": "Khi nào không nên dùng agent?",
+          "options": [
+            "Khi việc có nhiều bước chưa rõ",
+            "Khi cần tra nhiều nguồn",
+            "Khi các bước đã cố định và biết trước"
+          ],
+          "answer": 2,
+          "explanation": "Code thường rẻ hơn và cho kết quả ổn định."
+        }
+      ],
+      "related": [
+        "llm-api",
+        "rag"
+      ]
+    }
+  ]
+}

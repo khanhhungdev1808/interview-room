@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, type NewSession } from '@/api'
 import ChoiceGroup from '@/components/ChoiceGroup.vue'
 import { useAction } from '@/composables/useAction'
@@ -11,6 +11,7 @@ import type { Catalog, Language, Stats } from '@/types'
 
 const auth = useAuth()
 const router = useRouter()
+const route = useRoute()
 const { busy, error, act } = useAction()
 const catalog = ref<Catalog | null>(null)
 const stats = ref<Stats | null>(null)
@@ -27,6 +28,9 @@ watch(() => choice.track, () => (preview.value = 0))
 const load = () =>
   act(async () => {
     catalog.value = await api.catalog()
+    // Từ một bài học bấm sang thì chọn sẵn mảng của bài đó.
+    const wanted = catalog.value.tracks.find((t) => t.value === route.query.mang)
+    if (wanted) choice.track = wanted.value
     // Dải nhắc ôn chỉ là phần thêm, lỗi ở đây không được chặn trang chủ.
     if (auth.user) stats.value = await api.stats().catch(() => null)
   })

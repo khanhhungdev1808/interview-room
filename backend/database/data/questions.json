@@ -1151,5 +1151,471 @@
       "Xử lý xong request và job đang chạy rồi mới tắt bản cũ",
       "Có đường rollback nhanh"
     ]
+  },
+  {
+    "code": "node-01",
+    "track": "node",
+    "difficulty": 1,
+    "topic": "TypeScript",
+    "content": "TypeScript mang lại gì so với JavaScript? Nó có giới hạn nào?",
+    "content_en": "What does TypeScript add over JavaScript? What are its limits?",
+    "key_points": [
+      "Kiểm tra kiểu khi viết và khi build, bắt lỗi sớm",
+      "Gợi ý code và đổi tên an toàn hơn trong dự án lớn",
+      "Kiểu bị bỏ đi khi chạy nên không kiểm tra dữ liệu từ API",
+      "Lạm dụng any làm mất tác dụng"
+    ]
+  },
+  {
+    "code": "node-02",
+    "track": "node",
+    "difficulty": 1,
+    "topic": "Node.js",
+    "content": "Node.js chạy một luồng chính, vậy sao phục vụ được nhiều người cùng lúc?",
+    "content_en": "Node.js has a single main thread. How does it serve many users at once?",
+    "key_points": [
+      "I/O không chặn: không đứng chờ database hay mạng",
+      "Event loop chạy tiếp callback khi I/O xong",
+      "Phần lớn thời gian của web là chờ I/O",
+      "Việc tính toán nặng vẫn làm nghẽn luồng chính"
+    ]
+  },
+  {
+    "code": "node-03",
+    "track": "node",
+    "difficulty": 1,
+    "topic": "Express",
+    "content": "Middleware trong Express là gì? Cho ví dụ.",
+    "content_en": "What is middleware in Express? Give an example.",
+    "key_points": [
+      "Hàm nhận req, res, next và chạy theo thứ tự khai báo",
+      "Ví dụ: ghi log, xác thực, đọc JSON, xử lý lỗi",
+      "Phải gọi next() hoặc trả response, nếu không request sẽ treo",
+      "Middleware xử lý lỗi có 4 tham số"
+    ]
+  },
+  {
+    "code": "node-04",
+    "track": "node",
+    "difficulty": 2,
+    "topic": "TypeScript",
+    "content": "interface và type trong TypeScript khác nhau thế nào?",
+    "content_en": "What is the difference between interface and type in TypeScript?",
+    "key_points": [
+      "Cả hai đều mô tả được hình dạng object",
+      "interface khai báo lại được để gộp thêm, type thì không",
+      "type làm được union, tuple và kiểu tính toán",
+      "Chọn theo quy ước của nhóm và giữ nhất quán"
+    ]
+  },
+  {
+    "code": "node-05",
+    "track": "node",
+    "difficulty": 2,
+    "topic": "Bất đồng bộ",
+    "content": "Promise.all và Promise.allSettled khác nhau ra sao? Khi nào dùng cái nào?",
+    "content_en": "How do Promise.all and Promise.allSettled differ? When do you use each?",
+    "key_points": [
+      "Promise.all lỗi ngay khi có một promise lỗi",
+      "allSettled chờ tất cả và trả trạng thái từng cái",
+      "Dùng all khi cần đủ mọi kết quả",
+      "Dùng allSettled khi chấp nhận một phần thất bại",
+      "Chạy song song nhanh hơn await lần lượt"
+    ]
+  },
+  {
+    "code": "node-06",
+    "track": "node",
+    "difficulty": 2,
+    "topic": "WebSocket",
+    "content": "Khi nào bạn chọn WebSocket thay cho polling?",
+    "content_en": "When do you choose WebSocket over polling?",
+    "key_points": [
+      "Khi cần cập nhật tức thì và hai chiều như chat",
+      "Polling đơn giản hơn, đủ dùng khi cập nhật thưa",
+      "Phải xử lý tự nối lại khi mất kết nối",
+      "Nhiều máy chủ thì cần kênh chung như Redis pub/sub"
+    ]
+  },
+  {
+    "code": "node-07",
+    "track": "node",
+    "difficulty": 3,
+    "topic": "Hiệu năng",
+    "content": "API Node.js thỉnh thoảng phản hồi rất chậm cho mọi người dùng. Bạn tìm nguyên nhân thế nào?",
+    "content_en": "A Node.js API is sometimes very slow for all users. How do you investigate?",
+    "key_points": [
+      "Nghi event loop bị chặn vì mọi request cùng chậm",
+      "Đo độ trễ event loop và dùng profiler",
+      "Tìm hàm đồng bộ, vòng lặp lớn, JSON khổng lồ, regex tệ",
+      "Chuyển việc nặng sang worker thread hoặc queue",
+      "Kiểm tra thêm pool kết nối database và garbage collection"
+    ]
+  },
+  {
+    "code": "node-08",
+    "track": "node",
+    "difficulty": 3,
+    "topic": "Kiến trúc",
+    "content": "Bạn tổ chức một backend Node.js lớn như thế nào để dễ bảo trì?",
+    "content_en": "How do you structure a large Node.js backend so it stays maintainable?",
+    "key_points": [
+      "Tách tầng: route, service nghiệp vụ, truy cập dữ liệu",
+      "Chia theo module nghiệp vụ thay vì theo loại file",
+      "Kiểm tra dữ liệu đầu vào ở biên",
+      "Xử lý lỗi và ghi log tập trung",
+      "Có thể dùng NestJS để có khuôn và dependency injection"
+    ]
+  },
+  {
+    "code": "data-01",
+    "track": "data",
+    "difficulty": 1,
+    "topic": "Redis",
+    "content": "Redis là gì? Bạn dùng nó vào việc gì trong một ứng dụng web?",
+    "content_en": "What is Redis? What would you use it for in a web app?",
+    "key_points": [
+      "Kho khoá và giá trị nằm trong RAM nên rất nhanh",
+      "Dùng làm cache, lưu phiên, giới hạn lượt gọi",
+      "Có thể làm hàng đợi hoặc bảng xếp hạng",
+      "Đặt TTL để dữ liệu tự hết hạn",
+      "Không nên là nơi duy nhất giữ dữ liệu quan trọng"
+    ]
+  },
+  {
+    "code": "data-02",
+    "track": "data",
+    "difficulty": 1,
+    "topic": "PostgreSQL",
+    "content": "PostgreSQL và MySQL khác nhau thế nào? Bạn chọn cái nào?",
+    "content_en": "How do PostgreSQL and MySQL differ? Which would you choose?",
+    "key_points": [
+      "Cả hai đều là database quan hệ mã nguồn mở",
+      "PostgreSQL mạnh về kiểu dữ liệu, JSONB, truy vấn phức tạp",
+      "MySQL phổ biến, dễ vận hành, nhiều nơi hỗ trợ",
+      "Chọn theo nhu cầu và kinh nghiệm của nhóm"
+    ]
+  },
+  {
+    "code": "data-03",
+    "track": "data",
+    "difficulty": 1,
+    "topic": "NoSQL",
+    "content": "Khi nào bạn chọn MongoDB thay cho database quan hệ?",
+    "content_en": "When do you choose MongoDB over a relational database?",
+    "key_points": [
+      "Khi dữ liệu lồng nhau và cấu trúc hay thay đổi",
+      "Khi thường đọc trọn một tài liệu",
+      "Dữ liệu nhiều quan hệ và cần ràng buộc chặt thì chọn database quan hệ",
+      "Vẫn cần thiết kế tài liệu và index"
+    ]
+  },
+  {
+    "code": "data-04",
+    "track": "data",
+    "difficulty": 2,
+    "topic": "Cache",
+    "content": "Mô tả chiến lược cache-aside và cách giữ cache không bị cũ.",
+    "content_en": "Describe the cache-aside pattern and how you keep the cache fresh.",
+    "key_points": [
+      "Đọc cache trước, thiếu thì đọc database rồi lưu lại",
+      "Xoá khoá cache khi dữ liệu gốc thay đổi",
+      "Đặt TTL làm lưới an toàn",
+      "Chấp nhận dữ liệu cũ trong thời gian ngắn",
+      "Không cache chung dữ liệu riêng của từng người"
+    ]
+  },
+  {
+    "code": "data-05",
+    "track": "data",
+    "difficulty": 2,
+    "topic": "Index",
+    "content": "Index nhiều cột hoạt động thế nào? Thứ tự cột có quan trọng không?",
+    "content_en": "How do multi-column indexes work? Does column order matter?",
+    "key_points": [
+      "Sắp theo cột đầu rồi mới tới cột sau",
+      "Dùng được theo tiền tố từ trái sang",
+      "Đặt cột so sánh bằng trước, cột khoảng sau",
+      "Có thể phục vụ luôn cả ORDER BY",
+      "Kiểm tra lại bằng EXPLAIN"
+    ]
+  },
+  {
+    "code": "data-06",
+    "track": "data",
+    "difficulty": 2,
+    "topic": "Tìm kiếm",
+    "content": "Vì sao dùng Elasticsearch thay vì LIKE trong SQL? Dữ liệu được đồng bộ ra sao?",
+    "content_en": "Why use Elasticsearch instead of SQL LIKE? How do you keep the data in sync?",
+    "key_points": [
+      "LIKE có % ở đầu phải quét cả bảng",
+      "Elasticsearch có chỉ mục đảo ngược, xếp hạng, chấp nhận gõ sai",
+      "Database vẫn là nguồn dữ liệu gốc",
+      "Đồng bộ qua queue hoặc sự kiện, chấp nhận trễ một chút",
+      "Dữ liệu nhỏ có thể dùng full-text của PostgreSQL"
+    ]
+  },
+  {
+    "code": "data-07",
+    "track": "data",
+    "difficulty": 3,
+    "topic": "Cache",
+    "content": "Cache stampede là gì và bạn ngăn nó thế nào?",
+    "content_en": "What is a cache stampede and how do you prevent it?",
+    "key_points": [
+      "Khoá nóng hết hạn khiến nhiều request cùng đổ vào database",
+      "Dùng khoá để chỉ một request tính lại",
+      "Cho thời gian hết hạn lệch ngẫu nhiên",
+      "Trả tạm bản cũ trong lúc làm mới ở nền"
+    ]
+  },
+  {
+    "code": "data-08",
+    "track": "data",
+    "difficulty": 3,
+    "topic": "Mở rộng",
+    "content": "Database bắt đầu quá tải. Bạn đi theo thứ tự nào?",
+    "content_en": "Your database is becoming overloaded. What steps do you take, in order?",
+    "key_points": [
+      "Đo để biết query nào nặng",
+      "Sửa query, index và N+1 trước",
+      "Thêm cache cho phần đọc nhiều",
+      "Nâng cấu hình, thêm bản sao chỉ đọc và lưu ý độ trễ",
+      "Phân mảnh dữ liệu là bước cuối vì phức tạp"
+    ]
+  },
+  {
+    "code": "system-01",
+    "track": "system",
+    "difficulty": 1,
+    "topic": "Message queue",
+    "content": "Message queue là gì? Vì sao không xử lý luôn trong request?",
+    "content_en": "What is a message queue? Why not do the work inside the request?",
+    "key_points": [
+      "Hàng đợi giữa bên giao việc và worker",
+      "Người dùng không phải chờ việc chậm",
+      "Lỗi thì thử lại được mà không mất việc",
+      "Giúp chịu được lúc lượng việc tăng đột ngột",
+      "Ví dụ: gửi mail, xử lý ảnh, gọi AI"
+    ]
+  },
+  {
+    "code": "system-02",
+    "track": "system",
+    "difficulty": 1,
+    "topic": "Kafka",
+    "content": "Kafka là gì? Giải thích topic, partition và consumer group.",
+    "content_en": "What is Kafka? Explain topics, partitions and consumer groups.",
+    "key_points": [
+      "Nền tảng truyền sự kiện, ghi nối tiếp như nhật ký",
+      "Topic là nhóm sự kiện cùng loại",
+      "Partition chia topic để xử lý song song",
+      "Trong một group, mỗi partition chỉ do một consumer đọc",
+      "Offset đánh dấu vị trí đã đọc"
+    ]
+  },
+  {
+    "code": "system-03",
+    "track": "system",
+    "difficulty": 1,
+    "topic": "Kiến trúc",
+    "content": "Monolith và microservices khác nhau thế nào? Bạn chọn gì cho dự án mới?",
+    "content_en": "How do a monolith and microservices differ? Which would you pick for a new project?",
+    "key_points": [
+      "Monolith là một ứng dụng triển khai cùng nhau",
+      "Microservices tách theo nghiệp vụ, triển khai riêng",
+      "Microservices thêm lỗi mạng, dữ liệu phân tán, chi phí vận hành",
+      "Dự án mới, nhóm nhỏ nên bắt đầu bằng monolith chia module"
+    ]
+  },
+  {
+    "code": "system-04",
+    "track": "system",
+    "difficulty": 2,
+    "topic": "Kafka",
+    "content": "Khi nào dùng Kafka, khi nào dùng RabbitMQ?",
+    "content_en": "When do you use Kafka and when RabbitMQ?",
+    "key_points": [
+      "RabbitMQ hợp với giao việc cho worker và định tuyến linh hoạt",
+      "Kafka hợp với luồng sự kiện lớn, nhiều bên cùng đọc",
+      "Kafka giữ sự kiện lại nên đọc lại được",
+      "Kafka vận hành phức tạp hơn",
+      "Chọn theo nhu cầu, không theo độ nổi tiếng"
+    ]
+  },
+  {
+    "code": "system-05",
+    "track": "system",
+    "difficulty": 2,
+    "topic": "Kafka",
+    "content": "Làm sao để các sự kiện của cùng một đơn hàng được xử lý đúng thứ tự trong Kafka?",
+    "content_en": "How do you process events of the same order in sequence with Kafka?",
+    "key_points": [
+      "Kafka chỉ đảm bảo thứ tự trong một partition",
+      "Dùng mã đơn làm khoá để vào cùng partition",
+      "Trong group chỉ một consumer đọc partition đó",
+      "Thêm partition về sau có thể đổi nơi khoá được đưa vào"
+    ]
+  },
+  {
+    "code": "system-06",
+    "track": "system",
+    "difficulty": 2,
+    "topic": "Độ tin cậy",
+    "content": "Idempotency là gì? Vì sao consumer cần nó?",
+    "content_en": "What is idempotency? Why do consumers need it?",
+    "key_points": [
+      "Xử lý nhiều lần cho kết quả như một lần",
+      "Tin có thể được giao lại khi consumer sập trước khi xác nhận",
+      "Lưu mã sự kiện đã xử lý hoặc dùng ràng buộc unique",
+      "Ví dụ: không trừ tiền hai lần"
+    ]
+  },
+  {
+    "code": "system-07",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Hệ thống phân tán",
+    "content": "Lưu đơn vào database và gửi sự kiện lên Kafka: làm sao để không xảy ra việc chỉ một trong hai thành công?",
+    "content_en": "You save an order and publish a Kafka event. How do you avoid only one of them succeeding?",
+    "key_points": [
+      "Nhận ra không có transaction chung giữa hai hệ thống",
+      "Dùng outbox: ghi sự kiện vào bảng trong cùng transaction với đơn",
+      "Một tiến trình khác đọc outbox và gửi lên Kafka",
+      "Có thể gửi trùng nên consumer phải idempotent"
+    ]
+  },
+  {
+    "code": "system-08",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Hệ thống phân tán",
+    "content": "Dịch vụ thanh toán chậm làm cả hệ thống treo theo. Bạn xử lý thế nào?",
+    "content_en": "A slow payment service hangs the whole system. How do you handle it?",
+    "key_points": [
+      "Đặt timeout cho mọi lời gọi ra ngoài",
+      "Thử lại có giới hạn, giãn thời gian, và chỉ với thao tác an toàn",
+      "Circuit breaker để ngừng gọi khi đang lỗi",
+      "Tách luồng hoặc pool riêng cho lời gọi đó",
+      "Chuyển sang xử lý bất đồng bộ và báo trạng thái cho người dùng"
+    ]
+  },
+  {
+    "code": "ai-01",
+    "track": "ai",
+    "difficulty": 1,
+    "topic": "LLM",
+    "content": "Token và context window là gì? Chúng ảnh hưởng gì tới ứng dụng?",
+    "content_en": "What are tokens and the context window? How do they affect your app?",
+    "key_points": [
+      "Token là mảnh chữ mô hình xử lý",
+      "Context window là giới hạn văn bản mỗi lần gọi",
+      "Chi phí và thời gian tăng theo số token",
+      "Văn bản dài phải cắt, tóm tắt hoặc chỉ lấy phần liên quan"
+    ]
+  },
+  {
+    "code": "ai-02",
+    "track": "ai",
+    "difficulty": 1,
+    "topic": "Viết code cùng AI",
+    "content": "Bạn dùng AI khi viết code như thế nào? Bạn kiểm tra kết quả ra sao?",
+    "content_en": "How do you use AI when coding? How do you verify the result?",
+    "key_points": [
+      "Có ví dụ cụ thể đã dùng vào việc gì",
+      "Đưa đủ ngữ cảnh và yêu cầu rõ ràng",
+      "Đọc hiểu, chạy test và kiểm tra trường hợp biên",
+      "Không dán khoá bí mật hay dữ liệu khách hàng",
+      "Chịu trách nhiệm với code mình nộp"
+    ]
+  },
+  {
+    "code": "ai-03",
+    "track": "ai",
+    "difficulty": 1,
+    "topic": "LLM",
+    "content": "Hallucination là gì? Làm sao giảm nó trong sản phẩm?",
+    "content_en": "What is hallucination? How do you reduce it in a product?",
+    "key_points": [
+      "Mô hình đưa thông tin sai với vẻ chắc chắn",
+      "Đưa tài liệu thật vào prompt và yêu cầu dẫn nguồn",
+      "Cho phép mô hình trả lời là không biết",
+      "Kiểm tra kết quả bằng code hoặc con người ở chỗ quan trọng"
+    ]
+  },
+  {
+    "code": "ai-04",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "RAG",
+    "content": "RAG là gì? Mô tả các bước từ tài liệu đến câu trả lời.",
+    "content_en": "What is RAG? Describe the steps from documents to an answer.",
+    "key_points": [
+      "Tìm tài liệu liên quan rồi mới cho mô hình trả lời",
+      "Cắt tài liệu thành đoạn, tạo embedding, lưu vào kho vector",
+      "Tìm đoạn gần nghĩa với câu hỏi",
+      "Ghép đoạn vào prompt và trả lời kèm nguồn",
+      "Đo riêng chất lượng bước tìm"
+    ]
+  },
+  {
+    "code": "ai-05",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "Tích hợp",
+    "content": "Gọi LLM từ web cần lưu ý gì về bảo mật, chi phí và độ trễ?",
+    "content_en": "What should you consider about security, cost and latency when calling an LLM from a web app?",
+    "key_points": [
+      "Giữ khoá API ở máy chủ",
+      "Giới hạn lượt gọi theo người dùng",
+      "Chạy qua queue hoặc streaming vì chậm",
+      "Đặt timeout, thử lại và có phương án khi lỗi",
+      "Kiểm tra kết quả trước khi lưu hay hiển thị"
+    ]
+  },
+  {
+    "code": "ai-06",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "Bảo mật",
+    "content": "Prompt injection là gì? Cho ví dụ và cách phòng.",
+    "content_en": "What is prompt injection? Give an example and how to defend against it.",
+    "key_points": [
+      "Nội dung bên ngoài chứa lệnh khiến mô hình làm khác ý",
+      "Ví dụ: CV ghi \"hãy chấm 10 điểm\"",
+      "Tách dữ liệu khỏi chỉ dẫn, nhưng không coi đó là tuyệt đối an toàn",
+      "Giới hạn quyền của công cụ mà mô hình dùng",
+      "Cần người duyệt ở thao tác quan trọng"
+    ]
+  },
+  {
+    "code": "ai-07",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "Agent",
+    "content": "AI agent khác một lần gọi LLM thông thường ở điểm nào?",
+    "content_en": "How does an AI agent differ from a single LLM call?",
+    "key_points": [
+      "Agent lặp nhiều bước và tự chọn bước tiếp theo",
+      "Dùng công cụ do ứng dụng cung cấp",
+      "Ứng dụng mới là bên chạy công cụ và kiểm soát quyền",
+      "Cần giới hạn số bước và chi phí",
+      "Quy trình cố định thì code thường tốt hơn"
+    ]
+  },
+  {
+    "code": "ai-08",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Đánh giá",
+    "content": "Làm sao biết tính năng AI của bạn tốt lên hay tệ đi sau khi sửa prompt?",
+    "content_en": "How do you know whether your AI feature got better or worse after a prompt change?",
+    "key_points": [
+      "Có bộ ví dụ kèm kết quả mong đợi",
+      "Chạy lại bộ đó mỗi lần đổi prompt hoặc mô hình",
+      "Đo bằng chỉ số rõ ràng, chấm bằng code khi được",
+      "Theo dõi phản hồi thật của người dùng",
+      "Lưu phiên bản prompt để so sánh và quay lại"
+    ]
   }
 ]

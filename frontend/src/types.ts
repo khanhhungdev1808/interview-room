@@ -78,3 +78,32 @@ export interface BankQuestion {
 }
 
 export interface Page<T> { data: T[]; meta: { last_page: number; total: number } }
+
+export interface LessonGroup {
+  key: string
+  label: string
+  lessons: { slug: string; title: string; priority: 1 | 2 | 3; what: string; terms: string[]; completed: boolean }[]
+}
+
+export interface Lesson {
+  slug: string
+  title: string
+  priority: 1 | 2 | 3
+  track: string
+  what: string
+  does: string
+  role: string
+  code: { language: string; text: string } | null
+  terms: { term: string; meaning: string }[]
+  caution: string
+  exercise: string
+  quiz: { question: string; options: string[] }[]
+  related: { slug: string; title: string }[]
+  completed: boolean
+}
+
+export interface QuizResult {
+  passed: boolean
+  score: number
+  results: { correct: boolean; answer: number; explanation: string }[]
+}

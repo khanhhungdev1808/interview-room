@@ -1,0 +1,243 @@
+{
+  "key": "fe",
+  "label": "Frontend",
+  "lessons": [
+    {
+      "slug": "react",
+      "title": "React",
+      "priority": 1,
+      "track": "react",
+      "what": "React là thư viện JavaScript để dựng giao diện từ các component, tức những mảnh giao diện dùng lại được.",
+      "does": "Bạn mô tả giao diện ứng với dữ liệu hiện tại, khi dữ liệu đổi React tính phần khác biệt và cập nhật DOM.",
+      "role": "Là lớp giao diện trong trình duyệt, gọi API của backend để lấy dữ liệu. React chỉ lo phần hiển thị, còn định tuyến và quản lý dữ liệu cần thêm thư viện.",
+      "code": {
+        "language": "jsx",
+        "text": "function Counter() {\n  const [count, setCount] = useState(0)\n  return (\n    <button onClick={() => setCount(c => c + 1)}>\n      Đã bấm {count} lần\n    </button>\n  )\n}"
+      },
+      "terms": [
+        {
+          "term": "State",
+          "meaning": "Dữ liệu riêng của component, đổi thì vẽ lại"
+        },
+        {
+          "term": "Props",
+          "meaning": "Dữ liệu cha truyền xuống con"
+        },
+        {
+          "term": "Hook",
+          "meaning": "Hàm như useState, useEffect"
+        },
+        {
+          "term": "Virtual DOM",
+          "meaning": "Bản mô tả giao diện để so sánh trước khi sửa DOM"
+        }
+      ],
+      "caution": "useEffect dành cho việc đồng bộ với bên ngoài như request hay timer. Giá trị tính được từ state thì tính thẳng khi render, không cần effect.",
+      "exercise": "Làm ô tìm kiếm gọi API có debounce và huỷ request cũ bằng AbortController.",
+      "quiz": [
+        {
+          "question": "Gọi setCount(count + 1) ba lần trong một handler, count tăng mấy?",
+          "options": [
+            "3",
+            "0",
+            "1"
+          ],
+          "answer": 2,
+          "explanation": "Cả ba lần đều đọc cùng giá trị count của lần render đó."
+        },
+        {
+          "question": "Khi nào không cần useEffect?",
+          "options": [
+            "Khi giá trị tính được từ props hoặc state",
+            "Khi gọi API lúc mở trang",
+            "Khi đăng ký sự kiện cửa sổ"
+          ],
+          "answer": 0,
+          "explanation": "Tính thẳng khi render vừa đơn giản vừa tránh render thừa."
+        }
+      ],
+      "related": [
+        "nextjs",
+        "typescript",
+        "vue"
+      ]
+    },
+    {
+      "slug": "nextjs",
+      "title": "Next.js",
+      "priority": 2,
+      "track": "react",
+      "what": "Next.js là framework xây trên React, có sẵn định tuyến, dựng trang ở máy chủ và công cụ build.",
+      "does": "Nó tạo HTML ở máy chủ trước khi gửi xuống, nhờ đó trang hiện nhanh và công cụ tìm kiếm đọc được nội dung.",
+      "role": "Đứng giữa trình duyệt và backend: vừa là frontend, vừa có thể xử lý API nhỏ. Hợp với trang bán hàng, blog, trang giới thiệu cần SEO.",
+      "code": {
+        "language": "jsx",
+        "text": "// app/san-pham/[id]/page.jsx, chạy ở máy chủ\nexport default async function Page({ params }) {\n  const { id } = await params\n  const res = await fetch(`https://api.example.com/products/${id}`)\n  const product = await res.json()\n  return <h1>{product.name}</h1>\n}"
+      },
+      "terms": [
+        {
+          "term": "SSR",
+          "meaning": "Dựng HTML ở máy chủ cho mỗi request"
+        },
+        {
+          "term": "SSG",
+          "meaning": "Dựng sẵn HTML lúc build"
+        },
+        {
+          "term": "Server Component",
+          "meaning": "Component chỉ chạy ở máy chủ"
+        },
+        {
+          "term": "Hydration",
+          "meaning": "Gắn tương tác vào HTML có sẵn"
+        }
+      ],
+      "caution": "Trang quản trị nằm sau đăng nhập thường không cần SEO, React với Vite là đủ và đơn giản hơn.",
+      "exercise": "Dựng blog 3 bài bằng SSG, dùng Lighthouse so tốc độ với bản React thuần.",
+      "quiz": [
+        {
+          "question": "SSR giúp ích nhất cho loại trang nào?",
+          "options": [
+            "Trang quản trị nội bộ",
+            "Trang công khai cần SEO và hiện nhanh",
+            "Ứng dụng chạy offline"
+          ],
+          "answer": 1,
+          "explanation": "Nội dung có sẵn trong HTML ngay từ đầu."
+        },
+        {
+          "question": "Hydration là gì?",
+          "options": [
+            "Nén ảnh trước khi gửi",
+            "Gắn JavaScript tương tác vào HTML đã dựng sẵn",
+            "Đồng bộ database"
+          ],
+          "answer": 1,
+          "explanation": "HTML hiện trước, sau đó React tiếp quản để bấm được."
+        }
+      ],
+      "related": [
+        "react",
+        "http"
+      ]
+    },
+    {
+      "slug": "vue",
+      "title": "Vue",
+      "priority": 1,
+      "track": "vue",
+      "what": "Vue là framework JavaScript dựng giao diện, nổi bật ở cú pháp template gần HTML và hệ thống phản ứng (reactivity).",
+      "does": "Vue theo dõi dữ liệu nào được dùng ở đâu, dữ liệu đổi thì chỉ cập nhật phần liên quan.",
+      "role": "Vai trò giống React: lớp giao diện gọi API backend. Hay đi cùng Laravel. Bộ công cụ chính thức gồm Vue Router và Pinia nên ít phải tự chọn thư viện.",
+      "code": {
+        "language": "vue",
+        "text": "<script setup>\nimport { ref, computed } from 'vue'\nconst price = ref(100)\nconst total = computed(() => price.value * 1.1)\n</script>\n\n<template>\n  <input v-model.number=\"price\" />\n  <p>Tổng: {{ total }}</p>\n</template>"
+      },
+      "terms": [
+        {
+          "term": "ref",
+          "meaning": "Bọc giá trị để Vue theo dõi, đọc qua .value"
+        },
+        {
+          "term": "computed",
+          "meaning": "Giá trị tính từ dữ liệu khác, có cache"
+        },
+        {
+          "term": "Pinia",
+          "meaning": "Nơi giữ state dùng chung"
+        },
+        {
+          "term": "Composable",
+          "meaning": "Hàm gói logic dùng lại, giống custom Hook"
+        }
+      ],
+      "caution": "Destructure một object reactive sẽ mất tính phản ứng, dùng toRefs hoặc storeToRefs.",
+      "exercise": "Đọc file usePolling.ts trong dự án interview-room và giải thích vì sao request không chồng nhau.",
+      "quiz": [
+        {
+          "question": "computed khác gọi hàm trong template ở điểm nào?",
+          "options": [
+            "Chạy ở máy chủ",
+            "Có cache, chỉ tính lại khi dữ liệu liên quan đổi",
+            "Không dùng được ref"
+          ],
+          "answer": 1,
+          "explanation": "Hàm thường chạy lại mỗi lần render."
+        },
+        {
+          "question": "Vì sao không nên dùng index làm :key?",
+          "options": [
+            "index chạy chậm hơn",
+            "Vue báo lỗi cú pháp",
+            "Chèn hoặc xoá phần tử làm state gắn nhầm dòng"
+          ],
+          "answer": 2,
+          "explanation": "Key phải gắn với dữ liệu, không gắn với vị trí."
+        }
+      ],
+      "related": [
+        "react",
+        "laravel"
+      ]
+    },
+    {
+      "slug": "angular",
+      "title": "Angular",
+      "priority": 3,
+      "track": "web",
+      "what": "Angular là framework frontend đầy đủ của Google, viết bằng TypeScript.",
+      "does": "Có sẵn định tuyến, form, gọi HTTP và dependency injection, theo một khuôn thống nhất.",
+      "role": "Hay dùng ở hệ thống doanh nghiệp lớn có nhiều đội, thường đi cùng .NET hoặc Java. Khuôn chung giúp dự án nào cũng có cấu trúc giống nhau.",
+      "code": {
+        "language": "typescript",
+        "text": "@Component({\n  selector: 'app-hello',\n  template: `<button (click)=\"count.set(count() + 1)\">{{ count() }}</button>`,\n})\nexport class HelloComponent {\n  count = signal(0)\n}"
+      },
+      "terms": [
+        {
+          "term": "Service",
+          "meaning": "Lớp chứa logic, được tiêm vào component"
+        },
+        {
+          "term": "Signal",
+          "meaning": "Giá trị phản ứng, đổi thì giao diện cập nhật"
+        },
+        {
+          "term": "RxJS",
+          "meaning": "Thư viện xử lý luồng sự kiện"
+        },
+        {
+          "term": "Directive",
+          "meaning": "Chỉ dẫn gắn hành vi vào phần tử"
+        }
+      ],
+      "caution": "Angular khác AngularJS (bản 1 đã ngừng hỗ trợ). Học Angular tốn thời gian hơn React hay Vue, nên học khi công việc yêu cầu.",
+      "exercise": "Đọc hướng dẫn bắt đầu của Angular và so sánh cách truyền dữ liệu với Vue.",
+      "quiz": [
+        {
+          "question": "Angular khác React ở điểm nào rõ nhất?",
+          "options": [
+            "Không dùng component",
+            "Là framework đầy đủ, có sẵn định tuyến, form, HTTP",
+            "Chỉ chạy trên máy chủ"
+          ],
+          "answer": 1,
+          "explanation": "React chỉ lo giao diện, phần còn lại tự chọn thư viện."
+        },
+        {
+          "question": "AngularJS và Angular là gì của nhau?",
+          "options": [
+            "Hai tên của cùng một thứ",
+            "Angular là bản rút gọn của AngularJS",
+            "Hai framework khác nhau, AngularJS là bản cũ đã ngừng hỗ trợ"
+          ],
+          "answer": 2,
+          "explanation": "Tin tuyển dụng ghi nhầm hai tên này khá thường xuyên."
+        }
+      ],
+      "related": [
+        "typescript",
+        "aspnet-core"
+      ]
+    }
+  ]
+}

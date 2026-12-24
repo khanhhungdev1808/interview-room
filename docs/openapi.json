@@ -450,6 +450,109 @@
         "security": []
       }
     },
+    "/lessons": {
+      "get": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Mọi bài học theo nhóm, kèm bài đã xong nếu đã đăng nhập",
+        "responses": {
+          "200": {
+            "description": "Danh sách"
+          }
+        },
+        "security": []
+      }
+    },
+    "/lessons/{slug}": {
+      "get": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Nội dung một bài, câu kiểm tra chưa kèm đáp án",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bài học"
+          },
+          "404": {
+            "description": "Không có bài này"
+          }
+        },
+        "security": []
+      }
+    },
+    "/lessons/{slug}/quiz": {
+      "post": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Nộp bài kiểm tra, nhận đáp án và giải thích",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Vị trí phương án chọn cho từng câu, bắt đầu từ 0"
+                  }
+                },
+                "required": [
+                  "answers"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả. Đúng hết thì bài được đánh dấu đã xong"
+          },
+          "404": {
+            "description": "Không có bài này"
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn lượt gọi"
+          }
+        },
+        "security": []
+      }
+    },
     "/stats": {
       "get": {
         "tags": [

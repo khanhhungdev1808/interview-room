@@ -1,0 +1,421 @@
+{
+  "key": "ops",
+  "label": "Công cụ và DevOps",
+  "lessons": [
+    {
+      "slug": "docker",
+      "title": "Docker",
+      "priority": 1,
+      "track": "devops",
+      "what": "Docker đóng gói ứng dụng cùng thư viện và cấu hình vào một image, rồi chạy image đó thành container.",
+      "does": "Bảo đảm ứng dụng chạy giống nhau trên máy bạn, máy đồng đội và máy chủ.",
+      "role": "Nằm giữa code và máy chủ. Docker Compose bật cả hệ thống nhiều thành phần (web, queue, database) bằng một lệnh.",
+      "code": {
+        "language": "dockerfile",
+        "text": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html"
+      },
+      "terms": [
+        {
+          "term": "Image",
+          "meaning": "Khuôn chỉ đọc gồm nhiều lớp"
+        },
+        {
+          "term": "Container",
+          "meaning": "Bản đang chạy của image"
+        },
+        {
+          "term": "Volume",
+          "meaning": "Nơi giữ dữ liệu ngoài container"
+        },
+        {
+          "term": "Multi-stage",
+          "meaning": "Build ở bước đầu, chỉ giữ kết quả ở bước cuối"
+        }
+      ],
+      "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image.",
+      "exercise": "Đọc compose.yaml của interview-room và giải thích vì sao app phải đợi migrate xong.",
+      "quiz": [
+        {
+          "question": "Vì sao chép package.json trước rồi mới chép code?",
+          "options": [
+            "Để dùng lại lớp cache khi thư viện không đổi",
+            "Vì npm bắt buộc",
+            "Để giảm số cổng mở"
+          ],
+          "answer": 0,
+          "explanation": "Sửa code không làm phải cài lại thư viện."
+        },
+        {
+          "question": "Dữ liệu MySQL trong container nên để ở đâu?",
+          "options": [
+            "Trong image",
+            "Volume",
+            "Biến môi trường"
+          ],
+          "answer": 1,
+          "explanation": "Volume tồn tại độc lập với container."
+        }
+      ],
+      "related": [
+        "cicd",
+        "kubernetes",
+        "nginx"
+      ]
+    },
+    {
+      "slug": "cicd",
+      "title": "CI/CD",
+      "priority": 1,
+      "track": "devops",
+      "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy.",
+      "does": "Phát hiện lỗi sớm và biến việc phát hành thành thao tác lặp lại được, không phụ thuộc trí nhớ của ai.",
+      "role": "Nằm giữa Git và máy chủ. GitHub Actions, GitLab CI và Jenkins là những công cụ hay gặp.",
+      "code": {
+        "language": "yaml",
+        "text": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm test"
+      },
+      "terms": [
+        {
+          "term": "Pipeline",
+          "meaning": "Chuỗi bước tự động"
+        },
+        {
+          "term": "Artifact",
+          "meaning": "Sản phẩm của bước build"
+        },
+        {
+          "term": "Secrets",
+          "meaning": "Nơi giữ khoá bí mật cho pipeline"
+        },
+        {
+          "term": "Rollback",
+          "meaning": "Quay về bản trước"
+        }
+      ],
+      "caution": "Pipeline chậm quá 10 phút thì mọi người hay bỏ qua. Để bước nhanh (lint, unit test) chạy trước.",
+      "exercise": "Đọc .github/workflows/ci.yml của interview-room và vẽ thứ tự các job.",
+      "quiz": [
+        {
+          "question": "CI giúp gì nhiều nhất?",
+          "options": [
+            "Viết code thay bạn",
+            "Phát hiện lỗi ngay khi đẩy code",
+            "Tăng tốc máy chủ"
+          ],
+          "answer": 1,
+          "explanation": "Lỗi tìm ra càng sớm càng dễ sửa."
+        },
+        {
+          "question": "Khoá deploy nên để ở đâu?",
+          "options": [
+            "Trong secrets của hệ thống CI",
+            "Trong file cấu hình được commit",
+            "Trong README"
+          ],
+          "answer": 0,
+          "explanation": "Secrets được mã hoá và che trong log."
+        }
+      ],
+      "related": [
+        "git",
+        "docker"
+      ]
+    },
+    {
+      "slug": "aws",
+      "title": "AWS và cloud",
+      "priority": 2,
+      "track": "devops",
+      "what": "Cloud là thuê máy chủ, lưu trữ và dịch vụ của bên khác qua mạng, dùng bao nhiêu trả bấy nhiêu. AWS là nhà cung cấp lớn, bên cạnh Azure và Google Cloud.",
+      "does": "Tạo máy chủ, database, kho file trong vài phút, tăng giảm theo nhu cầu.",
+      "role": "Là nơi ứng dụng chạy thật. Một web thông thường có thể gồm EC2 chạy ứng dụng, RDS chạy database, S3 giữ ảnh, CloudFront phân phối file.",
+      "code": null,
+      "terms": [
+        {
+          "term": "EC2",
+          "meaning": "Máy chủ ảo"
+        },
+        {
+          "term": "S3",
+          "meaning": "Kho lưu file"
+        },
+        {
+          "term": "RDS",
+          "meaning": "Database được quản lý sẵn"
+        },
+        {
+          "term": "Lambda",
+          "meaning": "Chạy hàm mà không cần quản lý máy chủ"
+        },
+        {
+          "term": "IAM",
+          "meaning": "Quản lý ai được làm gì"
+        }
+      ],
+      "caution": "Quên tắt tài nguyên là mất tiền thật, nên đặt cảnh báo chi phí ngay ngày đầu. Đừng dùng tài khoản root hằng ngày.",
+      "exercise": "Đưa bản build frontend lên một dịch vụ lưu trữ tĩnh, bật cảnh báo chi phí trước khi làm.",
+      "quiz": [
+        {
+          "question": "Ảnh người dùng tải lên nên để ở đâu?",
+          "options": [
+            "Ổ đĩa của một máy chủ web",
+            "Kho file như S3",
+            "Trong code"
+          ],
+          "answer": 1,
+          "explanation": "Có nhiều máy chủ thì ổ đĩa riêng của một máy không dùng chung được."
+        },
+        {
+          "question": "Dịch vụ nào quản lý quyền truy cập?",
+          "options": [
+            "IAM",
+            "S3",
+            "EC2"
+          ],
+          "answer": 0,
+          "explanation": "Chỉ cấp đúng quyền cần dùng."
+        }
+      ],
+      "related": [
+        "docker",
+        "terraform"
+      ]
+    },
+    {
+      "slug": "kubernetes",
+      "title": "Kubernetes",
+      "priority": 3,
+      "track": "devops",
+      "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
+      "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần không gián đoạn.",
+      "role": "Đứng trên Docker. Docker chạy container trên một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
+      "code": {
+        "language": "yaml",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.4"
+      },
+      "terms": [
+        {
+          "term": "Pod",
+          "meaning": "Đơn vị chạy nhỏ nhất, chứa một hay vài container"
+        },
+        {
+          "term": "Deployment",
+          "meaning": "Khai báo số bản và cách cập nhật"
+        },
+        {
+          "term": "Service",
+          "meaning": "Địa chỉ ổn định trỏ tới các pod"
+        },
+        {
+          "term": "Ingress",
+          "meaning": "Cửa vào HTTP từ bên ngoài"
+        }
+      ],
+      "caution": "Dự án nhỏ chạy tốt với Docker Compose trên một máy. Dùng Kubernetes quá sớm chỉ thêm việc.",
+      "exercise": "Cài kind hoặc minikube, chạy 3 bản Nginx, xoá một pod và xem nó tự mọc lại.",
+      "quiz": [
+        {
+          "question": "Khai báo replicas: 3 mà một pod chết thì sao?",
+          "options": [
+            "Kubernetes tạo pod mới để đủ 3",
+            "Hệ thống dừng lại",
+            "Phải tự bật tay"
+          ],
+          "answer": 0,
+          "explanation": "Nó liên tục đưa trạng thái thật về trạng thái khai báo."
+        },
+        {
+          "question": "Vì sao cần Service?",
+          "options": [
+            "Để lưu dữ liệu",
+            "Địa chỉ pod thay đổi, Service cho địa chỉ ổn định",
+            "Để build image"
+          ],
+          "answer": 1,
+          "explanation": "Pod bị thay liên tục nên không gọi thẳng được."
+        }
+      ],
+      "related": [
+        "docker",
+        "microservices"
+      ]
+    },
+    {
+      "slug": "terraform",
+      "title": "Terraform",
+      "priority": 3,
+      "track": "devops",
+      "what": "Terraform là công cụ khai báo hạ tầng bằng code (Infrastructure as Code).",
+      "does": "Đọc file mô tả, so với thực tế, rồi tạo, sửa hoặc xoá tài nguyên cloud cho khớp.",
+      "role": "Thay việc bấm tay trên trang quản trị cloud. Hạ tầng nằm trong Git nên xem lại, review và dựng lại được.",
+      "code": {
+        "language": "hcl",
+        "text": "resource \"aws_s3_bucket\" \"images\" {\n  bucket = \"cua-hang-anh-san-pham\"\n}"
+      },
+      "terms": [
+        {
+          "term": "Plan",
+          "meaning": "Xem trước những gì sẽ thay đổi"
+        },
+        {
+          "term": "Apply",
+          "meaning": "Thực hiện thay đổi"
+        },
+        {
+          "term": "State",
+          "meaning": "File ghi nhớ tài nguyên đang quản lý"
+        },
+        {
+          "term": "Provider",
+          "meaning": "Phần nối với AWS, Azure..."
+        }
+      ],
+      "caution": "File state có thể chứa thông tin bí mật và phải dùng chung cho cả nhóm, đừng commit vào Git. Luôn đọc kỹ plan trước khi apply.",
+      "exercise": "Viết file tạo một bucket, chạy plan và giải thích từng dòng, chưa cần apply.",
+      "quiz": [
+        {
+          "question": "Lợi ích chính của hạ tầng bằng code?",
+          "options": [
+            "Máy chủ chạy nhanh hơn",
+            "Không cần trả tiền cloud",
+            "Dựng lại được và xem được lịch sử thay đổi"
+          ],
+          "answer": 2,
+          "explanation": "Mọi thay đổi đi qua review như code thường."
+        },
+        {
+          "question": "Lệnh nào chỉ xem trước, chưa thay đổi gì?",
+          "options": [
+            "terraform plan",
+            "terraform apply",
+            "terraform destroy"
+          ],
+          "answer": 0,
+          "explanation": "Đọc plan để tránh xoá nhầm tài nguyên."
+        }
+      ],
+      "related": [
+        "aws",
+        "cicd"
+      ]
+    },
+    {
+      "slug": "monitoring",
+      "title": "Prometheus, Grafana và log",
+      "priority": 3,
+      "track": "devops",
+      "what": "Đây là bộ công cụ theo dõi hệ thống. Prometheus thu thập số đo theo thời gian, Grafana vẽ biểu đồ và cảnh báo.",
+      "does": "Cho biết hệ thống đang khoẻ hay ốm: số request, tỷ lệ lỗi, thời gian phản hồi, mức dùng CPU.",
+      "role": "Chạy song song với ứng dụng. Ứng dụng mở đường dẫn /metrics, Prometheus định kỳ đến lấy, Grafana đọc từ Prometheus.",
+      "code": {
+        "language": "text",
+        "text": "# Tỷ lệ lỗi 5xx trong 5 phút (PromQL)\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))"
+      },
+      "terms": [
+        {
+          "term": "Metric",
+          "meaning": "Số đo theo thời gian"
+        },
+        {
+          "term": "Log",
+          "meaning": "Dòng ghi lại từng sự kiện"
+        },
+        {
+          "term": "Trace",
+          "meaning": "Đường đi của một request qua các dịch vụ"
+        },
+        {
+          "term": "p95",
+          "meaning": "95% request nhanh hơn mức này"
+        }
+      ],
+      "caution": "Đừng chỉ nhìn trung bình: trung bình 200 ms vẫn có thể giấu 5% người dùng chờ 5 giây. Không ghi mật khẩu hay token vào log.",
+      "exercise": "Chạy Prometheus và Grafana bằng Docker Compose, vẽ biểu đồ số request của một ứng dụng nhỏ.",
+      "quiz": [
+        {
+          "question": "p95 = 800 ms nghĩa là gì?",
+          "options": [
+            "95% request xong trong 800 ms",
+            "Trung bình là 800 ms",
+            "95 request mỗi giây"
+          ],
+          "answer": 0,
+          "explanation": "Nó cho thấy nhóm chậm mà trung bình che mất."
+        },
+        {
+          "question": "Muốn biết một request chậm ở dịch vụ nào thì xem gì?",
+          "options": [
+            "Metric CPU",
+            "Trace",
+            "README"
+          ],
+          "answer": 1,
+          "explanation": "Trace ghi thời gian ở từng chặng."
+        }
+      ],
+      "related": [
+        "nginx",
+        "microservices"
+      ]
+    },
+    {
+      "slug": "vscode",
+      "title": "VS Code và debug",
+      "priority": 1,
+      "track": "web",
+      "what": "VS Code là trình soạn code miễn phí của Microsoft, mở rộng bằng extension.",
+      "does": "Gợi ý code, báo lỗi, chạy terminal, làm việc với Git và gỡ lỗi từng bước ngay trong một cửa sổ.",
+      "role": "Là nơi bạn ngồi nhiều nhất trong ngày. Với Java, nhiều người chọn IntelliJ IDEA vì hỗ trợ sâu hơn.",
+      "code": {
+        "language": "json",
+        "text": "// .vscode/launch.json: gỡ lỗi Node.js\n{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    { \"type\": \"node\", \"request\": \"launch\", \"name\": \"Chạy app\", \"program\": \"${workspaceFolder}/index.js\" }\n  ]\n}"
+      },
+      "terms": [
+        {
+          "term": "Breakpoint",
+          "meaning": "Điểm dừng để xem giá trị biến"
+        },
+        {
+          "term": "Step over, step into",
+          "meaning": "Chạy qua hoặc đi vào trong hàm"
+        },
+        {
+          "term": "Extension",
+          "meaning": "Phần mở rộng tính năng"
+        },
+        {
+          "term": "Call stack",
+          "meaning": "Chuỗi hàm đang gọi nhau"
+        }
+      ],
+      "caution": "Biết dùng breakpoint giúp tìm lỗi nhanh hơn rải console.log khắp nơi. Extension chạy với quyền của bạn, chỉ cài từ nguồn tin cậy.",
+      "exercise": "Đặt breakpoint trong một hàm đang lỗi, xem giá trị biến ở từng bước thay vì in ra màn hình.",
+      "quiz": [
+        {
+          "question": "Breakpoint có điều kiện hữu ích khi nào?",
+          "options": [
+            "Khi lỗi chỉ xảy ra ở một phần tử trong vòng lặp dài",
+            "Khi muốn code chạy nhanh hơn",
+            "Khi chưa cài Git"
+          ],
+          "answer": 0,
+          "explanation": "Chương trình chỉ dừng khi điều kiện đúng."
+        },
+        {
+          "question": "Step into làm gì?",
+          "options": [
+            "Đi vào bên trong hàm sắp gọi",
+            "Bỏ qua hàm",
+            "Dừng chương trình"
+          ],
+          "answer": 0,
+          "explanation": "Step over thì chạy hết hàm đó rồi dừng ở dòng sau."
+        }
+      ],
+      "related": [
+        "git",
+        "ai-coding"
+      ]
+    }
+  ]
+}

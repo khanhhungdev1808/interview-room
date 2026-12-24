@@ -1,4 +1,4 @@
-import type { BankQuestion, Catalog, InterviewSession, Language, Page, SessionQuestion, Stats, User } from './types'
+import type { BankQuestion, Catalog, InterviewSession, Language, Lesson, LessonGroup, Page, QuizResult, SessionQuestion, Stats, User } from './types'
 
 export class ApiError extends Error {
   constructor(
@@ -83,6 +83,9 @@ export const api = {
   deleteAccount: (current_password: string) => request<void>('DELETE', '/api/me', { current_password }),
   logout: () => request<void>('POST', '/api/logout'),
   catalog: () => data<Catalog>(request('GET', '/api/catalog')),
+  lessons: () => data<LessonGroup[]>(request('GET', '/api/lessons')),
+  lesson: (slug: string) => data<Lesson>(request('GET', `/api/lessons/${encodeURIComponent(slug)}`)),
+  quiz: (slug: string, answers: number[]) => data<QuizResult>(request('POST', `/api/lessons/${encodeURIComponent(slug)}/quiz`, { answers })),
   stats: () => data<Stats>(request('GET', '/api/stats')),
   sessions: (page = 1) => request<Page<InterviewSession>>('GET', `/api/sessions?page=${page}`),
   session: (id: number) => data<InterviewSession>(request('GET', `/api/sessions/${id}`)),

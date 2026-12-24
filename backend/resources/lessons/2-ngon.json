@@ -1,0 +1,478 @@
+{
+  "key": "ngon",
+  "label": "Ngôn ngữ",
+  "lessons": [
+    {
+      "slug": "javascript",
+      "title": "JavaScript",
+      "priority": 1,
+      "track": "web",
+      "what": "JavaScript là ngôn ngữ duy nhất mọi trình duyệt chạy trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
+      "does": "Nó làm trang web phản hồi thao tác: kiểm tra form, gọi API, cập nhật giao diện mà không tải lại trang.",
+      "role": "Là nền của React, Vue, Angular và Node.js. Không vững JavaScript thì gặp lỗi bất đồng bộ hoặc closure trong React sẽ rất khó hiểu.",
+      "code": {
+        "language": "javascript",
+        "text": "async function loadUser(id) {\n  const res = await fetch(`/api/users/${id}`)\n  if (!res.ok) throw new Error('Không tải được')\n  return res.json()\n}"
+      },
+      "terms": [
+        {
+          "term": "Closure",
+          "meaning": "Hàm nhớ được biến ở nơi nó được tạo ra"
+        },
+        {
+          "term": "Promise",
+          "meaning": "Kết quả sẽ có trong tương lai"
+        },
+        {
+          "term": "Event loop",
+          "meaning": "Cơ chế lần lượt chạy các việc đang chờ trên một luồng"
+        },
+        {
+          "term": "Hoisting",
+          "meaning": "Khai báo được ghi nhận trước khi code chạy"
+        }
+      ],
+      "caution": "fetch không báo lỗi khi máy chủ trả 404 hay 500, phải tự kiểm tra res.ok.",
+      "exercise": "Viết hàm debounce không dùng thư viện và giải thích closure nằm ở đâu.",
+      "quiz": [
+        {
+          "question": "Promise.then và setTimeout 0, cái nào chạy trước?",
+          "options": [
+            "setTimeout 0",
+            "Tuỳ trình duyệt",
+            "Promise.then"
+          ],
+          "answer": 2,
+          "explanation": "Microtask (Promise) được chạy hết trước macrotask kế tiếp."
+        },
+        {
+          "question": "fetch nhận phản hồi 500 thì sao?",
+          "options": [
+            "Promise bị reject",
+            "Promise vẫn thành công, res.ok là false",
+            "Trình duyệt tự gọi lại"
+          ],
+          "answer": 1,
+          "explanation": "fetch chỉ reject khi lỗi mạng hoặc request bị huỷ."
+        }
+      ],
+      "related": [
+        "typescript",
+        "nodejs"
+      ]
+    },
+    {
+      "slug": "typescript",
+      "title": "TypeScript",
+      "priority": 1,
+      "track": "node",
+      "what": "TypeScript là JavaScript có thêm kiểu dữ liệu. Code được kiểm tra kiểu rồi bỏ phần kiểu đi để chạy như JavaScript.",
+      "does": "Nó báo lỗi ngay khi đang viết: gọi sai tên thuộc tính, quên trường hợp null, truyền nhầm kiểu.",
+      "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về, nên khi backend đổi tên trường, frontend báo lỗi lúc build thay vì lúc người dùng bấm.",
+      "code": {
+        "language": "typescript",
+        "text": "type Status = 'dang_xu_ly' | 'xong' | 'loi'\n\ninterface Order { id: number; status: Status; note?: string }\n\nfunction label(o: Order): string {\n  return o.note ?? `Đơn ${o.id}: ${o.status}`\n}"
+      },
+      "terms": [
+        {
+          "term": "Union type",
+          "meaning": "Giá trị thuộc một trong nhiều kiểu"
+        },
+        {
+          "term": "Generic",
+          "meaning": "Kiểu nhận tham số, như Array<T>"
+        },
+        {
+          "term": "Narrowing",
+          "meaning": "Thu hẹp kiểu sau khi kiểm tra"
+        },
+        {
+          "term": "unknown",
+          "meaning": "Kiểu chưa biết, buộc kiểm tra trước khi dùng"
+        }
+      ],
+      "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên, TypeScript không tự làm việc đó. Lạm dụng any thì coi như tắt TypeScript.",
+      "exercise": "Chuyển một file JavaScript cũ sang TypeScript ở chế độ strict mà không dùng any.",
+      "quiz": [
+        {
+          "question": "Khác nhau giữa any và unknown?",
+          "options": [
+            "any an toàn hơn unknown",
+            "Chúng giống hệt nhau",
+            "unknown bắt kiểm tra kiểu trước khi dùng"
+          ],
+          "answer": 2,
+          "explanation": "any tắt kiểm tra, unknown thì giữ lại."
+        },
+        {
+          "question": "API trả dữ liệu sai kiểu đã khai báo thì TypeScript làm gì lúc chạy?",
+          "options": [
+            "Tự ném lỗi",
+            "Không làm gì, vì kiểu không còn khi chạy",
+            "Tự ép về đúng kiểu"
+          ],
+          "answer": 1,
+          "explanation": "TypeScript chỉ kiểm tra lúc biên dịch."
+        }
+      ],
+      "related": [
+        "javascript",
+        "react"
+      ]
+    },
+    {
+      "slug": "python",
+      "title": "Python",
+      "priority": 2,
+      "track": "ai",
+      "what": "Python là ngôn ngữ kiểu động, cú pháp gọn, có kho thư viện rất lớn về dữ liệu và AI.",
+      "does": "Dùng để viết script tự động hoá, xử lý dữ liệu, huấn luyện và gọi mô hình AI, làm backend với FastAPI hoặc Django.",
+      "role": "Trong hệ thống web, Python thường là một dịch vụ riêng lo phần AI hoặc dữ liệu, còn web chính viết bằng Java, PHP hay Node.js và gọi sang qua API hoặc queue.",
+      "code": {
+        "language": "python",
+        "text": "from collections import Counter\n\ndef top_words(text: str, n: int = 3) -> list[tuple[str, int]]:\n    return Counter(text.lower().split()).most_common(n)"
+      },
+      "terms": [
+        {
+          "term": "venv",
+          "meaning": "Môi trường thư viện riêng cho từng dự án"
+        },
+        {
+          "term": "pip",
+          "meaning": "Công cụ cài thư viện"
+        },
+        {
+          "term": "Type hint",
+          "meaning": "Ghi chú kiểu, giúp công cụ kiểm tra"
+        },
+        {
+          "term": "GIL",
+          "meaning": "Khoá khiến các luồng trong CPython thường không chạy song song code Python"
+        }
+      ],
+      "caution": "Python thuần chậm hơn Java hay Go ở việc tính toán nặng. Các thư viện như NumPy nhanh vì phần lõi viết bằng C.",
+      "exercise": "Viết script đọc file CSV điểm thi và in ra trung bình từng môn, chạy trong venv riêng.",
+      "quiz": [
+        {
+          "question": "venv dùng để làm gì?",
+          "options": [
+            "Tách thư viện của từng dự án",
+            "Tăng tốc chương trình",
+            "Mã hoá mã nguồn"
+          ],
+          "answer": 0,
+          "explanation": "Hai dự án có thể cần hai phiên bản khác nhau của cùng thư viện."
+        },
+        {
+          "question": "Vì sao NumPy nhanh dù Python chậm?",
+          "options": [
+            "Phần tính toán chạy bằng code C đã biên dịch",
+            "NumPy bỏ qua kiểm tra lỗi",
+            "NumPy luôn chạy trên GPU"
+          ],
+          "answer": 0,
+          "explanation": "Python chỉ điều phối, vòng lặp nặng nằm trong C."
+        }
+      ],
+      "related": [
+        "fastapi",
+        "llm-api"
+      ]
+    },
+    {
+      "slug": "java",
+      "title": "Java",
+      "priority": 1,
+      "track": "oop",
+      "what": "Java là ngôn ngữ hướng đối tượng, kiểu tĩnh, chạy trên máy ảo JVM nên cùng một bản build chạy được trên nhiều hệ điều hành.",
+      "does": "Dùng cho backend lớn, hệ thống ngân hàng, bảo hiểm và một phần ứng dụng Android.",
+      "role": "Thường đi cùng Spring Boot để làm backend. Kiểu tĩnh và công cụ trưởng thành giúp nhiều đội cùng bảo trì một hệ thống trong nhiều năm.",
+      "code": {
+        "language": "java",
+        "text": "record Student(String name, double score) {}\n\nList<String> passed = students.stream()\n    .filter(s -> s.score() >= 5)\n    .map(Student::name)\n    .toList();"
+      },
+      "terms": [
+        {
+          "term": "JVM",
+          "meaning": "Máy ảo chạy bytecode của Java"
+        },
+        {
+          "term": "Garbage collector",
+          "meaning": "Tự dọn đối tượng không còn dùng"
+        },
+        {
+          "term": "Stream API",
+          "meaning": "Xử lý danh sách theo kiểu khai báo"
+        },
+        {
+          "term": "Checked exception",
+          "meaning": "Ngoại lệ buộc phải xử lý hoặc khai báo"
+        }
+      ],
+      "caution": "So sánh nội dung chuỗi phải dùng equals, dùng == là so sánh tham chiếu. Đã override equals thì phải override cả hashCode.",
+      "exercise": "Viết lại một vòng lặp lọc và nhóm dữ liệu bằng Stream API với Collectors.groupingBy.",
+      "quiz": [
+        {
+          "question": "Vì sao \"a\" == new String(\"a\") là false?",
+          "options": [
+            "== so sánh tham chiếu, không so nội dung",
+            "Hai chuỗi khác bảng mã",
+            "Java phân biệt hoa thường"
+          ],
+          "answer": 0,
+          "explanation": "Muốn so nội dung thì dùng equals."
+        },
+        {
+          "question": "Garbage collector có làm hết rò rỉ bộ nhớ không?",
+          "options": [
+            "Có, Java không thể rò rỉ",
+            "Không, đối tượng còn bị tham chiếu thì không được dọn",
+            "Chỉ khi tắt chương trình"
+          ],
+          "answer": 1,
+          "explanation": "Ví dụ một List static cứ thêm mãi vẫn làm đầy bộ nhớ."
+        }
+      ],
+      "related": [
+        "spring-boot",
+        "oop"
+      ]
+    },
+    {
+      "slug": "csharp",
+      "title": "C# và .NET",
+      "priority": 2,
+      "track": "oop",
+      "what": "C# là ngôn ngữ hướng đối tượng kiểu tĩnh của Microsoft, chạy trên nền tảng .NET.",
+      "does": "Dùng làm backend web, phần mềm doanh nghiệp, ứng dụng Windows và game với Unity.",
+      "role": "Vai trò gần giống Java: xương sống cho hệ thống doanh nghiệp. Nhiều công ty gia công ở Việt Nam làm dự án .NET cho khách nước ngoài.",
+      "code": {
+        "language": "csharp",
+        "text": "var passed = students\n    .Where(s => s.Score >= 5)\n    .OrderByDescending(s => s.Score)\n    .Select(s => s.Name)\n    .ToList();"
+      },
+      "terms": [
+        {
+          "term": "LINQ",
+          "meaning": "Cú pháp truy vấn dữ liệu ngay trong C#"
+        },
+        {
+          "term": "async/await",
+          "meaning": "Chờ việc I/O mà không giữ luồng"
+        },
+        {
+          "term": "NuGet",
+          "meaning": "Kho thư viện của .NET"
+        },
+        {
+          "term": "Entity Framework",
+          "meaning": "ORM phổ biến của .NET"
+        }
+      ],
+      "caution": ".NET Framework là bản cũ chỉ chạy Windows. .NET hiện nay (trước gọi là .NET Core) chạy đa nền tảng, dự án mới nên dùng bản này.",
+      "exercise": "Nếu đã biết Java, viết lại một lớp service nhỏ bằng C# để thấy điểm giống và khác.",
+      "quiz": [
+        {
+          "question": ".NET hiện nay khác .NET Framework ở điểm chính nào?",
+          "options": [
+            "Không còn hỗ trợ C#",
+            "Chạy được trên Linux và macOS",
+            "Chỉ dùng cho game"
+          ],
+          "answer": 1,
+          "explanation": ".NET Framework gắn với Windows, bản mới thì đa nền tảng."
+        },
+        {
+          "question": "LINQ giúp làm gì?",
+          "options": [
+            "Kết nối mạng nội bộ",
+            "Truy vấn và biến đổi dữ liệu bằng cú pháp trong C#",
+            "Thiết kế giao diện"
+          ],
+          "answer": 1,
+          "explanation": "Nó tương tự Stream API của Java."
+        }
+      ],
+      "related": [
+        "aspnet-core",
+        "java"
+      ]
+    },
+    {
+      "slug": "php",
+      "title": "PHP",
+      "priority": 2,
+      "track": "laravel",
+      "what": "PHP là ngôn ngữ kịch bản chạy ở máy chủ, sinh ra để làm web.",
+      "does": "Nhận request, xử lý nghiệp vụ, đọc database rồi trả về HTML hoặc JSON.",
+      "role": "Trong mô hình phổ biến, Nginx chuyển request cho PHP-FPM, mỗi request chạy độc lập rồi kết thúc. Nhờ vậy lỗi của một request khó làm hỏng request khác.",
+      "code": {
+        "language": "php",
+        "text": "final readonly class Money\n{\n    public function __construct(public int $amount) {}\n\n    public function add(Money $other): self\n    {\n        return new self($this->amount + $other->amount);\n    }\n}"
+      },
+      "terms": [
+        {
+          "term": "PHP-FPM",
+          "meaning": "Tiến trình nhận và chạy request PHP"
+        },
+        {
+          "term": "Composer",
+          "meaning": "Công cụ quản lý thư viện"
+        },
+        {
+          "term": "PSR",
+          "meaning": "Bộ quy ước chung của cộng đồng PHP"
+        },
+        {
+          "term": "OPcache",
+          "meaning": "Lưu code đã biên dịch để chạy nhanh hơn"
+        }
+      ],
+      "caution": "PHP hiện đại có kiểu dữ liệu, enum và readonly, khác xa PHP kiểu cũ trộn SQL vào HTML. Đừng nối chuỗi để tạo SQL vì dễ bị SQL injection.",
+      "exercise": "Viết một lớp dùng enum và constructor promotion, bật declare(strict_types=1).",
+      "quiz": [
+        {
+          "question": "Vì sao biến trong PHP-FPM không còn ở request sau?",
+          "options": [
+            "Mỗi request khởi tạo lại từ đầu",
+            "Biến được mã hoá",
+            "Nginx xoá biến"
+          ],
+          "answer": 0,
+          "explanation": "Muốn giữ dữ liệu giữa các request phải dùng session, cache hoặc database."
+        },
+        {
+          "question": "Cách chống SQL injection đúng là gì?",
+          "options": [
+            "Xoá dấu nháy trong chuỗi",
+            "Dùng tham số ràng buộc (prepared statement)",
+            "Giấu tên bảng"
+          ],
+          "answer": 1,
+          "explanation": "Dữ liệu được gửi tách khỏi câu lệnh nên không thể biến thành lệnh."
+        }
+      ],
+      "related": [
+        "laravel",
+        "nginx"
+      ]
+    },
+    {
+      "slug": "sql",
+      "title": "SQL",
+      "priority": 1,
+      "track": "sql",
+      "what": "SQL là ngôn ngữ để hỏi và thay đổi dữ liệu trong database quan hệ như PostgreSQL và MySQL.",
+      "does": "Bạn mô tả dữ liệu muốn lấy, database tự chọn cách lấy: lọc, ghép bảng, gom nhóm, sắp xếp.",
+      "role": "Gần như ứng dụng nào cũng có database phía sau. ORM như Eloquent hay Hibernate cũng sinh ra SQL, nên khi trang chậm bạn vẫn phải đọc được câu SQL thật.",
+      "code": {
+        "language": "sql",
+        "text": "SELECT c.name, COUNT(o.id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COUNT(o.id) > 3\nORDER BY so_don DESC;"
+      },
+      "terms": [
+        {
+          "term": "JOIN",
+          "meaning": "Ghép dòng của các bảng theo điều kiện"
+        },
+        {
+          "term": "GROUP BY",
+          "meaning": "Gom dòng để tính tổng hợp"
+        },
+        {
+          "term": "HAVING",
+          "meaning": "Lọc sau khi gom nhóm"
+        },
+        {
+          "term": "NULL",
+          "meaning": "Không có giá trị, so sánh bằng IS NULL"
+        }
+      ],
+      "caution": "WHERE lọc trước khi gom nhóm, HAVING lọc sau. Đặt điều kiện của bảng phải trong WHERE có thể biến LEFT JOIN thành INNER JOIN.",
+      "exercise": "Viết câu lấy 3 sản phẩm bán chạy nhất của từng tháng bằng window function ROW_NUMBER.",
+      "quiz": [
+        {
+          "question": "Muốn liệt kê cả khách chưa có đơn nào thì dùng gì?",
+          "options": [
+            "INNER JOIN",
+            "LEFT JOIN từ khách sang đơn",
+            "GROUP BY khách"
+          ],
+          "answer": 1,
+          "explanation": "INNER JOIN sẽ bỏ khách không có đơn."
+        },
+        {
+          "question": "Lọc nhóm có hơn 3 đơn thì đặt điều kiện ở đâu?",
+          "options": [
+            "WHERE",
+            "ORDER BY",
+            "HAVING"
+          ],
+          "answer": 2,
+          "explanation": "WHERE chạy trước khi có kết quả COUNT."
+        }
+      ],
+      "related": [
+        "index",
+        "transaction"
+      ]
+    },
+    {
+      "slug": "go-rust",
+      "title": "Go và Rust",
+      "priority": 3,
+      "track": "system",
+      "what": "Go là ngôn ngữ đơn giản của Google cho dịch vụ mạng. Rust là ngôn ngữ hệ thống, an toàn bộ nhớ mà không cần garbage collector.",
+      "does": "Go làm API và công cụ hạ tầng chịu tải cao. Rust làm phần cần tốc độ và kiểm soát bộ nhớ sát phần cứng.",
+      "role": "Docker, Kubernetes và Terraform viết bằng Go. Rust hay xuất hiện ở công cụ dòng lệnh, trình duyệt và phần lõi hiệu năng cao.",
+      "code": {
+        "language": "go",
+        "text": "func main() {\n    ch := make(chan string)\n    go func() { ch <- \"xong việc nền\" }()\n    fmt.Println(<-ch)\n}"
+      },
+      "terms": [
+        {
+          "term": "Goroutine",
+          "meaning": "Luồng rất nhẹ của Go"
+        },
+        {
+          "term": "Channel",
+          "meaning": "Ống truyền dữ liệu giữa các goroutine"
+        },
+        {
+          "term": "Ownership",
+          "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ"
+        },
+        {
+          "term": "Borrow checker",
+          "meaning": "Phần kiểm tra mượn dữ liệu của Rust lúc biên dịch"
+        }
+      ],
+      "caution": "Với web nghiệp vụ thông thường, Java, PHP hay Node.js ra sản phẩm nhanh hơn. Học Go hoặc Rust khi công việc thật sự cần.",
+      "exercise": "Đọc phần mở đầu A Tour of Go và viết một máy chủ HTTP trả về giờ hiện tại.",
+      "quiz": [
+        {
+          "question": "Rust tránh lỗi bộ nhớ bằng cách nào?",
+          "options": [
+            "Dùng garbage collector",
+            "Khởi động lại khi lỗi",
+            "Kiểm tra quyền sở hữu lúc biên dịch"
+          ],
+          "answer": 2,
+          "explanation": "Quy tắc ownership bị vi phạm thì chương trình không biên dịch được."
+        },
+        {
+          "question": "Goroutine là gì?",
+          "options": [
+            "Một loại database",
+            "Trình quản lý gói",
+            "Luồng nhẹ do Go quản lý"
+          ],
+          "answer": 2,
+          "explanation": "Có thể chạy hàng nghìn goroutine cùng lúc."
+        }
+      ],
+      "related": [
+        "kubernetes",
+        "microservices"
+      ]
+    }
+  ]
+}
