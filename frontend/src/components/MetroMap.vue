@@ -1,21 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import StationArt from './StationArt.vue'
 import { MAP, type Line } from '@/metro'
 
-const props = defineProps<{ lines: Line[]; selected?: string }>()
-const emit = defineEmits<{ select: [slug: string]; open: [slug: string] }>()
+const props = defineProps<{ lines: Line[]; next?: string }>()
+const picked = ref('')
+const card = ref<HTMLElement>()
 
 const stations = computed(() => props.lines.flatMap((l) => l.stations))
-const current = computed(() => stations.value.find((s) => s.lesson.slug === props.selected))
-const related = computed(() => stations.value.filter((s) => current.value?.lesson.related.includes(s.lesson.slug)))
+const current = computed(() => stations.value.find((s) => s.lesson.slug === (picked.value || props.next)))
+const related = computed(() => stations.value.filter((s) => picked.value && current.value?.lesson.related.includes(s.lesson.slug)))
 
-function pick(slug: string) {
-  if (slug === props.selected) emit('open', slug)
-  else emit('select', slug)
+async function pick(slug: string) {
+  picked.value = slug
+  await nextTick()
+  card.value?.querySelector('a')?.focus({ preventScroll: true })
 }
+function close() {
+  const slug = picked.value
+  picked.value = ''
+  document.getElementById(`ga-${slug}`)?.focus({ preventScroll: true })
+}
+/** Thẻ nằm ngay cạnh ga, không tràn ra ngoài bản đồ. Ba hàng dưới thì mở lên trên. */
+const place = computed(() => {
+  const s = current.value!
+  const left = `clamp(0px, calc(${(s.x / MAP.width) * 100}% - 160px), calc(100% - 320px))`
+  return s.y < MAP.height / 2 ? { left, top: `calc(${(s.y / MAP.height) * 100}% + 40px)` } : { left, bottom: `calc(${(1 - s.y / MAP.height) * 100}% + 40px)` }
+})
 </script>
 
 <template>
+  <div class="wrap" @keydown.esc="close">
   <svg :viewBox="`0 0 ${MAP.width} ${MAP.height}`" aria-label="Bản đồ kiến thức, mỗi tuyến là một nhóm, mỗi ga là một bài" role="group">
     <path v-for="l in lines" :key="l.key" class="rail" :d="l.path" :style="{ stroke: l.color }" />
 
@@ -33,9 +48,9 @@ function pick(slug: string) {
     </g>
 
     <g
-      v-for="s in stations" :key="s.lesson.slug" class="station" role="button" tabindex="0"
+      v-for="s in stations" :id="`ga-${s.lesson.slug}`" :key="s.lesson.slug" class="station" role="button" tabindex="0"
       :class="{ done: s.lesson.completed, on: s === current, near: related.includes(s) }"
-      :aria-pressed="s === current"
+      :aria-expanded="s.lesson.slug === picked"
       :aria-label="`${s.lesson.title}, tuyến ${s.line.name}${s.lesson.completed ? ', đã xong' : ''}`"
       @click="pick(s.lesson.slug)" @keydown.enter.prevent="pick(s.lesson.slug)" @keydown.space.prevent="pick(s.lesson.slug)"
     >
@@ -44,9 +59,30 @@ function pick(slug: string) {
       <text :x="s.x" :y="s.y + (s.labelAbove ? -24 : 38) + (s === current ? (s.labelAbove ? -12 : 8) : 0)" text-anchor="middle">{{ s.lesson.short }}</text>
     </g>
   </svg>
+    <div v-if="picked && current" ref="card" :key="picked" class="card" role="group" :aria-label="current.lesson.title" :style="place">
+      <StationArt :slug="current.lesson.slug" :line="current.line.key" live />
+      <p class="on-line"><i :style="{ background: current.line.color }" />{{ current.line.name }}<template v-if="current.lesson.completed">, đã qua</template></p>
+      <h2>{{ current.lesson.title }}</h2>
+      <p>{{ current.lesson.what }}</p>
+      <p class="row">
+        <RouterLink :to="`/hoc/${current.lesson.slug}`" class="btn go">{{ current.lesson.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
+        <RouterLink :to="{ name: 'practice', query: { mang: current.lesson.track } }" class="btn">Phỏng vấn</RouterLink>
+      </p>
+      <button type="button" class="quiet x" aria-label="Đóng" @click="close">×</button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
+.wrap { position: relative; }
+.card { position: absolute; z-index: 2; width: 320px; background: var(--bg); border: 3px solid var(--ink); border-radius: 18px; padding: 16px 18px 18px; display: grid; gap: 10px; animation: rise 0.18s ease-out; }
+.card > :deep(svg) { aspect-ratio: 2.1; }
+.card h2 { font-size: 23px; padding-right: 28px; }
+.card .btn { padding-inline: 16px; }
+.on-line { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 15px; }
+.on-line i { width: 14px; height: 14px; border-radius: 5px; }
+.x { position: absolute; right: 20px; top: 20px; width: 44px; min-height: 44px; padding: 0; font-size: 26px; line-height: 1; background: #fff; color: #0f211d; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 svg { display: block; width: 100%; height: auto; font: 500 16px 'Inter Variable', sans-serif; }
 .rail { fill: none; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
 .walk line { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }

@@ -1,22 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { nextTick, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
 import ActivityCalendar from '@/components/ActivityCalendar.vue'
+import StampAlbum from '@/components/StampAlbum.vue'
 import { useAction } from '@/composables/useAction'
 import { dateTime, day, score } from '@/format'
-import type { InterviewSession, Stats } from '@/types'
+import type { InterviewSession, LessonGroup, Stats } from '@/types'
 
 const router = useRouter()
+const route = useRoute()
+const album = ref<HTMLElement>()
 const stats = ref<Stats | null>(null)
 const sessions = ref<InterviewSession[]>([])
+const groups = ref<LessonGroup[]>([])
 const allTopics = ref(false)
 const page = ref(1)
 const lastPage = ref(1)
 const confirming = ref<number | null>(null)
 const { busy, error, act } = useAction()
 
-const stateLabel = { preparing: 'Đang soạn câu hỏi', in_progress: 'Đang làm dở', failed: 'Không soạn được câu hỏi', completed: '' }
+const stateLabel = { preparing: 'Đang soạn câu hỏi', in_progress: 'Đang làm dở, bấm để làm tiếp', failed: 'Không soạn được câu hỏi', completed: '' }
 
 async function load() {
   const [s, list] = await Promise.all([api.stats(), api.sessions(page.value)])
@@ -37,18 +41,24 @@ const remove = (id: number) =>
     if (sessions.value.length === 1 && page.value > 1) page.value--
     await load()
   })
-onMounted(() => act(load))
+onMounted(async () => {
+  // Không tải được sổ tem thì phần điểm số vẫn xem được.
+  await Promise.all([act(load), api.lessons().then((g) => (groups.value = g), () => {})])
+  if (route.query.xem !== 'tem') return
+  await nextTick()
+  album.value?.scrollIntoView()
+})
 </script>
 
 <template>
   <section class="band deep">
-    <div class="stack">
+    <div class="top" :class="{ wide: stats?.recent.length }">
       <h1 class="hero">
         <template v-if="!stats">{{ error || 'Đang tải…' }}</template>
         <template v-else-if="stats.recent_average === null">Chưa có buổi nào hoàn thành</template>
         <template v-else>{{ score(stats.recent_average) }} điểm trung bình {{ Math.min(5, stats.sessions_count) }} buổi gần nhất</template>
       </h1>
-      <div v-if="stats?.recent.length" class="chart">
+      <div v-if="stats?.recent.length" class="chart" role="group" aria-label="Điểm các buổi gần nhất">
         <RouterLink v-for="s in stats.recent" :key="s.id" :to="`/phong/${s.id}`" :aria-label="`Buổi ${day(s.completed_at)}, ${score(s.score)} điểm`">
           {{ score(s.score) }}<i :style="{ height: `${s.score * 7.5 + 1}%` }" />{{ day(s.completed_at) }}
         </RouterLink>
@@ -81,13 +91,14 @@ onMounted(() => act(load))
         <p v-if="!sessions.length" class="mut">Danh sách buổi luyện sẽ nằm ở đây.</p>
         <div v-for="s in sessions" :key="s.id" class="session">
           <RouterLink :to="`/phong/${s.id}`">
-            <strong>{{ s.title }}, {{ s.level_label }}</strong><br />
-            <span class="mut">{{ stateLabel[s.status] || `${score(s.average_score)} điểm` }}, {{ dateTime(s.created_at) }}</span>
+            <span class="big" :class="{ error: s.status === 'completed' && (s.average_score ?? 0) < 6 }">{{ s.status === 'completed' ? score(s.average_score) : '…' }}</span>
+            <span><strong>{{ s.title }}, {{ s.level_label }}</strong><br />
+            <span class="mut">{{ stateLabel[s.status] && `${stateLabel[s.status]}, ` }}{{ dateTime(s.created_at) }}</span></span>
           </RouterLink>
           <div v-if="confirming === s.id" class="row">
             <button class="go" :disabled="busy" @click="remove(s.id)">Xoá hẳn</button><button @click="confirming = null">Giữ lại</button>
           </div>
-          <button v-else :aria-label="`Xoá buổi ${s.title}`" @click="confirming = s.id">Xoá</button>
+          <button v-else class="quiet" :aria-label="`Xoá buổi ${s.title}`" @click="confirming = s.id">Xoá</button>
         </div>
         <p v-if="lastPage > 1" class="row pager">
           <button :disabled="busy || page <= 1" @click="go(-1)">Mới hơn</button>
@@ -97,11 +108,16 @@ onMounted(() => act(load))
       </div>
     </div>
   </section>
+
+  <section v-if="stats && groups.length" ref="album" class="band soft"><StampAlbum :groups="groups" /></section>
 </template>
 
 <style scoped>
+.soft { background: var(--soft); }
+.top { display: grid; gap: 22px clamp(28px, 5vw, 72px); align-content: center; }
+@media (min-width: 900px) { .top.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .wide .chart { grid-column: 2; grid-row: 1 / span 2; } .wide h1 { align-self: end; } .wide .row { align-self: start; } }
 .chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; }
-.chart a { flex: 1; max-width: 72px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 14px; }
+.chart a { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 14px; }
 .chart i { display: block; background: var(--lime); border-radius: 6px 6px 0 0; }
 .chart a:last-child i { background: var(--sun); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px clamp(28px, 5vw, 64px); align-items: start; }
@@ -109,8 +125,9 @@ onMounted(() => act(load))
 .bar i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
 .bar b { display: block; height: 100%; background: var(--fill); }
 .bar.weak b { background: var(--coral); }
-.session { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 14px 0; }
-.session a { text-decoration: none; flex: 1 1 200px; }
+.session { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.session a { text-decoration: none; flex: 1 1 200px; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+.session .big { font-size: 26px; }
 .session a:hover strong { text-decoration: underline; }
 .next { margin-top: 24px; }
 .pager { margin-top: 16px; }

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-export type Mood = 'ask' | 'listen' | 'think'
+export type Mood = 'ask' | 'listen' | 'think' | 'happy'
 defineProps<{ mood: Mood }>()
 </script>
 
 <template>
-  <svg viewBox="0 0 1280 820" preserveAspectRatio="xMidYMax slice" aria-hidden="true" :class="mood">
+  <svg viewBox="0 40 1280 640" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" :class="mood">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4a86" /><stop offset=".55" stop-color="#d9738a" /><stop offset="1" stop-color="#ffb877" /></linearGradient>
       <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88f7f" /><stop offset="1" stop-color="#7a4f7f" /></linearGradient>
@@ -34,7 +34,7 @@ defineProps<{ mood: Mood }>()
         <path d="M816 328c-12-82 30-122 90-120 68 0 92 52 76 124-8-22-16-38-28-48-34 12-84 8-108-6-14 14-24 30-30 50Z" fill="#2b1d2f" />
         <g fill="none" stroke="#2b1d2f" stroke-width="5"><rect x="846" y="322" width="44" height="34" rx="14" /><rect x="910" y="322" width="44" height="34" rx="14" /><path d="M890 336h20" /></g>
         <g class="eyes" fill="#2b1d2f"><circle cx="869" cy="339" r="5" /><circle cx="933" cy="339" r="5" /></g>
-        <path class="smile" d="M878 394c14 12 34 12 46-2" /><path class="flat" d="M882 397h36" />
+        <path class="smile" d="M878 394c14 12 34 12 46-2" /><path class="grin" d="M876 392c4 24 44 24 50-2z" /><path class="flat" d="M882 397h36" />
       </g>
     </g>
 
@@ -46,9 +46,11 @@ defineProps<{ mood: Mood }>()
 </template>
 
 <style scoped>
-svg { display: block; width: 100%; height: 100%; }
+svg { display: block; height: 100%; aspect-ratio: 2; max-width: 100%; }
 .smile, .flat { fill: none; stroke: #8e4a3c; stroke-width: 5; stroke-linecap: round; }
-.flat, .think .smile { display: none; }
+.flat, .grin, .think .smile, .happy .smile { display: none; }
+.happy .grin { display: inline; fill: #fff; stroke: #8e4a3c; stroke-width: 4; stroke-linejoin: round; }
+.happy .head { animation: nod 1.4s ease-in-out 3; }
 .think .flat { display: inline; }
 .pen { opacity: 0; }
 .think .pen { opacity: 1; animation: write 0.7s ease-in-out infinite alternate; }

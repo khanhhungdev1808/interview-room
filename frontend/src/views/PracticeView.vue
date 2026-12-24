@@ -2,7 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, type NewSession } from '@/api'
+import { artOfTrack } from '@/art'
 import ChoiceGroup from '@/components/ChoiceGroup.vue'
+import StationArt from '@/components/StationArt.vue'
 import { useAction } from '@/composables/useAction'
 import { useDraft } from '@/composables/useDraft'
 import { useStored } from '@/composables/useStored'
@@ -22,6 +24,9 @@ const background = useDraft('draft:background')
 const track = computed(() => catalog.value?.tracks.find((t) => t.value === choice.track) ?? catalog.value?.tracks[0])
 const sample = computed(() => track.value?.questions[preview.value % (track.value.questions.length || 1)])
 const language = computed<Language>(() => (catalog.value?.ai_enabled && choice.language === 'en' ? 'en' : 'vi'))
+const level = computed(() => catalog.value?.levels.find((l) => l.value === choice.level)?.label)
+/** Không giới hạn giờ thì ước chừng 2 phút mỗi câu. */
+const minutes = computed(() => Math.ceil((choice.question_count * (choice.seconds || 120)) / 60))
 watch(() => choice.track, () => (preview.value = 0))
 
 const load = () =>
@@ -59,22 +64,30 @@ const startFromText = () => start({ source: 'job_description', job_description: 
   </section>
 
   <template v-else>
-    <section class="band deep">
-      <div class="split">
-        <div class="stack">
-          <p class="say">Câu bạn có thể gặp: {{ track?.label }}, {{ sample?.topic }}</p>
-          <h1 class="hero" :lang="language">{{ (language === 'en' && sample?.content_en) || sample?.content }}</h1>
-          <p><button class="ghost" type="button" @click="preview++">Xem câu khác</button></p>
+    <section class="band deep tight">
+      <div class="stack">
+        <div class="ask">
+          <StationArt :key="choice.track" v-bind="artOfTrack(choice.track)" live />
+          <div>
+            <p class="say">Câu bạn có thể gặp: {{ track?.label }}, {{ sample?.topic }}</p>
+            <h1 :lang="language">{{ (language === 'en' && sample?.content_en) || sample?.content }}</h1>
+          </div>
+          <button class="ghost" type="button" @click="preview++">Xem câu khác</button>
         </div>
         <form class="setup" @submit.prevent="start({ source: 'bank', track: choice.track })">
-          <ChoiceGroup v-model="choice.track" class="full" legend="Mảng" :options="catalog.tracks" />
-          <ChoiceGroup v-model="choice.level" class="full" legend="Cấp độ" :options="catalog.levels" />
-          <ChoiceGroup v-model="choice.question_count" legend="Số câu" :options="[3, 5, 8].map((n) => ({ value: n, label: `${n}` }))" />
-          <ChoiceGroup v-if="catalog.ai_enabled" v-model="choice.language" legend="Ngôn ngữ" :options="[{ value: 'vi', label: 'Việt' }, { value: 'en', label: 'Anh' }]" />
-          <ChoiceGroup v-model="choice.seconds" class="full" legend="Thời gian mỗi câu" :options="[{ value: 0, label: 'Thoải mái' }, { value: 60, label: '1 phút' }, { value: 120, label: '2 phút' }, { value: 180, label: '3 phút' }]" />
-          <button class="go full start" :disabled="busy">Vào phòng phỏng vấn</button>
-          <p v-if="error" class="error full" role="alert">{{ error }}</p>
-          <p v-if="!catalog.ai_enabled" class="mut full">Ở đây chưa dùng được AI nên điểm chỉ ước lượng bằng từ khoá.</p>
+          <ChoiceGroup v-model="choice.track" legend="Mảng" :options="catalog.tracks" />
+          <div class="options">
+            <ChoiceGroup v-model="choice.level" class="full" legend="Cấp độ" :options="catalog.levels" />
+            <ChoiceGroup v-model="choice.question_count" legend="Số câu" :options="[3, 5, 8].map((n) => ({ value: n, label: `${n}` }))" />
+            <ChoiceGroup v-if="catalog.ai_enabled" v-model="choice.language" legend="Ngôn ngữ" :options="[{ value: 'vi', label: 'Việt' }, { value: 'en', label: 'Anh' }]" />
+            <ChoiceGroup v-model="choice.seconds" class="full" legend="Thời gian mỗi câu" :options="[{ value: 0, label: 'Thoải mái' }, { value: 60, label: '1 phút' }, { value: 120, label: '2 phút' }, { value: 180, label: '3 phút' }]" />
+          </div>
+          <div class="launch">
+            <p><strong>{{ choice.question_count }} câu {{ track?.label }}</strong>, cấp {{ level }}, {{ choice.seconds ? 'tối đa' : 'khoảng' }} {{ minutes }} phút</p>
+            <button class="go start" :disabled="busy">Vào phòng phỏng vấn</button>
+            <p v-if="error" class="error" role="alert">{{ error }}</p>
+            <p v-if="!catalog.ai_enabled" class="mut">Ở đây chưa dùng được AI nên điểm chỉ ước lượng bằng từ khoá.</p>
+          </div>
         </form>
       </div>
     </section>
@@ -100,13 +113,30 @@ const startFromText = () => start({ source: 'job_description', job_description: 
 </template>
 
 <style scoped>
-.split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px clamp(24px, 5vw, 64px); align-items: center; }
-.setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: var(--bg); color: var(--ink); border-radius: 20px; padding: clamp(18px, 2.4vw, 26px); }
-.setup .start { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); }
+.ask { display: flex; gap: 16px 32px; justify-content: space-between; align-items: center; min-height: 92px; }
+.ask > :deep(svg) { width: 136px; flex: none; animation: swap 0.25s ease-out; }
+.ask > div { flex: 1; }
+@keyframes swap { from { transform: rotate(-5deg) scale(0.9); opacity: 0; } }
+.ask h1 { font-size: clamp(22px, 2.7vw, 32px); margin-top: 6px; max-width: 34ch; }
+.ask button { flex: none; }
+.setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px clamp(24px, 4vw, 56px); background: var(--bg); color: var(--ink); border-radius: 20px; padding: clamp(18px, 2.4vw, 28px); }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-content: start; }
+.launch { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 18px; }
+.launch > :first-child { margin-right: auto; }
+.setup .start { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); padding-inline: 28px; }
 .full { grid-column: 1 / -1; }
+.tight { padding-block: 24px 32px; }
 .empty { min-height: 60vh; }
 h2 + p { margin-top: 10px; }
 label { display: grid; gap: 6px; font-weight: 600; }
 textarea { font-weight: 400; }
-@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .setup { grid-template-columns: minmax(0, 1fr); }
+  .ask { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
+  .ask > :deep(svg) { width: 92px; }
+  .ask button { grid-column: 2; justify-self: start; }
+  /* Chọn xong ở đâu cũng bấm vào phòng được, không phải cuộn xuống cuối. */
+  .launch { position: sticky; bottom: var(--tab); background: var(--bg); margin: 0 -18px -18px; padding: 12px 18px; border-radius: 0 0 20px 20px; }
+  .start { width: 100%; }
+}
 </style>

@@ -14,6 +14,13 @@ const feedback = computed(() => answer.value.feedback)
 const followUp = computed(() => answer.value.follow_up)
 /** Đã nhận xét ngay trên từng dòng thì không lặp lại thành danh sách. */
 const has = (kind: Annotation['kind']) => Boolean(feedback.value?.annotations?.some((a) => a.kind === kind))
+/** Nộp lại thì điều muốn biết đầu tiên là có khá hơn không. */
+const change = computed(() => {
+  const before = answer.value.revisions?.[answer.value.revisions.length - 1]
+  if (!before || answer.value.score === null) return ''
+  const by = answer.value.score - before.score
+  return by > 0 ? `Tăng ${score(by)} điểm so với bản trước` : by < 0 ? `Giảm ${score(-by)} điểm so với bản trước` : 'Bằng điểm bản trước'
+})
 const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answer ?? '')
 </script>
 
@@ -24,6 +31,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
         <p class="big">{{ score(answer.score) }}<small>/10</small></p>
         <h2>{{ answer.status === 'skipped' ? 'Bạn đã bỏ qua câu này.' : feedback?.verdict }}</h2>
       </div>
+      <p v-if="change" class="change">{{ change }}</p>
       <p v-if="answer.graded_by === 'demo'" class="mut">Dữ liệu mẫu, không phải bài được AI chấm.</p>
       <p v-if="answer.graded_by === 'offline'" class="mut">Điểm ước lượng bằng từ khoá, không phải AI chấm. Hãy tự đối chiếu với các ý bên cạnh.</p>
       <AnswerReview v-if="answer.content" :answer="answer" :editable="!readonly" @edit="emit('edit', $event)" />
@@ -72,6 +80,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
 .top { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .top .big { font-size: 76px; line-height: 0.9; }
 .top h2 { flex: 1 1 220px; font-size: 24px; }
+.change { justify-self: start; background: var(--soft); border-radius: 16px; padding: 5px 14px; font-weight: 600; }
 small { font-size: 20px; color: var(--mut); }
 .versions { margin: 8px 0 0; padding: 0; list-style: none; border-left: 4px solid var(--fill); }
 .versions li { position: relative; padding: 4px 0 4px 22px; margin: 0; }

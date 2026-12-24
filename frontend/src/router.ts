@@ -8,7 +8,12 @@ declare module 'vue-router' {
 
 export const router = createRouter({
   history: platform.history(),
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  scrollBehavior: async (_to, _from, saved) => {
+    if (!saved) return { top: 0 }
+    // Bấm Quay lại: chờ trang đủ dài rồi mới về đúng chỗ đang xem.
+    for (let i = 0; i < 20 && document.documentElement.scrollHeight < saved.top + innerHeight; i++) await new Promise((r) => setTimeout(r, 50))
+    return saved
+  },
   routes: [
     { path: '/', name: 'map', component: () => import('./views/MapView.vue') },
     { path: '/luyen', name: 'practice', component: () => import('./views/PracticeView.vue'), meta: { title: 'Luyện phỏng vấn' } },

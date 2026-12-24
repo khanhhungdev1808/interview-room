@@ -8,8 +8,9 @@ const note = (quote: string): Annotation => ({ quote, kind: 'wrong', comment: ''
 
 it('cắt câu trả lời quanh các đoạn có nhận xét, giữ dấu câu với đoạn trước', () => {
   const parts = annotate('Dùng ref, còn reactive nhận số. Hết.', [note('reactive nhận số'), note('Dùng ref')])
-  expect(parts.map((p) => p.text)).toEqual(['Dùng ref,', 'còn', 'reactive nhận số.', 'Hết.'])
-  expect(parts.map((p) => Boolean(p.note))).toEqual([true, false, true, false])
+  expect(parts.map((p) => p.text)).toEqual(['Dùng ref,', 'reactive nhận số.', 'Hết.'])
+  expect(parts.map((p) => Boolean(p.note))).toEqual([true, true, false])
+  expect(parts[1]!.lead).toBe('còn')
 })
 
 it('bỏ nhận xét trích sai hoặc chồng lên nhau, không làm mất chữ nào', () => {

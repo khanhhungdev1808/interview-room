@@ -15,7 +15,7 @@ const marks = { good: ['+', 'Đúng'], wrong: ['−', 'Sai'], unclear: ['?', 'Ch
     <li v-for="(s, i) in segments" :key="i" :class="s.note?.kind">
       <p class="line">
         <span class="mark" aria-hidden="true">{{ s.note ? marks[s.note.kind][0] : '' }}</span>
-        <span class="pre">{{ s.text }}<span v-if="s.note" class="sr"> ({{ marks[s.note.kind][1] }})</span></span>
+        <span class="pre"><span v-if="s.lead" class="lead">{{ `${s.lead} ` }}</span>{{ s.text }}<span v-if="s.note" class="sr"> ({{ marks[s.note.kind][1] }})</span></span>
       </p>
       <div v-if="s.note && (s.note.comment || s.note.fix)" class="note">
         <p v-if="s.note.comment">{{ s.note.comment }}</p>
@@ -35,6 +35,7 @@ li { margin: 0; border-radius: 10px; overflow: hidden; }
 .wrong .line { background: var(--bad-bg); }
 .unclear .line { background: var(--warn-bg); }
 .note { margin-left: 26px; padding: 12px 16px 14px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; display: grid; gap: 10px; font-size: 16px; }
+.lead { color: var(--mut); }
 .fix { background: var(--soft); border-radius: 8px; padding: 10px 14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>

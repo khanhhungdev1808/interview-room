@@ -71,6 +71,12 @@ test('trang riêng tư đưa khách về đăng nhập rồi quay lại đúng c
 test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({ page }) => {
   await login(page)
   await page.getByRole('link', { name: 'Bản đồ', exact: true }).click()
+  // Bấm một ga thì thẻ mở ngay cạnh, Esc đóng lại.
+  await page.getByRole('button', { name: /^Kafka/ }).click()
+  await expect(page.getByRole('group', { name: 'Kafka', exact: true }).getByRole('link', { name: 'Vào ga học' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('group', { name: 'Kafka', exact: true })).toHaveCount(0)
+
   await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('phan tan partition')
   await expect(page.getByText('Không có bài nào khớp')).toBeVisible()
   await page.getByLabel('Tìm bài hoặc thuật ngữ').fill('partition')
@@ -87,6 +93,8 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   for (let i = 0; i < 3; i++) await groups.nth(i).getByRole('radio').nth(right[i]!).check()
   await page.getByRole('button', { name: 'Chấm bài' }).click()
   await expect(page.getByText('Đúng hết, bài này đã xong.')).toBeVisible()
+
+  await expect(page.getByText('Đã đóng tem ga này')).toBeVisible()
 
   await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
@@ -108,3 +116,19 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('trên điện thoại, nút chính của buổi phỏng vấn luôn nằm trong màn hình', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await login(page)
+  await page.getByRole('link', { name: 'Luyện tập' }).click()
+  await expect(page.getByRole('button', { name: 'Vào phòng phỏng vấn' })).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
+  await expect(page.getByRole('button', { name: 'Nộp câu trả lời' })).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: 'Bỏ qua' }).click()
+  await expect(page.getByRole('button', { name: 'Câu tiếp theo' })).toBeInViewport({ ratio: 1 })
+
+  // Rời đi giữa chừng thì trang đầu có lối quay lại.
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Làm tiếp' }).click()
+  await expect(page.getByText(/^Câu 2 trên/)).toBeVisible()
+})

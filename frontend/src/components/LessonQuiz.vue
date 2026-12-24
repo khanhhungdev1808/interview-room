@@ -19,7 +19,8 @@ const submit = () =>
     if (result.value.passed) emit('passed')
   })
 function retry() {
-  answers.value = blank()
+  // Câu đúng rồi thì giữ nguyên, chỉ làm lại câu sai.
+  answers.value = answers.value.map((a, i) => (result.value?.results[i]?.correct ? a : -1))
   result.value = null
 }
 const mark = (q: number, o: number) => {
@@ -33,6 +34,7 @@ const mark = (q: number, o: number) => {
 <template>
   <form class="stack" @submit.prevent="submit">
     <h2>Kiểm tra nhanh</h2>
+    <div class="questions">
     <fieldset v-for="(q, i) in lesson.quiz" :key="i" :disabled="Boolean(result)">
       <legend>{{ q.question }}</legend>
       <label v-for="(option, o) in q.options" :key="o" :class="mark(i, o)">
@@ -41,6 +43,7 @@ const mark = (q: number, o: number) => {
       </label>
       <p v-if="result" class="mut">{{ result.results[i]?.explanation }}</p>
     </fieldset>
+    </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="result" role="status"><strong>{{ result.passed ? 'Đúng hết, bài này đã xong.' : `Đúng ${result.score} trên ${lesson.quiz.length}. Đọc phần giải thích rồi làm lại nhé.` }}</strong></p>
     <p class="row">
@@ -52,7 +55,8 @@ const mark = (q: number, o: number) => {
 </template>
 
 <style scoped>
-fieldset { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.questions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px clamp(24px, 3vw, 44px); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; align-content: start; }
 legend { font-weight: 600; font-size: 18px; padding: 0; margin-bottom: 8px; }
 label { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
 label:hover { border-color: currentColor; }

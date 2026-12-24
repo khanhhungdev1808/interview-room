@@ -21,7 +21,7 @@ it('chỉ chấm khi đã trả lời hết, và báo xong khi đúng hết', as
   expect(w.text()).toContain('đáp án đúng')
 })
 
-it('trả lời sai thì cho làm lại từ đầu', async () => {
+it('trả lời sai thì giữ câu đã đúng, chỉ làm lại câu sai', async () => {
   vi.spyOn(api, 'quiz').mockResolvedValue({ passed: false, score: 1, results: [{ correct: false, answer: 1, explanation: '' }, { correct: true, answer: 0, explanation: '' }] })
   const w = mount(LessonQuiz, { props: { lesson } })
   await w.findAll('input')[0]!.setValue()
@@ -30,5 +30,5 @@ it('trả lời sai thì cho làm lại từ đầu', async () => {
   await flushPromises()
   expect(w.emitted('passed')).toBeUndefined()
   await w.find('button').trigger('click')
-  expect(w.findAll('input').some((i) => (i.element as HTMLInputElement).checked)).toBe(false)
+  expect(w.findAll('input').map((i) => (i.element as HTMLInputElement).checked)).toEqual([false, false, true, false])
 })

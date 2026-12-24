@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { api } from '@/api'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import AnswerForm from '@/components/AnswerForm.vue'
@@ -10,6 +10,7 @@ import { useAction } from '@/composables/useAction'
 import { usePolling } from '@/composables/usePolling'
 import { clearDraft } from '@/composables/useDraft'
 import { useReadAloud } from '@/composables/useReadAloud'
+import { focused } from '@/focus'
 import type { InterviewSession, SessionQuestion } from '@/types'
 
 const props = defineProps<{ id: number }>()
@@ -44,7 +45,21 @@ function heard() {
   clearTimeout(quiet)
   quiet = setTimeout(() => (typing.value = false), 2500)
 }
-onUnmounted(() => clearTimeout(quiet))
+onUnmounted(() => {
+  clearTimeout(quiet)
+  focused.value = false
+})
+watchEffect(() => (focused.value = session.value?.status === 'in_progress'))
+/** Chấm xong thì ô trả lời biến mất, đưa con trỏ tới bài chấm để người dùng bàn phím không bị lạc. */
+const asked = ref<HTMLElement>()
+watch(
+  () => isFinal(current.value) && !redoing.value,
+  async (final) => {
+    if (!final) return
+    await nextTick()
+    if (document.activeElement === document.body) asked.value?.focus({ preventScroll: true })
+  },
+)
 function redo(quote = '') {
   fixing.value = quote
   redoing.value = true
@@ -123,7 +138,7 @@ const next = () =>
         <RideTrack :stops="stops" :at="index" />
         <article class="paper">
           <p class="mut">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
-          <h1 class="asked" :lang="session.language">{{ current.content }}</h1>
+          <h1 ref="asked" class="asked" tabindex="-1" :lang="session.language">{{ current.content }}</h1>
           <AnswerFeedback :key="current.id" :question="current" :busy="busy" @follow-up="followUp" @edit="redo" />
           <p v-if="error" class="error" role="alert">{{ error }}</p>
         </article>
@@ -135,14 +150,18 @@ const next = () =>
     </section>
 
     <section v-else class="room">
-      <div class="scene"><InterviewerScene :mood="mood" /></div>
-      <div class="inner">
+      <div class="stage">
+        <div class="scene"><InterviewerScene :mood="mood" /></div>
+        <div class="inner">
         <RideTrack :stops="stops" :at="index" />
         <div class="bubble">
           <p>Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
           <h1 :lang="session.language">{{ current.content }}</h1>
           <p v-if="voiceFor(session.language)"><button @click="read(current.content, session.language)">Nghe câu hỏi</button></p>
         </div>
+        </div>
+      </div>
+      <div class="table"><div class="inner">
         <div v-if="current.answer?.status === 'grading'" class="wait" role="status">
           <h2>Đang ghi nhận xét vào sổ…</h2>
           <p class="pre">{{ current.answer.content }}</p>
@@ -160,32 +179,41 @@ const next = () =>
           @submit="submit"
           @skip="skip"
         />
-      </div>
+      </div></div>
     </section>
   </template>
 </template>
 
 <style scoped>
 .inner { max-width: 1200px; margin-inline: auto; }
-.room { position: relative; background: #4a3560; color: #fff6ea; padding: 24px max(4vw, 16px) 28px; min-height: calc(100dvh - 66px); display: grid; }
-.room .scene { position: absolute; inset: 0; overflow: hidden; }
-.room .inner { position: relative; width: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 26px; }
-.bubble { align-self: start; width: min(560px, 48%); background: #fff6ea; color: #2b1d2f; border-radius: 28px 28px 8px 28px; padding: 26px 30px 28px; display: grid; gap: 12px; animation: pop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.room { background: #8c4f3f; color: #fff6ea; min-height: calc(100dvh - 66px); display: grid; grid-template-rows: 1fr auto; }
+.stage { position: relative; min-height: 380px; padding: 22px max(4vw, 16px) 64px; }
+.stage .inner { position: relative; display: grid; gap: 22px; }
+.stage ol { max-width: 720px; }
+.table .inner { width: 100%; }
+.table { padding: 0 max(4vw, 16px) 24px; }
+/* Tranh bám góc phải theo chiều cao, phần tường và mép bàn kéo dài sang trái cho vừa mọi cỡ màn hình. */
+.scene { position: absolute; inset: 0; overflow: hidden; display: flex; justify-content: flex-end; background: linear-gradient(#523b69 88.4%, #b5694f 0 91%, #8c4f3f 0); }
+.bubble { width: min(560px, 48%); background: #fff6ea; color: #2b1d2f; border-radius: 28px 28px 8px 28px; padding: 26px 30px 28px; display: grid; gap: 12px; animation: pop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
 .bubble h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
 .bubble button { border-color: #2b1d2f; }
 @keyframes pop { from { transform: scale(0.94) translateY(10px); opacity: 0; } }
 .wait { background: #2b1d2f; border-radius: 24px; padding: 22px 26px; display: grid; gap: 10px; }
 .desk { background: #8c4f3f; padding: 24px max(4vw, 16px) 36px; color: #fff6ea; min-height: calc(100dvh - 66px); }
 .desk .inner { display: grid; gap: 24px; }
-.paper { background: var(--bg); color: var(--ink); border-radius: 18px; padding: clamp(20px, 3.4vw, 44px); display: grid; gap: 16px; box-shadow: 10px 12px 0 #5f3329; }
+.paper { background: var(--bg); color: var(--ink); border-radius: 18px; padding: clamp(20px, 3.4vw, 44px); display: grid; gap: 16px; }
 .asked { font-size: 24px; margin-bottom: 10px; }
+.actions { position: sticky; bottom: 0; z-index: 1; background: #8c4f3f; padding-block: 12px; margin-block: -10px -12px; }
+.asked:focus { outline: none; }
 .actions .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
 .actions button { border-color: #fff6ea; }
 @media (max-width: 860px) {
-  .room { padding-top: 16px; min-height: 0; background: #8c4f3f; }
-  .room .scene { inset: 0 0 auto; height: 330px; }
-  .room .inner { gap: 16px; }
-  .bubble { width: 100%; margin-top: 210px; border-radius: 28px 8px 28px 28px; }
-  .paper { box-shadow: none; }
+  .room { min-height: calc(100dvh - 66px); grid-template-rows: auto 1fr; }
+  .stage { min-height: 0; padding: 14px max(4vw, 16px) 16px; }
+  .stage .inner { gap: 0; }
+  .scene { bottom: auto; height: 212px; }
+  .bubble { width: 100%; margin-top: 156px; border-radius: 22px 8px 22px 22px; padding: 16px 20px 18px; gap: 6px; }
+  .bubble h1 { font-size: 22px; }
+  .table { padding-bottom: 16px; }
 }
 </style>

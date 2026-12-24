@@ -1,6 +1,7 @@
 import type { Annotation } from './types'
 
-export interface Segment { text: string; note?: Annotation }
+/** lead là vài từ nối đứng ngay trước đoạn được nhận xét, như "còn", không đáng chiếm riêng một dòng. */
+export interface Segment { text: string; note?: Annotation; lead?: string }
 
 /** Cắt câu trả lời thành từng đoạn, đoạn nào có nhận xét thì gắn kèm. Nhận xét chồng lên nhau thì bỏ cái sau. */
 export function annotate(content: string, notes: Annotation[] = []): Segment[] {
@@ -28,5 +29,8 @@ export function annotate(content: string, notes: Annotation[] = []): Segment[] {
     at = start + note.quote.length
   }
   push(content.slice(at))
-  return segments.map((s) => ({ ...s, text: s.text.trim() }))
+  const short = (s?: Segment) => s && !s.note && s.text.split(/\s+/).length <= 2 && !/[.!?…]$/.test(s.text)
+  return segments
+    .map((s, i) => ({ ...s, text: s.text.trim(), ...(s.note && short(segments[i - 1]) && { lead: segments[i - 1]!.text }) }))
+    .filter((s, i) => !(short(s) && segments[i + 1]?.note))
 }

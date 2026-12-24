@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AnswerFeedback from './AnswerFeedback.vue'
+import InterviewerScene from './InterviewerScene.vue'
 import PointList from './PointList.vue'
 import RideTrack from './RideTrack.vue'
 import SharePanel from './SharePanel.vue'
@@ -15,6 +16,7 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
 
 <template>
   <section class="band deep">
+    <div class="hero-row">
     <div class="stack">
       <p class="say">
         {{ session.title }}, cấp {{ session.level_label }}, {{ session.question_count }} câu{{ session.language === 'en' ? ', bằng tiếng Anh' : '' }}<template v-if="session.completed_at">, {{ dateTime(session.completed_at) }}</template>
@@ -25,6 +27,8 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
         <RouterLink to="/luyen" class="btn go">{{ shared ? 'Tự luyện một buổi' : 'Luyện tiếp' }}</RouterLink>
         <RouterLink v-if="!shared" to="/tien-bo" class="btn ghost">Xem tiến bộ</RouterLink>
       </p>
+    </div>
+    <div class="face"><InterviewerScene :mood="(session.average_score ?? 0) >= 7 ? 'happy' : 'ask'" /></div>
     </div>
   </section>
 
@@ -51,6 +55,7 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
         <summary>
           <span class="big" :class="{ error: (q.answer?.score ?? 0) < 6 }">{{ score(q.answer?.score ?? null) }}</span>
           <span>{{ q.content }}<br /><span class="mut">{{ q.topic }}, {{ clock(q.answer?.duration_seconds ?? 0) }}</span></span>
+          <span class="more" aria-hidden="true" />
         </summary>
         <div class="stack body">
           <AnswerFeedback v-if="q.answer" :question="q" readonly />
@@ -62,14 +67,21 @@ const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các
 </template>
 
 <style scoped>
+.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 24px clamp(24px, 4vw, 56px); align-items: center; }
+.face { height: 220px; border-radius: 20px; overflow: hidden; display: flex; justify-content: flex-end; }
+@media (max-width: 860px) { .hero-row { grid-template-columns: minmax(0, 1fr); } .face { display: none; } }
 .soft { background: var(--soft); }
 .overview { font-size: 19px; max-width: 70ch; }
 ol { margin: 8px 0 0; padding-left: 20px; }
 .list { margin-bottom: 16px; }
 .share { margin-top: 44px; }
 details { border-top: 1px solid var(--line); padding: 14px 0; }
-summary { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: baseline; min-height: 44px; cursor: pointer; list-style: none; }
+summary { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; min-height: 44px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
+summary:hover { text-decoration: underline; }
+.more::before { content: 'Xem nhận xét'; font-weight: 600; }
+details[open] .more::before { content: 'Thu gọn'; }
+@media (max-width: 640px) { .more::before { content: 'Xem'; } }
 summary .big { font-size: 26px; }
 .body { padding: 18px 0 24px; }
 </style>

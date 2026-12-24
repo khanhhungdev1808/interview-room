@@ -19,6 +19,8 @@ const box = ref<HTMLTextAreaElement>()
 watch([text, listening], () => emit('typing'))
 /** Từ nút "Sửa chỗ này": bôi đen đúng đoạn cần viết lại. */
 onMounted(() => {
+  // Máy có chuột thì gõ được ngay. Điện thoại thì không tự bật bàn phím che mất câu hỏi.
+  if (matchMedia?.('(hover: hover)').matches) box.value?.focus({ preventScroll: true })
   const start = props.focusOn ? text.value.indexOf(props.focusOn) : -1
   if (start < 0) return
   box.value?.focus()
@@ -62,10 +64,10 @@ function timeUp() {
       @keydown.ctrl.enter="submit" @keydown.meta.enter="submit"
     />
     <div class="row">
-      <button class="go" :disabled="busy">Nộp câu trả lời</button>
-      <button v-if="supported" type="button" :aria-pressed="listening" @click="toggle">{{ listening ? 'Dừng ghi' : 'Trả lời bằng giọng nói' }}</button>
+      <button class="go" :disabled="busy" aria-keyshortcuts="Control+Enter">Nộp câu trả lời <kbd aria-hidden="true">Ctrl Enter</kbd></button>
+      <button v-if="supported" type="button" :aria-pressed="listening" :aria-label="listening ? 'Dừng ghi' : 'Trả lời bằng giọng nói'" @click="toggle">{{ listening ? 'Dừng ghi' : 'Nói' }}<span v-if="!listening" class="wide">&nbsp;thay vì gõ</span></button>
       <button v-if="question.hint" type="button" @click="showHint = true">Gợi ý</button>
-      <button type="button" :disabled="busy" @click="skip">Bỏ qua</button>
+      <button type="button" class="quiet" :disabled="busy" @click="skip">Bỏ qua</button>
       <span class="mut count">{{ words }} từ</span>
     </div>
     <p v-if="showHint" class="model">Hãy nói tới: {{ question.hint }}</p>
@@ -84,6 +86,9 @@ form { background: #2b1d2f; color: #fff6ea; border-radius: 24px; padding: 18px 2
 textarea { background: #fff6ea; color: #2b1d2f; border: 0; border-radius: 16px; font-size: 18px; min-height: 116px; field-sizing: content; max-height: 40vh; }
 textarea::placeholder { color: #6d5a68; }
 button { border-color: #ffffff66; }
+kbd { font: 500 13px 'Inter Variable', sans-serif; margin-left: 8px; opacity: 0.8; }
+.quiet { border-color: transparent; color: #fff6ea; }
+@media (hover: none), (max-width: 860px) { kbd, .count, .wide { display: none; } form { padding: 14px 16px 16px; } .row { gap: 8px; } button { padding-inline: 15px; } }
 .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
 .model { background: #45324b; }
 </style>

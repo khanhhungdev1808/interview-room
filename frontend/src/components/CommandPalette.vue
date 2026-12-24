@@ -79,6 +79,7 @@ defineExpose({ open })
       </ul>
       <p v-if="failed" class="error">Chưa tải được danh sách bài. Đóng rồi mở lại để thử tiếp.</p>
       <p v-else-if="!items.length" class="mut">Không thấy gì khớp với "{{ query }}".</p>
+      <p class="foot"><span class="mut keys">Mũi tên để chọn, Enter để mở</span><button type="button" class="quiet" @click="dialog?.close()">Đóng</button></p>
     </div>
   </dialog>
 </template>
@@ -93,4 +94,6 @@ li { margin: 0; display: flex; justify-content: space-between; gap: 16px; align-
 li[aria-selected='true'] { background: var(--sun); color: var(--night); font-weight: 600; }
 .hint { font-size: 15px; font-weight: 400; }
 p { padding: 12px 14px 4px; }
+.foot { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 0 14px; }
+@media (hover: none), (max-width: 640px) { .keys { visibility: hidden; } }
 </style>
