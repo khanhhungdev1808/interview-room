@@ -9,6 +9,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
 import ChoiceGroup from '@/components/ChoiceGroup.vue'
+import AppPicture from '@/components/AppPicture.vue'
 import StationArt from '@/components/StationArt.vue'
 import MetroMap from '@/components/MetroMap.vue'
 import { useAction } from '@/composables/useAction'
@@ -88,7 +89,7 @@ const review = () =>
 
         <aside class="ticket">
           <template v-if="stats">
-            <p class="head"><strong class="big">Vé hôm nay</strong><span>{{ stats.activity.streak ? `Chuỗi ${stats.activity.streak} ngày` : 'Bắt đầu chuỗi mới' }}</span></p>
+            <p class="head"><strong class="big">Vé hôm nay</strong><span class="streak"><AppPicture v-if="stats.activity.streak" name="fire" />{{ stats.activity.streak ? `Chuỗi ${stats.activity.streak} ngày` : 'Bắt đầu chuỗi mới' }}</span></p>
             <p v-if="unfinished" class="line"><span>Đang làm dở: {{ unfinished.title }}</span><RouterLink :to="`/phong/${unfinished.id}`" class="btn">Làm tiếp</RouterLink></p>
             <p class="line"><span>{{ stats.due_count ? `${stats.due_count} câu đến hạn ôn` : 'Không có câu đến hạn' }}</span><button v-if="stats.due_count" class="go" :disabled="busy" @click="review">Ôn ngay</button></p>
             <p class="line trip"><span>{{ done }} trên {{ all.length }} ga đã qua</span><i><b :style="{ width: `${(done / all.length) * 100}%` }" /></i></p>
@@ -123,7 +124,7 @@ const review = () =>
             </h2>
             <ul :class="{ folded: !filtering && !opened.includes(g.key) }">
               <li v-for="l in g.lessons" :key="l.slug" :class="{ done: l.completed }">
-                <RouterLink :to="`/hoc/${l.slug}`"><StationArt class="thumb" :slug="l.slug" :line="g.key" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
+                <RouterLink :to="`/hoc/${l.slug}`"><StationArt mini class="thumb" :slug="l.slug" :line="g.key" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
               </li>
             </ul>
           </section>
@@ -139,7 +140,7 @@ const review = () =>
 .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1fr); gap: 24px clamp(20px, 3vw, 44px); align-items: center; }
 .poster { transition: transform 0.2s; }
 .poster:hover { transform: rotate(-1.5deg) scale(1.02); }
-.thumb { width: 48px; border-radius: 7px; flex: none; }
+.thumb { width: 48px; aspect-ratio: 1.15; border-radius: 11px; flex: none; }
 .station { gap: 12px; }
 .station h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.98; letter-spacing: -0.025em; }
 .where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
@@ -149,6 +150,8 @@ const review = () =>
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .head .big { font-size: 24px; }
 .line { border-top: 2px dashed #b9c4bf; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.streak { display: flex; align-items: center; gap: 6px; }
+.streak img { width: 26px; }
 .trip i { flex: 1 1 90px; max-width: 170px; height: 10px; border-radius: 5px; background: #dfe7e3; overflow: hidden; }
 .trip b { display: block; height: 100%; background: #0f7a5f; }
 .fold { display: none; }
@@ -174,7 +177,7 @@ li a .mut { font-size: 15px; }
 li a:hover strong { text-decoration: underline; }
 @media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .ticket { grid-column: 1 / -1; } }
 @media (max-width: 860px) { .map { display: none; } }
-@media (max-width: 640px) { .split { grid-template-columns: minmax(0, 1fr); } .poster { order: -1; } .poster :deep(svg) { aspect-ratio: 2.4; } }
+@media (max-width: 640px) { .split { grid-template-columns: minmax(0, 1fr); } .poster { order: -1; } .poster .art { aspect-ratio: 2.4; } }
 @media (max-width: 640px) {
   h2 { display: flex; align-items: center; gap: 8px; position: relative; min-height: 52px; border-top: 1px solid var(--line); }
   h2::before { content: ''; width: 18px; height: 18px; border-radius: 6px; background: var(--rail); }

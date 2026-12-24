@@ -114,7 +114,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
 
 <style scoped>
 .ask { display: flex; gap: 16px 32px; justify-content: space-between; align-items: center; min-height: 92px; }
-.ask > :deep(svg) { width: 136px; flex: none; animation: swap 0.25s ease-out; }
+.ask > .art { width: 152px; flex: none; animation: swap 0.25s ease-out; }
 .ask > div { flex: 1; }
 @keyframes swap { from { transform: rotate(-5deg) scale(0.9); opacity: 0; } }
 .ask h1 { font-size: clamp(22px, 2.7vw, 32px); margin-top: 6px; max-width: 34ch; }
@@ -133,7 +133,7 @@ textarea { font-weight: 400; }
 @media (max-width: 760px) {
   .setup { grid-template-columns: minmax(0, 1fr); }
   .ask { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
-  .ask > :deep(svg) { width: 92px; }
+  .ask > .art { width: 92px; }
   .ask button { grid-column: 2; justify-self: start; }
   /* Chọn xong ở đâu cũng bấm vào phòng được, không phải cuộn xuống cuối. */
   .launch { position: sticky; bottom: var(--tab); background: var(--bg); margin: 0 -18px -18px; padding: 12px 18px; border-radius: 0 0 20px 20px; }

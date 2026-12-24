@@ -152,5 +152,5 @@ dt { font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
 dd { margin: 2px 0 12px; color: var(--mut); }
 .soft { background: var(--soft); }
 .quiz :deep(label) { background: var(--bg); }
-@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); } .intro > :deep(svg) { aspect-ratio: 2; order: -1; } .won { grid-template-columns: 110px minmax(0, 1fr); padding: 18px; gap: 16px; } .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .rail { display: none; } }
+@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); } .intro > .art { aspect-ratio: 2; order: -1; } .won { grid-template-columns: 110px minmax(0, 1fr); padding: 18px; gap: 16px; } .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } .rail { display: none; } }
 </style>

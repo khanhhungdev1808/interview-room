@@ -7,7 +7,7 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 ## Tính năng
 
 - **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
-- **Hình minh hoạ và sổ tem:** mỗi bài có một hình tự vẽ kể lại cơ chế của nó, mỗi tuyến có cảnh riêng. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
+- **Hình minh hoạ và sổ tem:** mỗi bài có hình 3D và logo công nghệ riêng, mỗi tuyến có một cảnh ngoài cửa sổ tàu. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
 - **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài nói rõ nó là gì, làm gì, vai trò trong hệ thống, khi nào không nên dùng, kèm ví dụ, bài tập và câu kiểm tra. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
 - **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
 - **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so.
@@ -144,7 +144,7 @@ frontend/src/
   views, components    Màn hình
   composables          Polling, lưu nháp, đồng hồ, giọng nói
   metro.ts             Vị trí các ga và tuyến trên bản đồ
-  art.ts, scenes.ts    Hình minh hoạ từng ga và cảnh từng tuyến, viết bằng SVG
+  art.ts, scenes.ts    Hình cho từng ga và cảnh từng tuyến, chọn từ `assets/`
   api.ts               Mọi lời gọi API
   artifact/            Phần thay cho máy chủ khi chạy trong artifact của Claude
 ```
@@ -158,6 +158,10 @@ Thêm câu hỏi ở trang quản trị, hoặc thêm vào `questions.json` rồ
 ## Bản chạy trong artifact của Claude
 
 `npm run build:artifact` tạo `frontend/dist-artifact` từ cùng giao diện này. Bản đó không có máy chủ: `src/artifact/api.ts` giữ luật nghiệp vụ ngay trong trang, dữ liệu và AI dùng khả năng có sẵn của artifact. Vì vậy, luật chọn câu và lịch ôn nằm ở hai nơi, sửa một bên thì phải sửa bên kia.
+
+## Nguồn hình
+
+Hình 3D là Fluent Emoji của Microsoft (MIT), logo công nghệ lấy từ SVG Logos (CC0). Chi tiết ở [frontend/src/assets/NGUON.md](frontend/src/assets/NGUON.md).
 
 ## Hướng phát triển
 

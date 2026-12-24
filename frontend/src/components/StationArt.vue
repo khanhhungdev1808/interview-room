@@ -1,45 +1,52 @@
 <script setup lang="ts">
-import { art } from '@/art'
-import { lineColor } from '@/metro'
+import { computed } from 'vue'
+import AppPicture from './AppPicture.vue'
+import { art, logo } from '@/art'
 
-/** live: cho hình chuyển động nhẹ. Chỉ bật ở hình lớn, danh sách dài thì để yên cho đỡ rối mắt. */
-defineProps<{ slug: string; line: string; live?: boolean }>()
+/**
+ * live: các vật bồng bềnh nhẹ, chỉ bật ở hình lớn.
+ * mini: ô nhỏ trong danh sách, chỉ còn logo hoặc vật chính cho dễ nhận ra.
+ */
+const props = defineProps<{ slug: string; line: string; live?: boolean; mini?: boolean }>()
+/** Nền ô hình dùng màu tươi hơn màu ray, pha với trắng mới không bị xỉn. */
+const tints: Record<string, string> = { nen: '#2fc78e', ngon: '#4a90ff', fe: '#ff5fa8', be: '#ff7a5c', data: '#ffae2b', api: '#9b6bff', sys: '#1fc0d8', ops: '#5b9be6', ai: '#a9d02c' }
+const it = computed(() => art[props.slug])
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vue/no-v-html -- hình vẽ sẵn trong mã nguồn, không phải dữ liệu người dùng -->
-  <svg viewBox="0 0 160 120" aria-hidden="true" :class="{ live }" :style="{ background: lineColor(line) }" v-html="art[slug] ?? ''" />
+  <span class="art" :class="{ live, mini }" :style="{ '--c': tints[line] ?? '#4a90ff' }" aria-hidden="true">
+    <template v-if="it">
+      <template v-if="mini">
+        <img v-if="it.logos" class="only" :src="logo(it.logos[0]!)" alt="" />
+        <AppPicture v-else class="only" :name="it.things[0]" />
+      </template>
+      <template v-else>
+        <AppPicture class="left" :name="it.things[1]" />
+        <AppPicture class="right" :name="it.things[2]" />
+        <AppPicture class="main" :name="it.things[0]" />
+        <span v-if="it.logos" class="logos"><img v-for="l in it.logos" :key="l" :src="logo(l)" alt="" /></span>
+      </template>
+    </template>
+  </span>
 </template>
 
 <style scoped>
-svg { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; color-scheme: light; }
-svg :deep(.w) { fill: #fff; }
-svg :deep(.k) { fill: #0f211d; }
-svg :deep(.y) { fill: #ffd23f; }
-svg :deep(.g) { fill: #a9ecc9; }
-svg :deep(.s) { fill: #0f211d38; }
-svg :deep(.l) { fill: #ffffff59; }
-svg :deep(.none) { fill: none; stroke: none; }
-svg :deep(.glass) { fill: #ffffff80; stroke: #0f211d; stroke-width: 6; }
-svg :deep(:is(.ow, .ok, .oy, .og, .thin)) { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-svg :deep(.ow) { stroke: #fff; }
-svg :deep(.ok) { stroke: #0f211d; }
-svg :deep(.oy) { stroke: #ffd23f; }
-svg :deep(.og) { stroke: #a9ecc9; }
-svg :deep(.thin) { stroke: #0f211d; stroke-width: 2.4; }
-svg :deep(.thin-w) { stroke-width: 2.4; }
-svg :deep(.fat) { stroke-width: 7; }
-svg :deep(.dash) { stroke-dasharray: 1 8; }
-svg :deep(.dash-w) { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 7; }
-.live :deep(g:is(.bob, .spin, .blink, .slide, .pulse)) { transform-box: fill-box; transform-origin: center; }
-.live :deep(.bob) { animation: bob 2.6s ease-in-out infinite alternate; }
-.live :deep(.spin) { animation: spin 9s linear infinite; }
-.live :deep(.blink) { animation: blink 2.8s ease-in-out infinite; }
-.live :deep(.slide) { animation: slide 3s ease-in-out infinite alternate; }
-.live :deep(.pulse) { animation: beat 1.8s ease-in-out infinite; }
-@keyframes bob { to { transform: translateY(-6px); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes blink { 0%, 80%, 100% { opacity: 1; } 90% { opacity: 0.25; } }
-@keyframes slide { to { transform: translateX(8px); } }
-@keyframes beat { 50% { transform: scale(1.12); } }
+.art {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; container-type: size; overflow: hidden; border-radius: 18px; color-scheme: light;
+  background: radial-gradient(ellipse 60% 26% at 50% 88%, color-mix(in oklab, var(--c) 62%, white), transparent 72%), linear-gradient(160deg, color-mix(in oklab, var(--c) 20%, white), color-mix(in oklab, var(--c) 52%, white));
+}
+.art > img, .logos { position: absolute; }
+/* Đặt theo tâm và chiều cao, nên khung rộng hay hẹp thì cụm hình vẫn quây lại với nhau. */
+.main { width: 66cqh; left: calc(50% - 33cqh); top: 18cqh; filter: drop-shadow(0 3cqh 3cqh #0f211d40); }
+.left { width: 31cqh; left: calc(50% - 58cqh); top: 13cqh; rotate: -12deg; filter: drop-shadow(0 2cqh 2cqh #0f211d33); }
+.right { width: 31cqh; left: calc(50% + 27cqh); top: 7cqh; rotate: 10deg; filter: drop-shadow(0 2cqh 2cqh #0f211d33); }
+.logos { left: calc(50% + 21cqh); bottom: 9cqh; display: flex; gap: 2cqh; }
+.logos img { width: 30cqh; height: 30cqh; padding: 5cqh; object-fit: contain; background: #fff; border-radius: 8cqh; box-shadow: 0 2cqh 5cqh #0f211d38; }
+.logos:has(img + img) { left: calc(50% + 2cqh); }
+.mini { background: #fff; border: 1px solid var(--line); }
+.mini .only { position: absolute; inset: 0; margin: auto; width: 84%; height: 74%; object-fit: contain; }
+.live .main { animation: float 3.6s ease-in-out infinite alternate; }
+.live .left { animation: float 2.9s -1s ease-in-out infinite alternate; }
+.live .right { animation: float 3.2s -2s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateY(-4.5cqh); } }
 </style>

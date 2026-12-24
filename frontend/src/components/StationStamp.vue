@@ -21,10 +21,10 @@ defineProps<{ slug: string; line: string; name: string; done: boolean; fresh?: b
     linear-gradient(#fffdf6 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat;
   filter: drop-shadow(0 1px 2px #0f211d59);
 }
-.stamp :deep(svg:first-child) { border-radius: 3px; }
+.stamp :deep(.art) { border-radius: 3px; }
 .name { display: block; margin-top: 5px; font-weight: 600; font-size: 14px; line-height: 1.25; }
 .stamp:not(.done) { filter: none; }
-.stamp:not(.done) :deep(svg:first-child) { filter: grayscale(1); opacity: 0.32; }
+.stamp:not(.done) :deep(.art) { filter: grayscale(1); opacity: 0.38; }
 .mark { position: absolute; right: 1px; bottom: 16px; width: 38%; fill: none; stroke: #b3321c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-14deg); }
 .mark circle:first-child { fill: #fffdf6; }
 .mark path { stroke-width: 5; }

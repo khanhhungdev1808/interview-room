@@ -76,7 +76,7 @@ const place = computed(() => {
 <style scoped>
 .wrap { position: relative; }
 .card { position: absolute; z-index: 2; width: 320px; background: var(--bg); border: 3px solid var(--ink); border-radius: 18px; padding: 16px 18px 18px; display: grid; gap: 10px; animation: rise 0.18s ease-out; }
-.card > :deep(svg) { aspect-ratio: 2.1; }
+.card > .art { aspect-ratio: 2.1; }
 .card h2 { font-size: 23px; padding-right: 28px; }
 .card .btn { padding-inline: 16px; }
 .on-line { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 15px; }

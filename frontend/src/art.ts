@@ -1,90 +1,63 @@
 /**
- * Hình minh hoạ cho từng ga, khung 160 x 120, vẽ trên nền màu của tuyến.
- * Mỗi hình kể lại cơ chế của bài, không dùng logo của sản phẩm.
- *
- * Màu: w trắng, k đen, y vàng, g xanh nhạt, s bóng tối, l bóng sáng. Nét: ow trắng, ok đen, oy vàng.
- * Chuyển động (chỉ chạy khi hình được bật "live"): bob, spin, blink, slide, pulse.
+ * Hình cho từng ga: vật chính, hai vật phụ và logo công nghệ nếu bài nói về một sản phẩm cụ thể.
+ * Hình 3D là Fluent Emoji của Microsoft (MIT), logo lấy từ SVG Logos (CC0). Xem assets/NGUON.md.
  */
-const r = (x: number, y: number, w: number, h: number, c = 'w', rx = 5, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}" ${more}/>`
-const o = (x: number, y: number, radius: number, c = 'w') => `<circle cx="${x}" cy="${y}" r="${radius}" class="${c}"/>`
-const p = (d: string, c = 'ow') => `<path d="${d}" class="${c}"/>`
-const g = (c: string, ...inner: string[]) => `<g class="${c}">${inner.join('')}</g>`
-const at = (x: number, y: number, inner: string, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})">${inner}</g>`
+const pictures = import.meta.glob<string>('./assets/pictures/*.webp', { eager: true, query: '?url', import: 'default' })
+const logos = import.meta.glob<string>('./assets/logos/*.svg', { eager: true, query: '?url', import: 'default' })
+export const picture = (name: string) => pictures[`./assets/pictures/${name}.webp`]
+export const logo = (name: string) => logos[`./assets/logos/${name}.svg`]
 
-/* Đồ vật dùng lại */
-const lines = (x: number, y: number, widths: number[], c = 's', gap = 9) => widths.map((w, i) => r(x, y + i * gap, w, 4, c, 2)).join('')
-const doc = (x: number, y: number, c = 'w') => r(x, y, 30, 38, c, 4) + lines(x + 6, y + 9, [18, 13, 16])
-const server = (x: number, y: number) => r(x, y, 38, 52, 'k', 5) + [0, 1, 2].map((i) => r(x + 5, y + 6 + i * 14, 28, 10, 'w', 3) + o(x + 11, y + 11 + i * 14, 2.4, i === 1 ? 'y' : 'k')).join('')
-const browser = (x: number, y: number, w: number, h: number) => r(x, y, w, h, 'w', 7) + p(`M${x} ${y + 14}v-7a7 7 0 0 1 7-7h${w - 14}a7 7 0 0 1 7 7v7z`, 'k') + [0, 1, 2].map((i) => o(x + 9 + i * 8, y + 7, 2.2, 'y')).join('')
-const arrow = (x: number, y: number, w: number, c = 'ow') => p(`M${x} ${y}h${w}m-8 -7l8 7-8 7`, c)
-const tick = (x: number, y: number, c = 'ok') => p(`M${x} ${y}l5 6 10-12`, c)
-const lens = (x: number, y: number, radius = 17) => p(`M${x + radius * 0.7} ${y + radius * 0.7}l16 16`, 'ok fat') + o(x, y, radius, 'glass')
-const lock = (x: number, y: number) => p(`M${x + 6} ${y + 12}v-6a8 8 0 0 1 16 0v6`, 'ok') + r(x, y + 11, 28, 21, 'y', 5) + o(x + 14, y + 21, 3, 'k')
-const box = (x: number, y: number, c = 'y') => r(x, y, 24, 22, c, 3) + r(x + 9, y, 6, 9, 's', 0)
-const robot = (x: number, y: number, eyes = 'k') =>
-  p(`M${x + 25} ${y}v-9`, 'ok') + o(x + 25, y - 11, 4, 'y') + r(x, y, 50, 38, 'w', 12) + r(x + 7, y + 9, 36, 19, 'k', 9) + g('blink', o(x + 17, y + 18, 4, eyes), o(x + 33, y + 18, 4, eyes)) + r(x - 6, y + 12, 6, 14, 'w', 3) + r(x + 50, y + 12, 6, 14, 'w', 3)
-const house = (c: string) => p('M0 18L18 2l18 16v22H0z', c) + r(13, 24, 10, 16, 's', 1)
-
-export const art: Record<string, string> = {
-  // Nền tảng
-  oop: p('M18 60l28-26 28 26v36H18z', 'ow dash') + p('M40 96V74h12v22', 'ow dash') + arrow(80, 62, 18) + at(108, 10, house('w'), 0.8) + g('bob', at(108, 46, house('y'), 0.8)) + at(108, 82, house('g'), 0.8),
-  'data-structures': p('M22 14v88h124', 'ow') + p('M22 92h112', 'og') + p('M22 100L128 44', 'ow') + p('M22 100C66 98 88 74 98 18', 'oy') + g('pulse', o(98, 18, 7, 'y')) + o(128, 44, 6) + o(134, 92, 6, 'g'),
-  git: p('M16 78h128', 'ow fat') + p('M40 78C54 78 52 38 68 38h30c16 0 14 40 28 40', 'oy fat') + o(30, 78, 9) + o(84, 78, 9) + o(72, 38, 9, 'y') + o(98, 38, 9, 'y') + g('pulse', o(132, 78, 12, 'k'), o(132, 78, 5, 'y')),
-  // Ngôn ngữ
-  javascript: browser(20, 14, 120, 92) + g('spin', p('M62 67a18 18 0 1 1 9 15', 'ok fat'), p('M76 90l-7-8 10-5', 'ok fat')) + r(110, 82, 20, 12, 'g', 3) + r(110, 66, 20, 12, 'y', 3) + g('bob', r(110, 50, 20, 12, 'k', 3)),
-  typescript: r(18, 62, 124, 40, 'w', 8) + r(32, 72, 20, 20, 'k', 2) + o(80, 82, 11, 'k') + p('M118 70l13 23h-26z', 'k') + g('bob', r(32, 30, 20, 20, 'y', 2)) + o(80, 40, 11, 'g') + p('M118 26l13 23h-26z', 'l'),
-  python: r(16, 98, 128, 8, 'k', 3) + r(16, 54, 128, 7, 'k', 3) + [[22, 24, 12, 30, 'w'], [36, 18, 14, 36, 'y'], [52, 28, 10, 26, 'g'], [64, 20, 16, 34, 'w'], [104, 22, 13, 32, 'y'], [119, 16, 15, 38, 'w'], [24, 68, 16, 30, 'g'], [42, 64, 12, 34, 'w'], [82, 66, 14, 32, 'y'], [98, 70, 11, 28, 'w'], [111, 64, 17, 34, 'g']].map(([x, y, w, h, c]) => r(x as number, y as number, w as number, h as number, c as string, 2)).join('') + g('bob', at(0, 0, p('M88 54l6-34 11 2-6 34z', 'l'))),
-  java: g('bob', box(24, 48)) + r(18, 74, 36, 5, 'k', 2) + p('M58 60h20M78 60C90 60 88 26 100 26M78 60h22M78 60c12 0 10 34 22 34', 'ow') + r(106, 14, 34, 22, 'w', 3) + r(102, 36, 42, 4, 'k', 2) + r(110, 48, 26, 26, 'w', 3) + lines(114, 53, [18, 18], 'k') + r(114, 82, 17, 28, 'w', 4) + o(122.5, 104, 2, 'k'),
-  csharp: p('M44 40h72c22 0 30 58 14 62-12 3-18-18-28-18H58c-10 0-16 21-28 18-16-4-8-62 14-62z', 'w') + p('M80 40V26c0-10 24-2 24-14', 'ow') + r(46, 52, 8, 24, 'k', 2) + r(38, 60, 24, 8, 'k', 2) + g('blink', o(112, 54, 6, 'y')) + o(124, 65, 6, 'g') + o(100, 65, 6, 's') + o(112, 76, 6, 'k'),
-  php: browser(18, 14, 84, 92) + lines(28, 38, [62, 48]) + p('M30 62h26v30H30z', 'ok dash') + r(64, 62, 28, 30, 's', 3) + g('slide', r(112, 48, 26, 30, 'y', 3), lines(117, 55, [16, 12], 'k')),
-  sql: r(18, 18, 124, 84, 'w', 6) + p('M18 38v-14a6 6 0 0 1 6-6h112a6 6 0 0 1 6 6v14z', 'k') + g('blink', r(18, 56, 124, 16, 'y', 0)) + p('M18 56h124M18 72h124M18 87h124M58 38v64M100 38v64', 'thin') + lens(112, 72, 18),
-  'go-rust': o(54, 66, 34) + r(48, 18, 12, 12, 'k', 2) + p('M82 36l7-7', 'ok fat') + o(54, 66, 26, 'g') + g('spin', p('M54 66V46', 'ok fat'), p('M54 66v20', 'none')) + p('M118 34l26 9v22c0 20-14 31-26 37-12-6-26-17-26-37V43z', 'y') + tick(109, 66, 'ok fat'),
-  // Frontend
-  react: r(18, 78, 58, 26) + r(80, 78, 62, 26, 'g') + r(18, 48, 38, 26, 'k') + r(60, 48, 42, 26) + g('bob', r(106, 20, 36, 26, 'y'), r(112, 14, 9, 7, 'y', 2), r(127, 14, 9, 7, 'y', 2)) + [24, 42, 66, 84].map((x) => r(x, 42, 9, 7, x < 50 ? 'k' : 'w', 2)).join(''),
-  nextjs: server(16, 34) + arrow(60, 60, 20) + g('slide', browser(86, 26, 58, 66), r(92, 46, 20, 18, 'y', 3), lines(116, 47, [22, 16], 's', 8), lines(92, 71, [46, 34], 's', 8)),
-  vue: r(18, 74, 58, 10, 'k', 5) + g('slide', o(48, 79, 12, 'y')) + p('M76 79h14V34h12M90 79v14h12', 'ow') + r(102, 16, 42, 36) + g('pulse', r(110, 34, 8, 12, 'g', 1), r(120, 26, 8, 20, 'y', 1), r(130, 22, 8, 24, 'k', 1)) + r(102, 68, 42, 36) + p('M109 96a14 14 0 0 1 28 0', 'ok') + p('M123 96l8-9', 'ok') + r(18, 26, 40, 32, 'l') + lines(26, 34, [24, 16], 'w'),
-  angular: r(20, 58, 120, 46, 'w', 7) + r(20, 58, 120, 14, 'k', 5) + r(70, 66, 20, 12, 'y', 3) + p('M62 58V46a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v12', 'ok fat') + g('bob', p('M34 58V28', 'oy fat'), r(24, 16, 20, 13, 'k', 3)) + r(112, 16, 16, 42, 'g', 2) + p('M112 24h7M112 32h7M112 40h7M112 48h7', 'thin'),
-  // Backend
-  nodejs: o(80, 72, 17) + g('blink', o(74, 70, 2.5, 'k'), o(86, 70, 2.5, 'k')) + p('M74 78c4 4 8 4 12 0', 'thin') + p('M58 112c0-28 44-28 44 0z', 'k') + p('M62 100L38 78M98 100l24-22', 'ok fat') + g('spin', o(80, 18, 8, 'y'), o(38, 42, 8, 'g'), o(122, 42, 8, 'w'), o(80, 126, 1, 'none')),
-  'spring-boot': r(94, 26, 48, 68, 'w', 10) + o(118, 60, 16, 'k') + o(113, 60, 3) + o(123, 60, 3) + g('slide', p('M12 60h22', 'oy fat'), r(32, 44, 30, 32, 'y', 7), r(62, 50, 12, 5, 'k', 2), r(62, 65, 12, 5, 'k', 2)) + g('pulse', o(118, 34, 3.5, 'g')),
-  laravel: g('bob', p('M54 62L34 20l12-4 18 42z', 'w')) + p('M76 60V14l11 6v40z', 'g') + p('M98 62l24-38 10 8-22 34z', 'w') + p('M118 78h26v8h-20z', 'k') + r(26, 56, 98, 32, 'y', 16) + o(44, 72, 5, 'k') + o(106, 72, 5, 'k') + r(60, 69, 32, 6, 's', 3),
-  'aspnet-core': [26, 66, 106].map((x, i) => p(`M${x} 100V52a17 17 0 0 1 34 0v48`, i === 1 ? 'oy fat' : 'ow fat')).join('') + r(14, 98, 134, 6, 'k', 3) + g('slide', o(20, 82, 10, 'k'), o(20, 82, 4, 'y')) + r(36, 22, 14, 7, 'l', 3) + r(76, 22, 14, 7, 'y', 3) + r(116, 22, 14, 7, 'l', 3),
-  fastapi: p('M18 84a38 38 0 0 1 76 0z', 'w') + p('M28 82a28 28 0 0 1 8-19M56 54v-1M84 82a28 28 0 0 0-8-19', 'ok') + g('blink', p('M56 82l18-20', 'oy fat')) + o(56, 82, 6, 'k') + r(102, 22, 42, 78) + [34, 54, 74].map((y) => r(108, y, 12, 12, 'g', 3) + tick(110, y + 5, 'thin') + lines(124, y + 4, [14])).join(''),
-  // Dữ liệu
-  postgresql: r(14, 16, 56, 50) + r(14, 16, 56, 13, 'k', 5) + lines(22, 36, [40, 40, 40], 's', 9) + r(90, 54, 56, 50) + r(90, 54, 56, 13, 'k', 5) + lines(98, 74, [40, 40, 40], 's', 9) + p('M42 66v20h34', 'ow') + g('bob', o(58, 86, 10, 'y'), o(58, 86, 4, 'k'), p('M67 86h18M79 86v7M85 86v6', 'oy fat')),
-  index: p('M80 26L44 58M80 26l36 32M44 58L26 92M44 58l18 34M116 58L98 92M116 58l20 34', 'ow') + p('M80 26l36 32-18 34', 'oy fat') + r(64, 14, 32, 22) + r(28, 48, 32, 20, 'l') + r(100, 48, 32, 20) + [14, 50].map((x) => r(x, 86, 24, 20, 'l')).join('') + r(124, 86, 24, 20, 'l') + g('pulse', r(86, 86, 24, 20, 'y'), tick(90, 96)),
-  transaction: r(12, 20, 136, 84, 'none dash-w', 12) + r(20, 40, 40, 46) + r(100, 40, 40, 46) + lines(27, 50, [26, 18], 's') + lines(107, 50, [26, 18], 's') + g('slide', o(76, 54, 11, 'y'), p('M76 48v12', 'thin')) + arrow(68, 78, 24) + at(66, 4, lock(0, 0)),
-  redis: r(40, 28, 80, 64, 'k', 8) + [36, 52, 68, 84].map((y) => p(`M40 ${y}H24M120 ${y}h16`, 'ow')).join('') + [0, 1].map((i) => r(50, 38 + i * 24, 18, 18, 'y', 3) + r(72, 38 + i * 24, 38, 18, 'w', 3)).join('') + g('blink', r(72, 62, 38, 18, 'g', 3)),
-  mongodb: p('M16 40h40l8 10h80v54H16z', 'k') + g('bob', doc(32, 14), r(70, 22, 32, 40, 'y', 4), o(86, 34, 6, 's'), lines(76, 46, [20, 12], 's', 7)) + r(108, 32, 28, 30, 'g', 4) + lines(113, 39, [18]) + p('M16 60h128l-6 46H22z', 'w'),
-  elasticsearch: r(14, 22, 44, 18, 'y', 9) + r(14, 50, 44, 18, 'w', 9) + r(14, 78, 44, 18, 'g', 9) + lines(24, 29, [24, 24, 24], 'k', 28) + p('M58 31C82 31 80 26 100 26M58 31c24 0 20 52 42 54', 'oy') + p('M58 59c20 0 22-4 42-4M58 87h42', 'ow thin-w') + [10, 42, 74].map((y) => at(104, y, doc(0, 0), 0.8)).join('') + g('bob', lens(126, 34, 13)),
-  // API
-  http: browser(10, 32, 46, 56) + server(112, 34) + arrow(64, 38, 36) + p('M100 74H64m8-7l-8 7 8 7', 'oy') + g('slide', r(68, 48, 24, 17), p('M69 50l11 8 11-8', 'thin')) + at(70, 84, lock(0, 0), 0.8),
-  rest: r(76, 14, 8, 94, 'k', 3) + p('M36 22h62l12 10-12 10H36z', 'w') + p('M124 48H64L52 58l12 10h60z', 'y') + g('bob', p('M44 74h52l12 10-12 10H44z', 'g')) + lines(46, 30, [38], 'k') + lines(72, 56, [40], 'k') + lines(54, 82, [30], 'k') + r(60, 104, 40, 6, 's', 3),
-  auth: p('M62 4l18 28L98 4', 'oy fat') + r(44, 28, 72, 80, 'w', 9) + r(70, 34, 20, 6, 'k', 3) + o(66, 62, 11, 'g') + p('M50 88c0-18 32-18 32 0z', 'k') + lines(90, 56, [18, 14, 16]) + g('pulse', o(108, 94, 15, 'y'), tick(101, 94)),
-  websocket: p('M20 40h30l-5 40H25z', 'w') + p('M110 40h30l-5 40h-20z', 'w') + r(17, 34, 36, 9, 'k', 4) + r(107, 34, 36, 9, 'k', 4) + g('blink', p('M46 70c10-14 16 14 26 0s16 14 26 0 10-4 16 0', 'oy')) + p('M64 42c4-6 4-12 0-18M73 47c7-10 7-18 0-28M96 42c-4-6-4-12 0-18M87 47c-7-10-7-18 0-28', 'ow') + r(16, 88, 128, 6, 's', 3),
-  graphql: r(14, 14, 58, 92) + [22, 44, 66, 88].map((y, i) => r(20, y, 12, 12, i % 2 ? 's' : 'y', 3) + (i % 2 ? '' : tick(21.5, y + 6, 'thin'))).join('') + o(52, 28, 7, 'k') + r(45, 43, 14, 14, 's', 2) + p('M52 64l9 15H43z', 'g') + o(52, 94, 6, 's') + arrow(78, 60, 16) + p('M102 52h44l-6 40h-32z', 'w') + g('bob', o(115, 42, 8, 'k'), p('M134 30l10 18h-20z', 'g')),
-  grpc: r(10, 34, 30, 52, 'w', 7) + r(120, 34, 30, 52, 'w', 7) + p('M18 52l8 8-8 8M128 52l8 8-8 8', 'ok') + r(40, 46, 80, 28, 'k', 0) + g('slide', [50, 66, 82, 98].map((x, i) => (i % 2 ? o(x, 60, 6, 'y') : r(x - 2, 53, 5, 14, 'y', 2))).join('')) + p('M40 40h80M40 80h80', 'ow'),
-  // Kiến trúc
-  cache: r(20, 12, 56, 96, 'w', 9) + p('M20 48h56', 'ok') + r(64, 24, 5, 16, 'k', 2) + r(64, 56, 5, 22, 'k', 2) + g('pulse', o(40, 78, 11, 'y'), p('M40 67v-6', 'ok')) + p('M84 78h20', 'ow dash') + p('M104 60l20-16 22 16v44h-42z', 'l') + [110, 126].map((x) => r(x, 68, 10, 10, 'w', 2) + r(x, 86, 10, 10, 'w', 2)).join(''),
-  'message-queue': g('slide', box(20, 50), box(50, 50, 'w'), box(80, 50, 'g')) + r(12, 74, 108, 12, 'k', 6) + [22, 44, 66, 88, 110].map((x) => o(x, 80, 3.5)).join('') + o(134, 40, 11) + p('M120 86c0-40 28-40 28 0z', 'y') + p('M122 64l-14-4', 'oy fat') + p('M24 86v18M108 86v18', 'ok fat'),
-  kafka: r(10, 50, 140, 26, 'w', 4) + [27.5, 45, 62.5, 80, 97.5, 115, 132.5].map((x) => p(`M${x} 50v26`, 'thin')).join('') + r(134, 52, 14, 22, 'y', 2) + g('bob', p('M140 46l-5-10 12-24 8 4-12 24z', 'k')) + g('slide', p('M36 80l8 12H28z', 'g'), o(36, 100, 8, 'g')) + p('M89 80l8 12H81z', 'y') + o(89, 100, 8, 'y') + p('M54 46l8-12H46z', 'k') + o(54, 26, 8, 'k'),
-  microservices: [[12, 'y'], [60, 'g'], [108, 'k']].map(([x, c]) => r(+x!, 52, 40, 50) + p(`M${+x! - 3} 34h46v14a6 6 0 0 1-11.5 0 6 6 0 0 1-11.5 0 6 6 0 0 1-11.5 0 6 6 0 0 1-11.5 0z`, c as string) + r(+x! + 6, 62, 28, 14, 's', 2) + r(+x! + 13, 82, 14, 20, 'k', 2)).join('') + p('M32 26c10-12 38-12 48 0M80 26c10-12 38-12 48 0', 'ow dash') + g('blink', o(80, 22, 4, 'y')),
-  nginx: p('M58 60C84 60 82 26 104 26M58 60h46M58 60c26 0 24 34 46 34', 'ow fat') + r(24, 28, 36, 64, 'y', 6) + p('M36 92V56a6 6 0 0 1 12 0v36z', 'k') + [14, 48, 82].map((y, i) => r(106, y, 38, 24, i === 1 ? 'g' : 'w', 4) + o(114, y + 12, 3, 'k') + lines(121, y + 10, [16], 'k')).join('') + g('slide', o(12, 62, 6, 'w')) + g('pulse', o(82, 60, 5, 'y')),
-  // DevOps
-  docker: p('M80 4v18M44 44l36-22 36 22', 'ok') + g('bob', r(28, 44, 104, 50, 'y', 4), [42, 58, 74, 90, 106].map((x) => r(x, 52, 6, 34, 's', 2)).join(''), r(28, 44, 104, 5, 'k', 2), r(28, 89, 104, 5, 'k', 2)) + r(16, 104, 128, 5, 'w', 2),
-  cicd: r(10, 84, 104, 10, 'k', 5) + box(18, 62) + r(52, 34, 34, 50, 'w', 6) + g('pulse', o(69, 54, 11, 'g'), tick(62, 54)) + r(60, 72, 18, 12, 'k', 2) + box(90, 62, 'g') + g('bob', p('M134 18c12 14 12 34 7 50h-14c-5-16-5-36 7-50z', 'w'), o(134, 42, 5, 'k'), p('M127 56l-8 14h8M141 56l8 14h-8', 'y'), p('M130 70h8l-4 14z', 'y')),
-  aws: g('bob', p('M46 66a22 22 0 0 1 2-44 30 30 0 0 1 56-2 23 23 0 0 1 10 46z', 'w')) + p('M50 66v16M80 66v16M110 66v16', 'ow dash') + r(36, 82, 28, 24, 'k', 4) + r(66, 82, 28, 24, 'y', 4) + r(96, 82, 28, 24, 'g', 4) + o(44, 94, 3, 'y') + lines(50, 92, [9], 'w') + p('M74 98v-6M80 98V88M86 98v-8', 'thin') + p('M104 90h12v8h-12z', 'thin'),
-  kubernetes: [14, 62, 110].map((x, i) => r(x, 22, 38, 76, 'l', 7) + [32, 54, 76].map((y, j) => (i === 1 && j === 1 ? '' : r(x + 6, y, 26, 14, (i + j) % 3 === 0 ? 'y' : 'w', 7))).join('')).join('') + r(68, 54, 26, 14, 'none dash-w', 7) + g('pulse', r(68, 54, 26, 14, 'g', 7)) + p('M81 8v10m-5-4l5 5 5-5', 'oy'),
-  terraform: r(16, 72, 128, 34, 'w', 4) + p('M30 72v34M58 72v34M86 72v34M114 72v34M16 89h128', 'thin') + g('bob', r(32, 34, 28, 48, 'y', 2), r(66, 16, 30, 66, 'k', 2), r(102, 42, 26, 40, 'g', 2), [24, 38, 52].map((y) => r(72, y, 6, 8, 'y', 1) + r(84, y, 6, 8, 'y', 1)).join(''), r(39, 44, 6, 8, 's', 1), r(48, 44, 6, 8, 's', 1), r(111, 52, 8, 8, 's', 1)),
-  monitoring: r(14, 20, 98, 68, 'k', 8) + g('blink', p('M22 56h18l7-22 13 40 9-26 6 8h28', 'oy')) + r(50, 88, 26, 10, 'k', 0) + r(38, 98, 50, 6, 'w', 3) + g('bob', p('M118 58c0-28 28-28 28 0l5 12h-38z', 'w'), o(132, 75, 5, 'y')) + o(132, 34, 4),
-  vscode: r(14, 16, 104, 88, 'k', 7) + lines(34, 30, [46, 30], 'w', 12) + lines(44, 54, [34], 'y') + lines(34, 78, [52, 24], 'w', 12) + g('pulse', o(25, 56, 5, 'y')) + g('bob', lens(112, 58, 24), p('M112 48c9 0 11 22 0 24-11-2-9-24 0-24z', 'k'), p('M112 48v24M100 52l6 4M99 62h6M101 72l6-4M124 52l-6 4M125 62h-6M123 72l-6-4', 'thin')),
-  // AI
-  'ai-coding': at(12, 24, robot(8, 12, 'g')) + r(76, 46, 66, 44, 'k', 6) + lines(84, 56, [28, 40, 20], 'g', 10) + g('blink', r(110, 76, 5, 8, 'y', 1)) + r(68, 90, 82, 8, 'w', 4) + p('M24 98c0-26 42-26 44 0z', 'w'),
-  'llm-api': p('M16 18h70a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H36l-14 12V56h-6a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z', 'w') + lines(20, 30, [60, 40], 's', 12) + p('M72 66h70a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-6v10l-14-10H72a8 8 0 0 1-8-8V74a8 8 0 0 1 8-8z', 'k') + r(74, 78, 18, 14, 'y', 3) + r(96, 78, 12, 14, 'g', 3) + g('blink', r(112, 78, 24, 14, 'w', 3)),
-  rag: robot(55, 24, 'y') + p('M80 78C64 64 40 64 20 70v38c20-6 44-6 60 6 16-12 40-12 60-6V70c-20-6-44-6-60 8z', 'w') + p('M80 78v34', 'ok') + lines(32, 80, [34, 26], 's', 11) + lines(92, 92, [30], 's') + g('blink', r(92, 79, 38, 8, 'y', 2)),
-  'ai-agent': p('M36 92A54 54 0 0 1 44 26M116 26a54 54 0 0 1 8 66', 'oy fat') + p('M36 26h10v10M124 92h-10V82', 'oy fat') + at(55, 40, robot(0, 4, 'g')) + g('bob', o(22, 60, 14), o(20, 58, 5, 'glass'), p('M24 62l5 5', 'ok')) + o(138, 60, 14) + p('M132 60l4 5 8-10', 'thin') + r(62, 94, 36, 8, 'k', 4),
+export const art: Record<string, { things: [string, string, string]; logos?: string[] }> = {
+  oop: { things: ['dna', 'package', 'puzzle-piece'] },
+  'data-structures': { things: ['chart-increasing', 'card-index-dividers', 'stopwatch'] },
+  git: { things: ['deciduous-tree', 'shuffle-tracks-button', 'mantelpiece-clock'], logos: ['git-icon'] },
+  javascript: { things: ['high-voltage', 'globe-with-meridians', 'artist-palette'], logos: ['javascript'] },
+  typescript: { things: ['shield', 'puzzle-piece', 'check-mark-button'], logos: ['typescript-icon'] },
+  python: { things: ['snake', 'bar-chart', 'test-tube'], logos: ['python'] },
+  java: { things: ['hot-beverage', 'laptop', 'mobile-phone'], logos: ['java'] },
+  csharp: { things: ['video-game', 'window', 'musical-note'], logos: ['c-sharp'] },
+  php: { things: ['elephant', 'globe-with-meridians', 'page-facing-up'], logos: ['php'] },
+  sql: { things: ['card-file-box', 'magnifying-glass-tilted-left', 'clipboard'] },
+  'go-rust': { things: ['crab', 'racing-car', 'locked'], logos: ['go', 'rust'] },
+  react: { things: ['brick', 'atom-symbol', 'artist-palette'], logos: ['react'] },
+  nextjs: { things: ['high-speed-train', 'desktop-computer', 'newspaper'], logos: ['nextjs-icon'] },
+  vue: { things: ['control-knobs', 'bell', 'artist-palette'], logos: ['vue'] },
+  angular: { things: ['toolbox', 'office-building', 'triangular-ruler'], logos: ['angular-icon'] },
+  nodejs: { things: ['person-juggling', 'gear', 'electric-plug'], logos: ['nodejs-icon'] },
+  'spring-boot': { things: ['seedling', 'electric-plug', 'hot-beverage'], logos: ['spring-icon'] },
+  laravel: { things: ['magic-wand', 'artist-palette', 'toolbox'], logos: ['laravel'] },
+  'aspnet-core': { things: ['classical-building', 'desktop-computer', 'vertical-traffic-light'], logos: ['dotnet'] },
+  fastapi: { things: ['racing-car', 'bookmark-tabs', 'check-mark-button'], logos: ['fastapi-icon'] },
+  postgresql: { things: ['file-cabinet', 'link', 'key'], logos: ['postgresql', 'mysql-icon'] },
+  index: { things: ['open-book', 'bookmark', 'magnifying-glass-tilted-left'] },
+  transaction: { things: ['bank', 'money-with-wings', 'locked'] },
+  redis: { things: ['brain', 'high-voltage', 'hourglass-not-done'], logos: ['redis'] },
+  mongodb: { things: ['leaf-fluttering-in-wind', 'page-facing-up', 'package'], logos: ['mongodb-icon'] },
+  elasticsearch: { things: ['magnifying-glass-tilted-right', 'books', 'bar-chart'], logos: ['elasticsearch'] },
+  http: { things: ['globe-with-meridians', 'incoming-envelope', 'locked'] },
+  rest: { things: ['world-map', 'round-pushpin', 'label'] },
+  auth: { things: ['locked-with-key', 'identification-card', 'ticket'], logos: ['jwt-icon'] },
+  websocket: { things: ['telephone-receiver', 'speech-balloon', 'high-voltage'], logos: ['websocket'] },
+  graphql: { things: ['bento-box', 'check-mark-button', 'shopping-cart'], logos: ['graphql'] },
+  grpc: { things: ['satellite', 'gear', 'satellite-antenna'], logos: ['grpc'] },
+  cache: { things: ['ice', 'stopwatch', 'floppy-disk'] },
+  'message-queue': { things: ['open-mailbox-with-raised-flag', 'package', 'factory-worker'], logos: ['rabbitmq-icon'] },
+  kafka: { things: ['scroll', 'feather', 'books'], logos: ['kafka-icon'] },
+  microservices: { things: ['houses', 'link', 'package'] },
+  nginx: { things: ['vertical-traffic-light', 'desktop-computer', 'bellhop-bell'], logos: ['nginx'] },
+  docker: { things: ['spouting-whale', 'package', 'ship'], logos: ['docker-icon'] },
+  cicd: { things: ['rocket', 'check-mark-button', 'repeat-button'], logos: ['github-actions'] },
+  aws: { things: ['cloud', 'desktop-computer', 'money-bag'], logos: ['aws'] },
+  kubernetes: { things: ['passenger-ship', 'package', 'compass'], logos: ['kubernetes'] },
+  terraform: { things: ['building-construction', 'triangular-ruler', 'brick'], logos: ['terraform-icon'] },
+  monitoring: { things: ['bar-chart', 'police-car-light', 'stethoscope'], logos: ['grafana', 'prometheus'] },
+  vscode: { things: ['lady-beetle', 'magnifying-glass-tilted-left', 'technologist'], logos: ['visual-studio-code'] },
+  'ai-coding': { things: ['technologist', 'robot', 'sparkles'], logos: ['claude-icon'] },
+  'llm-api': { things: ['speech-balloon', 'brain', 'electric-plug'], logos: ['openai-icon', 'claude-icon'] },
+  rag: { things: ['books', 'robot', 'magnifying-glass-tilted-left'] },
+  'ai-agent': { things: ['robot', 'hammer-and-wrench', 'bullseye'] },
   // Chỉ dùng ở trang luyện tập
-  hr: p('M14 22h56a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H42L28 72V60H14a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z', 'w') + g('bob', p('M94 40h50a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-8v12L122 76H94a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8z', 'y')) + lines(18, 34, [46, 30], 's') + p('M119 66l-9-9a5.5 5.5 0 0 1 9-6 5.5 5.5 0 0 1 9 6z', 'k') + o(34, 94, 9) + p('M18 118c0-20 32-20 32 0z', 'w') + o(100, 98, 8, 'k') + p('M86 118c0-16 28-16 28 0z', 'k'),
+  hr: { things: ['handshake', 'speech-balloon', 'briefcase'] },
 }
 
 /** Mảng phỏng vấn dùng chung hình với một ga. */
