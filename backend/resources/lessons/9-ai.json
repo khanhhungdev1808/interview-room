@@ -8,13 +8,17 @@
       "short": "Code cùng AI",
       "priority": 1,
       "track": "ai",
-      "what": "Đây là việc dùng công cụ như Claude Code, GitHub Copilot hay Cursor để đọc, viết và sửa code bằng lời yêu cầu.",
+      "what": "Đây là việc dùng công cụ như Claude Code, GitHub Copilot hay Cursor để đọc, viết và sửa code bằng lời yêu cầu (prompt).",
       "simple": "AI giống một bạn thực tập đọc rất nhiều và gõ rất nhanh, nhưng mới vào dự án hôm nay. Dặn rõ thì làm tốt, dặn mơ hồ thì đoán, và đôi khi rất tự tin về điều sai. Bạn vẫn là người ký tên vào bài.",
-      "does": "Gợi ý từng dòng, hoặc tự làm cả nhiệm vụ: đọc dự án, sửa nhiều file, chạy test.",
+      "does": "Gợi ý từng dòng, hoặc tự làm cả nhiệm vụ (agentic coding): đọc dự án, sửa nhiều file, chạy test.",
       "role": "Tăng tốc phần quen tay, còn bạn chịu trách nhiệm về yêu cầu, thiết kế và chất lượng. Phỏng vấn vẫn hỏi bạn, không hỏi công cụ.",
+      "say": {
+        "vi": "Em dùng coding agent cho phần boilerplate và viết test, nhưng luôn review diff trước khi commit. Em đưa đủ context, và verify những dependency nó gợi ý vì nó có thể hallucinate.",
+        "en": "I use a coding agent for boilerplate and tests, but I always review the diff before committing. I give it enough context and verify the dependencies it suggests, because it can hallucinate."
+      },
       "steps": [
         "Bạn nêu mục tiêu, đưa file liên quan và lỗi cụ thể.",
-        "AI đọc, đề xuất thay đổi hoặc tự sửa file.",
+        "AI đọc, đề xuất thay đổi (diff) hoặc tự sửa file.",
         "Bạn đọc từng thay đổi, chỗ nào không hiểu thì hỏi lại.",
         "Chạy test và thử tay, ổn mới commit."
       ],
@@ -41,7 +45,7 @@
           "example": "Bạn nói \"thêm trang quên mật khẩu\", nó tự đọc dự án, sửa 6 file, chạy test rồi báo lại."
         }
       ],
-      "caution": "Đừng nhận code mình không giải thích được. Kiểm tra kỹ thư viện lạ, phân quyền và chỗ ghép chuỗi SQL. Không dán khoá bí mật hay dữ liệu khách hàng.",
+      "caution": "Đừng nhận code mình không giải thích được. Kiểm tra kỹ thư viện lạ (dependency), phân quyền (authorization) và chỗ ghép chuỗi SQL. Không dán khoá bí mật hay dữ liệu khách hàng.",
       "exercise": "Nhờ AI viết một hàm, tự viết test cho trường hợp biên trước khi xem code của nó.",
       "quiz": [
         {
@@ -79,14 +83,18 @@
       "short": "LLM API",
       "priority": 1,
       "track": "ai",
-      "what": "LLM là mô hình ngôn ngữ lớn như Claude hay GPT. Gọi qua API nghĩa là ứng dụng của bạn gửi văn bản lên và nhận câu trả lời về.",
+      "what": "LLM là mô hình ngôn ngữ lớn (large language model) như Claude hay GPT. Gọi qua API nghĩa là ứng dụng của bạn gửi văn bản lên và nhận câu trả lời về.",
       "simple": "Gọi LLM giống nhắn hỏi một chuyên gia tính tiền theo số chữ. Hỏi dài thì tốn hơn, trả lời dài thì chờ lâu hơn, và mỗi lần nhắn chuyên gia không nhớ lần trước nên phải gửi kèm bối cảnh.",
-      "does": "Tóm tắt, phân loại, trích thông tin, chấm bài, trò chuyện mà không cần tự huấn luyện mô hình.",
-      "role": "Là một dịch vụ bên ngoài, chậm và tính tiền theo token. Vì vậy interview-room gọi qua queue, giới hạn lượt mỗi ngày và kiểm tra kết quả trước khi lưu.",
+      "does": "Tóm tắt, phân loại (classification), trích thông tin (information extraction), chấm bài, trò chuyện mà không cần tự huấn luyện mô hình (training).",
+      "role": "Là một dịch vụ bên ngoài, chậm và tính tiền theo token. Vì vậy interview-room gọi qua queue, giới hạn lượt mỗi ngày (quota) và kiểm tra kết quả trước khi lưu.",
+      "say": {
+        "vi": "Em gọi LLM từ backend để giấu API key, chạy qua queue vì latency cao, và ép structured output theo JSON schema. Có rate limit theo user để kiểm soát cost.",
+        "en": "I call the LLM from the backend to keep the API key private, run it through a queue because of the latency, and enforce structured output with a JSON schema. Per-user rate limits keep the cost under control."
+      },
       "steps": [
         "Frontend gửi câu hỏi tới backend của bạn.",
         "Backend ghép chỉ dẫn và dữ liệu, gửi sang API kèm khoá bí mật.",
-        "Mô hình sinh câu trả lời dần từng token.",
+        "Mô hình sinh câu trả lời (inference) dần từng token.",
         "Backend kiểm tra kết quả rồi mới lưu hoặc trả cho người dùng."
       ],
       "code": {
@@ -182,12 +190,16 @@
       "track": "ai",
       "what": "RAG (Retrieval-Augmented Generation) là cách cho mô hình tra tài liệu của bạn trước rồi mới trả lời.",
       "simple": "Thi đề đóng thì học sinh trả lời theo trí nhớ, có khi nhớ nhầm. RAG là thi đề mở: trước khi trả lời, có người lật sách và đặt đúng vài trang liên quan lên bàn. Đặt sai trang thì học sinh giỏi cũng trả lời sai.",
-      "does": "Tìm những đoạn liên quan, đưa vào prompt, để câu trả lời dựa trên nội dung thật và dẫn được nguồn.",
-      "role": "Dùng cho trợ lý hỏi đáp nội bộ, chăm sóc khách hàng, tra quy chế. Gồm hai phần: chuẩn bị (cắt đoạn, tạo embedding, lưu) và trả lời (tìm, ghép prompt, sinh câu trả lời).",
+      "does": "Tìm những đoạn liên quan, đưa vào prompt, để câu trả lời dựa trên nội dung thật (grounding) và dẫn được nguồn (citation).",
+      "role": "Dùng cho trợ lý hỏi đáp nội bộ, chăm sóc khách hàng, tra quy chế. Phần chuẩn bị gồm cắt đoạn (chunking), tạo embedding và lưu lại. Phần trả lời gồm tìm đoạn (retrieval), ghép prompt và sinh câu trả lời (generation).",
+      "say": {
+        "vi": "Em chunk tài liệu, tạo embedding rồi lưu vào vector database. Có câu hỏi thì retrieve top-k chunk, rerank rồi đưa vào prompt, kèm citation.",
+        "en": "I chunk the documents, create embeddings and store them in a vector database. For each question I retrieve the top-k chunks, rerank them and put them in the prompt, with citations."
+      },
       "steps": [
         "Chuẩn bị: cắt tài liệu thành đoạn, tạo embedding cho từng đoạn, cất vào kho.",
         "Có câu hỏi, tạo embedding cho câu hỏi.",
-        "Tìm vài đoạn gần nghĩa nhất.",
+        "Tìm vài đoạn gần nghĩa nhất (similarity search).",
         "Ghép các đoạn vào prompt, mô hình trả lời và ghi nguồn."
       ],
       "code": {
@@ -230,7 +242,7 @@
           "example": "Tìm nhanh ra 50 đoạn, rồi dùng một mô hình kỹ hơn chọn lại 5 đoạn đúng nhất."
         }
       ],
-      "caution": "Tìm sai đoạn thì mô hình trả lời sai, nên đo chất lượng bước tìm trước. Tài liệu ngắn thì đưa thẳng vào prompt, khỏi cần RAG.",
+      "caution": "Tìm sai đoạn thì mô hình trả lời sai, nên đo chất lượng bước tìm (retrieval evaluation) trước. Tài liệu ngắn thì đưa thẳng vào prompt, khỏi cần RAG.",
       "exercise": "Làm hỏi đáp trên 10 trang quy chế trường bằng pgvector, soạn 10 câu hỏi có đáp án để đo tỷ lệ đúng.",
       "quiz": [
         {
@@ -268,10 +280,14 @@
       "short": "AI agent",
       "priority": 2,
       "track": "ai",
-      "what": "AI agent là chương trình cho mô hình tự chọn bước tiếp theo và dùng công cụ như tìm kiếm, gọi API, chạy code, lặp lại tới khi xong việc.",
+      "what": "AI agent là chương trình cho mô hình tự chọn bước tiếp theo và dùng công cụ (tool use) như tìm kiếm, gọi API, chạy code, lặp lại tới khi xong việc (agent loop).",
       "simple": "Hỏi đường là một lần gọi LLM. Agent giống người đi mua đồ giúp bạn: đến tiệm này hết hàng thì tự sang tiệm khác, gọi hỏi lại khi giá vượt quá số bạn dặn. Bạn phải dặn trước giới hạn, không thì họ có thể mua luôn cả tiệm.",
       "does": "Làm những việc nhiều bước mà bạn không viết sẵn được quy trình cố định.",
-      "role": "Mô hình là phần quyết định, còn code của bạn cung cấp công cụ, giới hạn quyền và điểm dừng. MCP là chuẩn mở để nối mô hình với công cụ và dữ liệu.",
+      "role": "Mô hình là phần quyết định, còn code của bạn cung cấp công cụ, giới hạn quyền (permission) và điểm dừng (stop condition). MCP là chuẩn mở để nối mô hình với công cụ và dữ liệu.",
+      "say": {
+        "vi": "Agent là một vòng lặp: model chọn tool, code của mình execute rồi trả result về. Em đặt max steps, giới hạn permission và có human in the loop cho action quan trọng.",
+        "en": "An agent is a loop: the model picks a tool, our code executes it and returns the result. I set a maximum number of steps, limit permissions and keep a human in the loop for important actions."
+      },
       "steps": [
         "Bạn giao mục tiêu và danh sách công cụ được phép dùng.",
         "Mô hình chọn bước tiếp theo, ví dụ tìm kiếm.",
@@ -304,6 +320,7 @@
         },
         {
           "term": "MCP",
+          "en": "Model Context Protocol",
           "meaning": "Chuẩn nối mô hình với công cụ và dữ liệu",
           "example": "Viết một lần phần nối với Google Drive theo chuẩn MCP thì nhiều ứng dụng AI khác nhau dùng được."
         },
@@ -318,7 +335,7 @@
           "example": "Agent soạn sẵn email trả lời khách, bạn bấm đồng ý thì mới gửi."
         }
       ],
-      "caution": "Quy trình cố định thì viết code thường, vừa rẻ vừa chắc. Không cho agent quyền xoá dữ liệu hay chuyển tiền mà không có người duyệt.",
+      "caution": "Quy trình cố định (fixed workflow) thì viết code thường, vừa rẻ vừa chắc. Không cho agent quyền xoá dữ liệu hay chuyển tiền mà không có người duyệt.",
       "exercise": "Viết agent có hai công cụ: tra thời tiết và ghi chú, giới hạn tối đa 5 bước.",
       "quiz": [
         {

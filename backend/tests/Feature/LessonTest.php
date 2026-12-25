@@ -33,6 +33,7 @@ class LessonTest extends TestCase
             foreach (['title', 'short', 'what', 'simple', 'does', 'role', 'caution', 'exercise'] as $field) {
                 $this->assertNotEmpty($lesson[$field], "{$lesson['slug']}: {$field}");
             }
+            $this->assertNotEmpty($lesson['say']['vi'] && $lesson['say']['en'], "{$lesson['slug']}: say");
             $this->assertContains($lesson['priority'], [1, 2, 3], $lesson['slug']);
             $this->assertNotNull(Track::tryFrom($lesson['track']), $lesson['slug']);
             $this->assertGreaterThanOrEqual(3, count($lesson['terms']), $lesson['slug']);

@@ -45,3 +45,9 @@ it('thuật ngữ riêng của bài có ví dụ cụ thể', () => {
   const offset = split(glossary, 'Lưu offset lại', 'kafka').find((p) => p.entry)?.entry
   expect(offset?.example).toContain('121')
 })
+
+it('thuật ngữ tiếng Việt nhận ra được cả bằng tên gốc tiếng Anh', () => {
+  const [key, thread] = split(glossary, 'foreign key và thread').filter((p) => p.entry)
+  expect(key?.entry).toMatchObject({ term: 'Khoá ngoại', en: 'foreign key' })
+  expect(thread?.entry).toMatchObject({ term: 'luồng', en: 'thread' })
+})

@@ -8,14 +8,18 @@
       "short": "Node.js",
       "priority": 1,
       "track": "node",
-      "what": "Node.js là môi trường chạy JavaScript ngoài trình duyệt, chủ yếu ở máy chủ.",
+      "what": "Node.js là môi trường chạy JavaScript (runtime) ngoài trình duyệt, chủ yếu ở máy chủ.",
       "simple": "Một nhân viên phục vụ giỏi có thể trông mười bàn: ghi món bàn 1, đưa vào bếp, rồi sang bàn 2 ngay chứ không đứng chờ bếp. Nhưng nếu một bàn bắt anh ấy ngồi tính hoá đơn tay 10 phút thì cả quán phải chờ.",
-      "does": "Xử lý nhiều kết nối cùng lúc nhờ I/O không chặn: trong lúc chờ database, nó phục vụ request khác.",
+      "does": "Xử lý nhiều kết nối cùng lúc nhờ I/O không chặn (non-blocking I/O): trong lúc chờ database, nó phục vụ request khác.",
       "role": "Làm backend với Express hoặc NestJS, làm máy chủ WebSocket, và là nền của công cụ frontend như Vite. Một ngôn ngữ cho cả hai phía.",
+      "say": {
+        "vi": "Node chạy một event loop với non-blocking I/O nên hợp với task I/O-bound. Task CPU-bound phải đẩy ra worker thread hoặc queue, không là block event loop.",
+        "en": "Node runs a single event loop with non-blocking I/O, so it suits I/O-bound work. CPU-bound tasks go to a worker thread or a queue, otherwise they block the event loop."
+      },
       "steps": [
         "Request tới, event loop gọi hàm xử lý của bạn.",
         "Hàm cần dữ liệu nên gửi query đi, rồi nhường chỗ cho request khác.",
-        "Database trả lời, phần còn lại của hàm được xếp vào hàng chờ chạy tiếp.",
+        "Database trả lời, phần còn lại của hàm được xếp vào hàng chờ chạy tiếp (callback queue).",
         "Hàm chạy nốt và gửi phản hồi."
       ],
       "code": {
@@ -66,7 +70,7 @@
           "example": "Tính một báo cáo hàng triệu dòng ở luồng phụ, trong lúc đó web vẫn trả lời người khác."
         }
       ],
-      "caution": "Tính toán nặng trên luồng chính làm mọi request phải chờ. Đẩy việc đó sang worker thread hoặc queue.",
+      "caution": "Tính toán nặng (CPU-intensive task) trên luồng chính (main thread) làm mọi request phải chờ. Đẩy việc đó sang worker thread hoặc queue.",
       "exercise": "Viết API có một route tính số Fibonacci lớn, quan sát route khác bị treo, rồi sửa bằng worker thread.",
       "quiz": [
         {
@@ -106,13 +110,17 @@
       "short": "Spring Boot",
       "priority": 1,
       "track": "spring",
-      "what": "Spring Boot là framework Java giúp dựng ứng dụng Spring nhanh, cấu hình sẵn những phần hay dùng.",
+      "what": "Spring Boot là framework Java giúp dựng ứng dụng Spring nhanh, cấu hình sẵn những phần hay dùng (auto-configuration).",
       "simple": "Tự lắp máy tính thì phải chọn từng linh kiện và lo chúng có hợp nhau không. Spring Boot như mua máy lắp sẵn: cắm điện là chạy, muốn thay card màn hình vẫn thay được.",
-      "does": "Tự cấu hình dựa trên thư viện có trong dự án, kèm máy chủ web nhúng nên chạy bằng một file jar.",
-      "role": "Là tầng backend: nhận HTTP, xử lý nghiệp vụ, gọi database qua Spring Data JPA, bảo mật bằng Spring Security, nối Kafka qua Spring Kafka.",
+      "does": "Tự cấu hình dựa trên thư viện có trong dự án, kèm máy chủ web nhúng (embedded server) nên chạy bằng một file jar.",
+      "role": "Là tầng backend: nhận HTTP, xử lý nghiệp vụ (business logic), gọi database qua Spring Data JPA, bảo mật bằng Spring Security, nối Kafka qua Spring Kafka.",
+      "say": {
+        "vi": "Em dùng constructor injection, controller mỏng, business logic nằm ở service. Method transactional phải gọi từ bean khác, self-invocation thì không đi qua proxy.",
+        "en": "I use constructor injection, keep controllers thin and put business logic in services. Transactional methods must be called from another bean, because self-invocation bypasses the proxy."
+      },
       "steps": [
         "Bạn chạy file jar, ứng dụng khởi động kèm luôn máy chủ web bên trong.",
-        "Spring quét các lớp có dấu @, tạo ra bean và đưa bean này vào bean kia.",
+        "Spring quét các lớp có dấu @ (component scan), tạo ra bean và đưa bean này vào bean kia.",
         "Request POST /api/orders tới, Spring tìm đúng phương thức để gọi.",
         "Dữ liệu được kiểm tra, service xử lý, kết quả đổi thành JSON và trả về."
       ],
@@ -164,11 +172,12 @@
         },
         {
           "term": "JPA",
+          "en": "Java Persistence API, nay là Jakarta Persistence",
           "meaning": "Chuẩn ánh xạ đối tượng Java với bảng",
           "example": "Lớp Order gắn @Entity ứng với bảng orders, mỗi trường là một cột."
         }
       ],
-      "caution": "Gọi phương thức @Transactional từ trong cùng một lớp sẽ không mở transaction, vì lời gọi không đi qua proxy.",
+      "caution": "Gọi phương thức @Transactional từ trong cùng một lớp (self-invocation) sẽ không mở transaction, vì lời gọi không đi qua proxy.",
       "exercise": "Viết API đơn hàng có validate, xử lý lỗi bằng @RestControllerAdvice và một test với @SpringBootTest.",
       "quiz": [
         {
@@ -210,12 +219,16 @@
       "track": "laravel",
       "what": "Laravel là framework PHP đầy đủ, chú trọng viết nhanh và dễ đọc.",
       "simple": "Laravel giống một quán ăn đã có sẵn quy trình: lễ tân (route) chỉ bàn, bảo vệ (middleware) kiểm tra vé, phục vụ (controller) ghi món, bếp (service) nấu, thủ kho (Eloquent) lấy nguyên liệu. Bạn chỉ cần viết món.",
-      "does": "Có sẵn định tuyến, ORM Eloquent, validate, đăng nhập, queue, gửi mail và công cụ test.",
+      "does": "Có sẵn định tuyến (routing), ORM Eloquent, validate, đăng nhập (authentication), queue, gửi mail và công cụ test.",
       "role": "Là tầng backend. Có thể trả HTML hoặc làm API cho Vue, React. Trong interview-room, Laravel nhận bài, đẩy việc chấm vào queue rồi trả lời ngay.",
+      "say": {
+        "vi": "Request qua middleware, validate bằng Form Request rồi mới vào controller. Relationship thì eager load bằng with để tránh N+1, việc chậm thì dispatch job vào queue.",
+        "en": "A request goes through middleware and Form Request validation before the controller. I eager load relationships to avoid N+1 queries and dispatch slow work to the queue."
+      },
       "steps": [
-        "Request vào public/index.php, Laravel khởi động và chạy các middleware chung.",
+        "Request vào public/index.php, Laravel khởi động và chạy các middleware chung (global middleware).",
         "Router tìm route khớp với đường dẫn.",
-        "Middleware của route kiểm tra: đã đăng nhập chưa, gọi có nhanh quá không.",
+        "Middleware của route (route middleware) kiểm tra: đã đăng nhập chưa, gọi có nhanh quá không.",
         "Form Request kiểm tra dữ liệu, rồi controller gọi model hoặc service. Việc chậm thì đẩy vào queue.",
         "Kết quả đổi thành JSON rồi đi ngược ra ngoài qua các middleware."
       ],
@@ -263,7 +276,7 @@
           "example": "php artisan make:model Order -m tạo sẵn file model và migration."
         }
       ],
-      "caution": "Truy cập quan hệ trong vòng lặp gây N+1 query, dùng with() để nạp trước. Trong code ngoài file config, dùng config() chứ không gọi env().",
+      "caution": "Truy cập quan hệ trong vòng lặp gây N+1 query, dùng with() để nạp trước (eager loading). Trong code ngoài file config, dùng config() chứ không gọi env().",
       "exercise": "Bật Model::preventLazyLoading() trong một dự án cũ và sửa hết những chỗ N+1 lộ ra.",
       "quiz": [
         {
@@ -305,10 +318,14 @@
       "track": "spring",
       "what": "ASP.NET Core là framework web của .NET, chạy được trên Windows, Linux và macOS.",
       "simple": "Đây là dây chuyền ở sân bay: khách (request) đi qua từng cửa kiểm tra vé, hành lý, an ninh rồi mới lên máy bay. Mỗi cửa là một middleware. Cửa nào thấy không ổn thì chặn lại ngay.",
-      "does": "Dựng API và trang web bằng C#, có sẵn dependency injection, middleware và cấu hình.",
-      "role": "Vai trò như Spring Boot nhưng cho hệ sinh thái .NET. Hay đi cùng SQL Server, Azure và Angular trong dự án doanh nghiệp.",
+      "does": "Dựng API và trang web bằng C#, có sẵn dependency injection, middleware và cấu hình (configuration).",
+      "role": "Vai trò như Spring Boot nhưng cho hệ sinh thái .NET (ecosystem). Hay đi cùng SQL Server, Azure và Angular trong dự án doanh nghiệp.",
+      "say": {
+        "vi": "Request đi qua middleware pipeline rồi tới endpoint. Service đăng ký trong DI container, data access thì dùng EF Core.",
+        "en": "Requests go through the middleware pipeline to an endpoint. Services are registered in the DI container and data access uses EF Core."
+      },
       "steps": [
-        "Ứng dụng khởi động, dựng danh sách middleware theo thứ tự bạn viết.",
+        "Ứng dụng khởi động, dựng danh sách middleware (middleware pipeline) theo thứ tự bạn viết.",
         "Request đi qua từng middleware.",
         "Tới endpoint khớp với đường dẫn, hàm của bạn chạy.",
         "Phản hồi đi ngược lại qua các middleware rồi ra ngoài."
@@ -398,8 +415,12 @@
       "track": "ai",
       "what": "FastAPI là framework Python để viết API, dựa trên type hint.",
       "simple": "FastAPI giống tờ khai có người soát ngay tại quầy: ô tuổi mà ghi chữ là bị trả lại liền, kèm chỉ rõ ô nào sai. Nhờ mẫu tờ khai đó, nó còn tự in được sách hướng dẫn cho người khác.",
-      "does": "Tự kiểm tra dữ liệu vào theo kiểu đã khai báo và tự sinh tài liệu API.",
-      "role": "Hay được chọn để bọc mô hình AI thành dịch vụ: web chính gọi sang FastAPI, FastAPI gọi mô hình rồi trả JSON.",
+      "does": "Tự kiểm tra dữ liệu vào (request validation) theo kiểu đã khai báo và tự sinh tài liệu API (auto-generated docs).",
+      "role": "Hay được chọn để bọc mô hình AI thành dịch vụ (model serving): web chính gọi sang FastAPI, FastAPI gọi mô hình rồi trả JSON.",
+      "say": {
+        "vi": "Em wrap model thành một service bằng FastAPI, request body validate bằng Pydantic, docs thì tự generate theo OpenAPI.",
+        "en": "I wrap the model in a FastAPI service. Pydantic validates the request body and the OpenAPI docs are generated automatically."
+      },
       "steps": [
         "Bạn khai báo dữ liệu vào bằng một lớp Pydantic.",
         "Request tới, FastAPI đổi JSON và kiểm tra từng trường.",
@@ -431,7 +452,7 @@
       "terms": [
         {
           "term": "Pydantic",
-          "meaning": "Thư viện kiểm tra và ép kiểu dữ liệu",
+          "meaning": "Thư viện kiểm tra và ép kiểu dữ liệu (validation, type coercion)",
           "example": "Khai báo tuoi: int. Gửi \"hai mươi\" thì nhận lỗi chỉ đúng trường tuoi, gửi \"20\" thì được đổi thành số 20."
         },
         {

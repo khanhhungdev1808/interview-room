@@ -41,7 +41,7 @@
       "Con báo lên cha bằng emit",
       "Không sửa trực tiếp props trong con (one-way data flow)",
       "v-model trên component là prop modelValue cộng sự kiện update:modelValue",
-      "Cách nhau nhiều tầng thì dùng provide/inject hoặc Pinia"
+      "Cách nhau nhiều tầng (prop drilling) thì dùng provide/inject hoặc Pinia"
     ],
     "lesson": "vue"
   },
@@ -113,7 +113,7 @@
     "content": "Một trang Vue hiển thị bảng 5.000 dòng bị giật. Bạn tìm nguyên nhân và xử lý thế nào?",
     "content_en": "A Vue page showing a 5,000-row table is laggy. How do you find the cause and fix it?",
     "key_points": [
-      "Đo trước bằng Vue Devtools hoặc tab Performance",
+      "Đo trước (profiling) bằng Vue Devtools hoặc tab Performance",
       "Phân trang hoặc virtual scroll để giảm số node DOM",
       "Dùng shallowRef hoặc markRaw khi dữ liệu lớn không cần phản ứng sâu",
       "Giữ props ổn định, cân nhắc v-memo hoặc v-once",
@@ -132,7 +132,7 @@
       "props do cha truyền vào, component con chỉ đọc",
       "state do chính component quản lý và cập nhật qua hàm set",
       "Cha render lại hoặc state thay đổi thì component render lại",
-      "Cần chia sẻ state thì nâng nó lên component cha chung"
+      "Cần chia sẻ state thì nâng nó lên component cha chung (lifting state up)"
     ],
     "lesson": "react"
   },
@@ -160,7 +160,7 @@
     "content": "Vì sao React cần key khi render danh sách?",
     "content_en": "Why does React need keys when rendering a list?",
     "key_points": [
-      "key giúp React đối chiếu phần tử giữa hai lần render",
+      "key giúp React đối chiếu phần tử (reconciliation) giữa hai lần render",
       "key phải ổn định và duy nhất trong các phần tử anh em",
       "Dùng index dễ sai state khi danh sách chèn, xoá, đổi thứ tự",
       "Không dùng Math.random vì mỗi lần render sẽ mount lại"
@@ -192,7 +192,7 @@
     "key_points": [
       "useMemo nhớ kết quả tính toán",
       "useCallback nhớ tham chiếu của hàm",
-      "React.memo bỏ qua render nếu props không đổi theo so sánh nông",
+      "React.memo bỏ qua render nếu props không đổi theo so sánh nông (shallow comparison)",
       "Chúng thường phải phối hợp mới có tác dụng",
       "Không nên rải khắp nơi, cần đo trước vì chúng cũng có chi phí"
     ],
@@ -530,7 +530,7 @@
     "content_en": "What is the difference between a primary key, a foreign key and a unique constraint?",
     "key_points": [
       "Khoá chính định danh duy nhất mỗi dòng và không NULL",
-      "Khoá ngoại tham chiếu sang bảng khác, giữ toàn vẹn tham chiếu",
+      "Khoá ngoại tham chiếu sang bảng khác, giữ toàn vẹn tham chiếu (referential integrity)",
       "unique cấm trùng, một bảng có thể có nhiều",
       "Nói được cách ON DELETE xử lý, ví dụ CASCADE hoặc RESTRICT"
     ],
@@ -546,7 +546,7 @@
     "key_points": [
       "Thường là B-tree, giúp tìm mà không phải quét cả bảng",
       "Tốn dung lượng và làm chậm INSERT, UPDATE, DELETE",
-      "Index nhiều cột theo quy tắc tiền tố trái",
+      "Index nhiều cột theo quy tắc tiền tố trái (leftmost prefix)",
       "Bọc cột trong hàm hoặc LIKE '%abc' thường không dùng được index B-tree",
       "Kiểm tra bằng EXPLAIN"
     ],
@@ -562,7 +562,7 @@
     "key_points": [
       "Atomicity: trừ và cộng tiền phải cùng thành công hoặc cùng huỷ",
       "Consistency: dữ liệu luôn thoả các ràng buộc",
-      "Isolation: giao dịch chạy đồng thời không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly",
+      "Isolation: giao dịch chạy đồng thời không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly (isolation level)",
       "Durability: đã commit thì không mất dù sập máy"
     ],
     "lesson": "transaction"
@@ -575,9 +575,9 @@
     "content": "Chuẩn hoá dữ liệu tới 3NF để làm gì? Khi nào bạn chấp nhận phi chuẩn hoá?",
     "content_en": "Why normalize data to 3NF? When do you accept denormalization?",
     "key_points": [
-      "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá",
-      "1NF: giá trị nguyên tố; 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu",
-      "Phi chuẩn hoá khi đọc nhiều và JOIN tốn kém, hoặc cần lưu lịch sử",
+      "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá (anomaly)",
+      "1NF: giá trị nguyên tố (atomic); 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu (transitive dependency)",
+      "Phi chuẩn hoá (denormalization) khi đọc nhiều và JOIN tốn kém, hoặc cần lưu lịch sử",
       "Ví dụ lưu giá tại thời điểm đặt hàng trong chi tiết đơn"
     ],
     "lesson": "postgresql"
@@ -592,8 +592,8 @@
     "key_points": [
       "Chỉ ra race condition giữa bước đọc và bước trừ tồn",
       "UPDATE có điều kiện stock > 0 rồi kiểm tra số dòng bị ảnh hưởng",
-      "Hoặc khoá bi quan bằng SELECT ... FOR UPDATE trong transaction",
-      "Hoặc khoá lạc quan bằng cột version",
+      "Hoặc khoá bi quan (pessimistic locking) bằng SELECT ... FOR UPDATE trong transaction",
+      "Hoặc khoá lạc quan (optimistic locking) bằng cột version",
       "Đặt trong transaction cùng bước tạo đơn"
     ],
     "lesson": "transaction"
@@ -653,7 +653,7 @@
     "content": "let, const và var khác nhau ra sao?",
     "content_en": "What is the difference between let, const and var?",
     "key_points": [
-      "var có phạm vi hàm, let và const có phạm vi khối",
+      "var có phạm vi hàm (function scope), let và const có phạm vi khối (block scope)",
       "var được hoist với giá trị undefined, let và const nằm trong temporal dead zone",
       "const không cho gán lại nhưng object bên trong vẫn sửa được",
       "Nên ưu tiên const, cần gán lại thì let"
@@ -730,7 +730,7 @@
     "content_en": "Design a URL shortener like bit.ly. Where do you start?",
     "key_points": [
       "Hỏi rõ yêu cầu: lượng truy cập, hạn dùng, thống kê",
-      "API tạo link và API chuyển hướng",
+      "API tạo link và API chuyển hướng (redirect)",
       "Sinh mã ngắn: base62 từ id hoặc mã ngẫu nhiên có kiểm tra trùng",
       "Bảng lưu mã, URL gốc, thời gian, với unique index trên mã",
       "Đọc nhiều hơn ghi nên cache; nêu khác biệt 301 và 302 khi cần đếm lượt"
@@ -868,10 +868,10 @@
     "content": "Trình bày bốn tính chất của lập trình hướng đối tượng.",
     "content_en": "Explain the four pillars of object-oriented programming.",
     "key_points": [
-      "Đóng gói: giấu dữ liệu bên trong, chỉ cho truy cập qua phương thức",
-      "Kế thừa: lớp con dùng lại và mở rộng lớp cha",
-      "Đa hình: cùng một lời gọi nhưng hành vi khác nhau tuỳ đối tượng",
-      "Trừu tượng: chỉ lộ những gì cần dùng, giấu chi tiết cài đặt"
+      "Đóng gói (encapsulation): giấu dữ liệu bên trong, chỉ cho truy cập qua phương thức",
+      "Kế thừa (inheritance): lớp con dùng lại và mở rộng lớp cha",
+      "Đa hình (polymorphism): cùng một lời gọi nhưng hành vi khác nhau tuỳ đối tượng",
+      "Trừu tượng (abstraction): chỉ lộ những gì cần dùng, giấu chi tiết cài đặt"
     ],
     "lesson": "oop"
   },
@@ -928,8 +928,8 @@
     "content": "ArrayList và LinkedList khác nhau thế nào? Bạn thường chọn cái nào?",
     "content_en": "What is the difference between ArrayList and LinkedList? Which do you usually choose?",
     "key_points": [
-      "ArrayList dùng mảng động, truy cập theo chỉ số O(1)",
-      "LinkedList dùng các node liên kết đôi, truy cập theo chỉ số O(n)",
+      "ArrayList dùng mảng động (dynamic array), truy cập theo chỉ số O(1)",
+      "LinkedList dùng các node liên kết đôi (doubly linked list), truy cập theo chỉ số O(n)",
       "Chèn hoặc xoá giữa ArrayList phải dời phần tử",
       "Đa số trường hợp ArrayList nhanh hơn nhờ dữ liệu nằm liền nhau trong bộ nhớ"
     ],
@@ -976,9 +976,9 @@
     "content_en": "How does HashMap work internally in Java?",
     "key_points": [
       "Dùng hashCode để tính vị trí bucket trong mảng",
-      "Va chạm thì lưu nhiều phần tử trong một bucket và phân biệt bằng equals",
-      "Từ Java 8 bucket quá dài chuyển từ danh sách liên kết sang cây đỏ đen",
-      "Vượt load factor 0,75 thì tăng gấp đôi và phân bổ lại",
+      "Va chạm (collision) thì lưu nhiều phần tử trong một bucket và phân biệt bằng equals",
+      "Từ Java 8 bucket quá dài chuyển từ danh sách liên kết sang cây đỏ đen (red-black tree)",
+      "Vượt load factor 0,75 thì tăng gấp đôi và phân bổ lại (rehash)",
       "Không an toàn khi nhiều thread cùng ghi, cần ConcurrentHashMap"
     ],
     "lesson": "java"
@@ -993,9 +993,9 @@
     "key_points": [
       "Mô tả tốc độ tăng của chi phí khi dữ liệu lớn lên",
       "O(1): lấy phần tử mảng theo chỉ số",
-      "O(log n): tìm kiếm nhị phân",
+      "O(log n): tìm kiếm nhị phân (binary search)",
       "O(n): duyệt một lượt; O(n²): hai vòng lặp lồng nhau",
-      "Bỏ qua hằng số, thường xét trường hợp xấu nhất"
+      "Bỏ qua hằng số, thường xét trường hợp xấu nhất (worst case)"
     ],
     "lesson": "data-structures"
   },
@@ -1025,7 +1025,7 @@
       "Dữ liệu phải được sắp xếp",
       "So với phần tử giữa rồi bỏ đi một nửa",
       "Độ phức tạp O(log n)",
-      "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số"
+      "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số (integer overflow)"
     ],
     "lesson": "data-structures"
   },
@@ -1053,10 +1053,10 @@
     "content": "So sánh quicksort và mergesort.",
     "content_en": "Compare quicksort and mergesort.",
     "key_points": [
-      "Cả hai chia để trị, trung bình O(n log n)",
+      "Cả hai chia để trị (divide and conquer), trung bình O(n log n)",
       "Quicksort xấu nhất O(n²) khi chọn pivot tệ, mergesort luôn O(n log n)",
-      "Mergesort cần thêm bộ nhớ O(n), quicksort sắp gần như tại chỗ",
-      "Mergesort ổn định, quicksort thông thường không ổn định"
+      "Mergesort cần thêm bộ nhớ O(n), quicksort sắp gần như tại chỗ (in-place)",
+      "Mergesort ổn định (stable sort), quicksort thông thường không ổn định"
     ],
     "lesson": "data-structures"
   },
@@ -1070,8 +1070,8 @@
     "key_points": [
       "BFS duyệt theo từng lớp bằng queue",
       "DFS đi sâu trước bằng stack hoặc đệ quy",
-      "BFS tìm đường ngắn nhất trên đồ thị không trọng số",
-      "DFS hợp để tìm chu trình, sắp xếp topo, duyệt hết khả năng",
+      "BFS tìm đường ngắn nhất trên đồ thị không trọng số (unweighted graph)",
+      "DFS hợp để tìm chu trình (cycle detection), sắp xếp topo (topological sort), duyệt hết khả năng",
       "Cần đánh dấu đỉnh đã thăm, cả hai đều O(V + E)"
     ],
     "lesson": "data-structures"
@@ -1086,7 +1086,7 @@
     "key_points": [
       "Cách thô: hai vòng lặp, O(n²)",
       "Dùng hash map lưu số đã gặp, tìm K trừ số hiện tại, O(n) thời gian và O(n) bộ nhớ",
-      "Mảng đã sắp xếp thì dùng hai con trỏ, O(1) bộ nhớ",
+      "Mảng đã sắp xếp thì dùng hai con trỏ (two pointers), O(1) bộ nhớ",
       "Hỏi rõ hoặc xử lý số trùng và trường hợp không có đáp án"
     ],
     "lesson": "data-structures"
@@ -1099,10 +1099,10 @@
     "content": "Quy hoạch động là gì? Giải thích qua một bài bạn biết.",
     "content_en": "What is dynamic programming? Explain it with a problem you know.",
     "key_points": [
-      "Chia thành bài con chồng lặp và lưu lại kết quả",
-      "Cần cấu trúc con tối ưu",
-      "Xác định trạng thái, công thức chuyển và trường hợp cơ sở",
-      "Hai hướng: đệ quy có nhớ (top-down) và lập bảng (bottom-up)",
+      "Chia thành bài con chồng lặp (overlapping subproblems) và lưu lại kết quả",
+      "Cần cấu trúc con tối ưu (optimal substructure)",
+      "Xác định trạng thái, công thức chuyển và trường hợp cơ sở (base case)",
+      "Hai hướng: đệ quy có nhớ (memoization, top-down) và lập bảng (tabulation, bottom-up)",
       "Có ví dụ như Fibonacci, đổi tiền, cái túi và nêu độ phức tạp"
     ],
     "lesson": "data-structures"
@@ -1211,7 +1211,7 @@
       "Xác định phạm vi ảnh hưởng và thời điểm bắt đầu",
       "Xem log và công cụ theo dõi lỗi",
       "Kiểm tra thay đổi gần nhất, rollback nếu do bản mới",
-      "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc",
+      "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc (root cause)",
       "Viết test tái hiện lỗi và báo lại cho các bên"
     ],
     "lesson": "monitoring"
@@ -1226,8 +1226,8 @@
     "key_points": [
       "Rolling hoặc blue-green deployment sau load balancer",
       "Health check (readiness probe) trước khi nhận traffic",
-      "Migration tương thích ngược: thêm trước, xoá sau",
-      "Xử lý xong request và job đang chạy rồi mới tắt bản cũ",
+      "Migration tương thích ngược (backward compatible): thêm trước, xoá sau",
+      "Xử lý xong request và job đang chạy rồi mới tắt bản cũ (graceful shutdown)",
       "Có đường rollback nhanh"
     ],
     "lesson": "kubernetes"
@@ -1255,7 +1255,7 @@
     "content": "Node.js chạy một luồng chính, vậy sao phục vụ được nhiều người cùng lúc?",
     "content_en": "Node.js has a single main thread. How does it serve many users at once?",
     "key_points": [
-      "I/O không chặn: không đứng chờ database hay mạng",
+      "I/O không chặn (non-blocking I/O): không đứng chờ database hay mạng",
       "Event loop chạy tiếp callback khi I/O xong",
       "Phần lớn thời gian của web là chờ I/O",
       "Việc tính toán nặng vẫn làm nghẽn luồng chính"
@@ -1347,7 +1347,7 @@
     "content": "Bạn tổ chức một backend Node.js lớn như thế nào để dễ bảo trì?",
     "content_en": "How do you structure a large Node.js backend so it stays maintainable?",
     "key_points": [
-      "Tách tầng: route, service nghiệp vụ, truy cập dữ liệu",
+      "Tách tầng (layered architecture): route, service nghiệp vụ, truy cập dữ liệu",
       "Chia theo module nghiệp vụ thay vì theo loại file",
       "Kiểm tra dữ liệu đầu vào ở biên",
       "Xử lý lỗi và ghi log tập trung",
@@ -1426,8 +1426,8 @@
     "content_en": "How do multi-column indexes work? Does column order matter?",
     "key_points": [
       "Sắp theo cột đầu rồi mới tới cột sau",
-      "Dùng được theo tiền tố từ trái sang",
-      "Đặt cột so sánh bằng trước, cột khoảng sau",
+      "Dùng được theo tiền tố từ trái sang (leftmost prefix)",
+      "Đặt cột so sánh bằng (equality) trước, cột khoảng (range) sau",
       "Có thể phục vụ luôn cả ORDER BY",
       "Kiểm tra lại bằng EXPLAIN"
     ],
@@ -1442,8 +1442,8 @@
     "content_en": "Why use Elasticsearch instead of SQL LIKE? How do you keep the data in sync?",
     "key_points": [
       "LIKE có % ở đầu phải quét cả bảng",
-      "Elasticsearch có chỉ mục đảo ngược, xếp hạng, chấp nhận gõ sai",
-      "Database vẫn là nguồn dữ liệu gốc",
+      "Elasticsearch có chỉ mục đảo ngược (inverted index), xếp hạng, chấp nhận gõ sai (fuzzy search)",
+      "Database vẫn là nguồn dữ liệu gốc (source of truth)",
       "Đồng bộ qua queue hoặc sự kiện, chấp nhận trễ một chút",
       "Dữ liệu nhỏ có thể dùng full-text của PostgreSQL"
     ],
@@ -1457,10 +1457,10 @@
     "content": "Cache stampede là gì và bạn ngăn nó thế nào?",
     "content_en": "What is a cache stampede and how do you prevent it?",
     "key_points": [
-      "Khoá nóng hết hạn khiến nhiều request cùng đổ vào database",
+      "Khoá nóng (hot key) hết hạn khiến nhiều request cùng đổ vào database",
       "Dùng khoá để chỉ một request tính lại",
-      "Cho thời gian hết hạn lệch ngẫu nhiên",
-      "Trả tạm bản cũ trong lúc làm mới ở nền"
+      "Cho thời gian hết hạn lệch ngẫu nhiên (jitter)",
+      "Trả tạm bản cũ trong lúc làm mới ở nền (stale-while-revalidate)"
     ],
     "lesson": "cache"
   },
@@ -1475,8 +1475,8 @@
       "Đo để biết query nào nặng",
       "Sửa query, index và N+1 trước",
       "Thêm cache cho phần đọc nhiều",
-      "Nâng cấu hình, thêm bản sao chỉ đọc và lưu ý độ trễ",
-      "Phân mảnh dữ liệu là bước cuối vì phức tạp"
+      "Nâng cấu hình (vertical scaling), thêm bản sao chỉ đọc (read replica) và lưu ý độ trễ (replication lag)",
+      "Phân mảnh dữ liệu (sharding) là bước cuối vì phức tạp"
     ],
     "lesson": "index"
   },
@@ -1490,8 +1490,8 @@
     "key_points": [
       "Hàng đợi giữa bên giao việc và worker",
       "Người dùng không phải chờ việc chậm",
-      "Lỗi thì thử lại được mà không mất việc",
-      "Giúp chịu được lúc lượng việc tăng đột ngột",
+      "Lỗi thì thử lại được (retry) mà không mất việc",
+      "Giúp chịu được lúc lượng việc tăng đột ngột (traffic spike)",
       "Ví dụ: gửi mail, xử lý ảnh, gọi AI"
     ],
     "lesson": "message-queue"
@@ -1504,7 +1504,7 @@
     "content": "Kafka là gì? Giải thích topic, partition và consumer group.",
     "content_en": "What is Kafka? Explain topics, partitions and consumer groups.",
     "key_points": [
-      "Nền tảng truyền sự kiện, ghi nối tiếp như nhật ký",
+      "Nền tảng truyền sự kiện (event streaming platform), ghi nối tiếp như nhật ký (append-only log)",
       "Topic là nhóm sự kiện cùng loại",
       "Partition chia topic để xử lý song song",
       "Trong một group, mỗi partition chỉ do một consumer đọc",
@@ -1535,9 +1535,9 @@
     "content": "Khi nào dùng Kafka, khi nào dùng RabbitMQ?",
     "content_en": "When do you use Kafka and when RabbitMQ?",
     "key_points": [
-      "RabbitMQ hợp với giao việc cho worker và định tuyến linh hoạt",
+      "RabbitMQ hợp với giao việc cho worker và định tuyến linh hoạt (flexible routing)",
       "Kafka hợp với luồng sự kiện lớn, nhiều bên cùng đọc",
-      "Kafka giữ sự kiện lại nên đọc lại được",
+      "Kafka giữ sự kiện lại nên đọc lại được (replay)",
       "Kafka vận hành phức tạp hơn",
       "Chọn theo nhu cầu, không theo độ nổi tiếng"
     ],
@@ -1581,8 +1581,8 @@
     "content": "Lưu đơn vào database và gửi sự kiện lên Kafka: làm sao để không xảy ra việc chỉ một trong hai thành công?",
     "content_en": "You save an order and publish a Kafka event. How do you avoid only one of them succeeding?",
     "key_points": [
-      "Nhận ra không có transaction chung giữa hai hệ thống",
-      "Dùng outbox: ghi sự kiện vào bảng trong cùng transaction với đơn",
+      "Nhận ra không có transaction chung giữa hai hệ thống (dual write)",
+      "Dùng outbox (transactional outbox): ghi sự kiện vào bảng trong cùng transaction với đơn",
       "Một tiến trình khác đọc outbox và gửi lên Kafka",
       "Có thể gửi trùng nên consumer phải idempotent"
     ],
@@ -1597,9 +1597,9 @@
     "content_en": "A slow payment service hangs the whole system. How do you handle it?",
     "key_points": [
       "Đặt timeout cho mọi lời gọi ra ngoài",
-      "Thử lại có giới hạn, giãn thời gian, và chỉ với thao tác an toàn",
+      "Thử lại có giới hạn, giãn thời gian (exponential backoff), và chỉ với thao tác an toàn",
       "Circuit breaker để ngừng gọi khi đang lỗi",
-      "Tách luồng hoặc pool riêng cho lời gọi đó",
+      "Tách luồng hoặc pool riêng (bulkhead) cho lời gọi đó",
       "Chuyển sang xử lý bất đồng bộ và báo trạng thái cho người dùng"
     ],
     "lesson": "microservices"
@@ -1722,7 +1722,7 @@
     "content": "Làm sao biết tính năng AI của bạn tốt lên hay tệ đi sau khi sửa prompt?",
     "content_en": "How do you know whether your AI feature got better or worse after a prompt change?",
     "key_points": [
-      "Có bộ ví dụ kèm kết quả mong đợi",
+      "Có bộ ví dụ kèm kết quả mong đợi (evaluation set)",
       "Chạy lại bộ đó mỗi lần đổi prompt hoặc mô hình",
       "Đo bằng chỉ số rõ ràng, chấm bằng code khi được",
       "Theo dõi phản hồi thật của người dùng",

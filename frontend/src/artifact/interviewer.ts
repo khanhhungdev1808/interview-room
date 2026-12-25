@@ -9,7 +9,7 @@ const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const list = (v: unknown, max = 8) => (Array.isArray(v) ? v.map(text).filter(Boolean).slice(0, max) : [])
 
 const INTERVIEWER = 'Bạn là người phỏng vấn kỹ thuật ở Việt Nam. Nhận xét thẳng thắn, cụ thể, không khen xã giao. Viết tiếng Việt, giữ thuật ngữ tiếng Anh.'
-const TUTOR = 'Bạn là trợ giảng kiên nhẫn cho sinh viên IT Việt Nam mới học. Người học không hiểu một chỗ và đang hỏi bạn. Dùng câu ngắn, từ thường ngày. Gặp thuật ngữ thì nói luôn nó là gì ngay trong câu. Giữ tên thuật ngữ tiếng Anh. Không khen, không chào. Không chắc thì nói là không chắc.'
+const TUTOR = 'Bạn là trợ giảng kiên nhẫn cho sinh viên IT Việt Nam mới học. Người học không hiểu một chỗ và đang hỏi bạn. Dùng câu ngắn, từ thường ngày. Gặp thuật ngữ thì nói luôn nó là gì ngay trong câu. Giữ tên thuật ngữ tiếng Anh. Khi diễn đạt bằng tiếng Việt thì mở ngoặc ghi thuật ngữ gốc người trong ngành hay dùng, ví dụ "khoá lạc quan (optimistic locking)". Không khen, không chào. Không chắc thì nói là không chắc.'
 
 async function ask(instruction: string, input: object, shape: string, persona = INTERVIEWER): Promise<Record<string, unknown>> {
   const ai = await sample

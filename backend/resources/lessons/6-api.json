@@ -8,12 +8,16 @@
       "short": "HTTP",
       "priority": 1,
       "track": "web",
-      "what": "HTTP là giao thức để trình duyệt và máy chủ trao đổi: một bên gửi request, bên kia trả response. HTTPS là HTTP được mã hoá bằng TLS.",
+      "what": "HTTP là giao thức (protocol) để trình duyệt và máy chủ trao đổi: một bên gửi request, bên kia trả response. HTTPS là HTTP được mã hoá bằng TLS.",
       "simple": "HTTP giống gửi thư có mẫu sẵn. Phong bì ghi muốn làm gì (GET, POST), gửi tới đâu (đường dẫn), ghi chú thêm (header), bên trong là nội dung. Thư trả lời luôn mở đầu bằng một con số cho biết kết quả.",
-      "does": "Quy định phương thức (GET, POST...), mã trạng thái, header và phần nội dung.",
+      "does": "Quy định phương thức (GET, POST...), mã trạng thái (status code), header và phần nội dung (body).",
       "role": "Là nền của mọi thứ trên web: API, tải trang, cookie đăng nhập, cache trình duyệt.",
+      "say": {
+        "vi": "401 là chưa authenticate, 403 là authenticate rồi nhưng không có quyền. PUT với DELETE thì idempotent, POST thì không.",
+        "en": "401 means not authenticated, 403 means authenticated but not allowed. PUT and DELETE are idempotent, POST isn't."
+      },
       "steps": [
-        "Trình duyệt tra tên miền ra địa chỉ máy chủ và mở kết nối.",
+        "Trình duyệt tra tên miền ra địa chỉ máy chủ (DNS lookup) và mở kết nối.",
         "Nó gửi request: phương thức, đường dẫn, header, nội dung.",
         "Máy chủ xử lý rồi trả mã trạng thái kèm dữ liệu.",
         "Trình duyệt đọc mã. 200 thì hiện, 404 thì báo không thấy, 301 thì sang địa chỉ mới."
@@ -51,16 +55,19 @@
       "terms": [
         {
           "term": "2xx",
+          "en": "success",
           "meaning": "Thành công",
           "example": "200 là ổn, 201 là đã tạo xong, 204 là xong và không có gì để trả."
         },
         {
           "term": "4xx",
+          "en": "client error",
           "meaning": "Lỗi phía client",
           "example": "404 là sai địa chỉ, 422 là dữ liệu bạn gửi chưa hợp lệ. Sửa ở phía gửi."
         },
         {
           "term": "5xx",
+          "en": "server error",
           "meaning": "Lỗi phía máy chủ",
           "example": "500 là code máy chủ bị lỗi, 503 là máy chủ đang quá tải. Người dùng không tự sửa được."
         },
@@ -112,10 +119,14 @@
       "short": "REST",
       "priority": 1,
       "track": "web",
-      "what": "REST là phong cách thiết kế API xoay quanh tài nguyên, mỗi tài nguyên có địa chỉ riêng và thao tác bằng phương thức HTTP.",
+      "what": "REST là phong cách thiết kế API (architectural style) xoay quanh tài nguyên (resource), mỗi tài nguyên có địa chỉ riêng và thao tác bằng phương thức HTTP.",
       "simple": "Hãy coi API như một thư viện. Đường dẫn là vị trí quyển sách, phương thức là việc bạn muốn làm: xem, thêm, sửa, bỏ. Quy ước giống nhau ở mọi kệ, nên biết cách dùng một kệ là dùng được cả thư viện.",
       "does": "Cho frontend, ứng dụng di động và hệ thống khác dùng chung một cách lấy và sửa dữ liệu.",
-      "role": "Là hợp đồng giữa frontend và backend. Thống nhất sớm thì hai bên làm song song được.",
+      "role": "Là hợp đồng giữa frontend và backend (API contract). Thống nhất sớm thì hai bên làm song song được.",
+      "say": {
+        "vi": "API bên em theo RESTful: resource là danh từ, thao tác dùng HTTP method, lỗi thì trả đúng status code. List nào cũng có pagination.",
+        "en": "Our API is RESTful: resources are nouns, actions are HTTP methods and errors use the right status codes. Every list endpoint is paginated."
+      },
       "steps": [
         "Hai bên thống nhất danh sách tài nguyên: đơn hàng, sản phẩm, khách.",
         "Frontend gọi GET /api/orders để lấy danh sách.",
@@ -208,10 +219,14 @@
       "short": "JWT, OAuth2",
       "priority": 1,
       "track": "spring",
-      "what": "Đây là các cách để máy chủ biết ai đang gọi. Session lưu trạng thái ở máy chủ. JWT là token tự chứa thông tin, có chữ ký. OAuth2 là giao thức cấp quyền cho ứng dụng khác.",
+      "what": "Đây là các cách để máy chủ biết ai đang gọi. Session lưu trạng thái ở máy chủ (stateful). JWT là token tự chứa thông tin (self-contained token), có chữ ký (signed). OAuth2 là giao thức cấp quyền (authorization framework) cho ứng dụng khác.",
       "simple": "Session giống gửi xe lấy vé số: bãi xe giữ sổ, bạn chỉ cầm con số. JWT giống giấy mời có dấu đỏ: thông tin ghi luôn trên giấy, bảo vệ chỉ cần xem dấu thật hay giả. Muốn huỷ vé số thì gạch trong sổ, còn giấy mời đã phát ra thì khó đòi lại.",
-      "does": "Xác thực người dùng, giữ đăng nhập và cho phép \"Đăng nhập bằng Google\" mà không đưa mật khẩu cho bạn.",
+      "does": "Xác thực người dùng (authentication), giữ đăng nhập và cho phép \"Đăng nhập bằng Google\" mà không đưa mật khẩu cho bạn.",
       "role": "Nằm ở cửa vào của mọi API. Web cùng domain thường dùng cookie session. API cho di động hoặc nhiều dịch vụ hay dùng token.",
+      "say": {
+        "vi": "Web cùng domain thì em dùng session cookie httpOnly. API cho mobile thì dùng access token hạn ngắn kèm refresh token, vì JWT khó revoke trước hạn.",
+        "en": "For a same-domain web app I use httpOnly session cookies. For mobile I use short-lived access tokens with a refresh token, because JWTs are hard to revoke."
+      },
       "steps": [
         "Bạn gửi email và mật khẩu.",
         "Máy chủ kiểm tra, rồi tạo phiên và gửi cookie, hoặc ký một token gửi về.",
@@ -258,7 +273,7 @@
           "example": "Nút Đăng nhập bằng Google: Google xác nhận bạn là ai và đưa tên, email cho trang web."
         }
       ],
-      "caution": "Nội dung JWT ai cũng đọc được, chữ ký chỉ chống sửa. JWT khó thu hồi trước hạn, nên để hạn ngắn. Lưu token trong localStorage thì dính XSS là mất.",
+      "caution": "Nội dung JWT ai cũng đọc được, chữ ký chỉ chống sửa. JWT khó thu hồi trước hạn (revoke), nên để hạn ngắn. Lưu token trong localStorage thì dính XSS là mất.",
       "exercise": "Dán một JWT mẫu (đừng dán token thật) vào trang jwt.io để thấy ai cũng đọc được nội dung.",
       "quiz": [
         {
@@ -296,15 +311,19 @@
       "short": "WebSocket",
       "priority": 1,
       "track": "node",
-      "what": "WebSocket là kết nối hai chiều giữ mở giữa trình duyệt và máy chủ.",
+      "what": "WebSocket là kết nối hai chiều (full-duplex) giữ mở (persistent connection) giữa trình duyệt và máy chủ.",
       "simple": "HTTP giống nhắn tin hỏi \"có gì mới chưa?\" rồi chờ trả lời, muốn biết tiếp phải hỏi lại. WebSocket giống gọi điện và giữ máy: có chuyện gì thì bên kia nói luôn.",
-      "does": "Máy chủ chủ động gửi dữ liệu xuống ngay khi có, không cần trình duyệt hỏi.",
-      "role": "Dùng cho chat, thông báo tức thì, bảng giá, chỉnh sửa chung. Các phần khác của ứng dụng vẫn dùng REST.",
+      "does": "Máy chủ chủ động gửi dữ liệu xuống (server push) ngay khi có, không cần trình duyệt hỏi.",
+      "role": "Dùng cho chat, thông báo tức thì, bảng giá, chỉnh sửa chung (real-time collaboration). Các phần khác của ứng dụng vẫn dùng REST.",
+      "say": {
+        "vi": "Chat thì cần WebSocket vì là full-duplex, client phải handle reconnect. Scale ra nhiều instance thì thêm Redis pub/sub để broadcast.",
+        "en": "Chat needs WebSocket because it's full-duplex, and the client has to handle reconnection. With several instances we add Redis pub/sub to broadcast messages."
+      },
       "steps": [
-        "Trình duyệt gửi một request HTTP xin nâng cấp lên WebSocket.",
+        "Trình duyệt gửi một request HTTP xin nâng cấp (protocol upgrade) lên WebSocket.",
         "Máy chủ đồng ý, kết nối được giữ mở.",
         "Từ đó hai bên gửi tin cho nhau bất cứ lúc nào.",
-        "Mất mạng thì kết nối đứt, code của bạn phải tự nối lại."
+        "Mất mạng thì kết nối đứt, code của bạn phải tự nối lại (reconnect)."
       ],
       "code": {
         "language": "javascript",
@@ -346,6 +365,7 @@
         },
         {
           "term": "SSE",
+          "en": "Server-Sent Events",
           "meaning": "Máy chủ gửi một chiều xuống trình duyệt",
           "example": "Trang tỷ số bóng đá: chỉ máy chủ gửi xuống, người xem không gửi gì lên nên SSE là đủ."
         }
@@ -389,10 +409,14 @@
       "short": "GraphQL",
       "priority": 2,
       "track": "web",
-      "what": "GraphQL là ngôn ngữ truy vấn cho API: client ghi rõ cần những trường nào và nhận đúng những trường đó.",
+      "what": "GraphQL là ngôn ngữ truy vấn (query language) cho API: client ghi rõ cần những trường nào và nhận đúng những trường đó.",
       "simple": "REST giống cơm phần: gọi suất số 3 là nhận đủ món trong suất, kể cả món không ăn. GraphQL giống quán tự chọn: bạn chỉ từng món, khay đưa ra đúng những món đó.",
-      "does": "Gom dữ liệu từ nhiều tài nguyên trong một lần gọi, tránh lấy thừa hoặc phải gọi nhiều lần.",
+      "does": "Gom dữ liệu từ nhiều tài nguyên trong một lần gọi, tránh lấy thừa (over-fetching) hoặc phải gọi nhiều lần (under-fetching).",
       "role": "Hợp khi có nhiều loại client (web, di động) cần dữ liệu khác nhau từ cùng một backend.",
+      "say": {
+        "vi": "GraphQL giải quyết over-fetching và under-fetching vì client tự chọn field. Đổi lại phải lo N+1 ở resolver, thường dùng DataLoader, và phải limit query depth.",
+        "en": "GraphQL solves over-fetching and under-fetching because the client picks the fields. In return you have to handle N+1 in resolvers, usually with DataLoader, and limit query depth."
+      },
       "steps": [
         "Backend công bố schema: có những kiểu dữ liệu và trường nào.",
         "Client viết truy vấn liệt kê đúng các trường cần.",
@@ -447,7 +471,7 @@
           "example": "Danh sách 50 đơn cần tên khách: gom 50 mã lại hỏi database một lần thay vì 50 lần."
         }
       ],
-      "caution": "Khó cache bằng HTTP hơn REST, và truy vấn lồng sâu có thể làm quá tải máy chủ nên phải giới hạn. Ứng dụng nhỏ thì REST đơn giản hơn.",
+      "caution": "Khó cache bằng HTTP hơn REST, và truy vấn lồng sâu (deeply nested query) có thể làm quá tải máy chủ nên phải giới hạn. Ứng dụng nhỏ thì REST đơn giản hơn.",
       "exercise": "Dùng GitHub CLI (lệnh gh api graphql) lấy tên 5 repo và số sao của chúng trong một lần gọi.",
       "quiz": [
         {
@@ -484,15 +508,19 @@
       "short": "gRPC",
       "priority": 3,
       "track": "system",
-      "what": "gRPC là framework để dịch vụ này gọi hàm của dịch vụ khác qua mạng, dùng HTTP/2 và dữ liệu nhị phân Protocol Buffers.",
+      "what": "gRPC là framework để dịch vụ này gọi hàm của dịch vụ khác qua mạng (remote procedure call, RPC), dùng HTTP/2 và dữ liệu nhị phân (binary format) Protocol Buffers.",
       "simple": "REST giống gửi thư viết tay, ai đọc cũng hiểu nhưng dài. gRPC giống hai kho hàng dùng chung mẫu phiếu mã hoá: người ngoài nhìn không hiểu, nhưng hai bên đọc rất nhanh và không bao giờ nhầm ô.",
-      "does": "Truyền gọn, nhanh, có hợp đồng kiểu chặt và sinh code cho nhiều ngôn ngữ.",
+      "does": "Truyền gọn, nhanh, có hợp đồng kiểu chặt (strongly typed contract) và sinh code (code generation) cho nhiều ngôn ngữ.",
       "role": "Dùng giữa các microservice bên trong hệ thống. Phía ngoài cho trình duyệt thường vẫn là REST hoặc GraphQL.",
+      "say": {
+        "vi": "Giữa các internal service bên em dùng gRPC: contract định nghĩa bằng file proto, generate code cho từng ngôn ngữ. Bên ngoài vẫn expose REST.",
+        "en": "We use gRPC between internal services: the contract is defined in proto files and code is generated for each language. Externally we still expose REST."
+      },
       "steps": [
         "Hai bên thống nhất file .proto, mô tả hàm và dữ liệu.",
         "Công cụ sinh code cho từng ngôn ngữ từ file đó.",
         "Dịch vụ A gọi hàm như gọi hàm trong máy mình.",
-        "Dữ liệu được đóng gói thành nhị phân, gửi qua HTTP/2, dịch vụ B xử lý và trả lời."
+        "Dữ liệu được đóng gói thành nhị phân (serialize), gửi qua HTTP/2, dịch vụ B xử lý và trả lời."
       ],
       "code": {
         "language": "protobuf",

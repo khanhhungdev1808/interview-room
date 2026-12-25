@@ -10,13 +10,17 @@
       "track": "data",
       "what": "Cache là bản sao dữ liệu đặt ở nơi đọc nhanh hơn, để khỏi tính lại hoặc hỏi lại nguồn gốc.",
       "simple": "Bạn tính 37 nhân 48 mất một phút. Có người hỏi lại, bạn đọc luôn kết quả ghi trên giấy nháp. Tờ nháp là cache. Nó chỉ đúng khi đề bài chưa đổi, nên phải biết lúc nào cần xé đi.",
-      "does": "Giảm thời gian phản hồi và giảm tải cho database.",
-      "role": "Có ở nhiều tầng: trình duyệt, CDN, Nginx, Redis và cả trong database. Hợp nhất với dữ liệu đọc nhiều, ít đổi.",
+      "does": "Giảm thời gian phản hồi (response time) và giảm tải cho database.",
+      "role": "Có ở nhiều tầng: trình duyệt, CDN, Nginx, Redis và cả trong database. Hợp nhất với dữ liệu đọc nhiều, ít đổi (read-heavy).",
+      "say": {
+        "vi": "Em dùng cache-aside với TTL 5 phút, update data thì invalidate key. Hot key thì phải coi chừng cache stampede.",
+        "en": "I use the cache-aside pattern with a five-minute TTL and invalidate the key on update. For hot keys you have to watch out for a cache stampede."
+      },
       "steps": [
         "Có yêu cầu xem sản phẩm 5, ứng dụng hỏi cache trước.",
         "Có sẵn thì trả ngay, gọi là cache hit.",
         "Không có thì lấy từ database, cất một bản vào cache rồi trả.",
-        "Khi sản phẩm bị sửa, xoá bản trong cache để lần sau lấy bản mới."
+        "Khi sản phẩm bị sửa, xoá bản trong cache (invalidate) để lần sau lấy bản mới."
       ],
       "code": {
         "language": "php",
@@ -62,7 +66,7 @@
           "example": "Đúng 12 giờ cache trang chủ hết hạn, 5.000 người cùng vào và cả 5.000 request đổ thẳng xuống database."
         }
       ],
-      "caution": "Phần khó là biết khi nào bỏ bản cũ. Đừng cache để che một query thiếu index, và không cache chung dữ liệu riêng của từng người.",
+      "caution": "Phần khó là biết khi nào bỏ bản cũ (cache invalidation). Đừng cache để che một query thiếu index, và không cache chung dữ liệu riêng của từng người.",
       "exercise": "Thêm cache cho API danh mục, rồi viết test chứng minh sửa dữ liệu xong người dùng thấy bản mới.",
       "quiz": [
         {
@@ -101,10 +105,14 @@
       "short": "Queue",
       "priority": 1,
       "track": "system",
-      "what": "Message queue là hàng đợi nằm giữa bên giao việc và bên làm việc. RabbitMQ là một phần mềm hàng đợi phổ biến.",
+      "what": "Message queue là hàng đợi nằm giữa bên giao việc (producer) và bên làm việc (consumer). RabbitMQ là một phần mềm hàng đợi phổ biến.",
       "simple": "Quán trà sữa đông khách: thu ngân nhận đơn, dán tờ giấy lên bảng rồi nhận khách tiếp theo ngay. Người pha chế lấy từng tờ mà làm. Khách không phải đứng chờ ở quầy thu ngân, và đông quá thì thêm người pha.",
-      "does": "Nhận việc, giữ lại, rồi chuyển cho worker xử lý lần lượt. Lỗi thì thử lại.",
-      "role": "Tách việc chậm khỏi request của người dùng: gửi mail, xử lý ảnh, xuất báo cáo, gọi AI. interview-room dùng cách này để chấm bài.",
+      "does": "Nhận việc, giữ lại, rồi chuyển cho worker xử lý lần lượt. Lỗi thì thử lại (retry).",
+      "role": "Tách việc chậm khỏi request của người dùng (async processing): gửi mail, xử lý ảnh, xuất báo cáo, gọi AI. interview-room dùng cách này để chấm bài.",
+      "say": {
+        "vi": "Việc chậm em đẩy vào queue rồi trả 202, worker xử lý ở background. Delivery là at-least-once nên job phải idempotent, fail nhiều lần thì vào dead letter queue.",
+        "en": "I push slow work to a queue and return 202 while a worker processes it in the background. Delivery is at-least-once, so jobs must be idempotent, and repeated failures go to a dead letter queue."
+      },
       "steps": [
         "Người dùng bấm nộp bài, máy chủ lưu bài rồi bỏ một việc vào hàng đợi.",
         "Máy chủ trả lời ngay: đã nhận.",
@@ -142,6 +150,7 @@
         },
         {
           "term": "Ack",
+          "en": "acknowledgement",
           "meaning": "Báo đã xử lý xong để xoá tin",
           "example": "Nhân viên ký nhận đã giao xong thì đơn mới bị gạch khỏi danh sách."
         },
@@ -156,7 +165,7 @@
           "example": "Lưu mã đơn đã trừ tiền. Tin đến lần hai, thấy mã đã có thì bỏ qua, khách không bị trừ hai lần."
         }
       ],
-      "caution": "Tin có thể được giao hơn một lần, nên worker phải chịu được việc chạy trùng. Việc cần kết quả ngay như kiểm tra mật khẩu thì không đưa vào queue.",
+      "caution": "Tin có thể được giao hơn một lần (at-least-once delivery), nên worker phải chịu được việc chạy trùng (idempotent). Việc cần kết quả ngay như kiểm tra mật khẩu thì không đưa vào queue.",
       "exercise": "Đọc GradeAnswer.php trong interview-room và giải thích cột attempt ngăn lỗi gì.",
       "quiz": [
         {
@@ -193,14 +202,18 @@
       "short": "Kafka",
       "priority": 2,
       "track": "system",
-      "what": "Kafka là nền tảng truyền sự kiện. Nó giống cuốn nhật ký: bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
+      "what": "Kafka là nền tảng truyền sự kiện (event streaming platform). Nó giống cuốn nhật ký (append-only log): bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
       "simple": "Queue thường giống tờ giấy dán bảng: làm xong thì xé. Kafka giống cuốn sổ trực ghi bằng mực: ai trực cũng đọc được từ đầu, mỗi người tự kẹp thẻ đánh dấu mình đọc tới đâu, đọc xong vẫn để nguyên. Chỉ những trang quá cũ mới bị bỏ theo hạn đã đặt.",
-      "does": "Chuyển lượng lớn sự kiện giữa các dịch vụ và giữ lại theo thời hạn cài đặt, nên có thể đọc lại từ đầu.",
-      "role": "Giúp các dịch vụ không gọi thẳng nhau. Dịch vụ đơn hàng chỉ ghi \"đã tạo đơn\", còn kho, email và thống kê tự đọc. Email sập thì đơn vẫn tạo được, sau đó đọc tiếp từ chỗ dừng.",
+      "does": "Chuyển lượng lớn sự kiện giữa các dịch vụ và giữ lại theo thời hạn cài đặt (retention), nên có thể đọc lại từ đầu (replay).",
+      "role": "Giúp các dịch vụ không gọi thẳng nhau (loose coupling). Dịch vụ đơn hàng chỉ ghi \"đã tạo đơn\", còn kho, email và thống kê tự đọc. Email sập thì đơn vẫn tạo được, sau đó đọc tiếp từ chỗ dừng.",
+      "say": {
+        "vi": "Order service publish event vào topic, các service khác subscribe bằng consumer group riêng. Em lấy order id làm key để giữ ordering trong partition, consumer chết thì restart rồi đọc tiếp từ offset đã commit.",
+        "en": "The order service publishes events to a topic and other services subscribe with their own consumer groups. We use the order ID as the key to keep ordering within a partition, and a restarted consumer resumes from its last committed offset."
+      },
       "steps": [
-        "Dịch vụ đơn hàng ghi sự kiện \"đã tạo đơn 91\" vào topic orders.",
-        "Kafka nhìn khoá (mã đơn) để chọn partition, rồi ghi vào cuối partition đó.",
-        "Nhóm email và nhóm thống kê đọc độc lập, mỗi nhóm có dấu đọc riêng gọi là offset.",
+        "Dịch vụ đơn hàng ghi sự kiện (publish event) \"đã tạo đơn 91\" vào topic orders.",
+        "Kafka nhìn khoá (key), ở đây là mã đơn, để chọn partition, rồi ghi vào cuối partition đó.",
+        "Nhóm email và nhóm thống kê đọc độc lập, mỗi nhóm (consumer group) có dấu đọc riêng gọi là offset.",
         "Nhóm email sập một tiếng rồi bật lại, nó đọc tiếp từ dấu cũ, không mất sự kiện nào còn trong thời hạn lưu."
       ],
       "code": {
@@ -209,11 +222,11 @@
         "notes": [
           {
             "line": 1,
-            "text": "Khoá quyết định partition, mà thứ tự chỉ giữ trong một partition."
+            "text": "Khoá (key) quyết định partition, mà thứ tự chỉ giữ trong một partition."
           },
           {
             "line": 2,
-            "text": "Ba phần: tên topic, khoá, nội dung sự kiện."
+            "text": "Ba phần: tên topic, khoá (key), nội dung sự kiện (value)."
           },
           {
             "line": 5,
@@ -256,13 +269,13 @@
           "example": "Cụm có 3 broker, mỗi partition được đặt 3 bản sao ở 3 máy. Bên gửi chờ các bản sao ghi xong (acks=all) thì một máy hỏng vẫn không mất dữ liệu."
         }
       ],
-      "caution": "Thứ tự chỉ được đảm bảo trong một partition. Chỉ cần gửi mail hay xử lý ảnh thì queue thường là đủ, Kafka tốn công vận hành hơn nhiều.",
+      "caution": "Thứ tự (ordering) chỉ được đảm bảo trong một partition. Chỉ cần gửi mail hay xử lý ảnh thì queue thường là đủ, Kafka tốn công vận hành hơn nhiều.",
       "exercise": "Dựng hai dịch vụ Spring Boot và Kafka bằng Docker Compose. Tắt dịch vụ email, tạo vài đơn, bật lại và xem nó đọc tiếp.",
       "quiz": [
         {
           "question": "Muốn các sự kiện của cùng một đơn được đọc đúng thứ tự thì làm gì?",
           "options": [
-            "Dùng mã đơn làm khoá để vào cùng partition",
+            "Dùng mã đơn làm khoá (key) để vào cùng partition",
             "Tạo mỗi sự kiện một topic",
             "Tăng số consumer"
           ],
@@ -305,10 +318,14 @@
       "short": "Microservices",
       "priority": 2,
       "track": "system",
-      "what": "Microservices là cách chia ứng dụng thành nhiều dịch vụ nhỏ, mỗi dịch vụ lo một mảng nghiệp vụ và triển khai độc lập. Ngược lại là monolith: tất cả trong một ứng dụng.",
+      "what": "Microservices là cách chia ứng dụng thành nhiều dịch vụ nhỏ, mỗi dịch vụ lo một mảng nghiệp vụ (business domain) và triển khai độc lập (independent deployment). Ngược lại là monolith: tất cả trong một ứng dụng.",
       "simple": "Monolith như một nhà hàng làm mọi món trong một bếp. Microservices như khu ẩm thực: mỗi quầy một món, có bếp và người riêng. Quầy phở nghỉ thì quầy bún vẫn bán, nhưng muốn ăn cả hai phải đi hai quầy và tự lo ghép lại.",
-      "does": "Cho nhiều đội phát triển và mở rộng từng phần riêng.",
-      "role": "Các dịch vụ nói chuyện qua REST, gRPC hoặc Kafka. Phía trước thường có API gateway làm cửa vào chung.",
+      "does": "Cho nhiều đội phát triển và mở rộng từng phần riêng (scale independently).",
+      "role": "Các dịch vụ nói chuyện qua REST, gRPC hoặc Kafka. Phía trước thường có API gateway làm cửa vào chung (single entry point).",
+      "say": {
+        "vi": "Team nhỏ thì em chọn modular monolith trước, khi nào cần scale hoặc deploy độc lập mới tách service. Tách ra thì phải lo distributed transaction, tracing và circuit breaker.",
+        "en": "For a small team I'd start with a modular monolith and split out services when we need independent scaling or deployment. Then you have to deal with distributed transactions, tracing and circuit breakers."
+      },
       "steps": [
         "Khách bấm đặt hàng, request tới API gateway.",
         "Gateway kiểm tra đăng nhập rồi chuyển cho dịch vụ đơn hàng.",
@@ -339,11 +356,12 @@
         },
         {
           "term": "Eventual consistency",
+          "en": "nhất quán sau cùng",
           "meaning": "Dữ liệu các nơi khớp nhau sau một lúc",
           "example": "Vừa đặt hàng xong, trang thống kê vài giây sau mới tăng số. Chậm một chút nhưng rồi sẽ khớp."
         }
       ],
-      "caution": "Đổi lại là lỗi mạng, dữ liệu phân tán, khó dò lỗi và tốn vận hành. Nhóm nhỏ nên bắt đầu bằng monolith chia module rõ ràng.",
+      "caution": "Đổi lại là lỗi mạng, dữ liệu phân tán (distributed data), khó dò lỗi và tốn vận hành. Nhóm nhỏ nên bắt đầu bằng monolith chia module rõ ràng (modular monolith).",
       "exercise": "Vẽ cách tách interview-room thành 3 dịch vụ, rồi liệt kê những rắc rối mới xuất hiện.",
       "quiz": [
         {
@@ -383,10 +401,14 @@
       "short": "Nginx",
       "priority": 1,
       "track": "devops",
-      "what": "Nginx là máy chủ web và reverse proxy, tức lớp đứng trước ứng dụng để nhận request rồi chuyển vào trong.",
+      "what": "Nginx là máy chủ web (web server) và reverse proxy, tức lớp đứng trước ứng dụng để nhận request rồi chuyển vào trong.",
       "simple": "Nginx là lễ tân toà nhà. Khách nào cũng gặp lễ tân trước: hỏi đường thì trả lời luôn (file tĩnh), cần gặp phòng ban thì gọi lên đúng phòng, phòng này đông thì mời sang phòng khác cùng việc.",
-      "does": "Phục vụ file tĩnh, xử lý HTTPS, nén dữ liệu, giới hạn lượt gọi và chia request cho nhiều máy chủ.",
+      "does": "Phục vụ file tĩnh (static file), xử lý HTTPS (TLS termination), nén dữ liệu (gzip), giới hạn lượt gọi (rate limiting) và chia request cho nhiều máy chủ (load balancing).",
       "role": "Là cửa vào của hệ thống. Trong interview-room, Nginx gửi giao diện Vue cho trình duyệt và chuyển /api sang PHP-FPM, nên cả hai chung một địa chỉ và không cần CORS.",
+      "say": {
+        "vi": "Nginx đứng trước làm reverse proxy, terminate TLS, serve static file và load balance xuống các app server. App phải stateless, session để ở Redis.",
+        "en": "Nginx sits in front as a reverse proxy: it terminates TLS, serves static files and load balances across the app servers. The app must be stateless, with sessions in Redis."
+      },
       "steps": [
         "Trình duyệt kết nối tới cổng 80 hoặc 443, gặp Nginx.",
         "Nginx giải mã HTTPS và xem đường dẫn.",

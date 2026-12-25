@@ -196,7 +196,7 @@ export const api: typeof serverApi = {
   }),
   lessons: async () => {
     await loaded()
-    return groups.map((g) => ({ ...g, lessons: g.lessons.map((l) => ({ ...l, terms: l.terms.map((t) => t.term), completed: learned.has(l.slug) })) })) as LessonGroup[]
+    return groups.map((g) => ({ ...g, lessons: g.lessons.map((l) => ({ ...l, terms: l.terms.map((t) => `${t.term} ${t.en ?? ''}`.trim()), completed: learned.has(l.slug) })) })) as LessonGroup[]
   },
   lesson: async (slug) => {
     await loaded()

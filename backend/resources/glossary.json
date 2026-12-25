@@ -2,6 +2,7 @@
  "terms": [
   {
    "term": "API",
+   "en": "application programming interface",
    "aliases": [
     "giao diện lập trình"
    ],
@@ -37,6 +38,7 @@
   },
   {
    "term": "máy chủ",
+   "en": "server",
    "aliases": [
     "server"
    ],
@@ -85,6 +87,7 @@
   },
   {
    "term": "thư viện",
+   "en": "library",
    "aliases": [
     "library"
    ],
@@ -94,6 +97,7 @@
   },
   {
    "term": "JSON",
+   "en": "JavaScript Object Notation",
    "aliases": [],
    "what": "Cách viết dữ liệu dạng chữ, gồm cặp tên và giá trị, ví dụ {\"ten\": \"An\", \"tuoi\": 20}.",
    "does": "Giúp hai chương trình viết bằng ngôn ngữ khác nhau vẫn hiểu dữ liệu của nhau.",
@@ -115,6 +119,7 @@
   },
   {
    "term": "DOM",
+   "en": "Document Object Model",
    "aliases": [],
    "what": "Bản sao của trang web trong bộ nhớ trình duyệt, có dạng cây.",
    "does": "Cho JavaScript đọc và sửa trang đang hiển thị.",
@@ -156,6 +161,7 @@
   },
   {
    "term": "ORM",
+   "en": "object-relational mapping",
    "aliases": [],
    "what": "Lớp chuyển đổi giữa bảng trong database và object trong code.",
    "does": "Cho bạn viết $user->orders thay vì viết câu SQL.",
@@ -170,6 +176,7 @@
   },
   {
    "term": "ràng buộc",
+   "en": "constraint",
    "aliases": [
     "constraint"
    ],
@@ -179,6 +186,7 @@
   },
   {
    "term": "luồng",
+   "en": "thread",
    "aliases": [
     "thread"
    ],
@@ -188,6 +196,7 @@
   },
   {
    "term": "tiến trình",
+   "en": "process",
    "aliases": [
     "process"
    ],
@@ -197,6 +206,7 @@
   },
   {
    "term": "bất đồng bộ",
+   "en": "asynchronous",
    "aliases": [
     "asynchronous",
     "async"
@@ -223,6 +233,7 @@
   },
   {
    "term": "biên dịch",
+   "en": "compile",
    "aliases": [
     "compile",
     "trình biên dịch"
@@ -258,6 +269,7 @@
   },
   {
    "term": "biến môi trường",
+   "en": "environment variable",
    "aliases": [
     "environment variable",
     ".env"
@@ -275,6 +287,7 @@
   },
   {
    "term": "DTO",
+   "en": "data transfer object",
    "aliases": [],
    "what": "Object chỉ để chở dữ liệu giữa các tầng, không có xử lý.",
    "does": "Chọn đúng những trường được phép gửi ra ngoài.",
@@ -282,6 +295,7 @@
   },
   {
    "term": "CRUD",
+   "en": "create, read, update, delete",
    "aliases": [],
    "what": "Bốn thao tác cơ bản: tạo, đọc, sửa, xoá.",
    "does": "Mô tả phần việc hay gặp nhất của ứng dụng quản lý.",
@@ -306,6 +320,7 @@
   },
   {
    "term": "MVC",
+   "en": "model, view, controller",
    "aliases": [],
    "what": "Cách chia code thành Model (dữ liệu), View (giao diện) và Controller (điều phối).",
    "does": "Giúp biết code nào nằm ở đâu.",
@@ -329,6 +344,7 @@
   },
   {
    "term": "DNS",
+   "en": "Domain Name System",
    "aliases": [],
    "what": "Danh bạ của Internet, đổi tên miền thành địa chỉ IP.",
    "does": "Cho bạn gõ google.com thay vì nhớ một dãy số.",
@@ -336,6 +352,7 @@
   },
   {
    "term": "TCP",
+   "en": "Transmission Control Protocol",
    "aliases": [],
    "what": "Cách truyền dữ liệu qua mạng có bảo đảm: đủ và đúng thứ tự.",
    "does": "Gửi lại phần bị mất trên đường.",
@@ -343,6 +360,7 @@
   },
   {
    "term": "TLS",
+   "en": "Transport Layer Security",
    "aliases": [
     "SSL"
    ],
@@ -359,6 +377,7 @@
   },
   {
    "term": "CORS",
+   "en": "cross-origin resource sharing",
    "aliases": [],
    "what": "Cơ chế để máy chủ cho phép trang web ở địa chỉ khác gọi tới mình.",
    "does": "Trình duyệt chặn không cho đọc kết quả nếu máy chủ không cho phép.",
@@ -366,6 +385,7 @@
   },
   {
    "term": "CDN",
+   "en": "content delivery network",
    "aliases": [],
    "what": "Mạng máy chủ đặt ở nhiều nơi, giữ bản sao file của bạn.",
    "does": "Người dùng tải từ nơi gần nhất nên nhanh hơn.",
@@ -373,6 +393,7 @@
   },
   {
    "term": "SEO",
+   "en": "search engine optimization",
    "aliases": [],
    "what": "Việc làm cho trang dễ được Google tìm thấy và xếp cao.",
    "does": "Tăng lượng người vào từ kết quả tìm kiếm.",
@@ -380,6 +401,7 @@
   },
   {
    "term": "XSS",
+   "en": "cross-site scripting",
    "aliases": [],
    "what": "Lỗ hổng cho phép kẻ xấu chèn script chạy trên trang của bạn.",
    "does": "Script đó có thể đánh cắp dữ liệu hoặc thao tác thay người dùng.",
@@ -387,6 +409,7 @@
   },
   {
    "term": "CSRF",
+   "en": "cross-site request forgery",
    "aliases": [],
    "what": "Kiểu tấn công lợi dụng việc bạn đang đăng nhập để gửi yêu cầu mà bạn không hay biết.",
    "does": "Trang xấu khiến trình duyệt của bạn gửi request kèm cookie thật.",
@@ -410,6 +433,7 @@
   },
   {
    "term": "mã hoá",
+   "en": "encryption",
    "aliases": [
     "encryption"
    ],
@@ -426,6 +450,7 @@
   },
   {
    "term": "tham chiếu",
+   "en": "reference",
    "aliases": [
     "reference"
    ],
@@ -460,6 +485,7 @@
   },
   {
    "term": "độ trễ",
+   "en": "latency",
    "aliases": [
     "latency"
    ],
@@ -500,6 +526,7 @@
   },
   {
    "term": "mã nguồn mở",
+   "en": "open source",
    "aliases": [
     "open source"
    ],
@@ -509,6 +536,7 @@
   },
   {
    "term": "phiên đăng nhập",
+   "en": "session",
    "aliases": [
     "session"
    ],

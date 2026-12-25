@@ -8,10 +8,14 @@
       "short": "Docker",
       "priority": 1,
       "track": "devops",
-      "what": "Docker đóng gói ứng dụng cùng thư viện và cấu hình vào một image, rồi chạy image đó thành container.",
+      "what": "Docker đóng gói ứng dụng (containerize) cùng thư viện và cấu hình vào một image, rồi chạy image đó thành container.",
       "simple": "Chuyển nhà mà bê từng món thì dễ thiếu, sang nhà mới lại không có ổ cắm phù hợp. Docker đóng cả căn phòng vào một thùng container: mang tới đâu mở ra cũng y như cũ.",
-      "does": "Bảo đảm ứng dụng chạy giống nhau trên máy bạn, máy đồng đội và máy chủ.",
+      "does": "Bảo đảm ứng dụng chạy giống nhau (consistent environment) trên máy bạn, máy đồng đội và máy chủ.",
       "role": "Nằm giữa code và máy chủ. Docker Compose bật cả hệ thống nhiều thành phần (web, queue, database) bằng một lệnh.",
+      "say": {
+        "vi": "Em viết Dockerfile multi-stage cho image nhẹ, copy file dependency trước để tận dụng layer cache. Data của database thì mount volume.",
+        "en": "I use a multi-stage Dockerfile to keep the image small and copy the dependency files first to use the layer cache. Database data goes in a volume."
+      },
       "steps": [
         "Bạn viết Dockerfile, tức các bước dựng căn phòng.",
         "docker build chạy từng bước và tạo ra image.",
@@ -78,7 +82,7 @@
           "example": "Bước đầu cần Node.js để build giao diện, bước cuối chỉ giữ Nginx và file kết quả, nhẹ hơn nhiều lần."
         }
       ],
-      "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image. Image build trên máy chip ARM (như Mac M) không chạy thẳng trên máy chủ x86, phải build đúng loại chip.",
+      "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image. Image build trên máy chip ARM (như Mac M) không chạy thẳng trên máy chủ x86, phải build đúng loại chip (CPU architecture).",
       "exercise": "Đọc compose.yaml của interview-room và giải thích vì sao app phải đợi migrate xong.",
       "quiz": [
         {
@@ -115,14 +119,18 @@
       "short": "CI/CD",
       "priority": 1,
       "track": "devops",
-      "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy (continuous deployment), hoặc chuẩn bị sẵn để người bấm nút là lên (continuous delivery).",
+      "what": "CI là tự động build và test mỗi khi đẩy code (continuous integration). CD là tự động đưa bản đạt yêu cầu ra môi trường chạy (continuous deployment), hoặc chuẩn bị sẵn để người bấm nút là lên (continuous delivery).",
       "simple": "Mỗi lần nộp bài có một giám thị không bao giờ mệt: soát chính tả, chạy thử, thiếu gì báo ngay. Qua hết thì giám thị tự mang bài đi in. Giám thị là CI, mang đi in là CD.",
-      "does": "Phát hiện lỗi sớm và biến việc phát hành thành thao tác lặp lại được, không phụ thuộc trí nhớ của ai.",
+      "does": "Phát hiện lỗi sớm (fail fast) và biến việc phát hành (release) thành thao tác lặp lại được, không phụ thuộc trí nhớ của ai.",
       "role": "Nằm giữa Git và máy chủ. GitHub Actions, GitLab CI và Jenkins là những công cụ hay gặp.",
+      "say": {
+        "vi": "Mỗi pull request chạy pipeline gồm lint, test, build. Merge vào main thì auto deploy lên staging, lên production thì có người approve, lỗi thì rollback.",
+        "en": "Every pull request runs a pipeline with lint, tests and build. Merging to main deploys to staging automatically, production needs an approval, and we roll back if something breaks."
+      },
       "steps": [
         "Bạn đẩy code lên GitHub.",
         "GitHub mở một máy ảo sạch và chạy các bước bạn khai báo.",
-        "Có bước lỗi thì hiện dấu đỏ trên pull request. Muốn chặn hẳn không cho gộp thì bật luật bảo vệ nhánh.",
+        "Có bước lỗi thì hiện dấu đỏ trên pull request. Muốn chặn hẳn không cho gộp thì bật luật bảo vệ nhánh (branch protection rule).",
         "Mọi bước xanh và đã gộp thì bản mới được đưa lên máy chủ."
       ],
       "code": {
@@ -215,13 +223,17 @@
       "short": "AWS",
       "priority": 2,
       "track": "devops",
-      "what": "Cloud là thuê máy chủ, lưu trữ và dịch vụ của bên khác qua mạng, dùng bao nhiêu trả bấy nhiêu. AWS là nhà cung cấp lớn, bên cạnh Azure và Google Cloud.",
+      "what": "Cloud là thuê máy chủ, lưu trữ và dịch vụ của bên khác qua mạng, dùng bao nhiêu trả bấy nhiêu (pay-as-you-go). AWS là nhà cung cấp lớn (cloud provider), bên cạnh Azure và Google Cloud.",
       "simple": "Mua máy phát điện về đặt sau nhà thì tốn tiền và phải tự bảo trì. Dùng điện lưới thì cắm là có, xài bao nhiêu trả bấy nhiêu, nhưng quên tắt máy lạnh cả tháng thì hoá đơn rất đau.",
-      "does": "Tạo máy chủ, database, kho file trong vài phút, tăng giảm theo nhu cầu.",
+      "does": "Tạo máy chủ, database, kho file trong vài phút, tăng giảm theo nhu cầu (scalability, elasticity).",
       "role": "Là nơi ứng dụng chạy thật. Một web thông thường có thể gồm EC2 chạy ứng dụng, RDS chạy database, S3 giữ ảnh, CloudFront phân phối file.",
+      "say": {
+        "vi": "App chạy trên EC2, database dùng RDS, file user upload thì để S3 rồi serve qua CloudFront. IAM thì theo least privilege, chỉ cấp đúng quyền cần.",
+        "en": "The app runs on EC2, the database is on RDS, and user uploads go to S3 and are served through CloudFront. IAM follows least privilege."
+      },
       "steps": [
-        "Bạn thuê một máy chủ ảo EC2 và chạy ứng dụng trên đó.",
-        "Database để ở RDS, nhà cung cấp lo sao lưu.",
+        "Bạn thuê một máy chủ ảo EC2 (virtual machine, instance) và chạy ứng dụng trên đó.",
+        "Database để ở RDS, nhà cung cấp lo sao lưu (managed service).",
         "Ảnh người dùng để ở S3, không nằm trên ổ đĩa của máy chủ.",
         "CloudFront đặt bản sao ở nhiều nơi trên thế giới để tải nhanh hơn.",
         "Cuối tháng tính tiền theo thời gian chạy và dung lượng."
@@ -230,16 +242,19 @@
       "terms": [
         {
           "term": "EC2",
+          "en": "Elastic Compute Cloud",
           "meaning": "Máy chủ ảo",
           "example": "Thuê một máy Linux 2 nhân, 4 GB RAM, đăng nhập vào và chạy Docker như máy của mình."
         },
         {
           "term": "S3",
+          "en": "Simple Storage Service",
           "meaning": "Kho lưu file",
           "example": "Ảnh đại diện của người dùng được tải lên S3, database chỉ lưu đường dẫn."
         },
         {
           "term": "RDS",
+          "en": "Relational Database Service",
           "meaning": "Database được quản lý sẵn",
           "example": "AWS tự sao lưu database mỗi đêm, bạn không phải tự viết script."
         },
@@ -250,11 +265,12 @@
         },
         {
           "term": "IAM",
+          "en": "Identity and Access Management",
           "meaning": "Quản lý ai được làm gì",
           "example": "Tài khoản của ứng dụng chỉ được đọc ghi một kho S3, lộ khoá cũng không xoá được database."
         }
       ],
-      "caution": "Quên tắt tài nguyên là mất tiền thật, nên đặt cảnh báo chi phí ngay ngày đầu. Đừng dùng tài khoản root hằng ngày.",
+      "caution": "Quên tắt tài nguyên là mất tiền thật, nên đặt cảnh báo chi phí (billing alert) ngay ngày đầu. Đừng dùng tài khoản root hằng ngày.",
       "exercise": "Đưa bản build frontend lên một dịch vụ lưu trữ tĩnh, bật cảnh báo chi phí trước khi làm.",
       "quiz": [
         {
@@ -292,12 +308,16 @@
       "short": "Kubernetes",
       "priority": 3,
       "track": "devops",
-      "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
+      "what": "Kubernetes (K8s) là hệ thống điều phối container (container orchestration) trên nhiều máy.",
       "simple": "Kubernetes giống máy điều hoà đặt 25 độ. Bạn chỉ nói con số mình muốn. Nóng lên thì nó làm mát, lạnh quá thì nó nghỉ. Ở đây con số là \"luôn có 3 bản đang chạy\".",
-      "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần để hạn chế gián đoạn.",
+      "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng (self-healing), chia tải (load balancing) và cập nhật dần (rolling update) để hạn chế gián đoạn.",
       "role": "Nhận image do Docker build ra rồi chạy. Docker Compose lo một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
+      "say": {
+        "vi": "Em khai báo desired state trong Deployment, Kubernetes tự giữ đủ replica. Deploy bản mới bằng rolling update, có readiness probe để không bị downtime.",
+        "en": "I declare the desired state in a Deployment and Kubernetes keeps the right number of replicas. New versions go out as a rolling update, with readiness probes to avoid downtime."
+      },
       "steps": [
-        "Bạn gửi file khai báo: 3 bản của image shop/web:1.4.",
+        "Bạn gửi file khai báo: 3 bản (replica) của image shop/web:1.4.",
         "Kubernetes chọn máy còn chỗ và bật 3 pod.",
         "Một pod chết, nó thấy chỉ còn 2 nên bật thêm 1.",
         "Đổi image sang 1.5, nó thay dần từng pod. Có khai báo readinessProbe thì nó chờ pod mới sẵn sàng rồi mới tắt pod cũ, nhờ vậy web không gián đoạn."
@@ -394,8 +414,12 @@
       "track": "devops",
       "what": "Terraform là công cụ khai báo hạ tầng bằng code (Infrastructure as Code).",
       "simple": "Thay vì gọi thợ và chỉ tay \"đặt cái tủ ở đây\", bạn đưa bản vẽ. Thợ so bản vẽ với căn phòng rồi báo: cần thêm một tủ, dời một bàn. Bạn đồng ý thì họ mới làm. Muốn dựng căn phòng thứ hai y hệt thì đưa lại bản vẽ.",
-      "does": "Đọc file mô tả, so với thực tế, rồi tạo, sửa hoặc xoá tài nguyên cloud cho khớp.",
-      "role": "Thay việc bấm tay trên trang quản trị cloud. Hạ tầng nằm trong Git nên xem lại, review và dựng lại được.",
+      "does": "Đọc file mô tả, so với thực tế (desired state và current state), rồi tạo, sửa hoặc xoá tài nguyên cloud cho khớp.",
+      "role": "Thay việc bấm tay trên trang quản trị cloud. Hạ tầng nằm trong Git nên xem lại, review và dựng lại được (reproducible).",
+      "say": {
+        "vi": "Hạ tầng bên em quản lý theo infrastructure as code bằng Terraform. Chạy plan để review trong pull request rồi mới apply, state để ở remote backend.",
+        "en": "We manage infrastructure as code with Terraform. We review the plan in a pull request before applying, and keep the state in a remote backend."
+      },
       "steps": [
         "Bạn viết file mô tả tài nguyên cần có.",
         "terraform plan so file mô tả với state và tài nguyên đang có thật, rồi báo sẽ thêm, sửa, xoá gì.",
@@ -438,7 +462,7 @@
           "example": "Provider aws biết cách gọi API của AWS, provider cloudflare biết cách gọi Cloudflare."
         }
       ],
-      "caution": "File state có thể chứa thông tin bí mật và phải dùng chung cho cả nhóm, đừng commit vào Git. Luôn đọc kỹ plan trước khi apply.",
+      "caution": "File state có thể chứa thông tin bí mật và phải dùng chung cho cả nhóm (remote state), đừng commit vào Git. Luôn đọc kỹ plan trước khi apply.",
       "exercise": "Viết file tạo một bucket, chạy plan và giải thích từng dòng, chưa cần apply.",
       "quiz": [
         {
@@ -476,15 +500,19 @@
       "short": "Giám sát",
       "priority": 3,
       "track": "devops",
-      "what": "Đây là bộ công cụ theo dõi hệ thống. Prometheus thu thập số đo theo thời gian, Grafana vẽ biểu đồ và cảnh báo.",
+      "what": "Đây là bộ công cụ theo dõi hệ thống (monitoring stack). Prometheus thu thập số đo theo thời gian (time-series metric), Grafana vẽ biểu đồ và cảnh báo (alerting).",
       "simple": "Lái xe mà không có đồng hồ thì chỉ biết hết xăng khi xe chết máy. Prometheus là các cảm biến, Grafana là bảng đồng hồ, cảnh báo là đèn đỏ nháy khi sắp hết xăng.",
-      "does": "Cho biết hệ thống đang khoẻ hay ốm: số request, tỷ lệ lỗi, thời gian phản hồi, mức dùng CPU.",
-      "role": "Chạy song song với ứng dụng. Ứng dụng mở đường dẫn /metrics, Prometheus định kỳ đến lấy, Grafana đọc từ Prometheus.",
+      "does": "Cho biết hệ thống đang khoẻ hay ốm: số request, tỷ lệ lỗi (error rate), thời gian phản hồi (latency), mức dùng CPU.",
+      "role": "Chạy song song với ứng dụng. Ứng dụng mở đường dẫn /metrics, Prometheus định kỳ đến lấy (scrape), Grafana đọc từ Prometheus.",
+      "say": {
+        "vi": "Service expose /metrics cho Prometheus scrape, dashboard với alert làm trên Grafana. Em nhìn error rate với p95 latency chứ không nhìn average.",
+        "en": "Services expose /metrics for Prometheus to scrape, and dashboards and alerts live in Grafana. I look at error rate and p95 latency rather than the average."
+      },
       "steps": [
         "Ứng dụng đếm số request, số lỗi, thời gian xử lý và mở ra ở /metrics.",
         "Theo chu kỳ bạn đặt, ví dụ 15 giây, Prometheus ghé lấy con số và lưu lại.",
         "Grafana hỏi Prometheus rồi vẽ biểu đồ.",
-        "Tỷ lệ lỗi vượt ngưỡng thì gửi tin nhắn cho người trực."
+        "Tỷ lệ lỗi vượt ngưỡng (threshold) thì gửi tin nhắn cho người trực (on-call)."
       ],
       "code": {
         "language": "text",
@@ -522,6 +550,7 @@
         },
         {
           "term": "p95",
+          "en": "95th percentile",
           "meaning": "95% request nhanh hơn mức này",
           "example": "100 người vào web, 95 người chờ dưới 800 ms, 5 người còn lại chờ lâu hơn."
         }
@@ -564,14 +593,18 @@
       "short": "Debug",
       "priority": 1,
       "track": "web",
-      "what": "VS Code là trình soạn code miễn phí của Microsoft, mở rộng bằng extension.",
+      "what": "VS Code là trình soạn code (code editor) miễn phí của Microsoft, mở rộng bằng extension.",
       "simple": "Rải console.log giống bật đèn từng phòng để tìm chìa khoá. Debugger giống cho thời gian dừng lại: bạn đi quanh nhà, mở từng ngăn kéo, xem mọi thứ đang nằm ở đâu, rồi cho chạy tiếp từng bước.",
-      "does": "Gợi ý code, báo lỗi, chạy terminal, làm việc với Git và gỡ lỗi từng bước ngay trong một cửa sổ.",
+      "does": "Gợi ý code, báo lỗi, chạy terminal, làm việc với Git và gỡ lỗi từng bước (step debugging) ngay trong một cửa sổ.",
       "role": "Là nơi bạn ngồi nhiều nhất trong ngày. Với Java, nhiều người chọn IntelliJ IDEA vì hỗ trợ sâu hơn.",
+      "say": {
+        "vi": "Em đặt breakpoint, chạy debug rồi step into để xem value sai từ đâu, nhìn call stack để biết hàm nào gọi. Lỗi chỉ xảy ra ở một item thì dùng conditional breakpoint.",
+        "en": "I set a breakpoint and step into the code to see where the value goes wrong, using the call stack to find the caller. If only one item fails, I use a conditional breakpoint."
+      },
       "steps": [
         "Bấm vào cạnh số dòng để đặt breakpoint.",
         "Chạy chương trình ở chế độ debug.",
-        "Tới dòng đó chương trình dừng, bạn xem giá trị mọi biến.",
+        "Tới dòng đó chương trình dừng, bạn xem giá trị mọi biến (variable inspection).",
         "Bấm chạy từng dòng để thấy giá trị sai xuất hiện từ lúc nào."
       ],
       "code": {

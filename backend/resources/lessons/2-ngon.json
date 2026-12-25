@@ -8,13 +8,17 @@
       "short": "JavaScript",
       "priority": 1,
       "track": "web",
-      "what": "JavaScript là ngôn ngữ lập trình của web, trình duyệt nào cũng chạy được trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
+      "what": "JavaScript là ngôn ngữ lập trình của web, trình duyệt nào cũng chạy được trực tiếp. Nó cũng chạy trên máy chủ (server-side) nhờ Node.js.",
       "simple": "Trình duyệt giống một đầu bếp chỉ có hai tay. Trong lúc chờ nước sôi (chờ máy chủ trả lời), anh ấy không đứng nhìn mà đi thái rau. Nước sôi thì chuông kêu và anh ấy quay lại. Cái chuông đó chính là Promise.",
       "does": "Nó làm trang web phản hồi thao tác: kiểm tra form, gọi API, cập nhật giao diện mà không tải lại trang.",
-      "role": "Là nền của React, Vue, Angular và Node.js. Không vững JavaScript thì gặp lỗi bất đồng bộ hoặc closure trong React sẽ rất khó hiểu.",
+      "role": "Là nền của React, Vue, Angular và Node.js. Không vững JavaScript thì gặp lỗi bất đồng bộ (async bug) hoặc closure trong React sẽ rất khó hiểu.",
+      "say": {
+        "vi": "JavaScript chạy single-threaded, còn I/O thì async. Em dùng async/await, và nhớ check res.ok vì fetch không reject khi server trả 500.",
+        "en": "JavaScript is single-threaded with asynchronous I/O. I use async/await and check res.ok, because fetch doesn't reject on a 500 response."
+      },
       "steps": [
         "Trình duyệt tải trang rồi chạy JavaScript từ trên xuống.",
-        "Code đăng ký chờ: khi người dùng bấm nút thì chạy hàm này.",
+        "Code đăng ký chờ (event listener): khi người dùng bấm nút thì chạy hàm này.",
         "Người dùng bấm, hàm gửi request đi. Trong lúc chờ, trang vẫn cuộn và gõ được bình thường.",
         "Dữ liệu về tới, phần code sau await chạy tiếp và cập nhật trang."
       ],
@@ -53,7 +57,7 @@
         },
         {
           "term": "Event loop",
-          "meaning": "Cơ chế lần lượt chạy các việc đang chờ trên một luồng",
+          "meaning": "Cơ chế lần lượt chạy các việc đang chờ trên một luồng (single thread)",
           "example": "Nhân viên quầy làm xong khách này mới gọi số tiếp theo. Một khách hỏi quá lâu là cả hàng phải chờ."
         },
         {
@@ -100,10 +104,14 @@
       "short": "TypeScript",
       "priority": 1,
       "track": "node",
-      "what": "TypeScript là JavaScript có thêm kiểu dữ liệu. Code được kiểm tra kiểu rồi bỏ phần kiểu đi để chạy như JavaScript.",
+      "what": "TypeScript là JavaScript có thêm kiểu dữ liệu (static type). Code được kiểm tra kiểu (type checking) rồi bỏ phần kiểu đi (type erasure) để chạy như JavaScript.",
       "simple": "TypeScript giống người soát vé ở cửa. Vé ghi ghế A12 mà bạn định vào khu B thì bị chặn ngay ngoài cửa, không phải vào trong rồi mới phát hiện ngồi nhầm. Khi phim đã chiếu (chương trình chạy) thì người soát vé không còn ở đó.",
       "does": "Nó báo lỗi ngay khi đang viết: gọi sai tên thuộc tính, quên trường hợp null, truyền nhầm kiểu.",
-      "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về, nên khi backend đổi tên trường và bạn cập nhật kiểu theo, mọi chỗ còn dùng tên cũ bị gạch đỏ. TypeScript không tự biết backend đã đổi.",
+      "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về (response shape), nên khi backend đổi tên trường và bạn cập nhật kiểu theo, mọi chỗ còn dùng tên cũ bị gạch đỏ. TypeScript không tự biết backend đã đổi.",
+      "say": {
+        "vi": "Em define type cho API response để bắt lỗi ở compile time. Data từ ngoài vào vẫn phải validate ở runtime, vì type bị erase hết khi chạy.",
+        "en": "I define types for API responses to catch errors at compile time, but external data still needs runtime validation because types are erased."
+      },
       "steps": [
         "Bạn khai báo dữ liệu có hình dạng thế nào.",
         "Trong lúc gõ, trình soạn code so từng chỗ dùng với khai báo đó và gạch đỏ chỗ sai.",
@@ -154,7 +162,7 @@
           "example": "Dữ liệu từ JSON.parse nên coi là unknown: phải kiểm tra có trường name không rồi mới được dùng."
         }
       ],
-      "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên, TypeScript không tự làm việc đó. Vite chỉ bỏ phần kiểu chứ không kiểm tra, nên phải chạy tsc hoặc vue-tsc riêng. Lạm dụng any thì coi như tắt TypeScript.",
+      "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên (runtime validation), TypeScript không tự làm việc đó. Vite chỉ bỏ phần kiểu chứ không kiểm tra, nên phải chạy tsc hoặc vue-tsc riêng. Lạm dụng any thì coi như tắt TypeScript.",
       "exercise": "Chuyển một file JavaScript cũ sang TypeScript ở chế độ strict mà không dùng any.",
       "quiz": [
         {
@@ -192,15 +200,19 @@
       "short": "Python",
       "priority": 2,
       "track": "ai",
-      "what": "Python là ngôn ngữ kiểu động, cú pháp gọn, có kho thư viện rất lớn về dữ liệu và AI.",
+      "what": "Python là ngôn ngữ kiểu động (dynamically typed), cú pháp gọn, có kho thư viện rất lớn (ecosystem) về dữ liệu và AI.",
       "simple": "Python giống một căn bếp đầy đủ đồ nghề. Muốn làm bánh thì đã có sẵn máy trộn, lò nướng của người khác làm rất tốt, bạn chỉ cần ghép lại. Bản thân căn bếp không nhanh, nhưng các máy trong đó thì nhanh.",
-      "does": "Dùng để viết script tự động hoá, xử lý dữ liệu, huấn luyện và gọi mô hình AI, làm backend với FastAPI hoặc Django.",
+      "does": "Dùng để viết script tự động hoá (automation script), xử lý dữ liệu, huấn luyện (training) và gọi mô hình AI, làm backend với FastAPI hoặc Django.",
       "role": "Trong hệ thống web, Python thường là một dịch vụ riêng lo phần AI hoặc dữ liệu, còn web chính viết bằng Java, PHP hay Node.js và gọi sang qua API hoặc queue.",
+      "say": {
+        "vi": "Bên em dùng Python cho phần AI, mỗi project một virtual environment. Task CPU-bound thì chạy multiprocessing vì GIL không cho thread chạy song song.",
+        "en": "We use Python for the AI part, with one virtual environment per project. For CPU-bound work we use multiprocessing because of the GIL."
+      },
       "steps": [
         "Tạo môi trường riêng (venv) cho dự án để thư viện không lẫn nhau.",
         "Cài thư viện cần dùng bằng pip.",
         "Python đọc file và chạy lần lượt từng dòng, không cần bước build.",
-        "Việc tính toán nặng được chuyển cho phần lõi viết bằng C bên trong thư viện."
+        "Việc tính toán nặng (CPU-bound) được chuyển cho phần lõi viết bằng C bên trong thư viện."
       ],
       "code": {
         "language": "python",
@@ -223,6 +235,7 @@
       "terms": [
         {
           "term": "venv",
+          "en": "virtual environment",
           "meaning": "Môi trường thư viện riêng cho từng dự án",
           "example": "Dự án A cần Django 4, dự án B cần Django 5. Mỗi dự án một venv thì hai bên không đụng nhau."
         },
@@ -238,6 +251,7 @@
         },
         {
           "term": "GIL",
+          "en": "Global Interpreter Lock",
           "meaning": "Khoá khiến các luồng trong CPython thường không chạy song song code Python",
           "example": "Mở 4 luồng để tính toán vẫn chỉ dùng hết một nhân CPU. Muốn dùng 4 nhân thì chạy 4 tiến trình. Từ Python 3.14 có thêm bản không GIL được hỗ trợ chính thức, nhưng phải cài riêng."
         }
@@ -278,14 +292,18 @@
       "short": "Java",
       "priority": 1,
       "track": "oop",
-      "what": "Java là ngôn ngữ hướng đối tượng, kiểu tĩnh, chạy trên máy ảo JVM nên cùng một bản build chạy được trên nhiều hệ điều hành.",
+      "what": "Java là ngôn ngữ hướng đối tượng (object-oriented), kiểu tĩnh (statically typed), chạy trên máy ảo JVM (Java Virtual Machine) nên cùng một bản build chạy được trên nhiều hệ điều hành.",
       "simple": "Java giống một bản nhạc viết theo ký hiệu chuẩn. Nhạc công nước nào cũng chơi được vì cùng đọc một loại ký hiệu. Bản nhạc là bytecode, còn nhạc công là máy ảo JVM trên từng máy.",
       "does": "Dùng cho backend lớn, hệ thống ngân hàng, bảo hiểm và một phần ứng dụng Android.",
       "role": "Thường đi cùng Spring Boot để làm backend. Kiểu tĩnh và công cụ trưởng thành giúp nhiều đội cùng bảo trì một hệ thống trong nhiều năm.",
+      "say": {
+        "vi": "Java compile ra bytecode rồi chạy trên JVM. So sánh string thì dùng equals, và override equals thì phải override luôn hashCode.",
+        "en": "Java compiles to bytecode that runs on the JVM. Compare strings with equals, and if you override equals you must override hashCode too."
+      },
       "steps": [
         "Bạn viết file .java.",
-        "Trình biên dịch kiểm tra kiểu rồi tạo ra bytecode, tức file .class.",
-        "JVM trên máy đích đọc bytecode và chạy. Đoạn nào chạy nhiều được dịch tiếp sang mã máy cho nhanh.",
+        "Trình biên dịch (compiler) kiểm tra kiểu rồi tạo ra bytecode, tức file .class.",
+        "JVM trên máy đích đọc bytecode và chạy. Đoạn nào chạy nhiều được dịch tiếp sang mã máy (JIT compilation) cho nhanh.",
         "Trong lúc chạy, garbage collector dọn những đối tượng không còn ai dùng."
       ],
       "code": {
@@ -317,6 +335,7 @@
       "terms": [
         {
           "term": "JVM",
+          "en": "Java Virtual Machine",
           "meaning": "Máy ảo chạy bytecode của Java",
           "example": "Cùng một file app.jar chạy được trên Windows của bạn và Linux trên máy chủ, vì mỗi máy có JVM riêng."
         },
@@ -336,7 +355,7 @@
           "example": "Mở file có thể ném IOException. Java bắt bạn viết try/catch hoặc khai báo throws, không thì không build được."
         }
       ],
-      "caution": "So sánh nội dung chuỗi phải dùng equals, dùng == là so sánh tham chiếu. Đã override equals thì phải override cả hashCode.",
+      "caution": "So sánh nội dung chuỗi phải dùng equals, dùng == là so sánh tham chiếu (reference equality). Đã override equals thì phải override cả hashCode.",
       "exercise": "Viết lại một vòng lặp lọc và nhóm dữ liệu bằng Stream API với Collectors.groupingBy.",
       "quiz": [
         {
@@ -374,14 +393,18 @@
       "short": "C#",
       "priority": 2,
       "track": "oop",
-      "what": "C# là ngôn ngữ hướng đối tượng kiểu tĩnh của Microsoft, chạy trên nền tảng .NET.",
+      "what": "C# là ngôn ngữ hướng đối tượng kiểu tĩnh (object-oriented, statically typed) của Microsoft, chạy trên nền tảng .NET.",
       "simple": "Nếu Java và C# là hai hãng xe thì cách lái gần như nhau: vô lăng, chân ga, chân phanh đều ở chỗ quen thuộc. Biết lái xe này thì đổi sang xe kia chỉ mất vài buổi làm quen nút bấm.",
-      "does": "Dùng làm backend web, phần mềm doanh nghiệp, ứng dụng Windows và game với Unity.",
+      "does": "Dùng làm backend web, phần mềm doanh nghiệp (enterprise software), ứng dụng Windows và game với Unity.",
       "role": "Vai trò gần giống Java: xương sống cho hệ thống doanh nghiệp. Nhiều công ty gia công ở Việt Nam làm dự án .NET cho khách nước ngoài.",
+      "say": {
+        "vi": "Bên em viết backend bằng C# trên .NET, query data bằng LINQ qua Entity Framework. Query chỉ execute khi gọi ToList vì LINQ là deferred execution.",
+        "en": "We write the backend in C# on .NET and query data with LINQ through Entity Framework. Execution is deferred until we call ToList."
+      },
       "steps": [
         "Bạn viết file .cs, trình biên dịch kiểm tra kiểu.",
-        "Code được đổi thành mã trung gian gọi là IL.",
-        "Môi trường .NET trên máy đích dịch IL sang mã máy và chạy.",
+        "Code được đổi thành mã trung gian gọi là IL (Intermediate Language).",
+        "Môi trường .NET trên máy đích dịch IL sang mã máy (JIT compilation) và chạy.",
         "Thư viện cần thêm được tải về từ NuGet."
       ],
       "code": {
@@ -409,6 +432,7 @@
       "terms": [
         {
           "term": "LINQ",
+          "en": "Language Integrated Query",
           "meaning": "Cú pháp truy vấn dữ liệu ngay trong C#",
           "example": "orders.Where(o => o.Paid).Sum(o => o.Total) đọc như một câu: lấy đơn đã trả, cộng tổng tiền."
         },
@@ -428,7 +452,7 @@
           "example": "db.Orders.Where(...) được đổi thành câu SELECT gửi tới SQL Server."
         }
       ],
-      "caution": ".NET Framework là bản cũ chỉ chạy Windows. .NET hiện nay (trước gọi là .NET Core) chạy đa nền tảng, dự án mới nên dùng bản này.",
+      "caution": ".NET Framework là bản cũ chỉ chạy Windows. .NET hiện nay (trước gọi là .NET Core) chạy đa nền tảng (cross-platform), dự án mới nên dùng bản này.",
       "exercise": "Nếu đã biết Java, viết lại một lớp service nhỏ bằng C# để thấy điểm giống và khác.",
       "quiz": [
         {
@@ -466,13 +490,17 @@
       "short": "PHP",
       "priority": 2,
       "track": "laravel",
-      "what": "PHP là ngôn ngữ kịch bản chạy ở máy chủ, sinh ra để làm web.",
+      "what": "PHP là ngôn ngữ kịch bản chạy ở máy chủ (server-side scripting language), sinh ra để làm web.",
       "simple": "PHP làm việc như quầy phở. Mỗi khách (request) đến thì nấu một tô mới từ đầu, đưa xong là rửa sạch bàn. Khách sau không ăn phải đồ thừa của khách trước, và một tô hỏng không ảnh hưởng tô khác.",
-      "does": "Nhận request, xử lý nghiệp vụ, đọc database rồi trả về HTML hoặc JSON.",
-      "role": "Trong mô hình phổ biến, Nginx chuyển request cho PHP-FPM, mỗi request chạy độc lập rồi kết thúc. Nhờ vậy lỗi của một request khó làm hỏng request khác.",
+      "does": "Nhận request, xử lý nghiệp vụ (business logic), đọc database rồi trả về HTML hoặc JSON.",
+      "role": "Trong mô hình phổ biến, Nginx chuyển request cho PHP-FPM, mỗi request chạy độc lập rồi kết thúc (shared-nothing). Nhờ vậy lỗi của một request khó làm hỏng request khác.",
+      "say": {
+        "vi": "PHP-FPM theo kiểu shared-nothing, mỗi request có state riêng. Muốn share data giữa các request thì để ở Redis hoặc database.",
+        "en": "PHP-FPM is shared-nothing: every request starts with a clean state. To share data between requests, use Redis or the database."
+      },
       "steps": [
         "Trình duyệt gửi request tới Nginx.",
-        "Nginx chuyển cho một tiến trình PHP-FPM đang rảnh.",
+        "Nginx chuyển cho một tiến trình PHP-FPM đang rảnh (idle worker).",
         "PHP chạy từ đầu: nạp ứng dụng, xử lý, hỏi database.",
         "Trả kết quả về rồi xoá hết biến trong bộ nhớ, sẵn sàng cho request sau."
       ],
@@ -501,6 +529,7 @@
       "terms": [
         {
           "term": "PHP-FPM",
+          "en": "FastCGI Process Manager",
           "meaning": "Tiến trình nhận và chạy request PHP",
           "example": "Máy chủ có 20 tiến trình PHP-FPM thì cùng lúc xử lý được 20 request, request thứ 21 phải chờ."
         },
@@ -511,6 +540,7 @@
         },
         {
           "term": "PSR",
+          "en": "PHP Standards Recommendation",
           "meaning": "Bộ quy ước chung của cộng đồng PHP",
           "example": "PSR-12 quy định thụt 4 dấu cách, nên code của các dự án PHP khác nhau nhìn vẫn quen mắt."
         },
@@ -520,7 +550,7 @@
           "example": "Không có OPcache thì mỗi request PHP phải đọc và dịch lại hàng trăm file."
         }
       ],
-      "caution": "PHP hiện đại có kiểu dữ liệu, enum và readonly, khác xa PHP kiểu cũ trộn SQL vào HTML. Đừng nối chuỗi để tạo SQL vì dễ bị SQL injection.",
+      "caution": "PHP hiện đại có kiểu dữ liệu, enum và readonly, khác xa PHP kiểu cũ trộn SQL vào HTML. Đừng nối chuỗi để tạo SQL (string concatenation) vì dễ bị SQL injection.",
       "exercise": "Viết một lớp dùng enum và constructor promotion, bật declare(strict_types=1).",
       "quiz": [
         {
@@ -558,15 +588,19 @@
       "short": "SQL",
       "priority": 1,
       "track": "sql",
-      "what": "SQL là ngôn ngữ để hỏi và thay đổi dữ liệu trong database quan hệ như PostgreSQL và MySQL.",
+      "what": "SQL là ngôn ngữ để hỏi và thay đổi dữ liệu trong database quan hệ (relational database) như PostgreSQL và MySQL.",
       "simple": "Bạn nói với thủ thư: \"Cho tôi tên các khách có hơn 3 đơn, xếp từ nhiều tới ít\". Bạn không chỉ thủ thư đi kệ nào. SQL cũng vậy: bạn nói muốn gì, database tự tìm cách lấy nhanh nhất.",
-      "does": "Bạn mô tả dữ liệu muốn lấy, database tự chọn cách lấy: lọc, ghép bảng, gom nhóm, sắp xếp.",
+      "does": "Bạn mô tả dữ liệu muốn lấy (declarative), database tự chọn cách lấy: lọc, ghép bảng (JOIN), gom nhóm, sắp xếp.",
       "role": "Gần như ứng dụng nào cũng có database phía sau. ORM như Eloquent hay Hibernate cũng sinh ra SQL, nên khi trang chậm bạn vẫn phải đọc được câu SQL thật.",
+      "say": {
+        "vi": "Em join bảng orders, group by customer rồi dùng having để filter theo count. WHERE filter trước khi group, còn HAVING filter sau.",
+        "en": "I join the orders table, group by customer and filter the counts with HAVING. WHERE filters before grouping, HAVING filters after."
+      },
       "steps": [
         "Database lấy bảng ở FROM rồi ghép với các bảng JOIN.",
         "WHERE bỏ những dòng không cần.",
         "GROUP BY gom các dòng thành nhóm, HAVING bỏ những nhóm không đạt.",
-        "SELECT chọn cột, ORDER BY sắp xếp, cuối cùng LIMIT cắt bớt. Thứ tự này khác với thứ tự bạn viết. Đây là thứ tự để hiểu kết quả, còn bên trong database được phép làm cách khác nhanh hơn."
+        "SELECT chọn cột, ORDER BY sắp xếp, cuối cùng LIMIT cắt bớt. Thứ tự này khác với thứ tự bạn viết. Đây là thứ tự để hiểu kết quả, còn bên trong database được phép làm cách khác nhanh hơn (query optimizer)."
       ],
       "code": {
         "language": "sql",
@@ -656,12 +690,16 @@
       "short": "Go, Rust",
       "priority": 3,
       "track": "system",
-      "what": "Go là ngôn ngữ đơn giản của Google cho dịch vụ mạng. Rust là ngôn ngữ hệ thống, an toàn bộ nhớ mà không cần garbage collector.",
+      "what": "Go là ngôn ngữ đơn giản của Google cho dịch vụ mạng. Rust là ngôn ngữ hệ thống (systems programming language), an toàn bộ nhớ (memory safety) mà không cần garbage collector.",
       "simple": "Go giống chiếc xe máy: học nhanh, chạy khoẻ, dễ sửa. Rust giống xe đua: phải học lâu và người giám sát rất khắt khe trước khi cho ra đường, nhưng đã ra đường thì nhanh và khó hỏng vặt.",
-      "does": "Go làm API và công cụ hạ tầng chịu tải cao. Rust làm phần cần tốc độ và kiểm soát bộ nhớ sát phần cứng.",
+      "does": "Go làm API và công cụ hạ tầng chịu tải cao (high concurrency). Rust làm phần cần tốc độ và kiểm soát bộ nhớ sát phần cứng.",
       "role": "Docker, Kubernetes và Terraform viết bằng Go. Rust hay xuất hiện ở công cụ dòng lệnh, trình duyệt và phần lõi hiệu năng cao.",
+      "say": {
+        "vi": "Go build ra một binary duy nhất, xử lý concurrency bằng goroutine và channel. Rust không có garbage collector, memory safety do borrow checker lo ở compile time.",
+        "en": "Go compiles to a single binary and handles concurrency with goroutines and channels. Rust has no garbage collector; the borrow checker guarantees memory safety at compile time."
+      },
       "steps": [
-        "Bạn viết code, trình biên dịch tạo ra một file chạy duy nhất.",
+        "Bạn viết code, trình biên dịch tạo ra một file chạy duy nhất (single binary).",
         "Với Rust, trình biên dịch còn kiểm tra ai đang giữ dữ liệu nào. Sai quy tắc thì không cho build.",
         "Chép file đó lên máy chủ cùng hệ điều hành và loại chip là chạy, thường không cần cài thêm môi trường.",
         "Go chạy nhiều việc cùng lúc bằng goroutine, mỗi cái rất nhẹ."
@@ -697,12 +735,12 @@
         },
         {
           "term": "Ownership",
-          "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ",
+          "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ (owner)",
           "example": "Đưa biến a cho hàm khác giữ thì a không dùng được nữa ở chỗ cũ, giống đưa hẳn quyển sách cho bạn. Kiểu nhỏ như số nguyên thì được chép ra nên không bị."
         },
         {
           "term": "Borrow checker",
-          "meaning": "Phần kiểm tra mượn dữ liệu của Rust lúc biên dịch",
+          "meaning": "Phần kiểm tra mượn dữ liệu (borrowing) của Rust lúc biên dịch",
           "example": "Bạn đang cho mượn dữ liệu để đọc thì Rust không cho ai sửa nó, và báo ngay lúc biên dịch."
         }
       ],

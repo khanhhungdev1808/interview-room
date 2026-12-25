@@ -8,15 +8,19 @@
       "short": "PostgreSQL",
       "priority": 1,
       "track": "data",
-      "what": "Đây là hai database quan hệ mã nguồn mở: dữ liệu nằm trong bảng, có kiểu, có ràng buộc và nối với nhau bằng khoá.",
+      "what": "Đây là hai database quan hệ mã nguồn mở (open-source relational database): dữ liệu nằm trong bảng, có kiểu, có ràng buộc (constraint) và nối với nhau bằng khoá.",
       "simple": "Database quan hệ giống một tủ hồ sơ có thủ thư rất nguyên tắc. Mỗi ngăn (bảng) có mẫu phiếu cố định. Phiếu thiếu ô bắt buộc hoặc ghi mã khách không tồn tại thì thủ thư không nhận.",
-      "does": "Lưu dữ liệu bền vững, bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
-      "role": "Là nơi giữ dữ liệu gốc của ứng dụng: người dùng, đơn hàng, thanh toán. Cache và công cụ tìm kiếm chỉ là bản sao phục vụ tốc độ.",
+      "does": "Lưu dữ liệu bền vững (durable storage), bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
+      "role": "Là nơi giữ dữ liệu gốc (source of truth) của ứng dụng: người dùng, đơn hàng, thanh toán. Cache và công cụ tìm kiếm chỉ là bản sao phục vụ tốc độ.",
+      "say": {
+        "vi": "Database là source of truth nên em đặt constraint ngay ở đó: foreign key, unique, not null. Validate ở application thôi thì chưa đủ.",
+        "en": "The database is the source of truth, so I enforce constraints there: foreign keys, unique and not null. Validation in the application alone isn't enough."
+      },
       "steps": [
         "Bạn tạo bảng với các cột, kiểu dữ liệu và ràng buộc.",
         "Ứng dụng gửi lệnh INSERT, database kiểm tra mọi ràng buộc.",
-        "Hợp lệ thì ghi vào nhật ký trên đĩa trước, sau đó mới báo thành công.",
-        "Khi đọc, database tự chọn cách nhanh nhất: dùng index hay quét bảng."
+        "Hợp lệ thì ghi vào nhật ký trên đĩa (write-ahead log, WAL) trước, sau đó mới báo thành công.",
+        "Khi đọc, database tự chọn cách nhanh nhất: dùng index hay quét bảng (full table scan)."
       ],
       "code": {
         "language": "sql",
@@ -47,11 +51,13 @@
       "terms": [
         {
           "term": "Khoá chính",
+          "en": "primary key",
           "meaning": "Định danh duy nhất của dòng",
           "example": "Hai người cùng tên An, nhưng mã 15 và 27 thì không thể nhầm."
         },
         {
           "term": "Khoá ngoại",
+          "en": "foreign key",
           "meaning": "Trỏ sang dòng ở bảng khác",
           "example": "Đơn hàng ghi customer_id = 15. Database không cho xoá khách 15 khi còn đơn, trừ khi bạn dặn khác."
         },
@@ -108,7 +114,11 @@
       "what": "Index là cấu trúc phụ giúp database tìm dòng nhanh, giống mục lục ở cuối sách.",
       "simple": "Tìm chữ \"Kafka\" trong sách 800 trang mà không có mục lục thì phải lật từng trang. Có mục lục ở cuối sách thì mở vài trang là tới. Đổi lại, mỗi lần tác giả sửa sách phải sửa cả mục lục.",
       "does": "Thay vì đọc cả bảng, database đi theo cây B-tree tới đúng chỗ.",
-      "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index.",
+      "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index (write overhead).",
+      "say": {
+        "vi": "Query này đang full table scan. Em thêm composite index trên customer_id và created_at, rồi chạy EXPLAIN ANALYZE để confirm nó đã dùng index.",
+        "en": "This query does a full table scan. I added a composite index on customer_id and created_at, then confirmed with EXPLAIN ANALYZE that it's being used."
+      },
       "steps": [
         "Bạn tạo index trên cột hay dùng để tìm.",
         "Database dựng một cây đã sắp thứ tự, các nút cuối cùng (nút lá) trỏ tới dòng thật trong bảng.",
@@ -144,11 +154,12 @@
       "terms": [
         {
           "term": "B-tree",
-          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng",
+          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng (equality, range)",
           "example": "Bảng 1 triệu dòng, đi từ gốc xuống khoảng 3 đến 4 tầng là tới dòng cần tìm."
         },
         {
           "term": "Index nhiều cột",
+          "en": "composite index",
           "meaning": "Dùng được theo thứ tự cột từ trái sang",
           "example": "Danh bạ xếp theo họ rồi tới tên: tìm theo họ thì nhanh, chỉ biết tên thì phải đọc hết."
         },
@@ -159,11 +170,12 @@
         },
         {
           "term": "Selectivity",
+          "en": "độ chọn lọc",
           "meaning": "Mức độ lọc được nhiều hay ít dòng",
           "example": "Cột email mỗi người một giá trị nên lọc rất tốt. Cột giới tính chỉ vài giá trị nên lọc xong vẫn còn nửa bảng."
         }
       ],
-      "caution": "Index trên cột chỉ có vài giá trị thường ít tác dụng. LIKE có dấu % ở đầu không tìm nhanh bằng index B-tree được. Bản mới như PostgreSQL 18 đôi khi vẫn dùng được index dù thiếu cột đầu (skip scan), nhưng đừng trông chờ vào đó.",
+      "caution": "Index trên cột chỉ có vài giá trị (low cardinality) thường ít tác dụng. LIKE có dấu % ở đầu không tìm nhanh bằng index B-tree được. Bản mới như PostgreSQL 18 đôi khi vẫn dùng được index dù thiếu cột đầu (skip scan), nhưng đừng trông chờ vào đó.",
       "exercise": "Tạo bảng 1 triệu dòng, đo một query trước và sau khi thêm index bằng EXPLAIN ANALYZE.",
       "quiz": [
         {
@@ -203,10 +215,14 @@
       "short": "Transaction",
       "priority": 1,
       "track": "sql",
-      "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra.",
+      "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra (all or nothing).",
       "simple": "Chuyển tiền gồm hai việc: trừ tài khoản A, cộng tài khoản B. Nếu mất điện ngay giữa hai việc thì tiền biến mất. Transaction buộc hai việc vào một gói: hoặc xong cả hai, hoặc coi như chưa làm gì.",
-      "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi.",
+      "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi (concurrent write).",
       "role": "Bắt buộc ở những chỗ như chuyển tiền, trừ kho, đặt vé. interview-room chốt điểm và cập nhật lịch ôn trong cùng một transaction.",
+      "say": {
+        "vi": "Trừ stock và tạo order phải nằm trong một transaction. Để tránh race condition, em update có điều kiện stock lớn hơn 0 rồi check affected rows.",
+        "en": "Reducing stock and creating the order must be in one transaction. To avoid a race condition I use a conditional update with stock greater than zero and check the affected rows."
+      },
       "steps": [
         "BEGIN mở gói.",
         "Các lệnh chạy, nhưng người khác chưa thấy thay đổi.",
@@ -246,26 +262,30 @@
       "terms": [
         {
           "term": "Atomicity",
+          "en": "tính nguyên tử",
           "meaning": "Xong hết hoặc không gì cả",
           "example": "Trừ tiền A xong mà cộng tiền B lỗi thì tiền của A được trả lại như chưa có gì."
         },
         {
           "term": "Consistency",
+          "en": "tính nhất quán",
           "meaning": "Dữ liệu luôn thoả ràng buộc",
           "example": "Có quy tắc số dư không âm thì mọi giao dịch làm âm số dư đều bị từ chối."
         },
         {
           "term": "Isolation",
-          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly",
+          "en": "tính cô lập",
+          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly (isolation level)",
           "example": "Hai người cùng rút tiền một tài khoản. Ở mức cao nhất (serializable), kết quả đúng như thể họ rút lần lượt. Mức mặc định của PostgreSQL và MySQL thấp hơn, nên vẫn phải khoá dòng hoặc UPDATE có điều kiện."
         },
         {
           "term": "Durability",
+          "en": "tính bền vững",
           "meaning": "Đã commit thì không mất",
           "example": "Máy báo chuyển thành công rồi mất điện, bật lại vẫn thấy giao dịch đó."
         }
       ],
-      "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu, và rollback không thu hồi được thư đã gửi.",
+      "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu (hold lock), và rollback không thu hồi được thư đã gửi.",
       "exercise": "Mở hai cửa sổ database, cùng mua sản phẩm cuối, xem SELECT ... FOR UPDATE thay đổi kết quả ra sao.",
       "quiz": [
         {
@@ -303,10 +323,14 @@
       "short": "Redis",
       "priority": 1,
       "track": "data",
-      "what": "Redis là kho dữ liệu dạng khoá và giá trị nằm trong RAM, đọc ghi rất nhanh.",
+      "what": "Redis là kho dữ liệu dạng khoá và giá trị (key-value store) nằm trong RAM (in-memory), đọc ghi rất nhanh.",
       "simple": "Database là kho hàng ở ngoại thành, Redis là kệ ngay cạnh quầy thu ngân. Món nào khách hỏi liên tục thì để sẵn trên kệ. Kệ nhỏ và mất điện có thể mất đồ, nên hàng gốc vẫn phải ở kho.",
-      "does": "Lưu cache, phiên đăng nhập, bộ đếm giới hạn lượt gọi, bảng xếp hạng và hàng đợi công việc.",
+      "does": "Lưu cache, phiên đăng nhập (session), bộ đếm giới hạn lượt gọi (rate limiting), bảng xếp hạng (leaderboard) và hàng đợi công việc (job queue).",
       "role": "Đứng cạnh database chính để giảm tải. Nhiều máy chủ web cùng dùng một Redis nên chia sẻ được phiên và cache.",
+      "say": {
+        "vi": "Em dùng Redis làm cache và lưu session, key nào cũng set TTL. Eviction policy thì để allkeys-lru, vì đây chỉ là cache chứ không phải source of truth.",
+        "en": "I use Redis for caching and sessions, and every key has a TTL. The eviction policy is allkeys-lru because it's a cache, not the source of truth."
+      },
       "steps": [
         "Ứng dụng hỏi Redis: có product:5 không?",
         "Có thì dùng ngay, thường dưới một phần nghìn giây.",
@@ -338,6 +362,7 @@
       "terms": [
         {
           "term": "TTL",
+          "en": "time to live",
           "meaning": "Thời gian sống của khoá",
           "example": "Mã xác nhận gửi qua tin nhắn đặt TTL 5 phút, hết giờ là tự biến mất."
         },
@@ -353,11 +378,12 @@
         },
         {
           "term": "RDB, AOF",
+          "en": "snapshot, append-only file",
           "meaning": "Hai cách ghi dữ liệu xuống đĩa",
           "example": "RDB như chụp ảnh toàn bộ mỗi vài phút. AOF như ghi lại từng thao tác để làm lại khi cần."
         }
       ],
-      "caution": "Đừng xem Redis là nơi duy nhất giữ dữ liệu quan trọng, trừ khi đã cấu hình lưu bền và hiểu mức mất mát có thể có.",
+      "caution": "Đừng xem Redis là nơi duy nhất giữ dữ liệu quan trọng, trừ khi đã cấu hình lưu bền (persistence) và hiểu mức mất mát có thể có.",
       "exercise": "Thêm cache Redis cho danh sách câu hỏi, đo thời gian trước và sau.",
       "quiz": [
         {
@@ -395,10 +421,14 @@
       "short": "MongoDB",
       "priority": 2,
       "track": "data",
-      "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON, không bắt mọi tài liệu có cấu trúc như nhau.",
+      "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON (document database), không bắt mọi tài liệu có cấu trúc như nhau (flexible schema).",
       "simple": "Database quan hệ như tờ khai có ô kẻ sẵn. MongoDB như kẹp hồ sơ: mỗi kẹp muốn bỏ gì vào cũng được, và mọi giấy tờ của một người nằm chung một kẹp nên rút ra là đủ.",
-      "does": "Lưu và truy vấn những dữ liệu lồng nhau hoặc hay đổi hình dạng.",
+      "does": "Lưu và truy vấn những dữ liệu lồng nhau (nested data) hoặc hay đổi hình dạng.",
       "role": "Hợp với nội dung linh hoạt như danh mục sản phẩm nhiều thuộc tính, log, dữ liệu sự kiện. Hay đi cùng Node.js.",
+      "say": {
+        "vi": "Data luôn đọc cùng nhau và có giới hạn thì em embed, data tăng mãi thì em reference. Schema linh hoạt nhưng vẫn phải design và đánh index.",
+        "en": "I embed data that is bounded and always read together, and reference data that keeps growing. The schema is flexible, but you still need to design it and add indexes."
+      },
       "steps": [
         "Ứng dụng gửi một document dạng JSON.",
         "MongoDB lưu nguyên khối vào collection, không cần tạo bảng trước.",
@@ -441,7 +471,7 @@
         },
         {
           "term": "Replica set",
-          "meaning": "Nhiều bản sao để dự phòng",
+          "meaning": "Nhiều bản sao để dự phòng (high availability)",
           "example": "Ba máy cùng giữ một dữ liệu. Máy chính hỏng thì một trong hai máy kia lên thay."
         }
       ],
@@ -483,14 +513,18 @@
       "short": "Elasticsearch",
       "priority": 2,
       "track": "data",
-      "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược: từ mỗi từ biết nó nằm ở tài liệu nào.",
+      "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược (inverted index): từ mỗi từ biết nó nằm ở tài liệu nào.",
       "simple": "Hãy nghĩ tới bảng tra ở cuối sách giáo khoa: chữ \"quang hợp\" ghi trang 12, 45, 78. Elasticsearch lập sẵn bảng như thế cho mọi từ trong mọi tài liệu, nên hỏi từ nào là biết ngay nó nằm ở đâu.",
-      "does": "Tìm toàn văn, chấp nhận gõ sai, xếp hạng theo độ liên quan, lọc và thống kê nhanh.",
-      "role": "Đứng cạnh database chính. Database giữ dữ liệu gốc, rồi đồng bộ sang Elasticsearch để phục vụ ô tìm kiếm. Cũng hay dùng để gom log.",
+      "does": "Tìm toàn văn (full-text search), chấp nhận gõ sai (fuzzy search), xếp hạng theo độ liên quan (relevance ranking), lọc và thống kê nhanh (aggregation).",
+      "role": "Đứng cạnh database chính. Database giữ dữ liệu gốc (source of truth), rồi đồng bộ sang Elasticsearch để phục vụ ô tìm kiếm. Cũng hay dùng để gom log.",
+      "say": {
+        "vi": "Database là source of truth, bên em sync sang Elasticsearch để làm full-text search. Data trễ một chút nên là eventual consistency.",
+        "en": "The database is the source of truth and we sync to Elasticsearch for full-text search. There's a small delay, so it's eventually consistent."
+      },
       "steps": [
         "Sản phẩm mới được lưu vào database như bình thường.",
         "Một bản sao được gửi sang Elasticsearch.",
-        "Nó tách tên sản phẩm thành từng từ, chuẩn hoá rồi ghi vào chỉ mục.",
+        "Nó tách tên sản phẩm thành từng từ (tokenize), chuẩn hoá (normalize) rồi ghi vào chỉ mục.",
         "Khách gõ \"áo thun\", nó tra từng từ, chấm điểm độ liên quan và trả kết quả tốt nhất lên đầu."
       ],
       "code": {

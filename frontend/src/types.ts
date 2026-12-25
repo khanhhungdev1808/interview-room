@@ -98,9 +98,11 @@ export interface Lesson {
   simple: string
   does: string
   role: string
+  /** Cách nói lại với người trong ngành. */
+  say: { vi: string; en: string }
   steps: string[]
   code: { language: string; text: string; notes: { line: number; text: string }[] } | null
-  terms: { term: string; meaning: string; example: string }[]
+  terms: { term: string; en?: string; meaning: string; example: string }[]
   caution: string
   exercise: string
   quiz: { question: string; options: string[] }[]
@@ -116,12 +118,12 @@ export interface QuizResult {
 }
 
 export interface GlossaryData {
-  terms: { term: string; aliases: string[]; what: string; does: string; role: string }[]
+  terms: { term: string; en?: string; aliases: string[]; what: string; does: string; role: string }[]
   /** Những cách gọi khác nhau của từng bài. */
   names: Record<string, string[]>
   /** Thuật ngữ trong bài đủ riêng để nhận ra ở mọi nơi. */
   everywhere: string[]
-  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: { term: string; meaning: string; example: string }[] }[]
+  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: { term: string; en?: string; meaning: string; example: string }[] }[]
 }
 
 export interface Explanation {

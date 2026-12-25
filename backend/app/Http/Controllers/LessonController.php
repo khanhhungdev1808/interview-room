@@ -26,7 +26,8 @@ class LessonController extends Controller
             'label' => $group['label'],
             'lessons' => array_map(fn (array $lesson) => [
                 ...Arr::only($lesson, ['slug', 'title', 'short', 'priority', 'track', 'what', 'related']),
-                'terms' => array_column($lesson['terms'], 'term'),
+                // Kèm tên gốc để gõ "foreign key" cũng tìm ra bài.
+                'terms' => array_map(fn (array $t) => trim($t['term'].' '.($t['en'] ?? '')), $lesson['terms']),
                 'completed' => in_array($lesson['slug'], $done, true),
             ], $group['lessons']),
         ], $this->library->groups())]);

@@ -3,7 +3,7 @@ import { api } from './api'
 import type { GlossaryData } from './types'
 
 /** Một mục giải thích. does và role có ở thuật ngữ nền và tên các bài, example có ở thuật ngữ riêng của từng bài. */
-export interface Entry { term: string; what: string; does?: string; role?: string; example?: string; lesson?: { slug: string; title: string } }
+export interface Entry { term: string; /** Tên gốc, ví dụ "foreign key" của "Khoá ngoại". */ en?: string; what: string; does?: string; role?: string; example?: string; lesson?: { slug: string; title: string } }
 interface Known { entry: Entry; /** Từ quá chung như "State" chỉ được nhận ra trong đúng bài của nó. */ only?: string; /** Tên của chính bài này. */ title?: string }
 export interface Part { text: string; entry?: Entry }
 export interface Glossary { words: Map<string, Known[]>; pattern: RegExp; lessons: Map<string, string>; entries: Entry[] }
@@ -20,14 +20,14 @@ export function buildGlossary(data: GlossaryData): Glossary {
     entries.push(main)
     for (const name of data.names[slug] ?? []) add(name, { entry: main, title: slug })
     for (const t of terms) {
-      const entry = { term: t.term, what: t.meaning, example: t.example, lesson }
+      const entry = { term: t.term, en: t.en, what: t.meaning, example: t.example, lesson }
       entries.push(entry)
-      add(t.term, { entry, only: everywhere.has(t.term) ? undefined : slug })
+      for (const word of [t.term, ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : slug })
     }
   }
   for (const { aliases, ...entry } of data.terms) {
     entries.push(entry)
-    for (const word of [entry.term, ...aliases]) add(word, { entry })
+    for (const word of new Set([entry.term, ...(entry.en ? [entry.en] : []), ...aliases])) add(word, { entry })
   }
 
   // Từ dài xếp trước để "bất đồng bộ" không bị cắt thành "đồng bộ".

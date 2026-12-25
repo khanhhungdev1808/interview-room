@@ -33,7 +33,7 @@ onUnmounted(() => removeEventListener('pointerdown', outside))
 
 <template>
   <div v-if="entry" ref="card" class="card" role="dialog" :aria-label="`Giải thích: ${entry.term}`" tabindex="-1" :style="style" @keydown.esc="closeHelp">
-    <h3>{{ entry.term }}</h3>
+    <h3>{{ entry.term }} <small v-if="entry.en">({{ entry.en }})</small></h3>
     <p>{{ entry.what }}</p>
     <p v-if="entry.does"><b>Làm gì:</b> {{ entry.does }}</p>
     <p v-if="entry.role"><b>Vai trò:</b> {{ entry.role }}</p>
@@ -50,6 +50,7 @@ onUnmounted(() => removeEventListener('pointerdown', outside))
 .card { position: absolute; z-index: 8; width: min(400px, calc(100vw - 24px)); display: grid; gap: 10px; padding: 18px 20px 20px; background: var(--bg); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 10px 30px #0f211d33; animation: rise 0.16s ease-out; }
 .card:focus { outline: none; }
 h3 { font-size: 21px; padding-right: 36px; }
+small { font-size: 16px; font-weight: 500; color: var(--mut); }
 .btn, .row button { font-size: 15px; padding-inline: 16px; }
 .x { position: absolute; right: 6px; top: 6px; width: 44px; min-height: 44px; padding: 0; font-size: 26px; line-height: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }

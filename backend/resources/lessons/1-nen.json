@@ -8,13 +8,17 @@
       "short": "OOP",
       "priority": 1,
       "track": "oop",
-      "what": "OOP là cách tổ chức code thành các đối tượng, mỗi đối tượng gộp dữ liệu và các hành động trên dữ liệu đó.",
+      "what": "OOP là cách tổ chức code thành các đối tượng (object), mỗi đối tượng gộp dữ liệu và các hành động (method) trên dữ liệu đó.",
       "simple": "Hãy nghĩ tới khuôn bánh trung thu. Khuôn là lớp (class), mỗi chiếc bánh làm ra là một đối tượng. Bánh nào cũng có vỏ và nhân, nhưng nhân của từng chiếc có thể khác nhau. Người mua chỉ cần biết bánh ăn được, không cần biết bên trong được nhồi ra sao.",
-      "does": "Nó chia chương trình lớn thành những phần có trách nhiệm rõ ràng, giấu chi tiết bên trong và cho phép thay một phần mà ít ảnh hưởng phần khác.",
+      "does": "Nó chia chương trình lớn thành những phần có trách nhiệm rõ ràng, giấu chi tiết bên trong (information hiding) và cho phép thay một phần mà ít ảnh hưởng phần khác.",
       "role": "Spring Boot, Laravel và ASP.NET Core đều xây trên OOP. Ví dụ controller chỉ biết interface PaymentGateway, còn lớp cụ thể là MoMo hay VNPay thì đổi được mà không sửa controller.",
+      "say": {
+        "vi": "Em code theo interface chứ không phụ thuộc vào class cụ thể. Nhờ polymorphism, thêm một payment gateway mới thì chỉ cần viết thêm một class implement interface đó.",
+        "en": "I program to interfaces, so adding a new payment gateway just means writing another class that implements the same interface."
+      },
       "steps": [
-        "Bạn viết một lớp, mô tả đối tượng có dữ liệu gì và làm được việc gì.",
-        "Khi chương trình chạy, bạn tạo ra nhiều đối tượng từ lớp đó, mỗi cái giữ dữ liệu riêng.",
+        "Bạn viết một lớp (class), mô tả đối tượng có dữ liệu gì và làm được việc gì.",
+        "Khi chương trình chạy, bạn tạo ra nhiều đối tượng (instance) từ lớp đó, mỗi cái giữ dữ liệu riêng.",
         "Phần khác của chương trình gọi phương thức của đối tượng, không đụng thẳng vào dữ liệu bên trong.",
         "Cần đổi cách làm thì thay bằng lớp khác có cùng phương thức. Chỗ gọi không phải sửa."
       ],
@@ -39,26 +43,30 @@
       "terms": [
         {
           "term": "Đóng gói",
+          "en": "encapsulation",
           "meaning": "Giấu dữ liệu, chỉ cho truy cập qua phương thức",
           "example": "Tài khoản ngân hàng có rutTien(), nhưng không cho ai sửa thẳng số dư. Muốn đổi số dư phải đi qua hàm đó, nên hàm chặn được việc rút quá tay."
         },
         {
           "term": "Kế thừa",
+          "en": "inheritance",
           "meaning": "Lớp con dùng lại và mở rộng lớp cha",
           "example": "Lớp KhachVip kế thừa KhachHang nên có sẵn tên, email, chỉ thêm phần giảm giá."
         },
         {
           "term": "Đa hình",
+          "en": "polymorphism",
           "meaning": "Cùng lời gọi, hành vi khác nhau tuỳ đối tượng",
           "example": "Gọi thongBao.gui(): nếu là đối tượng Email thì gửi mail, nếu là SMS thì nhắn tin. Chỗ gọi viết y hệt nhau."
         },
         {
           "term": "Trừu tượng",
+          "en": "abstraction",
           "meaning": "Chỉ lộ phần cần dùng, giấu cách cài đặt",
           "example": "Bạn bấm nút trên remote để bật tivi, không cần biết mạch điện bên trong. Phương thức công khai chính là các nút đó."
         }
       ],
-      "caution": "Đừng kế thừa chỉ để dùng lại vài dòng code. Khi hai lớp không có quan hệ \"là một\", hãy cho lớp này chứa lớp kia (composition).",
+      "caution": "Đừng kế thừa chỉ để dùng lại vài dòng code. Khi hai lớp không có quan hệ \"là một\" (is-a), hãy cho lớp này chứa lớp kia (composition).",
       "exercise": "Lấy một dự án cũ, tìm chỗ có if theo loại thanh toán hoặc loại người dùng, rồi thay bằng interface và nhiều lớp cài đặt.",
       "quiz": [
         {
@@ -94,10 +102,14 @@
       "short": "Big O",
       "priority": 1,
       "track": "dsa",
-      "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy (hoặc bộ nhớ) tăng nhanh thế nào khi dữ liệu lớn lên.",
+      "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy (hoặc bộ nhớ) tăng nhanh thế nào khi dữ liệu lớn lên (time complexity, space complexity).",
       "simple": "Tìm một số điện thoại trong xấp giấy lộn xộn thì phải lật từng tờ. Danh bạ xếp theo vần ABC thì mở vài lần là thấy. Dữ liệu vẫn vậy, chỉ khác cách sắp xếp. Big O là cách nói xấp giấy dày gấp đôi thì bạn tốn thêm bao nhiêu công.",
-      "does": "Chọn đúng cấu trúc giúp thao tác hay dùng nhất chạy nhanh: tra theo khoá thì dùng hash map, xử lý theo thứ tự đến thì dùng queue.",
-      "role": "Nhiều lỗi chậm trong web thật đến từ đây. Ví dụ lồng hai vòng lặp để ghép đơn hàng với khách hàng chạy O(n²), đổi sang map theo id khách chỉ còn O(n).",
+      "does": "Chọn đúng cấu trúc giúp thao tác hay dùng nhất chạy nhanh: tra theo khoá (lookup by key) thì dùng hash map, xử lý theo thứ tự đến thì dùng queue.",
+      "role": "Nhiều lỗi chậm trong web thật đến từ đây. Ví dụ lồng hai vòng lặp (nested loop) để ghép đơn hàng với khách hàng chạy O(n²), đổi sang map theo id khách chỉ còn O(n).",
+      "say": {
+        "vi": "Đoạn này đang O(n²) vì nested loop. Em build một hash map theo customer id trước, sau đó lookup O(1), cả đoạn còn O(n).",
+        "en": "This is O(n²) because of the nested loop. If we build a hash map first, each lookup is O(1) and the whole thing becomes O(n)."
+      },
       "steps": [
         "Xác định thao tác bạn làm nhiều nhất: tìm theo khoá, lấy theo thứ tự, hay thêm vào cuối.",
         "Chọn cấu trúc làm thao tác đó rẻ nhất.",
@@ -130,21 +142,21 @@
         },
         {
           "term": "Stack",
-          "meaning": "Vào sau ra trước",
+          "meaning": "Vào sau ra trước (LIFO)",
           "example": "Chồng đĩa: đĩa đặt lên sau cùng được lấy ra trước. Nút Hoàn tác cũng làm việc theo cách này."
         },
         {
           "term": "Queue",
-          "meaning": "Vào trước ra trước",
+          "meaning": "Vào trước ra trước (FIFO)",
           "example": "Hàng người chờ mua vé: ai đến trước mua trước."
         },
         {
           "term": "O(log n)",
-          "meaning": "Mỗi bước bỏ đi một nửa, như tìm kiếm nhị phân",
+          "meaning": "Mỗi bước bỏ đi một nửa, như tìm kiếm nhị phân (binary search)",
           "example": "Đoán số từ 1 tới 1.000, mỗi lần được báo cao hơn hay thấp hơn thì tối đa 10 lần là trúng."
         }
       ],
-      "caution": "Big O bỏ qua hằng số. Với vài chục phần tử, cách đơn giản và dễ đọc thường là đủ.",
+      "caution": "Big O bỏ qua hằng số (constant factor). Với vài chục phần tử, cách đơn giản và dễ đọc thường là đủ.",
       "exercise": "Giải bài Two Sum bằng hai cách, đo thời gian với mảng 100.000 phần tử.",
       "quiz": [
         {
@@ -180,13 +192,17 @@
       "short": "Git",
       "priority": 1,
       "track": "devops",
-      "what": "Git là hệ thống quản lý phiên bản, lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git để cả nhóm dùng chung.",
+      "what": "Git là hệ thống quản lý phiên bản (version control system), lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git (repository) để cả nhóm dùng chung.",
       "simple": "Git giống tính năng lưu tiến trình trong game. Mỗi commit là một điểm lưu, chơi hỏng thì quay lại. Nhánh giống như chép file lưu ra để thử hướng khác, không ảnh hưởng bản chính.",
-      "does": "Nó cho phép nhiều người sửa cùng dự án, xem ai đổi gì và quay về bản cũ khi hỏng.",
-      "role": "Mọi thay đổi trong nhóm đi qua Git: tách nhánh, commit, mở pull request để review, CI chạy test, rồi mới gộp vào nhánh chính.",
+      "does": "Nó cho phép nhiều người sửa cùng dự án, xem ai đổi gì và quay về bản cũ (revert) khi hỏng.",
+      "role": "Mọi thay đổi trong nhóm đi qua Git: tách nhánh, commit, mở pull request để review, CI chạy test, rồi mới gộp vào nhánh chính (merge vào main).",
+      "say": {
+        "vi": "Em tách feature branch từ main, commit xong thì push rồi mở pull request. Được approve và CI pass thì merge.",
+        "en": "I create a feature branch from main, push my commits and open a pull request. Once it's approved and CI passes, we merge it."
+      },
       "steps": [
         "Tách một nhánh từ nhánh chính để làm việc riêng.",
-        "Sửa code, chọn những thay đổi muốn lưu rồi commit kèm lời mô tả.",
+        "Sửa code, chọn những thay đổi muốn lưu rồi commit kèm lời mô tả (commit message).",
         "Đẩy nhánh lên GitHub và mở pull request để người khác xem.",
         "Mọi thứ ổn thì gộp vào nhánh chính, cả nhóm lấy bản mới về."
       ],
@@ -234,7 +250,7 @@
           "example": "Bạn tách nhánh từ thứ Hai, main đã có thêm 5 commit. Rebase dời các commit của bạn lên sau 5 commit đó, như thể bạn mới bắt đầu hôm nay."
         }
       ],
-      "caution": "Không rebase nhánh dùng chung đã có người lấy về. Không commit file .env hay khoá bí mật, vì xoá ở commit sau thì lịch sử vẫn còn.",
+      "caution": "Không rebase nhánh dùng chung (shared branch) đã có người lấy về. Không commit file .env hay khoá bí mật (secret), vì xoá ở commit sau thì lịch sử vẫn còn.",
       "exercise": "Cố ý tạo một conflict giữa hai nhánh, tự gộp rồi chạy lại dự án để chắc là không hỏng.",
       "quiz": [
         {

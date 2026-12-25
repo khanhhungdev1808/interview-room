@@ -46,7 +46,7 @@ const rich = computed(() => {
   const l = lesson.value!
   const seen = new Set<Entry>()
   const cut = (text: string) => split(glossary.value, text, l.slug, seen)
-  return { what: cut(l.what), does: cut(l.does), role: cut(l.role), steps: l.steps.map(cut), caution: cut(l.caution), exercise: cut(l.exercise) }
+  return { what: cut(l.what), does: cut(l.does), role: cut(l.role), steps: l.steps.map(cut), say: cut(l.say.vi), caution: cut(l.caution), exercise: cut(l.exercise) }
 })
 const isDone = (slug: string) => groups.value.some((g) => g.lessons.some((l) => l.slug === slug && l.completed))
 
@@ -124,13 +124,19 @@ function passed() {
           <LessonSection v-if="lesson.code" icon="code" title="Ví dụ, giải thích từng dòng" :lesson="slug" :passage="lesson.code.text">
             <CodeBlock :code="lesson.code" :lesson="slug" />
           </LessonSection>
+          <LessonSection icon="say" title="Nói với người trong ngành" :lesson="slug" :passage="`${lesson.say.vi}\n${lesson.say.en}`">
+            <div class="say-it">
+              <blockquote><RichText :parts="rich.say" :lesson="slug" /></blockquote>
+              <blockquote lang="en">{{ lesson.say.en }}</blockquote>
+            </div>
+          </LessonSection>
           <LessonSection class="model" icon="care" title="Dễ nhầm và khi nào không nên dùng" :lesson="slug" :passage="lesson.caution"><p><RichText :parts="rich.caution" :lesson="slug" /></p></LessonSection>
           <LessonSection icon="make" title="Tự làm thử" :lesson="slug" :passage="`Bài tập: ${lesson.exercise}`"><p><RichText :parts="rich.exercise" :lesson="slug" /></p></LessonSection>
         </div>
         <aside>
           <h2><SectionIcon name="words" />Thuật ngữ</h2>
           <dl>
-            <template v-for="t in lesson.terms" :key="t.term"><dt><RichText :parts="[{ text: t.term, entry: { term: t.term, what: t.meaning, example: t.example, lesson } }]" :lesson="slug" /></dt><dd>{{ t.meaning }}</dd></template>
+            <template v-for="t in lesson.terms" :key="t.term"><dt><RichText :parts="[{ text: t.term, entry: { term: t.term, what: t.meaning, example: t.example, en: t.en, lesson } }]" :lesson="slug" /><small v-if="t.en"> ({{ t.en }})</small></dt><dd>{{ t.meaning }}</dd></template>
           </dl>
           <p class="mut tip">Chữ có gạch chấm bên dưới thì bấm được để xem giải thích. Hoặc bôi đen bất kỳ đoạn nào để hỏi.</p>
         </aside>
@@ -190,6 +196,9 @@ aside { position: sticky; top: 24px; align-self: start; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); font-weight: 700; box-sizing: border-box; }
 .steps li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 30px; bottom: -2px; width: 6px; background: var(--fill); }
 .steps li:last-child { padding-bottom: 0; }
+.say-it { display: grid; gap: 12px; }
+blockquote { margin: 0; padding: 14px 18px; border-radius: 16px 16px 16px 4px; background: var(--soft); max-width: 70ch; }
+blockquote[lang] { background: none; border: 1px solid var(--line); }
 .tip { font-size: 15px; margin-top: 18px; }
 .pick { position: absolute; z-index: 6; box-shadow: 0 6px 20px #0f211d4d; }
 /* Điện thoại đã có menu riêng ngay trên chỗ bôi đen, nên nút của mình nằm ở đáy. */
@@ -205,6 +214,7 @@ aside { position: sticky; top: 24px; align-self: start; }
 .rail .router-link-exact-active i { background: radial-gradient(var(--fill) 4px, var(--bg) 5px); outline: 3px solid var(--track); }
 dl { margin: 0; }
 dt { font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
+dt small { font-size: 15px; font-weight: 500; }
 dd { margin: 2px 0 12px; color: var(--mut); }
 .soft { background: var(--soft); }
 .quiz :deep(label) { background: var(--bg); }

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
  * nên đọc thẳng từ file JSON thay vì lưu trong database.
  *
  * @phpstan-type Quiz array{question: string, options: list<string>, answer: int, explanation: string}
- * @phpstan-type Lesson array{slug: string, title: string, short: string, priority: int, track: string, what: string, simple: string, does: string, role: string, steps: list<string>, code: ?array{language: string, text: string, notes: list<array{line: int, text: string}>}, terms: list<array{term: string, meaning: string, example: string}>, caution: string, exercise: string, quiz: list<Quiz>, related: list<string>, before: list<string>}
+ * @phpstan-type Lesson array{slug: string, title: string, short: string, priority: int, track: string, what: string, simple: string, does: string, role: string, say: array{vi: string, en: string}, steps: list<string>, code: ?array{language: string, text: string, notes: list<array{line: int, text: string}>}, terms: list<array{term: string, en?: string, meaning: string, example: string}>, caution: string, exercise: string, quiz: list<Quiz>, related: list<string>, before: list<string>}
  * @phpstan-type Group array{key: string, label: string, lessons: list<Lesson>}
  */
 class LessonLibrary

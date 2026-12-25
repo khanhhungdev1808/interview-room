@@ -39,9 +39,10 @@ class OfflineInterviewer implements Interviewer
         $good = $missing = [];
 
         foreach ($keyPoints as $point) {
-            $words = $this->words($point);
-            $hits = count(array_filter($words, fn (string $word) => isset($said[$word])));
-            if ($words !== [] && $hits / count($words) >= self::MATCH_RATIO) {
+            // "khoá lạc quan (optimistic locking)": nói bằng tiếng Việt hay thuật ngữ gốc đều được tính.
+            preg_match_all('/\(([^)]*)\)/u', $point, $terms);
+            $wordings = [(string) preg_replace('/\([^)]*\)/u', ' ', $point), ...$terms[1]];
+            if (array_filter($wordings, fn (string $wording) => $this->mentions($said, $wording)) !== []) {
                 $good[] = $point;
             } else {
                 $missing[] = $point;
@@ -77,6 +78,15 @@ class OfflineInterviewer implements Interviewer
     public function explain(TutorRequest $request): TutorAnswer
     {
         throw new InterviewerException('Cần API key để hỏi trợ giảng.');
+    }
+
+    /** @param  array<string, int>  $said */
+    private function mentions(array $said, string $wording): bool
+    {
+        $words = $this->words($wording);
+        $hits = count(array_filter($words, fn (string $word) => isset($said[$word])));
+
+        return $words !== [] && $hits / count($words) >= self::MATCH_RATIO;
     }
 
     /** @return list<string> */
