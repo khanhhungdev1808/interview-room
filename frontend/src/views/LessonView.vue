@@ -34,7 +34,7 @@ const next = computed(() => line.value?.stations[at.value + 1]?.lesson)
 const load = () =>
   act(async () => {
     lesson.value = await api.lesson(props.slug)
-    document.title = `${lesson.value.title} | Phòng phỏng vấn thử`
+    document.title = `${lesson.value.title} | DevMetro`
   })
 onMounted(() => {
   load()

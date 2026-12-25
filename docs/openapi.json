@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Phòng phỏng vấn thử API",
+    "title": "DevMetro API",
     "version": "1.0.0",
     "description": "Đăng nhập bằng cookie phiên. Request ghi dữ liệu cần lấy cookie ở GET /sanctum/csrf-cookie rồi gửi lại giá trị XSRF-TOKEN qua header X-XSRF-TOKEN."
   },

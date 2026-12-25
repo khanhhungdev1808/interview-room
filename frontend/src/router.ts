@@ -46,5 +46,5 @@ router.afterEach((to, from) => {
     if (to.name !== 'session') help.at = null
   }
   else if (from.name === 'session') help.from = from.fullPath
-  document.title = to.meta.title ? `${to.meta.title} | Phòng phỏng vấn thử` : 'Phòng phỏng vấn thử'
+  document.title = to.meta.title ? `${to.meta.title} | DevMetro` : 'DevMetro | Học và luyện phỏng vấn lập trình'
 })

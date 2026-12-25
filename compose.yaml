@@ -6,7 +6,7 @@ x-backend: &backend
   build: ./backend
   image: interview-room-backend
   environment:
-    APP_NAME: Phòng phỏng vấn thử
+    APP_NAME: DevMetro
     APP_ENV: production
     APP_DEBUG: "false"
     APP_LOCALE: vi

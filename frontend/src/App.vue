@@ -15,7 +15,7 @@ const palette = ref<InstanceType<typeof CommandPalette>>()
 <template>
   <a href="#noi-dung" class="skip" @click.prevent="($refs.main as HTMLElement).focus()">Tới nội dung chính</a>
   <header :class="{ focused }">
-    <RouterLink to="/" class="brand big">Phòng phỏng vấn thử</RouterLink>
+    <RouterLink to="/" class="brand big">DevMetro</RouterLink>
     <nav class="row" aria-label="Chính">
       <RouterLink to="/" class="btn" :class="{ here: String($route.name).match(/^(map|lesson)$/) }"><TabIcon name="map" />Bản đồ</RouterLink>
       <RouterLink to="/luyen" class="btn" :class="{ here: String($route.name).match(/^(practice|session)$/) }"><TabIcon name="talk" />Luyện tập</RouterLink>

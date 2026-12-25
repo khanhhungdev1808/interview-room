@@ -1,6 +1,6 @@
-# Phòng phỏng vấn thử
+# DevMetro
 
-Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu bằng chữ hoặc giọng nói, AI chấm trên thang 10, chỉ ra ý sai, ý thiếu, rồi hỏi xoáy thêm. Câu nào yếu sẽ tự quay lại đúng ngày cần ôn.
+Web học và luyện phỏng vấn cho lập trình viên. Kiến thức được xếp thành các tuyến metro, mỗi bài học là một ga. Lúc phỏng vấn, bạn trả lời từng câu bằng chữ hoặc giọng nói, AI chấm trên thang 10, chỉ ra ý sai, ý thiếu, rồi hỏi xoáy thêm. Câu nào yếu sẽ tự quay lại đúng ngày cần ôn.
 
 ![Bản đồ kiến thức, dữ liệu mẫu](docs/ban-do.png)
 

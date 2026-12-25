@@ -46,12 +46,12 @@ class AppServiceProvider extends ServiceProvider
             $url = config('interview.frontend_url').'/dat-lai-mat-khau#'.http_build_query(['token' => $token, 'email' => $user->email]);
 
             return (new MailMessage)
-                ->subject('Đặt lại mật khẩu Phòng phỏng vấn thử')
+                ->subject('Đặt lại mật khẩu DevMetro')
                 ->greeting("Chào {$user->name},")
                 ->line('Bạn vừa yêu cầu đặt lại mật khẩu. Link dưới đây dùng được trong 60 phút.')
                 ->action('Đặt mật khẩu mới', $url)
                 ->line('Nếu không phải bạn yêu cầu, cứ bỏ qua email này, mật khẩu vẫn giữ nguyên.')
-                ->salutation('Phòng phỏng vấn thử');
+                ->salutation('DevMetro');
         });
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
