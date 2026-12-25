@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import RichText from './RichText.vue'
 import { annotate } from '@/annotate'
+import { glossary, split, type Entry } from '@/glossary'
 import type { Answer } from '@/types'
 
-const props = defineProps<{ answer: Answer; editable?: boolean }>()
+const props = defineProps<{ answer: Answer; editable?: boolean; lesson?: string }>()
 const emit = defineEmits<{ edit: [quote: string] }>()
 
-const segments = computed(() => annotate(props.answer.content ?? '', props.answer.feedback?.annotations))
+/** Cắt cả bài một lượt để mỗi thuật ngữ chỉ gạch chân ở lần gặp đầu tiên. */
+const segments = computed(() => {
+  const seen = new Set<Entry>()
+  const cut = (text = '') => split(glossary.value, text, props.lesson, seen)
+  return annotate(props.answer.content ?? '', props.answer.feedback?.annotations).map((s) => ({ ...s, words: cut(s.text), comment: cut(s.note?.comment), fix: cut(s.note?.fix) }))
+})
 const marks = { good: ['+', 'Đúng'], wrong: ['−', 'Sai'], unclear: ['?', 'Chưa rõ'] } as const
 </script>
 
@@ -15,11 +22,11 @@ const marks = { good: ['+', 'Đúng'], wrong: ['−', 'Sai'], unclear: ['?', 'Ch
     <li v-for="(s, i) in segments" :key="i" :class="s.note?.kind">
       <p class="line">
         <span class="mark" aria-hidden="true">{{ s.note ? marks[s.note.kind][0] : '' }}</span>
-        <span class="pre"><span v-if="s.lead" class="lead">{{ `${s.lead} ` }}</span>{{ s.text }}<span v-if="s.note" class="sr"> ({{ marks[s.note.kind][1] }})</span></span>
+        <span class="pre"><span v-if="s.lead" class="lead">{{ `${s.lead} ` }}</span><RichText :parts="s.words" :lesson="lesson" /><span v-if="s.note" class="sr"> ({{ marks[s.note.kind][1] }})</span></span>
       </p>
       <div v-if="s.note && (s.note.comment || s.note.fix)" class="note">
-        <p v-if="s.note.comment">{{ s.note.comment }}</p>
-        <p v-if="s.note.fix" class="fix"><b>Nên nói:</b> {{ s.note.fix }}</p>
+        <p v-if="s.note.comment"><RichText :parts="s.comment" :lesson="lesson" /></p>
+        <p v-if="s.note.fix" class="fix"><b>Nên nói:</b> <RichText :parts="s.fix" :lesson="lesson" /></p>
         <p v-if="editable && s.note.kind !== 'good'"><button type="button" @click="emit('edit', s.note.quote)">Sửa chỗ này</button></p>
       </div>
     </li>

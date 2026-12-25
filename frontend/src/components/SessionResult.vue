@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import AnswerFeedback from './AnswerFeedback.vue'
 import InterviewerScene from './InterviewerScene.vue'
 import PointList from './PointList.vue'
+import RichText from './RichText.vue'
 import RideTrack from './RideTrack.vue'
 import StationArt from './StationArt.vue'
 import SharePanel from './SharePanel.vue'
@@ -45,11 +46,11 @@ const lessons = computed(() => {
     <p v-else-if="session.summary_status === 'failed'">Chưa viết được nhận xét cho cả buổi. Điểm và nhận xét từng câu vẫn đầy đủ bên dưới.</p>
     <div v-else-if="session.summary" class="stack">
       <h2>Nhận xét cả buổi</h2>
-      <p class="overview pre">{{ session.summary.overview }}</p>
+      <p class="overview pre"><RichText :text="session.summary.overview" /></p>
       <div class="cols">
         <div v-if="session.summary.priorities.length">
           <h3>Việc nên làm tiếp</h3>
-          <ol><li v-for="(p, i) in session.summary.priorities" :key="i"><strong v-if="p.topic">{{ p.topic }}: </strong>{{ p.action }}</li></ol>
+          <ol><li v-for="(p, i) in session.summary.priorities" :key="i"><strong v-if="p.topic">{{ p.topic }}: </strong><RichText :text="p.action" /></li></ol>
         </div>
         <PointList title="Điểm mạnh" :items="session.summary.strengths" />
       </div>

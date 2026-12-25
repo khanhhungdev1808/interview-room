@@ -6,6 +6,11 @@ import { useRoute } from 'vue-router'
 const card = ref<HTMLElement>()
 const route = useRoute()
 const entry = computed(() => help.term?.entry)
+/** Bài nói kỹ hơn về từ này. Đang đứng sẵn ở bài đó thì không cần dẫn. */
+const lesson = computed(() => {
+  const found = entry.value?.lesson ?? entry.value?.more
+  return found && route.path !== `/hoc/${found.slug}` ? found : undefined
+})
 const style = ref({})
 
 watch(() => help.term, async (term) => {
@@ -39,7 +44,7 @@ onUnmounted(() => removeEventListener('pointerdown', outside))
     <p v-if="entry.role"><b>Vai trò:</b> {{ entry.role }}</p>
     <p v-if="entry.example"><b>Ví dụ:</b> {{ entry.example }}</p>
     <p class="row">
-      <RouterLink v-if="entry.lesson && entry.lesson.slug !== help.term?.lesson" :to="`/hoc/${entry.lesson.slug}`" class="btn go">Học bài {{ entry.lesson.title }}</RouterLink>
+      <RouterLink v-if="lesson" :to="{ path: `/hoc/${lesson.slug}`, query: entry.lesson && entry.term !== lesson.title ? { tu: entry.term } : {} }" class="btn go">Học bài {{ lesson.title }}</RouterLink>
       <button type="button" @click="askTutor({ lesson: help.term?.lesson ?? entry.lesson?.slug, passage: [`${entry.term}: ${entry.what}`, entry.example].filter(Boolean).join('\n'), about: entry.term })">Vẫn chưa hiểu</button>
     </p>
     <button type="button" class="quiet x" aria-label="Đóng" @click="closeHelp">×</button>

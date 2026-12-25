@@ -113,7 +113,7 @@
     "content": "Một trang Vue hiển thị bảng 5.000 dòng bị giật. Bạn tìm nguyên nhân và xử lý thế nào?",
     "content_en": "A Vue page showing a 5,000-row table is laggy. How do you find the cause and fix it?",
     "key_points": [
-      "Đo trước (profiling) bằng Vue Devtools hoặc tab Performance",
+      "Đo trước bằng Vue Devtools hoặc tab Performance",
       "Phân trang hoặc virtual scroll để giảm số node DOM",
       "Dùng shallowRef hoặc markRaw khi dữ liệu lớn không cần phản ứng sâu",
       "Giữ props ổn định, cân nhắc v-memo hoặc v-once",
@@ -192,7 +192,7 @@
     "key_points": [
       "useMemo nhớ kết quả tính toán",
       "useCallback nhớ tham chiếu của hàm",
-      "React.memo bỏ qua render nếu props không đổi theo so sánh nông (shallow comparison)",
+      "React.memo bỏ qua render nếu props không đổi theo so sánh nông",
       "Chúng thường phải phối hợp mới có tác dụng",
       "Không nên rải khắp nơi, cần đo trước vì chúng cũng có chi phí"
     ],
@@ -575,7 +575,7 @@
     "content": "Chuẩn hoá dữ liệu tới 3NF để làm gì? Khi nào bạn chấp nhận phi chuẩn hoá?",
     "content_en": "Why normalize data to 3NF? When do you accept denormalization?",
     "key_points": [
-      "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá (anomaly)",
+      "Giảm trùng lặp và tránh bất thường khi thêm, sửa, xoá",
       "1NF: giá trị nguyên tố (atomic); 2NF: phụ thuộc toàn bộ khoá; 3NF: không phụ thuộc bắc cầu (transitive dependency)",
       "Phi chuẩn hoá (denormalization) khi đọc nhiều và JOIN tốn kém, hoặc cần lưu lịch sử",
       "Ví dụ lưu giá tại thời điểm đặt hàng trong chi tiết đơn"
@@ -730,7 +730,7 @@
     "content_en": "Design a URL shortener like bit.ly. Where do you start?",
     "key_points": [
       "Hỏi rõ yêu cầu: lượng truy cập, hạn dùng, thống kê",
-      "API tạo link và API chuyển hướng (redirect)",
+      "API tạo link và API chuyển hướng",
       "Sinh mã ngắn: base62 từ id hoặc mã ngẫu nhiên có kiểm tra trùng",
       "Bảng lưu mã, URL gốc, thời gian, với unique index trên mã",
       "Đọc nhiều hơn ghi nên cache; nêu khác biệt 301 và 302 khi cần đếm lượt"
@@ -928,8 +928,8 @@
     "content": "ArrayList và LinkedList khác nhau thế nào? Bạn thường chọn cái nào?",
     "content_en": "What is the difference between ArrayList and LinkedList? Which do you usually choose?",
     "key_points": [
-      "ArrayList dùng mảng động (dynamic array), truy cập theo chỉ số O(1)",
-      "LinkedList dùng các node liên kết đôi (doubly linked list), truy cập theo chỉ số O(n)",
+      "ArrayList dùng mảng động, truy cập theo chỉ số O(1)",
+      "LinkedList dùng các node liên kết đôi, truy cập theo chỉ số O(n)",
       "Chèn hoặc xoá giữa ArrayList phải dời phần tử",
       "Đa số trường hợp ArrayList nhanh hơn nhờ dữ liệu nằm liền nhau trong bộ nhớ"
     ],
@@ -993,9 +993,9 @@
     "key_points": [
       "Mô tả tốc độ tăng của chi phí khi dữ liệu lớn lên",
       "O(1): lấy phần tử mảng theo chỉ số",
-      "O(log n): tìm kiếm nhị phân (binary search)",
+      "O(log n): tìm kiếm nhị phân",
       "O(n): duyệt một lượt; O(n²): hai vòng lặp lồng nhau",
-      "Bỏ qua hằng số, thường xét trường hợp xấu nhất (worst case)"
+      "Bỏ qua hằng số, thường xét trường hợp xấu nhất"
     ],
     "lesson": "data-structures"
   },
@@ -1025,7 +1025,7 @@
       "Dữ liệu phải được sắp xếp",
       "So với phần tử giữa rồi bỏ đi một nửa",
       "Độ phức tạp O(log n)",
-      "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số (integer overflow)"
+      "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số"
     ],
     "lesson": "data-structures"
   },
@@ -1070,8 +1070,8 @@
     "key_points": [
       "BFS duyệt theo từng lớp bằng queue",
       "DFS đi sâu trước bằng stack hoặc đệ quy",
-      "BFS tìm đường ngắn nhất trên đồ thị không trọng số (unweighted graph)",
-      "DFS hợp để tìm chu trình (cycle detection), sắp xếp topo (topological sort), duyệt hết khả năng",
+      "BFS tìm đường ngắn nhất trên đồ thị không trọng số",
+      "DFS hợp để tìm chu trình, sắp xếp topo, duyệt hết khả năng",
       "Cần đánh dấu đỉnh đã thăm, cả hai đều O(V + E)"
     ],
     "lesson": "data-structures"
@@ -1101,7 +1101,7 @@
     "key_points": [
       "Chia thành bài con chồng lặp (overlapping subproblems) và lưu lại kết quả",
       "Cần cấu trúc con tối ưu (optimal substructure)",
-      "Xác định trạng thái, công thức chuyển và trường hợp cơ sở (base case)",
+      "Xác định trạng thái, công thức chuyển và trường hợp cơ sở",
       "Hai hướng: đệ quy có nhớ (memoization, top-down) và lập bảng (tabulation, bottom-up)",
       "Có ví dụ như Fibonacci, đổi tiền, cái túi và nêu độ phức tạp"
     ],
@@ -1211,7 +1211,7 @@
       "Xác định phạm vi ảnh hưởng và thời điểm bắt đầu",
       "Xem log và công cụ theo dõi lỗi",
       "Kiểm tra thay đổi gần nhất, rollback nếu do bản mới",
-      "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc (root cause)",
+      "Khôi phục dịch vụ trước rồi mới tìm nguyên nhân gốc",
       "Viết test tái hiện lỗi và báo lại cho các bên"
     ],
     "lesson": "monitoring"
@@ -1347,7 +1347,7 @@
     "content": "Bạn tổ chức một backend Node.js lớn như thế nào để dễ bảo trì?",
     "content_en": "How do you structure a large Node.js backend so it stays maintainable?",
     "key_points": [
-      "Tách tầng (layered architecture): route, service nghiệp vụ, truy cập dữ liệu",
+      "Tách tầng: route, service nghiệp vụ, truy cập dữ liệu",
       "Chia theo module nghiệp vụ thay vì theo loại file",
       "Kiểm tra dữ liệu đầu vào ở biên",
       "Xử lý lỗi và ghi log tập trung",
@@ -1427,7 +1427,7 @@
     "key_points": [
       "Sắp theo cột đầu rồi mới tới cột sau",
       "Dùng được theo tiền tố từ trái sang (leftmost prefix)",
-      "Đặt cột so sánh bằng (equality) trước, cột khoảng (range) sau",
+      "Đặt cột so sánh bằng trước, cột khoảng sau",
       "Có thể phục vụ luôn cả ORDER BY",
       "Kiểm tra lại bằng EXPLAIN"
     ],
@@ -1490,8 +1490,8 @@
     "key_points": [
       "Hàng đợi giữa bên giao việc và worker",
       "Người dùng không phải chờ việc chậm",
-      "Lỗi thì thử lại được (retry) mà không mất việc",
-      "Giúp chịu được lúc lượng việc tăng đột ngột (traffic spike)",
+      "Lỗi thì thử lại được mà không mất việc",
+      "Giúp chịu được lúc lượng việc tăng đột ngột",
       "Ví dụ: gửi mail, xử lý ảnh, gọi AI"
     ],
     "lesson": "message-queue"
@@ -1535,9 +1535,9 @@
     "content": "Khi nào dùng Kafka, khi nào dùng RabbitMQ?",
     "content_en": "When do you use Kafka and when RabbitMQ?",
     "key_points": [
-      "RabbitMQ hợp với giao việc cho worker và định tuyến linh hoạt (flexible routing)",
+      "RabbitMQ hợp với giao việc cho worker và định tuyến linh hoạt",
       "Kafka hợp với luồng sự kiện lớn, nhiều bên cùng đọc",
-      "Kafka giữ sự kiện lại nên đọc lại được (replay)",
+      "Kafka giữ sự kiện lại nên đọc lại được",
       "Kafka vận hành phức tạp hơn",
       "Chọn theo nhu cầu, không theo độ nổi tiếng"
     ],
@@ -1581,7 +1581,7 @@
     "content": "Lưu đơn vào database và gửi sự kiện lên Kafka: làm sao để không xảy ra việc chỉ một trong hai thành công?",
     "content_en": "You save an order and publish a Kafka event. How do you avoid only one of them succeeding?",
     "key_points": [
-      "Nhận ra không có transaction chung giữa hai hệ thống (dual write)",
+      "Nhận ra không có transaction chung giữa hai hệ thống",
       "Dùng outbox (transactional outbox): ghi sự kiện vào bảng trong cùng transaction với đơn",
       "Một tiến trình khác đọc outbox và gửi lên Kafka",
       "Có thể gửi trùng nên consumer phải idempotent"

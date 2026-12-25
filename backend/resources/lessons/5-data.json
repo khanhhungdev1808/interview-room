@@ -8,9 +8,9 @@
       "short": "PostgreSQL",
       "priority": 1,
       "track": "data",
-      "what": "Đây là hai database quan hệ mã nguồn mở (open-source relational database): dữ liệu nằm trong bảng, có kiểu, có ràng buộc (constraint) và nối với nhau bằng khoá.",
+      "what": "Đây là hai database quan hệ mã nguồn mở: dữ liệu nằm trong bảng, có kiểu, có ràng buộc và nối với nhau bằng khoá.",
       "simple": "Database quan hệ giống một tủ hồ sơ có thủ thư rất nguyên tắc. Mỗi ngăn (bảng) có mẫu phiếu cố định. Phiếu thiếu ô bắt buộc hoặc ghi mã khách không tồn tại thì thủ thư không nhận.",
-      "does": "Lưu dữ liệu bền vững (durable storage), bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
+      "does": "Lưu dữ liệu bền vững, bảo đảm đúng ràng buộc và trả lời truy vấn SQL.",
       "role": "Là nơi giữ dữ liệu gốc (source of truth) của ứng dụng: người dùng, đơn hàng, thanh toán. Cache và công cụ tìm kiếm chỉ là bản sao phục vụ tốc độ.",
       "say": {
         "vi": "Database là source of truth nên em đặt constraint ngay ở đó: foreign key, unique, not null. Validate ở application thôi thì chưa đủ.",
@@ -114,7 +114,7 @@
       "what": "Index là cấu trúc phụ giúp database tìm dòng nhanh, giống mục lục ở cuối sách.",
       "simple": "Tìm chữ \"Kafka\" trong sách 800 trang mà không có mục lục thì phải lật từng trang. Có mục lục ở cuối sách thì mở vài trang là tới. Đổi lại, mỗi lần tác giả sửa sách phải sửa cả mục lục.",
       "does": "Thay vì đọc cả bảng, database đi theo cây B-tree tới đúng chỗ.",
-      "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index (write overhead).",
+      "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index.",
       "say": {
         "vi": "Query này đang full table scan. Em thêm composite index trên customer_id và created_at, rồi chạy EXPLAIN ANALYZE để confirm nó đã dùng index.",
         "en": "This query does a full table scan. I added a composite index on customer_id and created_at, then confirmed with EXPLAIN ANALYZE that it's being used."
@@ -154,7 +154,7 @@
       "terms": [
         {
           "term": "B-tree",
-          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng (equality, range)",
+          "meaning": "Cây cân bằng, hợp với so sánh bằng và khoảng",
           "example": "Bảng 1 triệu dòng, đi từ gốc xuống khoảng 3 đến 4 tầng là tới dòng cần tìm."
         },
         {
@@ -215,9 +215,9 @@
       "short": "Transaction",
       "priority": 1,
       "track": "sql",
-      "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra (all or nothing).",
+      "what": "Transaction là một nhóm thao tác với database được xem như một: hoặc xong hết, hoặc không có gì xảy ra.",
       "simple": "Chuyển tiền gồm hai việc: trừ tài khoản A, cộng tài khoản B. Nếu mất điện ngay giữa hai việc thì tiền biến mất. Transaction buộc hai việc vào một gói: hoặc xong cả hai, hoặc coi như chưa làm gì.",
-      "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi (concurrent write).",
+      "does": "Giữ dữ liệu đúng khi có lỗi giữa chừng hoặc nhiều người cùng ghi.",
       "role": "Bắt buộc ở những chỗ như chuyển tiền, trừ kho, đặt vé. interview-room chốt điểm và cập nhật lịch ôn trong cùng một transaction.",
       "say": {
         "vi": "Trừ stock và tạo order phải nằm trong một transaction. Để tránh race condition, em update có điều kiện stock lớn hơn 0 rồi check affected rows.",
@@ -283,9 +283,48 @@
           "en": "tính bền vững",
           "meaning": "Đã commit thì không mất",
           "example": "Máy báo chuyển thành công rồi mất điện, bật lại vẫn thấy giao dịch đó."
+        },
+        {
+          "term": "Commit",
+          "meaning": "Chốt transaction: mọi thay đổi trong đó được lưu bền vào database",
+          "example": "Trừ tiền A và cộng tiền B đều xong thì COMMIT. Từ lúc đó mọi người thấy số dư mới.",
+          "does": "Ghi bền dữ liệu và cho các transaction khác thấy thay đổi. Commit rồi thì không rollback được nữa.",
+          "role": "Là bước kết thúc thành công của transaction. Khác với git commit, là lưu một điểm trong lịch sử code.",
+          "near": [
+            "spring-boot",
+            "sql",
+            "postgresql",
+            "laravel",
+            "index",
+            "message-queue",
+            "csharp",
+            "aspnet-core",
+            "microservices",
+            "mongodb"
+          ]
+        },
+        {
+          "term": "Rollback",
+          "meaning": "Huỷ transaction: mọi thay đổi trong đó bị bỏ, dữ liệu về như lúc chưa bắt đầu",
+          "example": "Trừ tiền A xong mà cộng tiền B lỗi thì ROLLBACK, tiền của A trở lại như cũ.",
+          "does": "Trả dữ liệu về trạng thái trước BEGIN.",
+          "role": "Là đường lui khi có lỗi giữa chừng. Với Spring, mặc định chỉ RuntimeException và Error mới gây rollback. Khác với rollback bản deploy, là chạy lại phiên bản code cũ.",
+          "near": [
+            "spring-boot",
+            "sql",
+            "postgresql",
+            "laravel",
+            "index",
+            "message-queue",
+            "csharp",
+            "aspnet-core",
+            "microservices",
+            "mongodb",
+            "java"
+          ]
         }
       ],
-      "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu (hold lock), và rollback không thu hồi được thư đã gửi.",
+      "caution": "Đừng gọi API bên ngoài hay gửi mail bên trong transaction: nó giữ khoá lâu, và rollback không thu hồi được thư đã gửi.",
       "exercise": "Mở hai cửa sổ database, cùng mua sản phẩm cuối, xem SELECT ... FOR UPDATE thay đổi kết quả ra sao.",
       "quiz": [
         {
@@ -325,7 +364,7 @@
       "track": "data",
       "what": "Redis là kho dữ liệu dạng khoá và giá trị (key-value store) nằm trong RAM (in-memory), đọc ghi rất nhanh.",
       "simple": "Database là kho hàng ở ngoại thành, Redis là kệ ngay cạnh quầy thu ngân. Món nào khách hỏi liên tục thì để sẵn trên kệ. Kệ nhỏ và mất điện có thể mất đồ, nên hàng gốc vẫn phải ở kho.",
-      "does": "Lưu cache, phiên đăng nhập (session), bộ đếm giới hạn lượt gọi (rate limiting), bảng xếp hạng (leaderboard) và hàng đợi công việc (job queue).",
+      "does": "Lưu cache, phiên đăng nhập, bộ đếm giới hạn lượt gọi (rate limiting), bảng xếp hạng và hàng đợi công việc.",
       "role": "Đứng cạnh database chính để giảm tải. Nhiều máy chủ web cùng dùng một Redis nên chia sẻ được phiên và cache.",
       "say": {
         "vi": "Em dùng Redis làm cache và lưu session, key nào cũng set TTL. Eviction policy thì để allkeys-lru, vì đây chỉ là cache chứ không phải source of truth.",
@@ -423,7 +462,7 @@
       "track": "data",
       "what": "MongoDB là database NoSQL lưu dữ liệu dạng tài liệu giống JSON (document database), không bắt mọi tài liệu có cấu trúc như nhau (flexible schema).",
       "simple": "Database quan hệ như tờ khai có ô kẻ sẵn. MongoDB như kẹp hồ sơ: mỗi kẹp muốn bỏ gì vào cũng được, và mọi giấy tờ của một người nằm chung một kẹp nên rút ra là đủ.",
-      "does": "Lưu và truy vấn những dữ liệu lồng nhau (nested data) hoặc hay đổi hình dạng.",
+      "does": "Lưu và truy vấn những dữ liệu lồng nhau hoặc hay đổi hình dạng.",
       "role": "Hợp với nội dung linh hoạt như danh mục sản phẩm nhiều thuộc tính, log, dữ liệu sự kiện. Hay đi cùng Node.js.",
       "say": {
         "vi": "Data luôn đọc cùng nhau và có giới hạn thì em embed, data tăng mãi thì em reference. Schema linh hoạt nhưng vẫn phải design và đánh index.",
@@ -515,7 +554,7 @@
       "track": "data",
       "what": "Elasticsearch là công cụ tìm kiếm và phân tích, lưu dữ liệu theo chỉ mục đảo ngược (inverted index): từ mỗi từ biết nó nằm ở tài liệu nào.",
       "simple": "Hãy nghĩ tới bảng tra ở cuối sách giáo khoa: chữ \"quang hợp\" ghi trang 12, 45, 78. Elasticsearch lập sẵn bảng như thế cho mọi từ trong mọi tài liệu, nên hỏi từ nào là biết ngay nó nằm ở đâu.",
-      "does": "Tìm toàn văn (full-text search), chấp nhận gõ sai (fuzzy search), xếp hạng theo độ liên quan (relevance ranking), lọc và thống kê nhanh (aggregation).",
+      "does": "Tìm toàn văn (full-text search), chấp nhận gõ sai (fuzzy search), xếp hạng theo độ liên quan (relevance ranking), lọc và thống kê nhanh.",
       "role": "Đứng cạnh database chính. Database giữ dữ liệu gốc (source of truth), rồi đồng bộ sang Elasticsearch để phục vụ ô tìm kiếm. Cũng hay dùng để gom log.",
       "say": {
         "vi": "Database là source of truth, bên em sync sang Elasticsearch để làm full-text search. Data trễ một chút nên là eventual consistency.",
@@ -524,7 +563,7 @@
       "steps": [
         "Sản phẩm mới được lưu vào database như bình thường.",
         "Một bản sao được gửi sang Elasticsearch.",
-        "Nó tách tên sản phẩm thành từng từ (tokenize), chuẩn hoá (normalize) rồi ghi vào chỉ mục.",
+        "Nó tách tên sản phẩm thành từng từ (tokenize), chuẩn hoá rồi ghi vào chỉ mục.",
         "Khách gõ \"áo thun\", nó tra từng từ, chấm điểm độ liên quan và trả kết quả tốt nhất lên đầu."
       ],
       "code": {

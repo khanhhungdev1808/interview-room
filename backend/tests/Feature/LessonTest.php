@@ -65,7 +65,14 @@ class LessonTest extends TestCase
         $data = $this->getJson('/api/glossary')->assertOk()->json('data');
         $this->assertEqualsCanonicalizing(array_column($data['lessons'], 'slug'), array_keys($data['names']));
 
-        $words = array_map(mb_strtolower(...), [...array_merge(...array_map(fn (array $t) => [$t['term'], ...$t['aliases']], $data['terms'])), ...array_merge(...array_values($data['names']))]);
+        $slugs = array_column($data['lessons'], 'slug');
+        foreach ($data['terms'] as $term) {
+            $this->assertSame([], array_diff([...($term['in'] ?? []), ...(isset($term['more']) ? [$term['more']] : [])], $slugs), $term['term']);
+        }
+
+        // Từ có mục "in" được phép trùng, vì nghĩa của nó tuỳ bài đang đọc.
+        $general = array_filter($data['terms'], fn (array $t) => ! isset($t['in']));
+        $words = array_map(mb_strtolower(...), [...array_merge(...array_map(fn (array $t) => [$t['term'], ...$t['aliases']], array_values($general))), ...array_merge(...array_values($data['names']))]);
         $this->assertSame([], array_values(array_diff_assoc($words, array_unique($words))));
         foreach ($data['terms'] as $term) {
             $this->assertNotEmpty($term['what'] && $term['does'] && $term['role'], $term['term']);

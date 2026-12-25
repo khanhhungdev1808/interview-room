@@ -7,6 +7,9 @@ export interface Asking { lesson?: string; passage: string; about: string }
 export const help = reactive({
   term: null as { entry: Entry; lesson?: string; at?: DOMRect } | null,
   tutor: null as Asking | null,
+  /** Địa chỉ buổi phỏng vấn vừa rời đi để học một từ, bài học dùng nó làm lối quay lại. */
+  from: null as string | null,
+  at: null as { session: number; question: number } | null,
 })
 
 let opener: HTMLElement | null = null

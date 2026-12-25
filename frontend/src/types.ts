@@ -89,6 +89,17 @@ export interface LessonGroup {
   lessons: { slug: string; title: string; short: string; priority: 1 | 2 | 3; track: string; what: string; terms: string[]; related: string[]; completed: boolean }[]
 }
 
+export interface LessonTerm {
+  term: string
+  en?: string
+  meaning: string
+  example: string
+  does?: string
+  role?: string
+  /** Những bài khác mà từ này cũng mang đúng nghĩa đó. */
+  near?: string[]
+}
+
 export interface Lesson {
   slug: string
   title: string
@@ -102,7 +113,7 @@ export interface Lesson {
   say: { vi: string; en: string }
   steps: string[]
   code: { language: string; text: string; notes: { line: number; text: string }[] } | null
-  terms: { term: string; en?: string; meaning: string; example: string }[]
+  terms: LessonTerm[]
   caution: string
   exercise: string
   quiz: { question: string; options: string[] }[]
@@ -118,12 +129,20 @@ export interface QuizResult {
 }
 
 export interface GlossaryData {
-  terms: { term: string; en?: string; aliases: string[]; what: string; does: string; role: string }[]
+  terms: {
+    term: string; en?: string; aliases: string[]; what: string; does: string; role: string
+    /** Bài học nói kỹ hơn về từ này. */
+    more?: string
+    /** Từ nhiều nghĩa thì chỉ nhận ra trong những bài này. */
+    in?: string[]
+    /** Từ phổ thông: tra được trong ô Tìm nhưng không gạch chân trong bài, để trang không rối. */
+    plain?: boolean
+  }[]
   /** Những cách gọi khác nhau của từng bài. */
   names: Record<string, string[]>
   /** Thuật ngữ trong bài đủ riêng để nhận ra ở mọi nơi. */
   everywhere: string[]
-  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: { term: string; en?: string; meaning: string; example: string }[] }[]
+  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: LessonTerm[] }[]
 }
 
 export interface Explanation {

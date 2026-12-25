@@ -4,6 +4,7 @@ import { api } from '@/api'
 import AnswerFeedback from '@/components/AnswerFeedback.vue'
 import AnswerForm from '@/components/AnswerForm.vue'
 import InterviewerScene, { type Mood } from '@/components/InterviewerScene.vue'
+import RichText from '@/components/RichText.vue'
 import RideTrack from '@/components/RideTrack.vue'
 import SessionResult from '@/components/SessionResult.vue'
 import { useAction } from '@/composables/useAction'
@@ -11,6 +12,8 @@ import { usePolling } from '@/composables/usePolling'
 import { clearDraft } from '@/composables/useDraft'
 import { useReadAloud } from '@/composables/useReadAloud'
 import { focused } from '@/focus'
+import { help } from '@/help'
+import { onBeforeRouteLeave } from 'vue-router'
 import type { InterviewSession, SessionQuestion } from '@/types'
 
 const props = defineProps<{ id: number }>()
@@ -74,9 +77,14 @@ async function load() {
   // Mở lại buổi dang dở thì đứng đúng ở câu đầu tiên chưa xong.
   if (!hadQuestions && fresh.questions?.length) {
     const open = fresh.questions.findIndex((q) => !isFinal(q))
-    index.value = open === -1 ? fresh.questions.length - 1 : open
+    index.value = help.at?.session === props.id ? help.at.question : open === -1 ? fresh.questions.length - 1 : open
+    help.at = null
   }
 }
+/** Đi học một từ rồi quay lại thì đứng đúng câu đang xem, còn rời đi chỗ khác thì lần sau vào câu chưa làm. */
+onBeforeRouteLeave((to) => {
+  help.at = to.name === 'lesson' ? { session: props.id, question: index.value } : null
+})
 usePolling(() => waiting.value, load)
 /** Máy chủ quên bật queue worker hoặc AI quá tải thì nói rõ, đừng để người dùng ngồi nhìn chữ "đang". */
 const slow = ref(false)
@@ -147,7 +155,7 @@ const next = () =>
         <RideTrack :stops="stops" :at="index" />
         <article class="paper">
           <p class="mut">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
-          <h1 ref="asked" class="asked" tabindex="-1" :lang="session.language">{{ current.content }}</h1>
+          <h1 ref="asked" class="asked" tabindex="-1" :lang="session.language"><RichText :text="current.content" :lesson="current.lesson ?? undefined" /></h1>
           <AnswerFeedback :key="current.id" :question="current" :busy="busy" @follow-up="followUp" @edit="redo" />
           <p v-if="error" class="error" role="alert">{{ error }}</p>
         </article>

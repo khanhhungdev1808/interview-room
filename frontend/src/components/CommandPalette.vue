@@ -24,7 +24,7 @@ const pages = computed<Item[]>(() => [
   ...(auth.user ? [{ label: 'Tiến bộ', hint: 'Trang', words: 'diem lich su thong ke', to: '/tien-bo' }] : []),
 ])
 /** Gõ một từ lạ là ra giải thích ngay, khỏi phải nhớ nó nằm ở bài nào. */
-const terms = computed<Item[]>(() => (query.value.trim() ? (glossary.value?.entries ?? []).filter((e) => !e.does || !e.lesson).map((e) => ({ label: e.en ? `${e.term} (${e.en})` : e.term, hint: e.lesson ? `Giải thích, ${e.lesson.title}` : 'Giải thích', words: '', run: () => showTerm(e) })) : []))
+const terms = computed<Item[]>(() => (query.value.trim() ? (glossary.value?.entries ?? []).filter((e) => e.term !== e.lesson?.title).map((e) => ({ label: e.en ? `${e.term} (${e.en})` : e.term, hint: e.lesson ? `Giải thích, ${e.lesson.title}` : 'Giải thích', words: '', run: () => showTerm(e) })) : []))
 /** Tên trùng với chữ đang gõ thì lên đầu, bài chỉ nhắc tới chữ đó thì xếp sau. */
 const items = computed(() => {
   const found = [...pages.value, ...loaded.value, ...terms.value].filter((i) => matches(query.value, i.label, i.words))

@@ -10,7 +10,7 @@ import StationArt from '@/components/StationArt.vue'
 import StationStamp from '@/components/StationStamp.vue'
 import { useAction } from '@/composables/useAction'
 import { glossary, loadGlossary, split, type Entry } from '@/glossary'
-import { askTutor } from '@/help'
+import { askTutor, help } from '@/help'
 import { priorities } from '@/priorities'
 import { useAuth } from '@/stores/auth'
 import { buildLines } from '@/metro'
@@ -97,6 +97,7 @@ function passed() {
     <section class="band wash head">
       <div class="intro">
       <div class="stack">
+        <p v-if="help.from"><RouterLink :to="help.from" class="btn go">Quay lại câu đang xem</RouterLink></p>
         <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
         <h1 class="hero">{{ lesson.title }}</h1>
         <p class="lead"><RichText :parts="rich.what" :lesson="slug" /></p>
@@ -136,7 +137,7 @@ function passed() {
         <aside>
           <h2><SectionIcon name="words" />Thuật ngữ</h2>
           <dl>
-            <template v-for="t in lesson.terms" :key="t.term"><dt><RichText :parts="[{ text: t.term, entry: { term: t.term, what: t.meaning, example: t.example, en: t.en, lesson } }]" :lesson="slug" /><small v-if="t.en"> ({{ t.en }})</small></dt><dd>{{ t.meaning }}</dd></template>
+            <div v-for="t in lesson.terms" :key="t.term" :class="{ sought: t.term === $route.query.tu }"><dt><RichText :parts="[{ text: t.term, entry: { term: t.term, what: t.meaning, example: t.example, does: t.does, role: t.role, en: t.en, lesson } }]" :lesson="slug" /><small v-if="t.en"> ({{ t.en }})</small></dt><dd>{{ t.meaning }}</dd></div>
           </dl>
           <p class="mut tip">Chữ có gạch chấm bên dưới thì bấm được để xem giải thích. Hoặc bôi đen bất kỳ đoạn nào để hỏi.</p>
         </aside>
@@ -213,7 +214,9 @@ blockquote[lang] { background: none; border: 1px solid var(--line); }
 .rail .router-link-exact-active { font-weight: 700; }
 .rail .router-link-exact-active i { background: radial-gradient(var(--fill) 4px, var(--bg) 5px); outline: 3px solid var(--track); }
 dl { margin: 0; }
-dt { font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
+dl div { border-top: 1px solid var(--line); }
+.sought { background: var(--tint); border-radius: 12px; padding: 2px 14px; margin-inline: -14px; border-color: transparent; }
+dt { font-weight: 600; padding-top: 10px; }
 dt small { font-size: 15px; font-weight: 500; }
 dd { margin: 2px 0 12px; color: var(--mut); }
 .soft { background: var(--soft); }

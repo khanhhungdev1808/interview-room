@@ -36,12 +36,12 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
     <div class="page">
       <div class="top">
         <p class="big">{{ score(answer.score) }}<small>/10</small></p>
-        <h2>{{ answer.status === 'skipped' ? 'Bạn đã bỏ qua câu này.' : feedback?.verdict }}</h2>
+        <h2><template v-if="answer.status === 'skipped'">Bạn đã bỏ qua câu này.</template><RichText v-else :text="feedback?.verdict" :lesson="lesson" /></h2>
       </div>
       <p v-if="change" class="change">{{ change }}</p>
       <p v-if="answer.graded_by === 'demo'" class="mut">Dữ liệu mẫu, không phải bài được AI chấm.</p>
       <p v-if="answer.graded_by === 'offline'" class="mut">Điểm ước lượng bằng từ khoá, không phải AI chấm. Hãy tự đối chiếu với các ý bên cạnh.</p>
-      <AnswerReview v-if="answer.content" :answer="answer" :editable="!readonly" @edit="emit('edit', $event)" />
+      <AnswerReview v-if="answer.content" :answer="answer" :editable="!readonly" :lesson="lesson" @edit="emit('edit', $event)" />
       <div v-if="answer.revisions?.length">
         <h3>Các bản đã nộp</h3>
         <ol class="versions">
@@ -67,10 +67,10 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
         <span><strong>Nên xem lại bài {{ review.title }}</strong><br />Giải thích từ đầu, có ví dụ đời thường.</span>
       </RouterLink>
       <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
-      <h3>Hỏi thêm: {{ followUp.question }}</h3>
+      <h3>Hỏi thêm: <RichText :text="followUp.question" :lesson="lesson" /></h3>
       <template v-if="followUp.status === 'done'">
         <p class="mut pre">{{ followUp.answer }}</p>
-        <p class="model pre">{{ followUp.comment }}</p>
+        <p class="model pre"><RichText :text="followUp.comment ?? ''" :lesson="lesson" /></p>
       </template>
       <p v-else-if="followUp.status === 'grading'" role="status">Đang nhận xét…</p>
       <form v-else class="stack" @submit.prevent="reply.trim() && emit('followUp', reply.trim())">

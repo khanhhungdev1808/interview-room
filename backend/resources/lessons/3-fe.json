@@ -8,10 +8,10 @@
       "short": "React",
       "priority": 1,
       "track": "react",
-      "what": "React là thư viện JavaScript để dựng giao diện (UI library) từ các component, tức những mảnh giao diện dùng lại được (reusable).",
+      "what": "React là thư viện JavaScript để dựng giao diện từ các component, tức những mảnh giao diện dùng lại được.",
       "simple": "Giao diện React như một bảng tỷ số điện tử. Bạn chỉ đổi con số, bảng tự sáng lại đúng những ô cần đổi. Bạn không phải leo lên tháo từng bóng đèn.",
       "does": "Bạn mô tả giao diện ứng với dữ liệu hiện tại (declarative UI), khi dữ liệu đổi React tính phần khác biệt (diffing, reconciliation) và cập nhật DOM.",
-      "role": "Là lớp giao diện trong trình duyệt, gọi API của backend để lấy dữ liệu. React chỉ lo phần hiển thị, còn định tuyến (routing) và quản lý dữ liệu (state management) cần thêm thư viện.",
+      "role": "Là lớp giao diện trong trình duyệt, gọi API của backend để lấy dữ liệu. React chỉ lo phần hiển thị, còn định tuyến và quản lý dữ liệu (state management) cần thêm thư viện.",
       "say": {
         "vi": "State đổi thì component re-render, React diff với lần trước rồi chỉ update phần khác trên DOM. Derived state thì tính thẳng lúc render, không cần useEffect.",
         "en": "When state changes the component re-renders, React diffs the output and updates only what changed. Derived state should be computed during render, not in an effect."
@@ -105,9 +105,9 @@
       "short": "Next.js",
       "priority": 2,
       "track": "react",
-      "what": "Next.js là framework xây trên React, có sẵn định tuyến (routing), dựng trang ở máy chủ (server-side rendering) và công cụ build.",
+      "what": "Next.js là framework xây trên React, có sẵn định tuyến, dựng trang ở máy chủ (server-side rendering) và công cụ build.",
       "simple": "React thuần gửi cho khách một thùng linh kiện kèm hướng dẫn, khách tự lắp mới dùng được. Next.js lắp sẵn ở xưởng rồi mới giao, khách mở ra là thấy ngay, còn phần nút bấm thì được đấu điện sau vài giây.",
-      "does": "Nó tạo HTML ở máy chủ trước khi gửi xuống, nhờ đó trang hiện nhanh và công cụ tìm kiếm đọc được nội dung (SEO).",
+      "does": "Nó tạo HTML ở máy chủ trước khi gửi xuống, nhờ đó trang hiện nhanh và công cụ tìm kiếm đọc được nội dung.",
       "role": "Đứng giữa trình duyệt và backend: vừa là frontend, vừa có thể xử lý API nhỏ. Hợp với trang bán hàng, blog, trang giới thiệu cần SEO.",
       "say": {
         "vi": "Trang sản phẩm em dùng SSR để tốt cho SEO, blog thì SSG. Mặc định là server component, chỗ nào cần tương tác thì mới dùng client component.",
@@ -210,7 +210,7 @@
       "what": "Vue là framework JavaScript dựng giao diện, nổi bật ở cú pháp template gần HTML và hệ thống phản ứng (reactivity).",
       "simple": "Vue giống bảng tính Excel. Ô tổng có công thức từ các ô khác, bạn sửa giá thì tổng tự đổi. Bạn không phải bảo Excel tính lại. ref là ô nhập số, computed là ô có công thức.",
       "does": "Vue theo dõi dữ liệu nào được dùng ở đâu (dependency tracking), dữ liệu đổi thì chỉ cập nhật phần liên quan.",
-      "role": "Vai trò giống React: lớp giao diện (UI layer) gọi API backend. Hay đi cùng Laravel. Bộ công cụ chính thức gồm Vue Router và Pinia nên ít phải tự chọn thư viện.",
+      "role": "Vai trò giống React: lớp giao diện gọi API backend. Hay đi cùng Laravel. Bộ công cụ chính thức gồm Vue Router và Pinia nên ít phải tự chọn thư viện.",
       "say": {
         "vi": "Em dùng Composition API, state cục bộ thì ref, derived state thì computed. State dùng chung nhiều trang thì đưa vào Pinia store.",
         "en": "I use the Composition API: ref for local state and computed for derived state. State shared across pages goes into a Pinia store."
@@ -260,7 +260,7 @@
         },
         {
           "term": "Pinia",
-          "meaning": "Nơi giữ state dùng chung (shared state)",
+          "meaning": "Nơi giữ state dùng chung",
           "example": "Giỏ hàng cần ở cả đầu trang và trang thanh toán thì để trong Pinia cho hai nơi cùng đọc."
         },
         {
@@ -307,10 +307,10 @@
       "short": "Angular",
       "priority": 3,
       "track": "web",
-      "what": "Angular là framework frontend đầy đủ (full-featured framework) của Google, viết bằng TypeScript.",
+      "what": "Angular là framework frontend đầy đủ của Google, viết bằng TypeScript.",
       "simple": "React là thùng gỗ và dụng cụ để bạn tự đóng tủ theo ý mình. Angular là bộ tủ có sẵn bản vẽ: ngăn nào để đâu đã quy định. Ít tự do hơn, nhưng mười thợ khác nhau đóng ra vẫn giống nhau.",
-      "does": "Có sẵn định tuyến (routing), form, gọi HTTP và dependency injection, theo một khuôn thống nhất (opinionated).",
-      "role": "Hay dùng ở hệ thống doanh nghiệp lớn (enterprise) có nhiều đội, thường đi cùng .NET hoặc Java. Khuôn chung giúp dự án nào cũng có cấu trúc giống nhau.",
+      "does": "Có sẵn định tuyến, form, gọi HTTP và dependency injection, theo một khuôn thống nhất (opinionated).",
+      "role": "Hay dùng ở hệ thống doanh nghiệp lớn có nhiều đội, thường đi cùng .NET hoặc Java. Khuôn chung giúp dự án nào cũng có cấu trúc giống nhau.",
       "say": {
         "vi": "Angular là framework full-featured, có sẵn routing, form và dependency injection. Service inject vào component, state thì dùng signal.",
         "en": "Angular is a full-featured framework with routing, forms and dependency injection built in. Services are injected into components and state is held in signals."
@@ -351,7 +351,7 @@
         },
         {
           "term": "Signal",
-          "meaning": "Giá trị phản ứng (reactive value), đổi thì giao diện cập nhật",
+          "meaning": "Giá trị phản ứng, đổi thì giao diện cập nhật",
           "example": "count = signal(0): đọc bằng count(), đổi bằng count.set(1), giao diện cập nhật theo."
         },
         {

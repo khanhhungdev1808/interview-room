@@ -2,9 +2,9 @@ import { shallowRef } from 'vue'
 import { api } from './api'
 import type { GlossaryData } from './types'
 
-/** Một mục giải thích. does và role có ở thuật ngữ nền và tên các bài, example có ở thuật ngữ riêng của từng bài. */
-export interface Entry { term: string; /** Tên gốc, ví dụ "foreign key" của "Khoá ngoại". */ en?: string; what: string; does?: string; role?: string; example?: string; lesson?: { slug: string; title: string } }
-interface Known { entry: Entry; /** Từ quá chung như "State" chỉ được nhận ra trong đúng bài của nó. */ only?: string; /** Tên của chính bài này. */ title?: string }
+/** Một mục giải thích. example chỉ có ở thuật ngữ riêng của từng bài. */
+export interface Entry { term: string; /** Tên gốc, ví dụ "foreign key" của "Khoá ngoại". */ en?: string; what: string; does?: string; role?: string; example?: string; lesson?: { slug: string; title: string }; /** Bài nói kỹ hơn, với thuật ngữ nền. */ more?: { slug: string; title: string } }
+interface Known { entry: Entry; /** Từ quá chung như "State", hoặc nhiều nghĩa như "commit", chỉ được nhận ra trong những bài này. */ only?: string[]; /** Tên của chính bài này. */ title?: string }
 export interface Part { text: string; entry?: Entry }
 export interface Glossary { words: Map<string, Known[]>; pattern: RegExp; lessons: Map<string, string>; entries: Entry[] }
 
@@ -20,14 +20,17 @@ export function buildGlossary(data: GlossaryData): Glossary {
     entries.push(main)
     for (const name of data.names[slug] ?? []) add(name, { entry: main, title: slug })
     for (const t of terms) {
-      const entry = { term: t.term, en: t.en, what: t.meaning, example: t.example, lesson }
+      const entry = { term: t.term, en: t.en, what: t.meaning, example: t.example, does: t.does, role: t.role, lesson }
       entries.push(entry)
-      for (const word of [t.term, ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : slug })
+      for (const word of [t.term, ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : [slug, ...(t.near ?? [])] })
     }
   }
-  for (const { aliases, ...entry } of data.terms) {
+  const lessons = new Map(data.lessons.map((l) => [l.slug, l.title]))
+  for (const { aliases, more, plain, in: only, ...rest } of data.terms) {
+    const entry: Entry = { ...rest, more: more ? { slug: more, title: lessons.get(more)! } : undefined }
     entries.push(entry)
-    for (const word of new Set([entry.term, ...(entry.en ? [entry.en] : []), ...aliases])) add(word, { entry })
+    if (plain) continue
+    for (const word of new Set([entry.term, ...(entry.en ? [entry.en] : []), ...aliases])) add(word, { entry, only })
   }
 
   // Từ dài xếp trước để "bất đồng bộ" không bị cắt thành "đồng bộ".
@@ -35,7 +38,7 @@ export function buildGlossary(data: GlossaryData): Glossary {
   return {
     words,
     entries,
-    lessons: new Map(data.lessons.map((l) => [l.slug, l.title])),
+    lessons,
     pattern: new RegExp(`(?<![\\p{L}\\p{N}_])(?:${escaped.join('|')})(?![\\p{L}\\p{N}_])`, 'giu'),
   }
 }
@@ -43,7 +46,7 @@ export function buildGlossary(data: GlossaryData): Glossary {
 function lookUp(glossary: Glossary, word: string, lesson?: string): Entry | undefined {
   const known = (glossary.words.get(word.toLowerCase()) ?? []).filter((k) => k.title !== lesson || !lesson)
   // Cùng một từ có thể mang nghĩa khác nhau, nên ưu tiên nghĩa trong bài đang đọc.
-  return (known.find((k) => lesson && k.entry.lesson?.slug === lesson) ?? known.find((k) => !k.only))?.entry
+  return (known.find((k) => lesson && k.entry.lesson?.slug === lesson) ?? known.find((k) => lesson && k.only?.includes(lesson)) ?? known.find((k) => !k.only))?.entry
 }
 
 /** Cắt đoạn chữ, tách riêng thuật ngữ. Mỗi mục chỉ nhận lần đầu (theo seen) để trang không đầy gạch chân. */

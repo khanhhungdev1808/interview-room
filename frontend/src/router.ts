@@ -1,4 +1,5 @@
 import { createRouter } from 'vue-router'
+import { help } from './help'
 import { platform } from './platform'
 import { useAuth } from './stores/auth'
 
@@ -39,6 +40,11 @@ router.beforeEach(async (to) => {
   if (to.meta.admin && !auth.user?.is_admin) return { name: 'map' }
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from) => {
+  if (to.name !== 'lesson') {
+    help.from = null
+    if (to.name !== 'session') help.at = null
+  }
+  else if (from.name === 'session') help.from = from.fullPath
   document.title = to.meta.title ? `${to.meta.title} | Phòng phỏng vấn thử` : 'Phòng phỏng vấn thử'
 })

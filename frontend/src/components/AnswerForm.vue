@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from './RichText.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDraft } from '@/composables/useDraft'
 import { useSpeech } from '@/composables/useSpeech'
@@ -70,7 +71,7 @@ function timeUp() {
       <button type="button" class="quiet" :disabled="busy" @click="skip">Bỏ qua</button>
       <span class="mut count">{{ words }} từ</span>
     </div>
-    <p v-if="showHint" class="model">Hãy nói tới: {{ question.hint }}</p>
+    <p v-if="showHint" class="model">Hãy nói tới: <RichText :text="question.hint ?? ''" :lesson="question.lesson ?? undefined" /></p>
     <p v-if="status" class="error" role="alert">{{ status }}</p>
     <p v-if="limit" class="mut">Hết giờ, bài đang viết sẽ tự nộp. Chưa viết gì thì câu bị tính là bỏ qua.</p>
   </form>
@@ -91,5 +92,5 @@ kbd { font: 500 13px 'Inter Variable', sans-serif; margin-left: 8px; opacity: 0.
 @media (hover: none), (max-width: 860px) { kbd, .count, .wide { display: none; } form { padding: 14px 16px 16px; } .row { gap: 8px; } button { padding-inline: 15px; } }
 .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
 @media (max-width: 480px) { .go { flex: 1 0 100%; } }
-.model { background: #45324b; }
+.model { background: #45324b; --fill: #7fdcd0; --tint: #5c4664; }
 </style>

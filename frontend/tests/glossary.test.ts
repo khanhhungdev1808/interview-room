@@ -9,8 +9,9 @@ const glossary = buildGlossary({ ...read('glossary.json'), lessons } as Glossary
 const found = (text: string, lesson?: string) => split(glossary, text, lesson).filter((p) => p.entry).map((p) => p.text)
 
 it('nhận ra thuật ngữ, không làm mất chữ nào', () => {
-  const text = 'Backend nhận request rồi trả JSON.'
-  expect(found(text)).toEqual(['Backend', 'request', 'JSON'])
+  const text = 'Request này cần CORS, còn DNS thì không.'
+  // "Request" là từ phổ thông nên để yên, chỉ gạch chân từ chuyên ngành.
+  expect(found(text)).toEqual(['CORS', 'DNS'])
   expect(split(glossary, text).map((p) => p.text).join('')).toBe(text)
 })
 
@@ -32,8 +33,8 @@ it('nghĩa trong bài đang đọc được ưu tiên, từ chung chung thì kh�
 
 it('mỗi thuật ngữ chỉ gạch chân một lần khi dùng chung danh sách đã gặp', () => {
   const seen = new Set<Entry>()
-  expect(split(glossary, 'API này gọi API kia', undefined, seen).filter((p) => p.entry)).toHaveLength(1)
-  expect(split(glossary, 'API', undefined, seen).filter((p) => p.entry)).toHaveLength(0)
+  expect(split(glossary, 'DNS này gọi DNS kia', undefined, seen).filter((p) => p.entry)).toHaveLength(1)
+  expect(split(glossary, 'DNS', undefined, seen).filter((p) => p.entry)).toHaveLength(0)
 })
 
 it('đoán được bài cho câu hỏi do AI soạn', () => {
@@ -50,4 +51,19 @@ it('thuật ngữ tiếng Việt nhận ra được cả bằng tên gốc tiế
   const [key, thread] = split(glossary, 'foreign key và thread').filter((p) => p.entry)
   expect(key?.entry).toMatchObject({ term: 'Khoá ngoại', en: 'foreign key' })
   expect(thread?.entry).toMatchObject({ term: 'luồng', en: 'thread' })
+})
+
+it('từ nhiều nghĩa được giải thích theo bài đang xem', () => {
+  const meaning = (text: string, lesson?: string) => split(glossary, text, lesson).find((p) => p.entry)?.entry?.lesson?.slug
+  expect(meaning('gặp lỗi thì rollback', 'spring-boot')).toBe('transaction')
+  expect(meaning('gặp lỗi thì rollback', 'cicd')).toBe('cicd')
+  expect(meaning('commit xong', 'spring-boot')).toBe('transaction')
+  expect(meaning('commit xong', 'git')).toBe('git')
+  expect(meaning('proxy bọc ngoài', 'spring-boot')).toBe('spring-boot')
+})
+
+it('câu trả lời về @Transactional bấm được vào mọi từ khoá, và từ nào cũng dẫn được về một bài', () => {
+  const parts = split(glossary, '@Transactional tạo proxy bao quanh bean để commit transaction. Gặp exception thì rollback.', 'spring-boot').filter((p) => p.entry)
+  expect(parts.map((p) => p.text)).toEqual(['@Transactional', 'proxy', 'bean', 'commit', 'transaction', 'exception', 'rollback'])
+  expect(parts.every((p) => p.entry!.lesson ?? p.entry!.more)).toBe(true)
 })

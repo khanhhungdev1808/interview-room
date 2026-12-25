@@ -138,6 +138,25 @@ test('trả lời chưa tốt thì được dẫn về đúng bài', async ({ pa
   await expect(link).toHaveAttribute('href', /^\/hoc\//)
 })
 
+test('bấm từ khoá trong bài chấm, sang học rồi quay lại đúng câu đang xem', async ({ page }) => {
+  await login(page)
+  await page.goto('/luyen?mang=spring')
+  await page.getByRole('radio', { name: '3', exact: true }).check()
+  await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
+  await page.getByLabel('Câu trả lời của bạn').fill('Spring tạo proxy bao quanh bean để commit transaction, gặp lỗi thì rollback.')
+  await page.getByRole('button', { name: 'Nộp câu trả lời' }).click()
+  await expect(page.getByText('/10')).toBeVisible({ timeout: 15_000 })
+  const question = await page.locator('h1').textContent()
+
+  // Trong bài về Spring, rollback là của transaction chứ không phải rollback bản deploy.
+  await page.getByRole('listitem').getByRole('button', { name: 'rollback, xem giải thích' }).first().click()
+  await page.getByRole('link', { name: 'Học bài Transaction và ACID' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transaction và ACID')
+  await page.getByRole('link', { name: 'Quay lại câu đang xem' }).click()
+  await expect(page.locator('h1')).toHaveText(question!)
+  await expect(page.getByText('/10')).toBeVisible()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
     // Tắt chuyển động, vì đo độ tương phản lúc trang còn đang hiện dần thì ra kết quả sai.
