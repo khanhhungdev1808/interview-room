@@ -40,7 +40,7 @@ Web học và luyện phỏng vấn cho lập trình viên. Kiến thức đư�
 
 ![Trang tiến bộ, dữ liệu mẫu](docs/tien-bo.png)
 
-**Công nghệ:** Vue 3, TypeScript, Pinia, Vite · Laravel 13, Sanctum, queue · MySQL 8 · Claude API · Docker, GitHub Actions · PHPUnit, Larastan, Vitest, Playwright
+**Công nghệ:** Vue 3, TypeScript, Pinia, Vite · Laravel 13, Sanctum, queue · MySQL 8 · Claude API, Gemini API · Docker, GitHub Actions · PHPUnit, Larastan, Vitest, Playwright
 
 ## Chạy nhanh bằng Docker
 
@@ -60,7 +60,7 @@ Lệnh chạy xong thì mở http://localhost:8080. Lần đầu mất vài phú
 | Tắt, vẫn giữ dữ liệu | `docker compose down` |
 | Xoá sạch, kể cả dữ liệu | `docker compose down -v` |
 
-**Bật AI chấm bài:** chép `.env.example` thành `.env`, điền `ANTHROPIC_API_KEY`, rồi chạy lại `docker compose up -d`. File này cũng là nơi đổi cổng khi 8080 đã có chương trình khác dùng. Email đặt lại mật khẩu xem ở http://localhost:8025.
+**Bật AI chấm bài:** chép `.env.example` thành `.env`, điền `GEMINI_API_KEY` (có gói miễn phí) hoặc `ANTHROPIC_API_KEY` (trả tiền theo lượng dùng), rồi chạy lại `docker compose up -d`. File này cũng là nơi đổi cổng khi 8080 đã có chương trình khác dùng. Email đặt lại mật khẩu xem ở http://localhost:8025.
 
 Cấu hình này dành cho máy cá nhân. Đưa lên server thì cần thêm HTTPS, mật khẩu database riêng và dịch vụ gửi mail thật.
 
@@ -90,7 +90,7 @@ Mở ba cửa sổ terminal:
 | `backend` | `php artisan queue:work` | Chấm bài. Thiếu lệnh này, bài sẽ đứng mãi ở "đang chấm" |
 | `frontend` | `npm install`, rồi `npm run dev` | Giao diện ở http://localhost:5173 |
 
-Muốn AI chấm thật, điền `ANTHROPIC_API_KEY` trong `backend/.env` rồi chạy lại hai lệnh `artisan`. Khi bỏ trống, điểm chỉ được ước lượng bằng cách so từ khoá và giao diện có ghi rõ điều đó.
+Muốn AI chấm thật, điền `GEMINI_API_KEY` hoặc `ANTHROPIC_API_KEY` trong `backend/.env` rồi chạy lại hai lệnh `artisan`. Khi bỏ trống, điểm chỉ được ước lượng bằng cách so từ khoá và giao diện có ghi rõ điều đó.
 
 ### Tài khoản mẫu và quản trị
 
@@ -118,7 +118,7 @@ API được mô tả trong [docs/openapi.json](docs/openapi.json). Có test đ�
 
 1. Trình duyệt gọi `PUT /api/sessions/{id}/questions/{id}/answer`.
 2. `InterviewService` lưu bài với trạng thái `grading`, đẩy job `GradeAnswer` vào queue. API trả về ngay mã 202.
-3. Queue worker gọi Claude API, kiểm tra kết quả rồi lưu điểm.
+3. Queue worker gọi Claude hoặc Gemini, kiểm tra kết quả rồi lưu điểm.
 4. Trình duyệt hỏi lại mỗi 1,5 giây cho đến khi trạng thái là `graded` hoặc `failed`.
 
 ```mermaid
@@ -158,7 +158,7 @@ erDiagram
 backend/app/
   Http/Controllers     Nhận request, gọi service
   Services             Luật nghiệp vụ: tạo buổi, nộp bài, thống kê
-  Services/Ai          Chấm bằng Claude hoặc bằng từ khoá
+  Services/Ai          Chấm bằng Claude, Gemini hoặc bằng từ khoá
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
 backend/resources/lessons/     64 bài học, chia theo nhóm

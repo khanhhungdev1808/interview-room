@@ -1,16 +1,25 @@
 <?php
 
-$key = env('ANTHROPIC_API_KEY');
+$claude = env('ANTHROPIC_API_KEY');
+$gemini = env('GEMINI_API_KEY');
 
 return [
-    // Có API key thì chấm bằng Claude, không có thì đối chiếu từ khoá để vẫn chạy được.
-    'driver' => env('INTERVIEW_DRIVER', $key ? 'claude' : 'offline'),
+    // Có khoá của AI nào thì dùng AI đó, có cả hai thì ưu tiên Claude. Không có khoá thì đối chiếu từ khoá để vẫn chạy được.
+    // Muốn tự chọn thì đặt INTERVIEW_DRIVER là claude, gemini hoặc offline.
+    'driver' => env('INTERVIEW_DRIVER') ?: ($claude ? 'claude' : ($gemini ? 'gemini' : 'offline')),
 
     'claude' => [
-        'key' => $key,
+        'key' => $claude,
         'url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
         'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-6'),
         'version' => env('ANTHROPIC_VERSION', '2026-10-21'),
+        'timeout' => 60,
+    ],
+
+    'gemini' => [
+        'key' => $gemini,
+        'url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
         'timeout' => 60,
     ],
 

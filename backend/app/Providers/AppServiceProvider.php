@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Contracts\Interviewer;
 use App\Models\User;
 use App\Services\Ai\ClaudeInterviewer;
+use App\Services\Ai\GeminiInterviewer;
 use App\Services\Ai\OfflineInterviewer;
 use App\Services\LessonLibrary;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -29,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
                 config('interview.claude.version'),
                 config('interview.claude.timeout'),
                 config('interview.claude.url'),
+            ),
+            'gemini' => new GeminiInterviewer(
+                (string) config('interview.gemini.key'),
+                config('interview.gemini.model'),
+                config('interview.gemini.timeout'),
+                config('interview.gemini.url'),
             ),
             default => new OfflineInterviewer,
         });
