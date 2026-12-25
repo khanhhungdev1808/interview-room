@@ -114,6 +114,14 @@ test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {
   await expect(card).toHaveCount(0)
   await expect(term).toBeFocused()
 
+  // Từ lạ nằm ngay trong thẻ cũng bấm tiếp được, và quay lại được thẻ trước.
+  await term.click()
+  await card.getByRole('button', { name: 'topic, xem giải thích' }).click()
+  await page.getByRole('dialog', { name: 'Giải thích: Topic' }).getByRole('button', { name: 'Quay lại Partition' }).click()
+  await expect(card).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(term).toBeFocused()
+
   // Máy chủ thử nghiệm không có AI, trợ giảng vẫn đưa được giải thích có sẵn.
   await page.getByRole('button', { name: /^Chưa hiểu/ }).nth(2).click()
   const tutor = page.getByRole('dialog', { name: 'Trợ giảng' })

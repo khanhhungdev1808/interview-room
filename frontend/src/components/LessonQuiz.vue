@@ -43,7 +43,7 @@ const mark = (q: number, o: number) => {
     <h2>Kiểm tra nhanh</h2>
     <div class="questions">
     <fieldset v-for="(q, i) in lesson.quiz" :key="i">
-      <legend>{{ q.question }}</legend>
+      <legend><RichText :text="q.question" :lesson="lesson.slug" /></legend>
       <label v-for="(option, o) in q.options" :key="o" :class="mark(i, o)">
         <input v-model="answers[i]" type="radio" :name="`q${i}`" :value="o" :disabled="Boolean(result)" />
         <span>{{ option }}<b v-if="mark(i, o) === 'right'"> (đáp án đúng)</b><b v-if="mark(i, o) === 'wrong'"> (bạn chọn, chưa đúng)</b></span>

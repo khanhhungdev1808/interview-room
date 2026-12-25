@@ -45,7 +45,12 @@
           "term": "Đóng gói",
           "en": "encapsulation",
           "meaning": "Giấu dữ liệu, chỉ cho truy cập qua phương thức",
-          "example": "Tài khoản ngân hàng có rutTien(), nhưng không cho ai sửa thẳng số dư. Muốn đổi số dư phải đi qua hàm đó, nên hàm chặn được việc rút quá tay."
+          "example": "Tài khoản ngân hàng có rutTien(), nhưng không cho ai sửa thẳng số dư. Muốn đổi số dư phải đi qua hàm đó, nên hàm chặn được việc rút quá tay.",
+          "near": [
+            "java",
+            "csharp",
+            "php"
+          ]
         },
         {
           "term": "Kế thừa",

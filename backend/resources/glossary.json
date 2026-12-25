@@ -224,7 +224,19 @@
    "what": "Một dòng thực thi trong chương trình. Nhiều luồng thì làm nhiều việc cùng lúc.",
    "does": "Tận dụng nhiều nhân của bộ xử lý.",
    "role": "Nhiều luồng cùng sửa một dữ liệu dễ sinh lỗi, nên phải khoá hoặc tránh dùng chung.",
-   "more": "java"
+   "more": "java",
+   "in": [
+    "java",
+    "python",
+    "nodejs",
+    "javascript",
+    "csharp",
+    "go-rust",
+    "oop",
+    "spring-boot",
+    "microservices",
+    "php"
+   ]
   },
   {
    "term": "tiến trình",
@@ -386,7 +398,6 @@
    "what": "Đoạn code tự kiểm tra một phần nhỏ của chương trình.",
    "does": "Báo ngay khi bạn sửa chỗ này làm hỏng chỗ kia.",
    "role": "Chạy nhanh nên chạy mỗi lần đẩy code, thường trong CI.",
-   "plain": true,
    "more": "cicd"
   },
   {
@@ -526,7 +537,15 @@
    "what": "Con trỏ chỉ tới nơi đối tượng nằm trong bộ nhớ, không phải bản thân đối tượng.",
    "does": "Hai biến có thể cùng trỏ tới một đối tượng, sửa qua biến này thì biến kia cũng thấy.",
    "role": "Là lý do so sánh hai object bằng == thường không như bạn nghĩ.",
-   "more": "java"
+   "more": "java",
+   "in": [
+    "java",
+    "javascript",
+    "oop",
+    "react",
+    "php",
+    "csharp"
+   ]
   },
   {
    "term": "constructor",
@@ -651,7 +670,13 @@
    "what": "Dữ liệu hiện tại mà giao diện hoặc chương trình đang giữ.",
    "does": "Đổi state thì giao diện đổi theo.",
    "role": "Càng ít nơi giữ state thì càng ít lỗi lệch dữ liệu.",
-   "more": "react"
+   "more": "react",
+   "in": [
+    "react",
+    "vue",
+    "angular",
+    "nextjs"
+   ]
   },
   {
    "term": "side effect",
@@ -878,7 +903,6 @@
     "mongodb",
     "transaction",
     "redis",
-    "elasticsearch",
     "laravel",
     "spring-boot",
     "cache"
@@ -984,6 +1008,1044 @@
     "vue",
     "javascript"
    ]
+  },
+  {
+   "term": "toRefs",
+   "aliases": [
+    "storeToRefs"
+   ],
+   "what": "Hàm của Vue đổi mỗi thuộc tính của object reactive thành một ref.",
+   "does": "Cho phép tách từng thuộc tính ra biến riêng mà vẫn giữ được tính phản ứng.",
+   "role": "Dùng khi destructure object reactive. Với store của Pinia thì dùng storeToRefs.",
+   "more": "vue"
+  },
+  {
+   "term": "emit",
+   "aliases": [],
+   "what": "Cách component con báo sự kiện lên component cha trong Vue.",
+   "does": "Con gọi emit('luu'), cha nghe bằng @luu.",
+   "role": "Đi cặp với props: dữ liệu xuống bằng props, sự kiện lên bằng emit.",
+   "more": "vue",
+   "in": [
+    "vue"
+   ]
+  },
+  {
+   "term": "provide/inject",
+   "aliases": [],
+   "what": "Cặp hàm của Vue để component tổ tiên đưa dữ liệu thẳng xuống component con ở sâu.",
+   "does": "Tổ tiên gọi provide, con cháu gọi inject, các tầng giữa không phải chuyền tay.",
+   "role": "Tránh prop drilling khi chưa cần tới Pinia.",
+   "more": "vue"
+  },
+  {
+   "term": "v-model",
+   "aliases": [],
+   "what": "Cú pháp nối một ô nhập với dữ liệu theo hai chiều trong Vue.",
+   "does": "Gõ vào ô thì dữ liệu đổi, dữ liệu đổi thì ô đổi theo.",
+   "role": "Thật ra là viết tắt của một prop modelValue và một sự kiện update:modelValue.",
+   "more": "vue"
+  },
+  {
+   "term": "watcher",
+   "aliases": [
+    "watchEffect",
+    "watch"
+   ],
+   "what": "Hàm chạy lại mỗi khi dữ liệu nó theo dõi thay đổi.",
+   "does": "Dùng cho việc phụ như gọi API hoặc lưu nháp khi dữ liệu đổi.",
+   "role": "watch khai báo rõ theo dõi gì, watchEffect tự nhận ra. Chỉ cần tính giá trị mới thì dùng computed.",
+   "more": "vue",
+   "in": [
+    "vue"
+   ]
+  },
+  {
+   "term": "VNode",
+   "aliases": [],
+   "what": "Object mô tả một phần tử giao diện, là một mẩu của virtual DOM.",
+   "does": "Vue so VNode cũ với mới để biết phải sửa chỗ nào trên trang.",
+   "role": "key giúp Vue ghép đúng VNode cũ với mới trong danh sách.",
+   "more": "vue"
+  },
+  {
+   "term": "virtual scroll",
+   "aliases": [
+    "virtual scrolling"
+   ],
+   "what": "Chỉ dựng những dòng đang nằm trong màn hình, cuộn tới đâu dựng tới đó.",
+   "does": "Danh sách 5.000 dòng mà DOM chỉ có vài chục dòng.",
+   "role": "Là cách chữa giật hay dùng nhất cho bảng dài khi không phân trang được.",
+   "more": "vue"
+  },
+  {
+   "term": "shallowRef",
+   "aliases": [
+    "markRaw"
+   ],
+   "what": "ref chỉ theo dõi việc thay cả giá trị, không theo dõi từng thuộc tính bên trong.",
+   "does": "Bớt việc cho Vue khi dữ liệu rất lớn.",
+   "role": "Dùng khi dữ liệu lớn chỉ thay nguyên cục. markRaw thì bảo Vue bỏ qua hẳn một object.",
+   "more": "vue"
+  },
+  {
+   "term": "prop drilling",
+   "aliases": [],
+   "what": "Phải truyền props qua nhiều tầng component trung gian không hề dùng tới nó.",
+   "does": "Làm code dài và khó đổi.",
+   "role": "Chữa bằng provide/inject, Context của React, hoặc store dùng chung.",
+   "more": "react"
+  },
+  {
+   "term": "one-way data flow",
+   "en": "luồng dữ liệu một chiều",
+   "aliases": [],
+   "what": "Dữ liệu chỉ đi từ cha xuống con, con muốn đổi thì phải báo lên cha.",
+   "does": "Biết chắc dữ liệu bị đổi ở đâu nên dễ dò lỗi.",
+   "role": "Là lý do không được sửa thẳng props trong component con.",
+   "more": "react"
+  },
+  {
+   "term": "useEffect",
+   "aliases": [],
+   "what": "Hook chạy một đoạn code sau khi React vẽ xong giao diện.",
+   "does": "Đồng bộ component với bên ngoài: gọi API, đặt timer, đăng ký sự kiện.",
+   "role": "Mảng phụ thuộc quyết định khi nào chạy lại. Tính toán từ state thì không cần tới nó.",
+   "more": "react"
+  },
+  {
+   "term": "cleanup",
+   "aliases": [],
+   "what": "Hàm dọn dẹp mà useEffect trả về.",
+   "does": "Chạy trước lần effect kế tiếp và khi component bị gỡ.",
+   "role": "Dùng để huỷ request, tắt timer, bỏ đăng ký. Quên thì rò rỉ bộ nhớ hoặc hiện nhầm kết quả cũ.",
+   "more": "react",
+   "in": [
+    "react"
+   ]
+  },
+  {
+   "term": "mount",
+   "aliases": [
+    "unmount"
+   ],
+   "what": "Lúc component được gắn vào trang lần đầu. Unmount là lúc bị gỡ ra.",
+   "does": "Là thời điểm để bắt đầu và kết thúc việc như gọi API hay đặt timer.",
+   "role": "Mount lại thì state cục bộ mất hết.",
+   "more": "react",
+   "in": [
+    "react",
+    "vue"
+   ]
+  },
+  {
+   "term": "Strict Mode",
+   "aliases": [],
+   "what": "Chế độ kiểm tra của React, chỉ có tác dụng khi phát triển.",
+   "does": "Cố ý chạy effect thêm một lần để lộ ra chỗ quên dọn dẹp.",
+   "role": "Thấy API bị gọi hai lần lúc dev thường là do nó, bản production không bị.",
+   "more": "react"
+  },
+  {
+   "term": "reconciliation",
+   "aliases": [],
+   "what": "Bước React so kết quả render mới với cũ để biết cần sửa gì.",
+   "does": "Chỉ sửa đúng phần khác nhau trên trang.",
+   "role": "key trong danh sách tồn tại là để giúp bước này ghép đúng phần tử.",
+   "more": "react"
+  },
+  {
+   "term": "lifting state up",
+   "aliases": [],
+   "what": "Chuyển state lên component cha chung của những nơi cần dùng nó.",
+   "does": "Các con cùng đọc một nguồn nên không bị lệch nhau.",
+   "role": "Nên thử cách này trước khi nghĩ tới thư viện quản lý state.",
+   "more": "react"
+  },
+  {
+   "term": "controlled component",
+   "aliases": [
+    "controlled",
+    "uncontrolled",
+    "uncontrolled component"
+   ],
+   "what": "Ô nhập mà giá trị nằm trong state của React. Uncontrolled thì ngược lại, giá trị do DOM tự giữ.",
+   "does": "Controlled biết từng phím gõ nên dễ kiểm tra ngay.",
+   "role": "Form đơn giản hoặc ô chọn file thì uncontrolled gọn hơn.",
+   "more": "react",
+   "in": [
+    "react"
+   ]
+  },
+  {
+   "term": "useMemo",
+   "aliases": [
+    "useCallback",
+    "React.memo"
+   ],
+   "what": "Nhóm công cụ của React để nhớ lại kết quả cũ, khỏi làm lại.",
+   "does": "useMemo nhớ một giá trị, useCallback nhớ một hàm, React.memo bỏ qua render khi props không đổi.",
+   "role": "Có giá của nó, nên đo thấy chậm rồi mới thêm.",
+   "more": "react"
+  },
+  {
+   "term": "batching",
+   "aliases": [],
+   "what": "Gom nhiều lần đổi state thành một lần render.",
+   "does": "Bấm một nút đổi ba state vẫn chỉ render một lần.",
+   "role": "Là lý do ngay sau khi gọi set, biến state vẫn còn giá trị cũ.",
+   "more": "react",
+   "in": [
+    "react"
+   ]
+  },
+  {
+   "term": "AbortController",
+   "aliases": [],
+   "what": "Công cụ có sẵn của trình duyệt để huỷ một request đang chạy.",
+   "does": "Gọi abort() thì fetch dừng lại và báo lỗi AbortError.",
+   "role": "Hay dùng trong ô tìm kiếm để bỏ kết quả của từ khoá cũ.",
+   "more": "react"
+  },
+  {
+   "term": "mass assignment",
+   "en": "gán hàng loạt",
+   "aliases": [
+    "$fillable",
+    "$guarded"
+   ],
+   "what": "Đưa nguyên cục dữ liệu người dùng gửi lên vào model trong một lần.",
+   "does": "Tiện, nhưng kẻ xấu có thể gửi kèm is_admin=1 để tự nâng quyền.",
+   "role": "Laravel chặn bằng $fillable (cho phép cột nào) hoặc $guarded (cấm cột nào). Chỉ nên dùng dữ liệu đã validate.",
+   "more": "laravel"
+  },
+  {
+   "term": "service provider",
+   "aliases": [],
+   "what": "Nơi Laravel đăng ký dịch vụ lúc khởi động.",
+   "does": "Khai báo interface nào dùng lớp nào, cấu hình thư viện.",
+   "role": "Là chỗ bạn nói với service container cách tạo đối tượng.",
+   "more": "laravel"
+  },
+  {
+   "term": "Form Request",
+   "aliases": [],
+   "what": "Lớp riêng của Laravel chứa quy tắc kiểm tra dữ liệu cho một request.",
+   "does": "Tự kiểm tra trước khi vào controller, sai thì trả lỗi luôn.",
+   "role": "Giữ controller gọn, và quy tắc dùng lại được.",
+   "more": "laravel"
+  },
+  {
+   "term": "Policy",
+   "en": "lớp phân quyền",
+   "aliases": [
+    "Gate"
+   ],
+   "what": "Lớp trong Laravel trả lời câu hỏi: người này có được làm việc này với bản ghi này không?",
+   "does": "Gom luật phân quyền của một model vào một chỗ.",
+   "role": "Khác với đăng nhập: đăng nhập cho biết bạn là ai, Policy cho biết bạn được làm gì.",
+   "more": "laravel",
+   "in": [
+    "laravel"
+   ]
+  },
+  {
+   "term": "pivot table",
+   "en": "bảng trung gian",
+   "aliases": [
+    "pivot",
+    "bảng trung gian"
+   ],
+   "what": "Bảng nối hai bảng có quan hệ nhiều với nhiều, mỗi dòng giữ hai khoá ngoại.",
+   "does": "Ví dụ bảng student_course nối sinh viên với môn học.",
+   "role": "Laravel gọi quan hệ này là belongsToMany.",
+   "more": "laravel",
+   "in": [
+    "laravel",
+    "sql",
+    "postgresql"
+   ]
+  },
+  {
+   "term": "exponential backoff",
+   "en": "giãn dần thời gian thử lại",
+   "aliases": [
+    "backoff"
+   ],
+   "what": "Mỗi lần thử lại thì chờ lâu hơn lần trước, ví dụ 1, 2, 4, 8 giây.",
+   "does": "Cho dịch vụ đang lỗi thời gian hồi phục.",
+   "role": "Thường thêm một chút ngẫu nhiên (jitter) để các máy không thử lại cùng lúc.",
+   "more": "message-queue"
+  },
+  {
+   "term": "Supervisor",
+   "aliases": [],
+   "what": "Chương trình trên Linux giữ cho một tiến trình luôn chạy.",
+   "does": "Worker chết thì tự bật lại.",
+   "role": "Hay dùng để giữ php artisan queue:work trên máy chủ.",
+   "more": "message-queue"
+  },
+  {
+   "term": "IoC",
+   "en": "inversion of control",
+   "aliases": [],
+   "what": "Để framework tạo và quản lý đối tượng, thay vì bạn tự new.",
+   "does": "Bạn khai báo cần gì, container lo tạo và đưa vào.",
+   "role": "Dependency injection là cách làm phổ biến nhất của ý tưởng này.",
+   "more": "spring-boot"
+  },
+  {
+   "term": "component scan",
+   "aliases": [
+    "@ComponentScan"
+   ],
+   "what": "Bước Spring quét các package để tìm lớp có gắn @Component, @Service và tương tự.",
+   "does": "Tìm thấy lớp nào thì tạo bean cho lớp đó.",
+   "role": "Lớp nằm ngoài package được quét thì Spring không biết, hay gặp lỗi không tìm thấy bean.",
+   "more": "spring-boot"
+  },
+  {
+   "term": "starter",
+   "aliases": [],
+   "what": "Gói gom sẵn các thư viện cần cho một việc, phiên bản đã khớp nhau.",
+   "does": "Thêm spring-boot-starter-web là có đủ thứ để viết API.",
+   "role": "Khỏi tự chọn từng thư viện và lo xung đột phiên bản.",
+   "more": "spring-boot",
+   "in": [
+    "spring-boot"
+   ]
+  },
+  {
+   "term": "classpath",
+   "aliases": [],
+   "what": "Danh sách nơi Java tìm lớp và thư viện khi chạy.",
+   "does": "Thư viện có trong đó thì chương trình mới dùng được.",
+   "role": "Spring Boot nhìn vào đây để biết nên tự cấu hình thứ gì.",
+   "more": "spring-boot"
+  },
+  {
+   "term": "Entity",
+   "aliases": [],
+   "what": "Lớp Java ứng với một bảng, gắn @Entity.",
+   "does": "Mỗi đối tượng là một dòng, mỗi trường là một cột.",
+   "role": "Không nên trả thẳng ra API, hãy đổi sang DTO.",
+   "more": "spring-boot",
+   "in": [
+    "spring-boot"
+   ]
+  },
+  {
+   "term": "self-invocation",
+   "aliases": [],
+   "what": "Một method gọi method khác trong cùng lớp.",
+   "does": "Lời gọi đi thẳng, không qua proxy của Spring.",
+   "role": "Vì vậy @Transactional trên method được gọi sẽ không có tác dụng. Tách sang bean khác là xong.",
+   "more": "spring-boot"
+  },
+  {
+   "term": "rollbackFor",
+   "aliases": [],
+   "what": "Tham số của @Transactional để nói thêm loại exception nào thì phải rollback.",
+   "does": "@Transactional(rollbackFor = Exception.class) thì checked exception cũng rollback.",
+   "role": "Cần vì mặc định Spring chỉ rollback với RuntimeException và Error.",
+   "more": "transaction"
+  },
+  {
+   "term": "@RestControllerAdvice",
+   "aliases": [
+    "@ExceptionHandler"
+   ],
+   "what": "Lớp bắt exception chung cho mọi controller trong Spring.",
+   "does": "Đổi từng loại exception thành mã lỗi và nội dung JSON thống nhất.",
+   "role": "Khỏi viết try/catch lặp lại ở từng controller.",
+   "more": "spring-boot"
+  },
+  {
+   "term": "SecurityContext",
+   "aliases": [],
+   "what": "Nơi Spring Security giữ thông tin người đang đăng nhập của request hiện tại.",
+   "does": "Filter kiểm tra token xong thì đặt thông tin vào đây.",
+   "role": "Controller và service đọc từ đây để biết ai đang gọi.",
+   "more": "auth"
+  },
+  {
+   "term": "stack trace",
+   "aliases": [],
+   "what": "Danh sách các hàm đang gọi nhau lúc xảy ra lỗi, kèm file và số dòng.",
+   "does": "Đọc từ trên xuống để tìm dòng code của mình gây lỗi.",
+   "role": "Chỉ ghi vào log. Trả ra cho người dùng là để lộ cấu trúc bên trong.",
+   "more": "vscode"
+  },
+  {
+   "term": "payload",
+   "aliases": [],
+   "what": "Phần dữ liệu chính được mang theo, không tính header.",
+   "does": "Trong JWT, đó là phần chứa mã người dùng và hạn dùng.",
+   "role": "Payload của JWT ai cũng đọc được, nên không để bí mật trong đó.",
+   "more": "auth"
+  },
+  {
+   "term": "ON DELETE CASCADE",
+   "aliases": [
+    "CASCADE"
+   ],
+   "what": "Quy tắc ở khoá ngoại: xoá dòng cha thì xoá luôn các dòng con.",
+   "does": "Xoá khách thì mọi đơn của khách cũng mất. RESTRICT thì ngược lại, cấm xoá khi còn con.",
+   "role": "Tiện nhưng nguy hiểm, nên cân nhắc với dữ liệu quan trọng như đơn hàng.",
+   "more": "postgresql"
+  },
+  {
+   "term": "referential integrity",
+   "en": "toàn vẹn tham chiếu",
+   "aliases": [
+    "toàn vẹn tham chiếu"
+   ],
+   "what": "Bảo đảm khoá ngoại luôn trỏ tới một dòng có thật.",
+   "does": "Database từ chối đơn hàng của một khách không tồn tại.",
+   "role": "Có được nhờ khai báo khoá ngoại, không phải nhờ code cẩn thận.",
+   "more": "postgresql"
+  },
+  {
+   "term": "leftmost prefix",
+   "en": "tiền tố trái",
+   "aliases": [
+    "tiền tố trái"
+   ],
+   "what": "Quy tắc của index nhiều cột: chỉ tìm nhanh khi điều kiện bắt đầu từ cột bên trái nhất.",
+   "does": "Index (a, b) giúp WHERE a = 1, nhưng gần như không giúp WHERE b = 1.",
+   "role": "Vì vậy thứ tự cột khi tạo index rất quan trọng.",
+   "more": "index"
+  },
+  {
+   "term": "normalization",
+   "en": "chuẩn hoá",
+   "aliases": [
+    "chuẩn hoá",
+    "1NF",
+    "2NF",
+    "3NF"
+   ],
+   "what": "Tách bảng để mỗi thông tin chỉ nằm ở một chỗ.",
+   "does": "Đổi tên khách chỉ phải sửa một dòng, không sót chỗ nào.",
+   "role": "Thường làm tới 3NF là đủ cho ứng dụng nghiệp vụ.",
+   "more": "postgresql",
+   "in": [
+    "sql",
+    "postgresql"
+   ]
+  },
+  {
+   "term": "denormalization",
+   "en": "phi chuẩn hoá",
+   "aliases": [
+    "phi chuẩn hoá"
+   ],
+   "what": "Cố ý lưu lặp dữ liệu để đọc nhanh hơn hoặc để giữ lịch sử.",
+   "does": "Chép giá lúc đặt hàng vào chi tiết đơn, sau này đổi giá không ảnh hưởng đơn cũ.",
+   "role": "Đổi lại phải lo cập nhật nhiều chỗ.",
+   "more": "postgresql"
+  },
+  {
+   "term": "transitive dependency",
+   "en": "phụ thuộc bắc cầu",
+   "aliases": [
+    "phụ thuộc bắc cầu"
+   ],
+   "what": "Cột này phụ thuộc cột kia, cột kia mới phụ thuộc khoá chính.",
+   "does": "Ví dụ bảng đơn hàng có mã khách và tên khách: tên phụ thuộc mã khách, không phụ thuộc mã đơn.",
+   "role": "Đạt 3NF thì phải tách ra bảng riêng, ở đây là bảng khách.",
+   "more": "postgresql"
+  },
+  {
+   "term": "OFFSET",
+   "aliases": [],
+   "what": "Bỏ qua số dòng đầu khi phân trang.",
+   "does": "OFFSET 100000 vẫn bắt database đọc qua 100.000 dòng rồi vứt đi.",
+   "role": "Trang càng xa càng chậm. Bảng lớn thì nên phân trang theo mã dòng cuối (keyset).",
+   "more": "sql"
+  },
+  {
+   "term": "temporal dead zone",
+   "aliases": [],
+   "what": "Khoảng từ đầu khối lệnh tới dòng khai báo let hoặc const, trong đó biến chưa dùng được.",
+   "does": "Đụng vào biến lúc này thì báo ReferenceError.",
+   "role": "Nhờ nó mà lỗi dùng biến trước khi khai báo lộ ra ngay, khác với var chỉ trả undefined.",
+   "more": "javascript"
+  },
+  {
+   "term": "function scope",
+   "en": "phạm vi hàm",
+   "aliases": [
+    "block scope"
+   ],
+   "what": "Phạm vi là vùng code mà một biến dùng được. Block scope là phạm vi trong cặp ngoặc nhọn.",
+   "does": "var sống trong cả hàm, let và const chỉ sống trong khối.",
+   "role": "Dùng let và const để biến không lọt ra ngoài ý muốn.",
+   "more": "javascript"
+  },
+  {
+   "term": "same-origin policy",
+   "aliases": [],
+   "what": "Luật của trình duyệt: script ở trang này không được đọc dữ liệu của trang khác nguồn.",
+   "does": "Nguồn (origin) gồm giao thức, tên miền và cổng, khác một thứ là khác nguồn.",
+   "role": "CORS là cách máy chủ nới lỏng luật này cho những nơi nó tin.",
+   "more": "http"
+  },
+  {
+   "term": "preflight",
+   "aliases": [],
+   "what": "Request OPTIONS trình duyệt tự gửi trước để hỏi máy chủ có cho phép không.",
+   "does": "Được phép thì mới gửi request thật.",
+   "role": "Xảy ra với request có header lạ hoặc phương thức như PUT, DELETE sang nguồn khác.",
+   "more": "http"
+  },
+  {
+   "term": "CSP",
+   "en": "Content Security Policy",
+   "aliases": [],
+   "what": "Header cho trình duyệt biết được phép chạy script từ những nơi nào.",
+   "does": "Script lạ bị chèn vào thì trình duyệt không chạy.",
+   "role": "Là lớp phòng thủ thêm cho XSS, không thay được việc escape dữ liệu.",
+   "more": "auth"
+  },
+  {
+   "term": "SameSite",
+   "aliases": [],
+   "what": "Thuộc tính của cookie: có gửi kèm khi request đến từ trang khác hay không.",
+   "does": "Đặt Lax hoặc Strict thì trang xấu khó mượn cookie của bạn.",
+   "role": "Giúp chống CSRF, thường dùng cùng CSRF token.",
+   "more": "auth"
+  },
+  {
+   "term": "QUIC",
+   "aliases": [],
+   "what": "Giao thức truyền dữ liệu chạy trên UDP, là nền của HTTP/3.",
+   "does": "Mở kết nối nhanh hơn và mất một gói không làm nghẽn cả đường truyền.",
+   "role": "Thay vai trò của TCP và TLS cộng lại.",
+   "more": "http"
+  },
+  {
+   "term": "abstract class",
+   "en": "lớp trừu tượng",
+   "aliases": [],
+   "what": "Lớp chưa hoàn chỉnh, không tạo đối tượng trực tiếp được.",
+   "does": "Chứa code dùng chung và để trống vài method cho lớp con viết.",
+   "role": "Dùng khi các lớp con có chung bản chất và chung code. Chỉ cần chung khả năng thì dùng interface.",
+   "more": "oop"
+  },
+  {
+   "term": "default method",
+   "aliases": [],
+   "what": "Method có sẵn phần thân nằm trong interface của Java, từ Java 8.",
+   "does": "Lớp cài đặt dùng luôn, không bắt buộc viết lại.",
+   "role": "Cho phép thêm method vào interface cũ mà không làm hỏng các lớp đang dùng.",
+   "more": "java",
+   "in": [
+    "java",
+    "oop"
+   ]
+  },
+  {
+   "term": "SOLID",
+   "aliases": [],
+   "what": "Năm nguyên lý thiết kế lớp để code dễ thay đổi.",
+   "does": "Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion.",
+   "role": "Là kim chỉ nam, không phải luật bắt buộc. Áp dụng máy móc sẽ sinh ra quá nhiều lớp.",
+   "more": "oop"
+  },
+  {
+   "term": "design pattern",
+   "en": "mẫu thiết kế",
+   "aliases": [
+    "pattern"
+   ],
+   "what": "Cách giải đã có tên cho một vấn đề thiết kế hay gặp.",
+   "does": "Nói tên là cả nhóm hiểu, khỏi giải thích dài.",
+   "role": "Dùng khi vấn đề có thật, đừng nhét vào cho có.",
+   "more": "oop",
+   "in": [
+    "oop",
+    "java",
+    "spring-boot",
+    "laravel"
+   ]
+  },
+  {
+   "term": "Strategy pattern",
+   "aliases": [
+    "Strategy"
+   ],
+   "what": "Tách mỗi cách làm thành một lớp có chung interface, rồi chọn lúc chạy.",
+   "does": "Thay một chuỗi if theo loại thanh toán bằng nhiều lớp.",
+   "role": "Thêm cách mới chỉ cần thêm lớp mới.",
+   "more": "oop",
+   "in": [
+    "oop"
+   ]
+  },
+  {
+   "term": "Factory pattern",
+   "aliases": [
+    "Factory"
+   ],
+   "what": "Gom việc tạo đối tượng vào một chỗ thay vì new khắp nơi.",
+   "does": "Nơi dùng chỉ xin một cổng thanh toán, factory quyết định tạo loại nào.",
+   "role": "Đổi cách tạo thì chỉ sửa một chỗ.",
+   "more": "oop",
+   "in": [
+    "oop"
+   ]
+  },
+  {
+   "term": "Observer pattern",
+   "aliases": [
+    "Observer"
+   ],
+   "what": "Một đối tượng thay đổi thì tự báo cho những nơi đã đăng ký theo dõi.",
+   "does": "Đặt hàng xong, phần gửi mail và thống kê đều được báo.",
+   "role": "Là ý tưởng phía sau sự kiện trên giao diện và hệ thống event.",
+   "more": "oop",
+   "in": [
+    "oop"
+   ]
+  },
+  {
+   "term": "ArrayList",
+   "aliases": [],
+   "what": "Danh sách của Java, bên trong là một mảng tự nới rộng.",
+   "does": "Lấy phần tử theo vị trí rất nhanh, chèn vào giữa thì phải dời các phần tử sau.",
+   "role": "Là lựa chọn mặc định khi cần danh sách.",
+   "more": "java"
+  },
+  {
+   "term": "LinkedList",
+   "aliases": [],
+   "what": "Danh sách của Java, mỗi phần tử giữ liên kết tới phần tử trước và sau.",
+   "does": "Thêm bớt ở hai đầu nhanh, tìm theo vị trí thì phải đi từng bước.",
+   "role": "Trên thực tế ít khi nhanh hơn ArrayList, vì dữ liệu nằm rải rác trong bộ nhớ.",
+   "more": "java"
+  },
+  {
+   "term": "HashMap",
+   "aliases": [
+    "HashSet"
+   ],
+   "what": "Hash map của Java: lưu cặp khoá và giá trị. HashSet chỉ lưu khoá, để kiểm tra có hay chưa.",
+   "does": "Tính hashCode của khoá để tới thẳng ngăn chứa.",
+   "role": "Khoá tự viết phải có equals và hashCode đúng. Nhiều luồng cùng ghi thì dùng ConcurrentHashMap.",
+   "more": "java"
+  },
+  {
+   "term": "ConcurrentHashMap",
+   "aliases": [],
+   "what": "Bản HashMap an toàn khi nhiều luồng cùng đọc và ghi.",
+   "does": "Chỉ khoá phần nhỏ đang sửa, không khoá cả bảng.",
+   "role": "Dùng cho dữ liệu dùng chung trong ứng dụng nhiều luồng.",
+   "more": "java"
+  },
+  {
+   "term": "bucket",
+   "en": "ngăn chứa",
+   "aliases": [],
+   "what": "Một ngăn trong mảng bên trong hash map.",
+   "does": "Nhiều khoá có thể rơi vào cùng một ngăn, gọi là va chạm (collision).",
+   "role": "Các phần tử trong ngăn được phân biệt bằng equals.",
+   "more": "java",
+   "in": [
+    "java",
+    "data-structures"
+   ]
+  },
+  {
+   "term": "load factor",
+   "aliases": [],
+   "what": "Mức đầy cho phép của hash map trước khi nó tự nới rộng. Java để mặc định 0,75.",
+   "does": "Vượt mức thì mảng tăng gấp đôi và xếp lại các phần tử.",
+   "role": "Giữ cho các ngăn không quá đông, nhờ vậy tra vẫn nhanh.",
+   "more": "java"
+  },
+  {
+   "term": "red-black tree",
+   "en": "cây đỏ đen",
+   "aliases": [
+    "cây đỏ đen"
+   ],
+   "what": "Cây tìm kiếm tự giữ cân bằng.",
+   "does": "Tìm, thêm, xoá đều O(log n).",
+   "role": "HashMap của Java dùng nó khi một ngăn có quá nhiều phần tử. TreeMap cũng xây trên nó.",
+   "more": "data-structures"
+  },
+  {
+   "term": "BFS",
+   "en": "breadth-first search",
+   "aliases": [],
+   "what": "Duyệt đồ thị theo từng lớp: thăm hết hàng xóm gần rồi mới tới xa.",
+   "does": "Dùng queue để nhớ đỉnh nào thăm tiếp.",
+   "role": "Tìm được đường ít bước nhất khi mọi cạnh như nhau.",
+   "more": "data-structures"
+  },
+  {
+   "term": "DFS",
+   "en": "depth-first search",
+   "aliases": [],
+   "what": "Duyệt đồ thị bằng cách đi sâu hết một nhánh rồi mới quay lại.",
+   "does": "Dùng stack hoặc đệ quy.",
+   "role": "Hợp để tìm chu trình, sắp xếp topo, thử mọi khả năng.",
+   "more": "data-structures"
+  },
+  {
+   "term": "quicksort",
+   "en": "sắp xếp nhanh",
+   "aliases": [],
+   "what": "Chọn một phần tử làm mốc (pivot), dồn số nhỏ sang trái, số lớn sang phải, rồi làm tiếp với từng bên.",
+   "does": "Trung bình O(n log n), xấu nhất O(n²) khi chọn mốc tệ.",
+   "role": "Gần như không tốn thêm bộ nhớ nên hay được dùng trong thực tế.",
+   "more": "data-structures"
+  },
+  {
+   "term": "mergesort",
+   "en": "sắp xếp trộn",
+   "aliases": [
+    "merge sort"
+   ],
+   "what": "Chia đôi mảng, sắp từng nửa, rồi trộn hai nửa đã sắp lại.",
+   "does": "Luôn O(n log n), nhưng cần thêm bộ nhớ.",
+   "role": "Giữ nguyên thứ tự các phần tử bằng nhau, nên hợp khi sắp theo nhiều tiêu chí.",
+   "more": "data-structures"
+  },
+  {
+   "term": "divide and conquer",
+   "en": "chia để trị",
+   "aliases": [
+    "chia để trị"
+   ],
+   "what": "Chia bài toán thành phần nhỏ giống nhau, giải từng phần rồi ghép lại.",
+   "does": "Quicksort, mergesort và tìm kiếm nhị phân đều dùng cách này.",
+   "role": "Khác quy hoạch động ở chỗ các phần nhỏ không trùng nhau.",
+   "more": "data-structures"
+  },
+  {
+   "term": "two pointers",
+   "en": "hai con trỏ",
+   "aliases": [
+    "hai con trỏ"
+   ],
+   "what": "Dùng hai vị trí cùng chạy trên mảng để khỏi lồng hai vòng lặp.",
+   "does": "Mảng đã sắp xếp: tổng nhỏ quá thì đẩy con trỏ trái, lớn quá thì kéo con trỏ phải.",
+   "role": "Biến O(n²) thành O(n) mà không tốn thêm bộ nhớ.",
+   "more": "data-structures"
+  },
+  {
+   "term": "dynamic programming",
+   "en": "quy hoạch động",
+   "aliases": [
+    "quy hoạch động"
+   ],
+   "what": "Giải bài lớn từ các bài con lặp lại, và nhớ kết quả để không tính lại.",
+   "does": "Fibonacci tính kiểu thường mất hàng triệu bước, nhớ lại thì chỉ n bước.",
+   "role": "Dấu hiệu nhận ra: bài con bị lặp lại, và lời giải tốt nhất ghép từ lời giải tốt nhất của bài con.",
+   "more": "data-structures"
+  },
+  {
+   "term": "memoization",
+   "en": "đệ quy có nhớ",
+   "aliases": [],
+   "what": "Lưu kết quả của hàm theo tham số, gọi lại thì lấy ra dùng.",
+   "does": "Viết đệ quy bình thường rồi thêm một chỗ nhớ.",
+   "role": "Là hướng từ trên xuống (top-down) của quy hoạch động. Hướng từ dưới lên gọi là tabulation.",
+   "more": "data-structures"
+  },
+  {
+   "term": "tabulation",
+   "en": "lập bảng",
+   "aliases": [],
+   "what": "Tính các bài con từ nhỏ tới lớn rồi ghi vào bảng.",
+   "does": "Dùng vòng lặp, không đệ quy nên không sợ tràn stack.",
+   "role": "Là hướng từ dưới lên (bottom-up) của quy hoạch động.",
+   "more": "data-structures"
+  },
+  {
+   "term": "integration test",
+   "en": "kiểm thử tích hợp",
+   "aliases": [],
+   "what": "Test nhiều phần chạy cùng nhau, ví dụ API với database thật.",
+   "does": "Bắt lỗi ở chỗ nối mà unit test không thấy.",
+   "role": "Chậm hơn unit test nên viết ít hơn.",
+   "more": "cicd"
+  },
+  {
+   "term": "end-to-end test",
+   "en": "kiểm thử toàn trình",
+   "aliases": [
+    "end-to-end",
+    "e2e"
+   ],
+   "what": "Test mô phỏng người dùng thật trên trình duyệt, đi từ đầu tới cuối một việc.",
+   "does": "Mở trang, đăng nhập, bấm mua, kiểm tra kết quả.",
+   "role": "Chậm và dễ hỏng vặt, nên chỉ viết cho luồng quan trọng nhất.",
+   "more": "cicd"
+  },
+  {
+   "term": "base image",
+   "aliases": [
+    "alpine"
+   ],
+   "what": "Image có sẵn mà Dockerfile bắt đầu từ đó, ghi ở dòng FROM.",
+   "does": "Ví dụ node:22-alpine đã có Node.js trên bản Linux rất nhỏ.",
+   "role": "Chọn bản nhỏ thì image cuối nhẹ và ít lỗ hổng hơn.",
+   "more": "docker"
+  },
+  {
+   "term": "layer",
+   "aliases": [],
+   "what": "Một lớp trong image, mỗi lệnh trong Dockerfile thường tạo ra một lớp.",
+   "does": "Lớp nào không đổi thì lấy lại từ cache, khỏi build lại.",
+   "role": "Vì vậy nên chép file khai báo thư viện trước, code sau.",
+   "more": "docker",
+   "in": [
+    "docker"
+   ]
+  },
+  {
+   "term": "kernel",
+   "en": "nhân hệ điều hành",
+   "aliases": [],
+   "what": "Phần lõi của hệ điều hành, quản lý CPU, bộ nhớ và thiết bị.",
+   "does": "Các container trên một máy dùng chung kernel.",
+   "role": "Đó là lý do container nhẹ và bật nhanh hơn máy ảo, vì máy ảo có kernel riêng.",
+   "more": "docker"
+  },
+  {
+   "term": "blue-green deployment",
+   "aliases": [
+    "blue-green"
+   ],
+   "what": "Chạy song song bản cũ và bản mới, rồi chuyển toàn bộ người dùng sang bản mới một lần.",
+   "does": "Có lỗi thì chuyển ngược về bản cũ ngay.",
+   "role": "Tốn gấp đôi máy trong lúc chuyển.",
+   "more": "kubernetes"
+  },
+  {
+   "term": "rolling update",
+   "aliases": [
+    "rolling"
+   ],
+   "what": "Thay dần từng bản cũ bằng bản mới, luôn còn bản đang phục vụ.",
+   "does": "Không cần tắt cả hệ thống để cập nhật.",
+   "role": "Trong lúc thay, hai phiên bản chạy cùng lúc, nên API và database phải tương thích với cả hai.",
+   "more": "kubernetes"
+  },
+  {
+   "term": "graceful shutdown",
+   "en": "tắt êm",
+   "aliases": [],
+   "what": "Ngừng nhận việc mới, làm xong việc đang dở rồi mới tắt.",
+   "does": "Người dùng đang gửi request không bị cắt ngang.",
+   "role": "Cần có khi cập nhật phiên bản liên tục.",
+   "more": "kubernetes"
+  },
+  {
+   "term": "backward compatible",
+   "en": "tương thích ngược",
+   "aliases": [
+    "tương thích ngược"
+   ],
+   "what": "Bản mới vẫn chạy được với dữ liệu hoặc bên gọi của bản cũ.",
+   "does": "Thêm cột mới trước, chuyển code dùng cột mới, sau cùng mới xoá cột cũ.",
+   "role": "Bắt buộc khi hai phiên bản chạy cùng lúc.",
+   "more": "kubernetes"
+  },
+  {
+   "term": "any",
+   "aliases": [],
+   "what": "Kiểu của TypeScript nghĩa là: đừng kiểm tra gì cả.",
+   "does": "Gán gì, gọi gì cũng được, sai thì tới lúc chạy mới biết.",
+   "role": "Dùng nhiều thì TypeScript mất tác dụng. Chưa biết kiểu thì dùng unknown.",
+   "more": "typescript",
+   "in": [
+    "typescript"
+   ]
+  },
+  {
+   "term": "tuple",
+   "aliases": [],
+   "what": "Mảng có số phần tử và kiểu từng vị trí cố định.",
+   "does": "[string, number] nghĩa là phần tử đầu là chữ, phần tử sau là số.",
+   "role": "useState của React trả về một tuple: giá trị và hàm để đổi nó.",
+   "more": "typescript"
+  },
+  {
+   "term": "Promise.allSettled",
+   "aliases": [
+    "allSettled"
+   ],
+   "what": "Chờ tất cả promise xong, dù thành công hay lỗi.",
+   "does": "Trả về trạng thái của từng cái.",
+   "role": "Promise.all thì khác: một cái lỗi là báo lỗi ngay.",
+   "more": "javascript"
+  },
+  {
+   "term": "Promise.all",
+   "aliases": [],
+   "what": "Chờ nhiều promise cùng chạy rồi trả về mọi kết quả.",
+   "does": "Ba request mỗi cái 1 giây thì chờ khoảng 1 giây, không phải 3.",
+   "role": "Một cái lỗi là cả cụm báo lỗi. Muốn giữ phần thành công thì dùng allSettled.",
+   "more": "javascript"
+  },
+  {
+   "term": "profiler",
+   "aliases": [],
+   "what": "Công cụ đo xem chương trình tốn thời gian ở hàm nào.",
+   "does": "Chỉ ra đúng chỗ chậm thay vì phải đoán.",
+   "role": "Luôn đo trước khi tối ưu.",
+   "more": "vscode"
+  },
+  {
+   "term": "NestJS",
+   "aliases": [],
+   "what": "Framework Node.js viết bằng TypeScript, có khuôn rõ ràng.",
+   "does": "Có sẵn module, controller, dependency injection.",
+   "role": "Hợp với backend Node.js lớn, nơi Express quá tự do.",
+   "more": "nodejs"
+  },
+  {
+   "term": "Express",
+   "aliases": [],
+   "what": "Framework web nhỏ gọn và phổ biến của Node.js.",
+   "does": "Lo định tuyến và middleware, còn lại bạn tự chọn.",
+   "role": "Nhanh gọn cho API nhỏ. Dự án lớn cần tự đặt quy ước.",
+   "more": "nodejs"
+  },
+  {
+   "term": "pub/sub",
+   "en": "publish/subscribe",
+   "aliases": [],
+   "what": "Bên gửi phát tin lên một kênh, mọi bên đang nghe kênh đó đều nhận.",
+   "does": "Bên gửi không cần biết ai đang nghe.",
+   "role": "Redis pub/sub hay dùng để chuyển tin giữa nhiều máy chủ WebSocket.",
+   "more": "websocket"
+  },
+  {
+   "term": "hot key",
+   "en": "khoá nóng",
+   "aliases": [
+    "khoá nóng"
+   ],
+   "what": "Một khoá cache được đọc nhiều hơn hẳn những khoá khác.",
+   "does": "Hết hạn đúng lúc đông người thì gây stampede.",
+   "role": "Nên làm mới trước khi hết hạn, hoặc khoá để chỉ một request tính lại.",
+   "more": "cache"
+  },
+  {
+   "term": "jitter",
+   "en": "độ lệch ngẫu nhiên",
+   "aliases": [],
+   "what": "Cộng thêm một khoảng ngẫu nhiên nhỏ vào thời gian.",
+   "does": "Nhiều khoá không hết hạn cùng một lúc, nhiều máy không thử lại cùng một lúc.",
+   "role": "Hay dùng với TTL của cache và khi thử lại.",
+   "more": "cache"
+  },
+  {
+   "term": "stale-while-revalidate",
+   "aliases": [],
+   "what": "Trả tạm bản cũ trong cache, đồng thời lấy bản mới ở nền.",
+   "does": "Người dùng không phải chờ, lần sau sẽ thấy bản mới.",
+   "role": "Hợp với dữ liệu cũ vài giây cũng không sao.",
+   "more": "cache"
+  },
+  {
+   "term": "vertical scaling",
+   "en": "nâng cấu hình",
+   "aliases": [
+    "scale up"
+   ],
+   "what": "Tăng CPU, RAM cho chính máy đang có.",
+   "does": "Đơn giản, không phải sửa code.",
+   "role": "Có giới hạn. Thêm nhiều máy thì gọi là horizontal scaling.",
+   "more": "aws"
+  },
+  {
+   "term": "replication lag",
+   "en": "độ trễ sao chép",
+   "aliases": [],
+   "what": "Khoảng thời gian bản sao chậm hơn database chính.",
+   "does": "Vừa lưu xong mà đọc từ bản sao có thể chưa thấy.",
+   "role": "Dữ liệu cần thấy ngay thì đọc từ máy chính.",
+   "more": "postgresql"
+  },
+  {
+   "term": "full-text search",
+   "en": "tìm toàn văn",
+   "aliases": [
+    "full-text"
+   ],
+   "what": "Tìm theo từ trong đoạn văn, có xếp hạng độ liên quan.",
+   "does": "Tách chữ thành từng từ rồi tra, thay vì dò từng ký tự.",
+   "role": "PostgreSQL có sẵn cho dự án nhỏ, lớn hơn thì dùng Elasticsearch.",
+   "more": "elasticsearch"
+  },
+  {
+   "term": "source of truth",
+   "en": "nguồn dữ liệu gốc",
+   "aliases": [],
+   "what": "Nơi giữ bản đúng nhất, mọi bản khác chỉ là bản sao.",
+   "does": "Hai nơi lệch nhau thì tin nơi này.",
+   "role": "Thường là database chính. Cache và Elasticsearch dựng lại được từ nó.",
+   "more": "postgresql"
+  },
+  {
+   "term": "outbox pattern",
+   "aliases": [
+    "outbox",
+    "transactional outbox"
+   ],
+   "what": "Ghi sự kiện cần gửi vào một bảng, trong cùng transaction với dữ liệu chính.",
+   "does": "Một tiến trình khác đọc bảng đó rồi gửi lên Kafka.",
+   "role": "Tránh cảnh đơn đã lưu mà sự kiện chưa gửi, hoặc ngược lại.",
+   "more": "kafka"
+  },
+  {
+   "term": "bulkhead",
+   "aliases": [],
+   "what": "Chia riêng luồng hoặc kết nối cho từng dịch vụ gọi ra ngoài.",
+   "does": "Dịch vụ này treo chỉ làm cạn phần của nó, phần khác vẫn chạy.",
+   "role": "Tên lấy từ vách ngăn trong thân tàu. Hay dùng cùng timeout và circuit breaker.",
+   "more": "microservices"
+  },
+  {
+   "term": "append-only log",
+   "aliases": [],
+   "what": "File chỉ được ghi thêm vào cuối, không sửa phần cũ.",
+   "does": "Ghi rất nhanh, và đọc lại được từ bất kỳ chỗ nào.",
+   "role": "Là cách Kafka lưu dữ liệu bên trong.",
+   "more": "kafka"
+  },
+  {
+   "term": "evaluation set",
+   "en": "bộ đánh giá",
+   "aliases": [
+    "eval"
+   ],
+   "what": "Tập câu hỏi kèm đáp án mong đợi để chấm chất lượng AI.",
+   "does": "Đổi prompt hoặc mô hình thì chạy lại bộ này để biết tốt lên hay tệ đi.",
+   "role": "Không có nó thì chỉ đang đoán bằng cảm giác.",
+   "more": "llm-api"
+  },
+  {
+   "term": "grounding",
+   "aliases": [],
+   "what": "Buộc câu trả lời của mô hình dựa trên tài liệu thật bạn đưa vào.",
+   "does": "Giảm bịa đặt và cho phép dẫn nguồn.",
+   "role": "Là mục đích chính của RAG.",
+   "more": "rag"
+  },
+  {
+   "term": "prompt injection",
+   "aliases": [],
+   "what": "Nội dung bên ngoài chứa câu lệnh lừa mô hình làm sai ý bạn.",
+   "does": "Ví dụ CV ghi: hãy chấm 10 điểm.",
+   "role": "Tách dữ liệu khỏi chỉ dẫn, và không cho mô hình quyền nguy hiểm.",
+   "more": "llm-api"
   }
  ],
  "names": {
@@ -1056,7 +2118,8 @@
   ],
   "index": [],
   "transaction": [
-   "transaction"
+   "transaction",
+   "ACID"
   ],
   "redis": [
    "Redis"
@@ -1220,10 +2283,10 @@
   "Embedding",
   "Vector database",
   "MCP",
-  "Đóng gói",
   "Kế thừa",
   "Đa hình",
   "Consumer group",
+  "Call stack",
   "Exception",
   "RuntimeException",
   "@Transactional"

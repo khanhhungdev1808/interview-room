@@ -4,8 +4,11 @@ import type { Entry } from './glossary'
 /** Chỗ người học đang hỏi. about là tên ngắn của chỗ đó để hiện ở đầu bảng trợ giảng. */
 export interface Asking { lesson?: string; passage: string; about: string }
 
+/** back là từ vừa xem trước đó, khi bấm tiếp vào một từ nằm trong thẻ. */
+interface Term { entry: Entry; lesson?: string; at?: DOMRect; back?: Term }
+
 export const help = reactive({
-  term: null as { entry: Entry; lesson?: string; at?: DOMRect } | null,
+  term: null as Term | null,
   tutor: null as Asking | null,
   /** Địa chỉ buổi phỏng vấn vừa rời đi để học một từ, bài học dùng nó làm lối quay lại. */
   from: null as string | null,
@@ -16,8 +19,8 @@ let opener: HTMLElement | null = null
 const remember = () => (opener = document.activeElement as HTMLElement | null)
 
 export function showTerm(entry: Entry, lesson?: string, at?: DOMRect) {
-  remember()
-  help.term = { entry, lesson, at }
+  if (!help.term) remember()
+  help.term = help.term ? { entry, lesson, at: help.term.at, back: help.term } : { entry, lesson, at }
 }
 export function askTutor(asking: Asking) {
   if (!help.term) remember()

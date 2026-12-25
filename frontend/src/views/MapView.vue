@@ -5,6 +5,7 @@ const visit: { last?: Visit } = {}
 </script>
 
 <script setup lang="ts">
+import RichText from '@/components/RichText.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
@@ -78,7 +79,7 @@ const review = () =>
         <div class="stack station">
           <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
           <h1>{{ current.title }}</h1>
-          <p class="what">{{ current.what }}</p>
+          <p class="what"><RichText :text="current.what" :lesson="current.slug" /></p>
           <p class="row">
             <RouterLink :to="`/hoc/${current.slug}`" class="btn go">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
             <RouterLink :to="{ name: 'practice', query: { mang: current.track } }" class="btn ghost">Phỏng vấn phần này</RouterLink>

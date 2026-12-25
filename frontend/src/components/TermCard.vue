@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import RichText from './RichText.vue'
+import { glossary, split, type Entry } from '@/glossary'
 import { askTutor, closeHelp, help } from '@/help'
 import { useRoute } from 'vue-router'
 
@@ -10,6 +12,14 @@ const entry = computed(() => help.term?.entry)
 const lesson = computed(() => {
   const found = entry.value?.lesson ?? entry.value?.more
   return found && route.path !== `/hoc/${found.slug}` ? found : undefined
+})
+/** Từ lạ nằm ngay trong lời giải thích cũng bấm tiếp được, trừ chính từ đang xem. */
+const context = computed(() => entry.value?.lesson?.slug ?? help.term?.lesson)
+const body = computed(() => {
+  const e = entry.value
+  const seen = new Set<Entry>(glossary.value?.entries.filter((x) => x.term === e?.term))
+  const cut = (text = '') => split(glossary.value, text, context.value, seen)
+  return { what: cut(e?.what), does: cut(e?.does), role: cut(e?.role), example: cut(e?.example) }
 })
 const style = ref({})
 
@@ -38,11 +48,12 @@ onUnmounted(() => removeEventListener('pointerdown', outside))
 
 <template>
   <div v-if="entry" ref="card" class="card" role="dialog" :aria-label="`Giải thích: ${entry.term}`" tabindex="-1" :style="style" @keydown.esc="closeHelp">
+    <button v-if="help.term?.back" type="button" class="quiet back" @click="help.term = help.term.back">Quay lại {{ help.term.back.entry.term }}</button>
     <h3>{{ entry.term }} <small v-if="entry.en">({{ entry.en }})</small></h3>
-    <p>{{ entry.what }}</p>
-    <p v-if="entry.does"><b>Làm gì:</b> {{ entry.does }}</p>
-    <p v-if="entry.role"><b>Vai trò:</b> {{ entry.role }}</p>
-    <p v-if="entry.example"><b>Ví dụ:</b> {{ entry.example }}</p>
+    <p><RichText :parts="body.what" :lesson="context" /></p>
+    <p v-if="entry.does"><b>Làm gì:</b> <RichText :parts="body.does" :lesson="context" /></p>
+    <p v-if="entry.role"><b>Vai trò:</b> <RichText :parts="body.role" :lesson="context" /></p>
+    <p v-if="entry.example"><b>Ví dụ:</b> <RichText :parts="body.example" :lesson="context" /></p>
     <p class="row">
       <RouterLink v-if="lesson" :to="{ path: `/hoc/${lesson.slug}`, query: entry.lesson && entry.term !== lesson.title ? { tu: entry.term } : {} }" class="btn go">Học bài {{ lesson.title }}</RouterLink>
       <button type="button" @click="askTutor({ lesson: help.term?.lesson ?? entry.lesson?.slug, passage: [`${entry.term}: ${entry.what}`, entry.example].filter(Boolean).join('\n'), about: entry.term })">Vẫn chưa hiểu</button>
@@ -55,6 +66,7 @@ onUnmounted(() => removeEventListener('pointerdown', outside))
 .card { position: absolute; z-index: 8; width: min(400px, calc(100vw - 24px)); display: grid; gap: 10px; padding: 18px 20px 20px; background: var(--bg); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 10px 30px #0f211d33; animation: rise 0.16s ease-out; }
 .card:focus { outline: none; }
 h3 { font-size: 21px; padding-right: 36px; }
+.back { justify-self: start; min-height: 32px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 small { font-size: 16px; font-weight: 500; color: var(--mut); }
 .btn, .row button { font-size: 15px; padding-inline: 16px; }
 .x { position: absolute; right: 6px; top: 6px; width: 44px; min-height: 44px; padding: 0; font-size: 26px; line-height: 1; }

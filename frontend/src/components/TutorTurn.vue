@@ -14,7 +14,7 @@ defineEmits<{ retry: [question: string] }>()
     <div v-else-if="turn.answer" class="reply">
       <p><strong><RichText :text="turn.answer.short" :lesson="lesson" /></strong></p>
       <p v-if="turn.answer.detail" class="pre"><RichText :text="turn.answer.detail" :lesson="lesson" /></p>
-      <p v-if="turn.answer.example" class="example pre"><b>Ví dụ:</b> {{ turn.answer.example }}</p>
+      <p v-if="turn.answer.example" class="example pre"><b>Ví dụ:</b> <RichText :text="turn.answer.example" :lesson="lesson" /></p>
     </div>
   </div>
 </template>

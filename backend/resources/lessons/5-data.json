@@ -583,6 +583,7 @@
       "terms": [
         {
           "term": "Inverted index",
+          "en": "chỉ mục đảo ngược",
           "meaning": "Bảng từ từng từ tới các tài liệu chứa nó",
           "example": "Từ \"thun\" dẫn tới sản phẩm 3, 8, 21. Khách gõ thun là lấy ngay ba sản phẩm đó."
         },

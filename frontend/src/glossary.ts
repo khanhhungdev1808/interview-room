@@ -22,7 +22,8 @@ export function buildGlossary(data: GlossaryData): Glossary {
     for (const t of terms) {
       const entry = { term: t.term, en: t.en, what: t.meaning, example: t.example, does: t.does, role: t.role, lesson }
       entries.push(entry)
-      for (const word of [t.term, ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : [slug, ...(t.near ?? [])] })
+      // "Cache hit, miss" là hai từ trong một mục.
+      for (const word of [...t.term.split(', '), ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : [slug, ...(t.near ?? [])] })
     }
   }
   const lessons = new Map(data.lessons.map((l) => [l.slug, l.title]))
@@ -39,7 +40,8 @@ export function buildGlossary(data: GlossaryData): Glossary {
     words,
     entries,
     lessons,
-    pattern: new RegExp(`(?<![\\p{L}\\p{N}_])(?:${escaped.join('|')})(?![\\p{L}\\p{N}_])`, 'giu'),
+    // Bỏ qua tên file và lệnh như index.php, vue-tsc.
+    pattern: new RegExp(`(?<![\\p{L}\\p{N}_./-])(?:${escaped.join('|')})(?![\\p{L}\\p{N}_]|[.-]\\p{L})`, 'giu'),
   }
 }
 

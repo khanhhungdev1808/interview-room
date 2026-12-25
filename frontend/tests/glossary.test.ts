@@ -48,7 +48,7 @@ it('thuật ngữ riêng của bài có ví dụ cụ thể', () => {
 })
 
 it('thuật ngữ tiếng Việt nhận ra được cả bằng tên gốc tiếng Anh', () => {
-  const [key, thread] = split(glossary, 'foreign key và thread').filter((p) => p.entry)
+  const [key, thread] = split(glossary, 'foreign key và thread', 'nodejs').filter((p) => p.entry)
   expect(key?.entry).toMatchObject({ term: 'Khoá ngoại', en: 'foreign key' })
   expect(thread?.entry).toMatchObject({ term: 'luồng', en: 'thread' })
 })
@@ -66,4 +66,11 @@ it('câu trả lời về @Transactional bấm được vào mọi từ khoá, v
   const parts = split(glossary, '@Transactional tạo proxy bao quanh bean để commit transaction. Gặp exception thì rollback.', 'spring-boot').filter((p) => p.entry)
   expect(parts.map((p) => p.text)).toEqual(['@Transactional', 'proxy', 'bean', 'commit', 'transaction', 'exception', 'rollback'])
   expect(parts.every((p) => p.entry!.lesson ?? p.entry!.more)).toBe(true)
+})
+
+it('không nhận nhầm tên file, lệnh và từ trùng chữ nhưng khác nghĩa', () => {
+  expect(found('Vào public/index.php rồi chạy vue-tsc', 'laravel')).toEqual([])
+  expect(found('Docker đóng gói ứng dụng', 'docker')).toEqual([])
+  expect(found('Kafka hợp với luồng sự kiện lớn', 'kafka')).toEqual([])
+  expect(found('Chạy một luồng', 'nodejs')).toEqual(['luồng'])
 })

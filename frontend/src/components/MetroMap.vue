@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from './RichText.vue'
 import { computed, nextTick, ref } from 'vue'
 import StationArt from './StationArt.vue'
 import { MAP, type Line } from '@/metro'
@@ -63,7 +64,7 @@ const place = computed(() => {
       <StationArt :slug="current.lesson.slug" :line="current.line.key" live />
       <p class="on-line"><i :style="{ background: current.line.color }" />{{ current.line.name }}<template v-if="current.lesson.completed">, đã qua</template></p>
       <h2>{{ current.lesson.title }}</h2>
-      <p>{{ current.lesson.what }}</p>
+      <p><RichText :text="current.lesson.what" :lesson="current.lesson.slug" /></p>
       <p class="row">
         <RouterLink :to="`/hoc/${current.lesson.slug}`" class="btn go">{{ current.lesson.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
         <RouterLink :to="{ name: 'practice', query: { mang: current.lesson.track } }" class="btn">Phỏng vấn</RouterLink>

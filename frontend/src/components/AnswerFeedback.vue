@@ -45,7 +45,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
       <div v-if="answer.revisions?.length">
         <h3>Các bản đã nộp</h3>
         <ol class="versions">
-          <li v-for="r in answer.revisions" :key="r.attempt"><details><summary>Bản {{ r.attempt }}, {{ score(r.score) }} điểm</summary><p class="pre mut">{{ r.content }}</p></details></li>
+          <li v-for="r in answer.revisions" :key="r.attempt"><details><summary>Bản {{ r.attempt }}, {{ score(r.score) }} điểm</summary><p class="pre mut"><RichText :text="r.content" :lesson="lesson" /></p></details></li>
           <li><strong>Bản này, {{ score(answer.score) }} điểm</strong></li>
         </ol>
       </div>
@@ -69,7 +69,7 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
       <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
       <h3>Hỏi thêm: <RichText :text="followUp.question" :lesson="lesson" /></h3>
       <template v-if="followUp.status === 'done'">
-        <p class="mut pre">{{ followUp.answer }}</p>
+        <p class="mut pre"><RichText :text="followUp.answer ?? ''" :lesson="lesson" /></p>
         <p class="model pre"><RichText :text="followUp.comment ?? ''" :lesson="lesson" /></p>
       </template>
       <p v-else-if="followUp.status === 'grading'" role="status">Đang nhận xét…</p>
