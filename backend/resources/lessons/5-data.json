@@ -63,7 +63,7 @@
         {
           "term": "EXPLAIN",
           "meaning": "Lệnh xem database định chạy query thế nào",
-          "example": "EXPLAIN SELECT ... hiện Seq Scan nghĩa là đang đọc cả bảng, có thể bạn thiếu index."
+          "example": "EXPLAIN SELECT ... hiện Seq Scan nghĩa là đang đọc cả bảng, có thể bạn thiếu index. Bảng nhỏ thì đọc hết là bình thường."
         }
       ],
       "caution": "Cả hai đều tốt cho web thông thường. PostgreSQL mạnh hơn ở kiểu dữ liệu và truy vấn phức tạp, MySQL rất phổ biến và dễ tìm chỗ đặt. Đừng lưu tiền bằng float.",
@@ -111,7 +111,7 @@
       "role": "Là cách tăng tốc rẻ nhất trước khi nghĩ tới cache hay nâng máy chủ. Đổi lại, mỗi lần ghi phải cập nhật thêm index.",
       "steps": [
         "Bạn tạo index trên cột hay dùng để tìm.",
-        "Database dựng một cây đã sắp thứ tự, mỗi nút trỏ tới dòng thật trong bảng.",
+        "Database dựng một cây đã sắp thứ tự, các nút cuối cùng (nút lá) trỏ tới dòng thật trong bảng.",
         "Khi tìm customer_id = 7, nó đi từ gốc cây xuống, mỗi bước bỏ đi phần lớn dữ liệu.",
         "Tới đúng chỗ thì theo con trỏ lấy dòng. Vài bước thay vì đọc cả triệu dòng."
       ],
@@ -163,7 +163,7 @@
           "example": "Cột email mỗi người một giá trị nên lọc rất tốt. Cột giới tính chỉ vài giá trị nên lọc xong vẫn còn nửa bảng."
         }
       ],
-      "caution": "Index trên cột chỉ có vài giá trị thường ít tác dụng. LIKE có dấu % ở đầu không dùng được index B-tree.",
+      "caution": "Index trên cột chỉ có vài giá trị thường ít tác dụng. LIKE có dấu % ở đầu không tìm nhanh bằng index B-tree được. Bản mới như PostgreSQL 18 đôi khi vẫn dùng được index dù thiếu cột đầu (skip scan), nhưng đừng trông chờ vào đó.",
       "exercise": "Tạo bảng 1 triệu dòng, đo một query trước và sau khi thêm index bằng EXPLAIN ANALYZE.",
       "quiz": [
         {
@@ -256,8 +256,8 @@
         },
         {
           "term": "Isolation",
-          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau",
-          "example": "Hai người cùng rút tiền một tài khoản, kết quả vẫn đúng như thể họ rút lần lượt."
+          "meaning": "Giao dịch chạy cùng lúc không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly",
+          "example": "Hai người cùng rút tiền một tài khoản. Ở mức cao nhất (serializable), kết quả đúng như thể họ rút lần lượt. Mức mặc định của PostgreSQL và MySQL thấp hơn, nên vẫn phải khoá dòng hoặc UPDATE có điều kiện."
         },
         {
           "term": "Durability",
@@ -315,7 +315,7 @@
       ],
       "code": {
         "language": "bash",
-        "text": "SET product:5 '{\"name\":\"Áo thun\"}' EX 300   # tự hết hạn sau 5 phút\nGET product:5\nINCR rate:user:7                             # bộ đếm lượt gọi\nZADD bang_xep_hang 120 \"hung\"                # bảng xếp hạng",
+        "text": "SET product:5 '{\"name\":\"Áo thun\"}' EX 300\nGET product:5\nINCR rate:user:7\nZADD bang_xep_hang 120 \"hung\"",
         "notes": [
           {
             "line": 1,
@@ -327,7 +327,7 @@
           },
           {
             "line": 3,
-            "text": "Cộng thêm 1. Dùng để đếm người dùng 7 đã gọi bao nhiêu lần."
+            "text": "Cộng thêm 1. Dùng để đếm người dùng 7 đã gọi bao nhiêu lần. Muốn giới hạn theo phút thì phải đặt thêm hạn cho khoá bằng EXPIRE."
           },
           {
             "line": 4,
@@ -344,7 +344,7 @@
         {
           "term": "Eviction",
           "meaning": "Cách bỏ bớt dữ liệu khi đầy RAM",
-          "example": "RAM đầy thì Redis bỏ những khoá lâu rồi không ai hỏi để lấy chỗ."
+          "example": "Đặt chính sách allkeys-lru thì khi đầy, Redis bỏ những khoá lâu rồi không ai hỏi. Mặc định là noeviction: không bỏ gì cả mà báo lỗi khi ghi thêm."
         },
         {
           "term": "Sorted set",
@@ -491,11 +491,11 @@
         "Sản phẩm mới được lưu vào database như bình thường.",
         "Một bản sao được gửi sang Elasticsearch.",
         "Nó tách tên sản phẩm thành từng từ, chuẩn hoá rồi ghi vào chỉ mục.",
-        "Khách gõ \"ao thun\", nó tra từng từ, chấm điểm độ liên quan và trả kết quả tốt nhất lên đầu."
+        "Khách gõ \"áo thun\", nó tra từng từ, chấm điểm độ liên quan và trả kết quả tốt nhất lên đầu."
       ],
       "code": {
         "language": "json",
-        "text": "{\n  \"query\": {\n    \"match\": { \"name\": { \"query\": \"ao thun\", \"fuzziness\": \"AUTO\" } }\n  }\n}",
+        "text": "{\n  \"query\": {\n    \"match\": { \"name\": { \"query\": \"áo thun\", \"fuzziness\": \"AUTO\" } }\n  }\n}",
         "notes": [
           {
             "line": 2,
@@ -503,7 +503,7 @@
           },
           {
             "line": 3,
-            "text": "Tìm trong trường name các từ \"ao thun\". fuzziness AUTO cho phép gõ sai một vài chữ."
+            "text": "Tìm trong trường name các từ \"áo thun\". fuzziness AUTO cho sai 1 ký tự với từ dài 3 đến 5 ký tự, 2 ký tự với từ dài hơn. Từ 1 đến 2 ký tự phải gõ đúng."
           }
         ]
       },
@@ -516,12 +516,12 @@
         {
           "term": "Analyzer",
           "meaning": "Bước tách từ và chuẩn hoá chữ",
-          "example": "\"Áo Thun NAM\" được tách thành áo, thun, nam và đổi về chữ thường trước khi lưu."
+          "example": "\"Áo Thun NAM\" được tách thành áo, thun, nam và đổi về chữ thường trước khi lưu. Muốn gõ \"ao thun\" không dấu cũng ra thì phải thêm bộ lọc asciifolding."
         },
         {
           "term": "Relevance score",
           "meaning": "Điểm độ liên quan",
-          "example": "Sản phẩm có từ khoá trong tên được xếp trên sản phẩm chỉ nhắc tới nó trong mô tả."
+          "example": "Bạn đặt trọng số cho tên cao hơn mô tả, thì sản phẩm có từ khoá trong tên được xếp lên trên."
         },
         {
           "term": "Shard",

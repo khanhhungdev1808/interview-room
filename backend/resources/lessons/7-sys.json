@@ -20,7 +20,7 @@
       ],
       "code": {
         "language": "php",
-        "text": "$product = Cache::remember(\"product:{$id}\", now()->addMinutes(5),\n    fn () => Product::with('images')->findOrFail($id));\n\n// Khi sửa sản phẩm thì xoá bản cũ\nCache::forget(\"product:{$id}\");",
+        "text": "$product = Cache::remember(\"product:{$id}\", now()->addMinutes(5),\n    fn () => Product::with('images')->findOrFail($id)->toArray());\n\n// Khi sửa sản phẩm thì xoá bản cũ\nCache::forget(\"product:{$id}\");",
         "notes": [
           {
             "line": 1,
@@ -28,7 +28,7 @@
           },
           {
             "line": 2,
-            "text": "Chỉ chạy khi cache không có sẵn."
+            "text": "Chỉ chạy khi cache không có sẵn. Cất mảng chứ không cất nguyên model, vì Laravel 13 mặc định không cho lấy object ra khỏi cache."
           },
           {
             "line": 4,
@@ -138,7 +138,7 @@
         {
           "term": "Consumer, worker",
           "meaning": "Bên nhận và xử lý",
-          "example": "php artisan queue:work là một consumer. Bật thêm hai cái nữa thì chấm nhanh gấp ba."
+          "example": "php artisan queue:work là một consumer. Bật thêm hai cái nữa thì ba bài được chấm cùng lúc."
         },
         {
           "term": "Ack",
@@ -194,14 +194,14 @@
       "priority": 2,
       "track": "system",
       "what": "Kafka là nền tảng truyền sự kiện. Nó giống cuốn nhật ký: bên này ghi thêm sự kiện vào cuối, các bên khác tự đọc theo tốc độ của mình.",
-      "simple": "Queue thường giống tờ giấy dán bảng: làm xong thì xé. Kafka giống cuốn sổ trực ghi bằng mực: ai trực cũng đọc được từ đầu, mỗi người tự kẹp thẻ đánh dấu mình đọc tới đâu, và không ai xé trang nào.",
+      "simple": "Queue thường giống tờ giấy dán bảng: làm xong thì xé. Kafka giống cuốn sổ trực ghi bằng mực: ai trực cũng đọc được từ đầu, mỗi người tự kẹp thẻ đánh dấu mình đọc tới đâu, đọc xong vẫn để nguyên. Chỉ những trang quá cũ mới bị bỏ theo hạn đã đặt.",
       "does": "Chuyển lượng lớn sự kiện giữa các dịch vụ và giữ lại theo thời hạn cài đặt, nên có thể đọc lại từ đầu.",
       "role": "Giúp các dịch vụ không gọi thẳng nhau. Dịch vụ đơn hàng chỉ ghi \"đã tạo đơn\", còn kho, email và thống kê tự đọc. Email sập thì đơn vẫn tạo được, sau đó đọc tiếp từ chỗ dừng.",
       "steps": [
         "Dịch vụ đơn hàng ghi sự kiện \"đã tạo đơn 91\" vào topic orders.",
         "Kafka nhìn khoá (mã đơn) để chọn partition, rồi ghi vào cuối partition đó.",
         "Nhóm email và nhóm thống kê đọc độc lập, mỗi nhóm có dấu đọc riêng gọi là offset.",
-        "Nhóm email sập một tiếng rồi bật lại, nó đọc tiếp từ dấu cũ, không mất sự kiện nào."
+        "Nhóm email sập một tiếng rồi bật lại, nó đọc tiếp từ dấu cũ, không mất sự kiện nào còn trong thời hạn lưu."
       ],
       "code": {
         "language": "java",
@@ -253,7 +253,7 @@
         {
           "term": "Broker",
           "meaning": "Một máy chủ trong cụm Kafka",
-          "example": "Cụm có 3 broker, mỗi partition có bản sao ở máy khác, nên một máy hỏng vẫn không mất dữ liệu."
+          "example": "Cụm có 3 broker, mỗi partition được đặt 3 bản sao ở 3 máy. Bên gửi chờ các bản sao ghi xong (acks=all) thì một máy hỏng vẫn không mất dữ liệu."
         }
       ],
       "caution": "Thứ tự chỉ được đảm bảo trong một partition. Chỉ cần gửi mail hay xử lý ảnh thì queue thường là đủ, Kafka tốn công vận hành hơn nhiều.",

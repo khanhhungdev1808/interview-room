@@ -254,8 +254,8 @@
     "key_points": [
       "Vào public/index.php rồi khởi tạo application",
       "Các service provider được register và boot",
-      "Đi qua middleware",
-      "Router khớp route và gọi controller",
+      "Đi qua middleware chung",
+      "Router khớp route, chạy middleware của route rồi gọi controller",
       "Response đi ngược lại qua middleware rồi trả về client"
     ],
     "lesson": "laravel"
@@ -487,7 +487,7 @@
       "Client gửi token trong header Authorization: Bearer",
       "Một filter kiểm tra chữ ký, hạn dùng rồi đặt Authentication vào SecurityContext",
       "Khó thu hồi trước hạn, nên để hạn ngắn kèm refresh token hoặc blacklist",
-      "Payload chỉ được mã hoá Base64URL, không bí mật"
+      "Payload chỉ viết ở dạng Base64URL, ai cũng đọc được"
     ],
     "lesson": "auth"
   },
@@ -562,7 +562,7 @@
     "key_points": [
       "Atomicity: trừ và cộng tiền phải cùng thành công hoặc cùng huỷ",
       "Consistency: dữ liệu luôn thoả các ràng buộc",
-      "Isolation: giao dịch chạy đồng thời không làm hỏng nhau",
+      "Isolation: giao dịch chạy đồng thời không làm hỏng nhau, chặt tới đâu tuỳ mức cách ly",
       "Durability: đã commit thì không mất dù sập máy"
     ],
     "lesson": "transaction"
@@ -1225,7 +1225,7 @@
     "content_en": "How do you deploy without downtime?",
     "key_points": [
       "Rolling hoặc blue-green deployment sau load balancer",
-      "Health check trước khi nhận traffic",
+      "Health check (readiness probe) trước khi nhận traffic",
       "Migration tương thích ngược: thêm trước, xoá sau",
       "Xử lý xong request và job đang chạy rồi mới tắt bản cũ",
       "Có đường rollback nhanh"

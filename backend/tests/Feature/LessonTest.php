@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\Track;
+use App\Models\Question;
 use App\Models\User;
 use App\Services\LessonLibrary;
+use Database\Seeders\QuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
@@ -115,5 +117,15 @@ class LessonTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->actingAs(User::factory()->create());
         $this->getJson('/api/lessons/git')->assertJsonPath('data.completed', false);
+    }
+
+    public function test_old_databases_get_corrected_key_points_but_keep_admin_edits(): void
+    {
+        $this->seed(QuestionSeeder::class);
+        Question::where('code', 'laravel-01')->first()->update(['key_points' => ['Đi qua middleware', 'Ý quản trị viên tự viết']]);
+
+        (require database_path('migrations/2026_12_25_000005_correct_question_key_points.php'))->up();
+
+        $this->assertSame(['Đi qua middleware chung', 'Ý quản trị viên tự viết'], Question::where('code', 'laravel-01')->first()->key_points);
     }
 }

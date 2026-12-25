@@ -404,7 +404,7 @@
    "aliases": [
     "Base64"
    ],
-   "what": "Cách viết dữ liệu bằng chữ cái và số để gửi đi cho tiện.",
+   "what": "Cách viết dữ liệu bằng chữ cái, số và vài ký hiệu để gửi đi cho tiện.",
    "does": "Đổi qua đổi lại được, ai cũng làm được.",
    "role": "Không phải là bảo mật. Phần nội dung của JWT chỉ ở dạng này."
   },
@@ -422,7 +422,7 @@
    "aliases": [],
    "what": "Lỗi xảy ra khi kết quả phụ thuộc vào việc ai chạy nhanh hơn.",
    "does": "Ví dụ hai người cùng mua món hàng cuối và cả hai đều thành công.",
-   "role": "Khó tìm vì lúc có lúc không. Phòng bằng transaction, khoá, hoặc cập nhật có điều kiện."
+   "role": "Khó tìm vì lúc có lúc không. Phòng bằng khoá hoặc cập nhật có điều kiện. Chỉ bọc transaction ở mức mặc định thì thường chưa đủ."
   },
   {
    "term": "tham chiếu",
@@ -486,7 +486,7 @@
    "aliases": [],
    "what": "Địa chỉ bạn đưa cho dịch vụ khác để họ gọi khi có sự kiện.",
    "does": "Ví dụ cổng thanh toán gọi báo khách đã trả tiền.",
-   "role": "Ngược với việc bạn cứ phải hỏi đi hỏi lại. Phải kiểm tra chữ ký để chắc là người thật gọi."
+   "role": "Ngược với việc bạn cứ phải hỏi đi hỏi lại. Phải kiểm tra chữ ký để chắc đúng là dịch vụ đó gọi."
   },
   {
    "term": "terminal",
@@ -551,7 +551,7 @@
   {
    "term": "git pull",
    "aliases": [],
-   "what": "Lấy thay đổi mới từ kho chung về máy mình.",
+   "what": "Lấy thay đổi mới từ kho chung về và gộp vào nhánh đang làm.",
    "does": "Cập nhật để làm trên bản mới nhất.",
    "role": "Nên làm trước khi bắt đầu việc mới để ít bị conflict."
   },

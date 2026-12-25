@@ -232,7 +232,7 @@
           },
           {
             "line": 4,
-            "text": "Nội dung sau khi giải mã: sub là mã người dùng, exp là lúc hết hạn. Ai cũng đọc được phần này."
+            "text": "Nội dung sau khi đổi ngược từ Base64URL: sub là mã người dùng, exp là lúc hết hạn. Ai cũng đọc được phần này."
           }
         ]
       },
@@ -259,7 +259,7 @@
         }
       ],
       "caution": "Nội dung JWT ai cũng đọc được, chữ ký chỉ chống sửa. JWT khó thu hồi trước hạn, nên để hạn ngắn. Lưu token trong localStorage thì dính XSS là mất.",
-      "exercise": "Dán một JWT mẫu vào công cụ giải mã để thấy nội dung không hề được mã hoá.",
+      "exercise": "Dán một JWT mẫu (đừng dán token thật) vào trang jwt.io để thấy ai cũng đọc được nội dung.",
       "quiz": [
         {
           "question": "Có nên để mật khẩu trong JWT không?",
@@ -269,7 +269,7 @@
             "Không, nội dung JWT ai cũng đọc được"
           ],
           "answer": 2,
-          "explanation": "Nó chỉ được mã hoá Base64URL và ký tên."
+          "explanation": "Nó chỉ được viết lại ở dạng Base64URL và ký tên, không hề được mã hoá."
         },
         {
           "question": "OAuth2 chủ yếu giải quyết việc gì?",
@@ -308,7 +308,7 @@
       ],
       "code": {
         "language": "javascript",
-        "text": "const ws = new WebSocket('wss://example.com/chat')\nws.onmessage = e => showMessage(JSON.parse(e.data))\nws.onclose = () => setTimeout(connect, 2000) // tự nối lại\nws.send(JSON.stringify({ text: 'Chào bạn' }))",
+        "text": "const ws = new WebSocket('wss://example.com/chat')\nws.onopen = () => ws.send(JSON.stringify({ text: 'Chào bạn' }))\nws.onmessage = e => showMessage(JSON.parse(e.data))\nws.onclose = () => setTimeout(connect, 2000) // tự nối lại",
         "notes": [
           {
             "line": 1,
@@ -316,15 +316,15 @@
           },
           {
             "line": 2,
-            "text": "Mỗi khi có tin tới thì chạy hàm này."
+            "text": "Phải chờ nối xong mới gửi được, gửi sớm hơn là báo lỗi. Object phải đổi thành chuỗi trước khi gửi."
           },
           {
             "line": 3,
-            "text": "Bị ngắt thì chờ 2 giây rồi gọi lại hàm kết nối do bạn viết."
+            "text": "Mỗi khi có tin tới thì chạy hàm này."
           },
           {
             "line": 4,
-            "text": "Gửi tin đi. Phải đổi object thành chuỗi trước."
+            "text": "Bị ngắt thì chờ 2 giây rồi gọi lại hàm kết nối do bạn viết."
           }
         ]
       },
@@ -397,7 +397,7 @@
         "Backend công bố schema: có những kiểu dữ liệu và trường nào.",
         "Client viết truy vấn liệt kê đúng các trường cần.",
         "Máy chủ chạy từng resolver để lấy từng phần.",
-        "Kết quả JSON có hình dạng y hệt câu truy vấn."
+        "Kết quả JSON nằm trong khoá data và có hình dạng giống câu truy vấn."
       ],
       "code": {
         "language": "graphql",
@@ -448,7 +448,7 @@
         }
       ],
       "caution": "Khó cache bằng HTTP hơn REST, và truy vấn lồng sâu có thể làm quá tải máy chủ nên phải giới hạn. Ứng dụng nhỏ thì REST đơn giản hơn.",
-      "exercise": "Thử truy vấn trên GitHub GraphQL Explorer: lấy tên 5 repo và số sao trong một lần gọi.",
+      "exercise": "Dùng GitHub CLI (lệnh gh api graphql) lấy tên 5 repo và số sao của chúng trong một lần gọi.",
       "quiz": [
         {
           "question": "GraphQL giải quyết vấn đề gì của REST?",
@@ -492,7 +492,7 @@
         "Hai bên thống nhất file .proto, mô tả hàm và dữ liệu.",
         "Công cụ sinh code cho từng ngôn ngữ từ file đó.",
         "Dịch vụ A gọi hàm như gọi hàm trong máy mình.",
-        "Dữ liệu được nén thành nhị phân, gửi qua HTTP/2, dịch vụ B xử lý và trả lời."
+        "Dữ liệu được đóng gói thành nhị phân, gửi qua HTTP/2, dịch vụ B xử lý và trả lời."
       ],
       "code": {
         "language": "protobuf",
@@ -520,7 +520,7 @@
         {
           "term": "Protocol Buffers",
           "meaning": "Định dạng nhị phân có schema",
-          "example": "Cùng một thông tin, JSON có thể dài 80 byte còn bản nhị phân chỉ khoảng 20 byte."
+          "example": "Yêu cầu hỏi kho cho sản phẩm 123456: viết bằng JSON là 22 byte, bản nhị phân chỉ 4 byte, vì không phải gửi kèm tên trường."
         },
         {
           "term": "Stub",

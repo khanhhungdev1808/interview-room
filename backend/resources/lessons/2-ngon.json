@@ -8,7 +8,7 @@
       "short": "JavaScript",
       "priority": 1,
       "track": "web",
-      "what": "JavaScript là ngôn ngữ duy nhất mọi trình duyệt chạy trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
+      "what": "JavaScript là ngôn ngữ lập trình của web, trình duyệt nào cũng chạy được trực tiếp. Nó cũng chạy trên máy chủ nhờ Node.js.",
       "simple": "Trình duyệt giống một đầu bếp chỉ có hai tay. Trong lúc chờ nước sôi (chờ máy chủ trả lời), anh ấy không đứng nhìn mà đi thái rau. Nước sôi thì chuông kêu và anh ấy quay lại. Cái chuông đó chính là Promise.",
       "does": "Nó làm trang web phản hồi thao tác: kiểm tra form, gọi API, cập nhật giao diện mà không tải lại trang.",
       "role": "Là nền của React, Vue, Angular và Node.js. Không vững JavaScript thì gặp lỗi bất đồng bộ hoặc closure trong React sẽ rất khó hiểu.",
@@ -83,7 +83,7 @@
             "Trình duyệt tự gọi lại"
           ],
           "answer": 1,
-          "explanation": "fetch chỉ reject khi lỗi mạng hoặc request bị huỷ."
+          "explanation": "fetch reject khi không nhận được phản hồi, như mất mạng, bị CORS chặn hoặc request bị huỷ. Mã 500 vẫn là một phản hồi."
         }
       ],
       "related": [
@@ -103,11 +103,11 @@
       "what": "TypeScript là JavaScript có thêm kiểu dữ liệu. Code được kiểm tra kiểu rồi bỏ phần kiểu đi để chạy như JavaScript.",
       "simple": "TypeScript giống người soát vé ở cửa. Vé ghi ghế A12 mà bạn định vào khu B thì bị chặn ngay ngoài cửa, không phải vào trong rồi mới phát hiện ngồi nhầm. Khi phim đã chiếu (chương trình chạy) thì người soát vé không còn ở đó.",
       "does": "Nó báo lỗi ngay khi đang viết: gọi sai tên thuộc tính, quên trường hợp null, truyền nhầm kiểu.",
-      "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về, nên khi backend đổi tên trường, frontend báo lỗi lúc build thay vì lúc người dùng bấm.",
+      "role": "Trong dự án full-stack, kiểu dữ liệu mô tả đúng hình dạng API trả về, nên khi backend đổi tên trường và bạn cập nhật kiểu theo, mọi chỗ còn dùng tên cũ bị gạch đỏ. TypeScript không tự biết backend đã đổi.",
       "steps": [
         "Bạn khai báo dữ liệu có hình dạng thế nào.",
         "Trong lúc gõ, trình soạn code so từng chỗ dùng với khai báo đó và gạch đỏ chỗ sai.",
-        "Khi build, toàn bộ dự án được kiểm tra lại một lượt.",
+        "Trước khi build, lệnh tsc (hoặc vue-tsc) kiểm tra lại toàn bộ dự án.",
         "Phần khai báo kiểu bị bỏ đi, chỉ còn JavaScript thường để chạy."
       ],
       "code": {
@@ -124,7 +124,7 @@
           },
           {
             "line": 5,
-            "text": "Hàm nhận một Order và cam kết trả về chuỗi. Truyền thứ khác vào là không build được."
+            "text": "Hàm nhận một Order và cam kết trả về chuỗi. Truyền thứ khác vào là bị báo lỗi kiểu."
           },
           {
             "line": 6,
@@ -154,7 +154,7 @@
           "example": "Dữ liệu từ JSON.parse nên coi là unknown: phải kiểm tra có trường name không rồi mới được dùng."
         }
       ],
-      "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên, TypeScript không tự làm việc đó. Lạm dụng any thì coi như tắt TypeScript.",
+      "caution": "Kiểu biến mất khi chạy. Dữ liệu từ API vẫn phải kiểm tra thật ở biên, TypeScript không tự làm việc đó. Vite chỉ bỏ phần kiểu chứ không kiểm tra, nên phải chạy tsc hoặc vue-tsc riêng. Lạm dụng any thì coi như tắt TypeScript.",
       "exercise": "Chuyển một file JavaScript cũ sang TypeScript ở chế độ strict mà không dùng any.",
       "quiz": [
         {
@@ -239,7 +239,7 @@
         {
           "term": "GIL",
           "meaning": "Khoá khiến các luồng trong CPython thường không chạy song song code Python",
-          "example": "Mở 4 luồng để tính toán vẫn chỉ dùng hết một nhân CPU. Muốn dùng 4 nhân thì chạy 4 tiến trình."
+          "example": "Mở 4 luồng để tính toán vẫn chỉ dùng hết một nhân CPU. Muốn dùng 4 nhân thì chạy 4 tiến trình. Từ Python 3.14 có thêm bản không GIL được hỗ trợ chính thức, nhưng phải cài riêng."
         }
       ],
       "caution": "Python thuần chậm hơn Java hay Go ở việc tính toán nặng. Các thư viện như NumPy nhanh vì phần lõi viết bằng C.",
@@ -310,7 +310,7 @@
           },
           {
             "line": 6,
-            "text": "Gom kết quả lại thành danh sách mới. Danh sách gốc không đổi."
+            "text": "Gom kết quả lại thành danh sách mới, danh sách gốc không đổi. Danh sách từ toList() không thêm bớt được."
           }
         ]
       },
@@ -415,7 +415,7 @@
         {
           "term": "async/await",
           "meaning": "Chờ việc I/O mà không giữ luồng",
-          "example": "await db.SaveAsync(): trong lúc chờ database, luồng này đi phục vụ request khác."
+          "example": "await db.SaveChangesAsync(): trong lúc chờ database, luồng này đi phục vụ request khác."
         },
         {
           "term": "NuGet",
@@ -566,11 +566,11 @@
         "Database lấy bảng ở FROM rồi ghép với các bảng JOIN.",
         "WHERE bỏ những dòng không cần.",
         "GROUP BY gom các dòng thành nhóm, HAVING bỏ những nhóm không đạt.",
-        "SELECT chọn cột, ORDER BY sắp xếp, cuối cùng LIMIT cắt bớt. Thứ tự chạy khác với thứ tự bạn viết."
+        "SELECT chọn cột, ORDER BY sắp xếp, cuối cùng LIMIT cắt bớt. Thứ tự này khác với thứ tự bạn viết. Đây là thứ tự để hiểu kết quả, còn bên trong database được phép làm cách khác nhanh hơn."
       ],
       "code": {
         "language": "sql",
-        "text": "SELECT c.name, COUNT(o.id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COUNT(o.id) > 3\nORDER BY so_don DESC;",
+        "text": "SELECT c.name, COUNT(o.id) AS so_don\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COUNT(o.id) > 3\nORDER BY so_don DESC;",
         "notes": [
           {
             "line": 1,
@@ -582,7 +582,7 @@
           },
           {
             "line": 3,
-            "text": "Ghép đơn vào khách theo mã. LEFT giữ cả khách chưa có đơn nào."
+            "text": "Ghép đơn vào khách theo mã, khách chưa có đơn nào thì bị bỏ ra. Muốn giữ cả họ thì dùng LEFT JOIN và bỏ dòng HAVING."
           },
           {
             "line": 4,
@@ -663,7 +663,7 @@
       "steps": [
         "Bạn viết code, trình biên dịch tạo ra một file chạy duy nhất.",
         "Với Rust, trình biên dịch còn kiểm tra ai đang giữ dữ liệu nào. Sai quy tắc thì không cho build.",
-        "Chép file đó lên máy chủ là chạy, không cần cài thêm môi trường.",
+        "Chép file đó lên máy chủ cùng hệ điều hành và loại chip là chạy, thường không cần cài thêm môi trường.",
         "Go chạy nhiều việc cùng lúc bằng goroutine, mỗi cái rất nhẹ."
       ],
       "code": {
@@ -698,7 +698,7 @@
         {
           "term": "Ownership",
           "meaning": "Quy tắc của Rust: mỗi giá trị có đúng một chủ",
-          "example": "Đưa biến a cho hàm khác giữ thì a không dùng được nữa ở chỗ cũ, giống đưa hẳn quyển sách cho bạn."
+          "example": "Đưa biến a cho hàm khác giữ thì a không dùng được nữa ở chỗ cũ, giống đưa hẳn quyển sách cho bạn. Kiểu nhỏ như số nguyên thì được chép ra nên không bị."
         },
         {
           "term": "Borrow checker",

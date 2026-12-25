@@ -63,7 +63,7 @@
         {
           "term": "Worker thread",
           "meaning": "Luồng phụ cho việc tính toán nặng",
-          "example": "Nén video chạy ở luồng phụ, nên trong lúc đó web vẫn trả lời người khác."
+          "example": "Tính một báo cáo hàng triệu dòng ở luồng phụ, trong lúc đó web vẫn trả lời người khác."
         }
       ],
       "caution": "Tính toán nặng trên luồng chính làm mọi request phải chờ. Đẩy việc đó sang worker thread hoặc queue.",
@@ -138,7 +138,7 @@
           },
           {
             "line": 9,
-            "text": "Đổi JSON gửi lên thành object CreateOrder rồi kiểm tra. Sai thì trả 400 trước khi vào hàm."
+            "text": "Đổi JSON gửi lên thành object CreateOrder rồi kiểm tra. Sai thì trả 400 trước khi vào hàm. Cần có thư viện spring-boot-starter-validation."
           },
           {
             "line": 10,
@@ -160,7 +160,7 @@
         {
           "term": "Auto-configuration",
           "meaning": "Tự cấu hình theo thư viện có mặt",
-          "example": "Thêm thư viện MySQL và khai báo địa chỉ, Spring Boot tự dựng kết nối mà bạn không viết dòng cấu hình nào."
+          "example": "Thêm starter JPA, thư viện MySQL và ghi địa chỉ database vào application.properties. Spring Boot tự dựng kết nối, bạn không phải viết code cho việc đó."
         },
         {
           "term": "JPA",
@@ -213,11 +213,11 @@
       "does": "Có sẵn định tuyến, ORM Eloquent, validate, đăng nhập, queue, gửi mail và công cụ test.",
       "role": "Là tầng backend. Có thể trả HTML hoặc làm API cho Vue, React. Trong interview-room, Laravel nhận bài, đẩy việc chấm vào queue rồi trả lời ngay.",
       "steps": [
-        "Request vào public/index.php, Laravel khởi động.",
-        "Middleware kiểm tra: đã đăng nhập chưa, gọi có nhanh quá không.",
-        "Route tìm đúng controller, Form Request kiểm tra dữ liệu.",
-        "Controller gọi model hoặc service, việc chậm thì đẩy vào queue.",
-        "Kết quả đổi thành JSON rồi đi ngược ra ngoài."
+        "Request vào public/index.php, Laravel khởi động và chạy các middleware chung.",
+        "Router tìm route khớp với đường dẫn.",
+        "Middleware của route kiểm tra: đã đăng nhập chưa, gọi có nhanh quá không.",
+        "Form Request kiểm tra dữ liệu, rồi controller gọi model hoặc service. Việc chậm thì đẩy vào queue.",
+        "Kết quả đổi thành JSON rồi đi ngược ra ngoài qua các middleware."
       ],
       "code": {
         "language": "php",

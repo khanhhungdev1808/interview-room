@@ -124,7 +124,7 @@
         {
           "term": "Context window",
           "meaning": "Lượng văn bản tối đa mỗi lần",
-          "example": "Sách 500 trang dài hơn giới hạn thì phải cắt ra hoặc chỉ đưa vài chương liên quan."
+          "example": "Mỗi mô hình một giới hạn, có loại nhận được cả quyển sách. Vượt giới hạn thì phải cắt bớt. Chưa vượt thì gửi cả sách vẫn tốn tiền và chậm, nên chỉ đưa chương liên quan."
         },
         {
           "term": "System prompt",
@@ -212,7 +212,7 @@
         {
           "term": "Embedding",
           "meaning": "Dãy số biểu diễn ý nghĩa của văn bản",
-          "example": "\"Nghỉ phép\" và \"xin nghỉ có lương\" không trùng chữ nào nhiều, nhưng hai dãy số nằm gần nhau."
+          "example": "\"Nghỉ phép\" và \"xin nghỉ có lương\" chỉ chung một chữ, nhưng hai dãy số vẫn nằm gần nhau."
         },
         {
           "term": "Vector database",
@@ -300,7 +300,7 @@
         {
           "term": "Tool use",
           "meaning": "Mô hình yêu cầu chạy một hàm bạn cho phép",
-          "example": "Mô hình trả về: hãy gọi timKiem(\"giá vé Đà Nẵng\"). Code của bạn chạy tìm kiếm rồi đưa kết quả lại."
+          "example": "Mô hình trả về: hãy gọi timKiem(\"giá vé Đà Nẵng\"). Code của bạn chạy tìm kiếm rồi đưa kết quả lại. Một số nhà cung cấp có sẵn vài công cụ chạy ở phía họ, như tìm web."
         },
         {
           "term": "MCP",

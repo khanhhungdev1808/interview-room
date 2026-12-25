@@ -94,7 +94,7 @@
       "short": "Big O",
       "priority": 1,
       "track": "dsa",
-      "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy tăng nhanh thế nào khi dữ liệu lớn lên.",
+      "what": "Cấu trúc dữ liệu là cách sắp xếp dữ liệu trong bộ nhớ. Big O là cách mô tả thời gian chạy (hoặc bộ nhớ) tăng nhanh thế nào khi dữ liệu lớn lên.",
       "simple": "Tìm một số điện thoại trong xấp giấy lộn xộn thì phải lật từng tờ. Danh bạ xếp theo vần ABC thì mở vài lần là thấy. Dữ liệu vẫn vậy, chỉ khác cách sắp xếp. Big O là cách nói xấp giấy dày gấp đôi thì bạn tốn thêm bao nhiêu công.",
       "does": "Chọn đúng cấu trúc giúp thao tác hay dùng nhất chạy nhanh: tra theo khoá thì dùng hash map, xử lý theo thứ tự đến thì dùng queue.",
       "role": "Nhiều lỗi chậm trong web thật đến từ đây. Ví dụ lồng hai vòng lặp để ghép đơn hàng với khách hàng chạy O(n²), đổi sang map theo id khách chỉ còn O(n).",
@@ -200,7 +200,7 @@
           },
           {
             "line": 2,
-            "text": "Xem từng đoạn thay đổi và chọn đoạn nào đưa vào lần lưu này. Nhờ vậy không lưu nhầm code thử nghiệm."
+            "text": "Xem từng đoạn thay đổi và chọn đoạn nào đưa vào lần lưu này. Nhờ vậy không lưu nhầm code thử nghiệm. Lệnh này bỏ qua file mới tạo, file mới phải thêm bằng git add tên-file."
           },
           {
             "line": 3,
@@ -226,7 +226,7 @@
         {
           "term": "Merge",
           "meaning": "Gộp hai nhánh, giữ nguyên lịch sử",
-          "example": "Nhánh gio-hang được gộp vào main, lịch sử vẫn thấy rõ chỗ hai nhánh nhập lại."
+          "example": "Nhánh gio-hang được gộp vào main bằng một merge commit, lịch sử vẫn thấy rõ chỗ hai nhánh nhập lại. Nếu chọn kiểu squash thì cả nhánh dồn thành một commit."
         },
         {
           "term": "Rebase",

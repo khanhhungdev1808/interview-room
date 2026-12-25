@@ -16,7 +16,7 @@
         "Bạn viết Dockerfile, tức các bước dựng căn phòng.",
         "docker build chạy từng bước và tạo ra image.",
         "docker run lấy image đó bật thành container đang chạy.",
-        "Máy khác chỉ cần image là chạy giống hệt, không phải cài lại gì."
+        "Máy khác có Docker chỉ cần image là chạy giống hệt, không phải cài lại từng thứ."
       ],
       "code": {
         "language": "dockerfile",
@@ -78,7 +78,7 @@
           "example": "Bước đầu cần Node.js để build giao diện, bước cuối chỉ giữ Nginx và file kết quả, nhẹ hơn nhiều lần."
         }
       ],
-      "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image.",
+      "caution": "Xoá container là mất dữ liệu bên trong nếu không dùng volume. Đừng đưa mật khẩu vào image. Image build trên máy chip ARM (như Mac M) không chạy thẳng trên máy chủ x86, phải build đúng loại chip.",
       "exercise": "Đọc compose.yaml của interview-room và giải thích vì sao app phải đợi migrate xong.",
       "quiz": [
         {
@@ -115,19 +115,19 @@
       "short": "CI/CD",
       "priority": 1,
       "track": "devops",
-      "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy.",
+      "what": "CI là tự động build và test mỗi khi đẩy code. CD là tự động đưa bản đạt yêu cầu ra môi trường chạy (continuous deployment), hoặc chuẩn bị sẵn để người bấm nút là lên (continuous delivery).",
       "simple": "Mỗi lần nộp bài có một giám thị không bao giờ mệt: soát chính tả, chạy thử, thiếu gì báo ngay. Qua hết thì giám thị tự mang bài đi in. Giám thị là CI, mang đi in là CD.",
       "does": "Phát hiện lỗi sớm và biến việc phát hành thành thao tác lặp lại được, không phụ thuộc trí nhớ của ai.",
       "role": "Nằm giữa Git và máy chủ. GitHub Actions, GitLab CI và Jenkins là những công cụ hay gặp.",
       "steps": [
         "Bạn đẩy code lên GitHub.",
         "GitHub mở một máy ảo sạch và chạy các bước bạn khai báo.",
-        "Có bước lỗi thì hiện dấu đỏ trên pull request, chưa cho gộp.",
+        "Có bước lỗi thì hiện dấu đỏ trên pull request. Muốn chặn hẳn không cho gộp thì bật luật bảo vệ nhánh.",
         "Mọi bước xanh và đã gộp thì bản mới được đưa lên máy chủ."
       ],
       "code": {
         "language": "yaml",
-        "text": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm test",
+        "text": "on: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm test",
         "notes": [
           {
             "line": 1,
@@ -294,13 +294,13 @@
       "track": "devops",
       "what": "Kubernetes (K8s) là hệ thống điều phối container trên nhiều máy.",
       "simple": "Kubernetes giống máy điều hoà đặt 25 độ. Bạn chỉ nói con số mình muốn. Nóng lên thì nó làm mát, lạnh quá thì nó nghỉ. Ở đây con số là \"luôn có 3 bản đang chạy\".",
-      "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần không gián đoạn.",
+      "does": "Giữ đúng số bản chạy bạn khai báo, tự khởi động lại bản hỏng, chia tải và cập nhật dần để hạn chế gián đoạn.",
       "role": "Nhận image do Docker build ra rồi chạy. Docker Compose lo một máy, Kubernetes quản lý hàng chục đến hàng nghìn container trên nhiều máy.",
       "steps": [
         "Bạn gửi file khai báo: 3 bản của image shop/web:1.4.",
         "Kubernetes chọn máy còn chỗ và bật 3 pod.",
         "Một pod chết, nó thấy chỉ còn 2 nên bật thêm 1.",
-        "Đổi image sang 1.5, nó thay từng pod một, web không bị gián đoạn."
+        "Đổi image sang 1.5, nó thay dần từng pod. Có khai báo readinessProbe thì nó chờ pod mới sẵn sàng rồi mới tắt pod cũ, nhờ vậy web không gián đoạn."
       ],
       "code": {
         "language": "yaml",
@@ -341,7 +341,7 @@
         {
           "term": "Deployment",
           "meaning": "Khai báo số bản và cách cập nhật",
-          "example": "Bạn đổi image từ 1.4 sang 1.5, Deployment thay từng pod, luôn giữ đủ số đang chạy."
+          "example": "Bạn đổi image từ 1.4 sang 1.5, Deployment thay dần từng pod và chỉ cho vắng tối đa số pod bạn quy định."
         },
         {
           "term": "Service",
@@ -351,7 +351,7 @@
         {
           "term": "Ingress",
           "meaning": "Cửa vào HTTP từ bên ngoài",
-          "example": "shop.com/api đi tới service api, shop.com đi tới service web."
+          "example": "shop.com/api đi tới service api, shop.com đi tới service web. Dự án mới nên xem thêm Gateway API, bản kế nhiệm của Ingress."
         }
       ],
       "caution": "Dự án nhỏ chạy tốt với Docker Compose trên một máy. Dùng Kubernetes quá sớm chỉ thêm việc.",
@@ -398,7 +398,7 @@
       "role": "Thay việc bấm tay trên trang quản trị cloud. Hạ tầng nằm trong Git nên xem lại, review và dựng lại được.",
       "steps": [
         "Bạn viết file mô tả tài nguyên cần có.",
-        "terraform plan so với file state và báo sẽ thêm, sửa, xoá gì.",
+        "terraform plan so file mô tả với state và tài nguyên đang có thật, rồi báo sẽ thêm, sửa, xoá gì.",
         "Bạn đọc kỹ rồi chạy terraform apply.",
         "Terraform gọi API của nhà cung cấp cloud để làm, rồi ghi lại vào state."
       ],
@@ -412,7 +412,7 @@
           },
           {
             "line": 2,
-            "text": "Tên thật trên AWS, không được trùng với bất kỳ ai trên thế giới."
+            "text": "Tên thật trên AWS. Mặc định không được trùng với bucket của bất kỳ tài khoản nào khác."
           }
         ]
       },
@@ -482,7 +482,7 @@
       "role": "Chạy song song với ứng dụng. Ứng dụng mở đường dẫn /metrics, Prometheus định kỳ đến lấy, Grafana đọc từ Prometheus.",
       "steps": [
         "Ứng dụng đếm số request, số lỗi, thời gian xử lý và mở ra ở /metrics.",
-        "Cứ vài giây Prometheus ghé lấy con số và lưu lại.",
+        "Theo chu kỳ bạn đặt, ví dụ 15 giây, Prometheus ghé lấy con số và lưu lại.",
         "Grafana hỏi Prometheus rồi vẽ biểu đồ.",
         "Tỷ lệ lỗi vượt ngưỡng thì gửi tin nhắn cho người trực."
       ],
@@ -526,7 +526,7 @@
           "example": "100 người vào web, 95 người chờ dưới 800 ms, 5 người còn lại chờ lâu hơn."
         }
       ],
-      "caution": "Đừng chỉ nhìn trung bình: trung bình 200 ms vẫn có thể giấu 5% người dùng chờ 5 giây. Không ghi mật khẩu hay token vào log.",
+      "caution": "Đừng chỉ nhìn trung bình: trung bình 300 ms vẫn có thể giấu 5% người dùng chờ 5 giây, vì 95% còn lại chỉ mất khoảng 50 ms. Không ghi mật khẩu hay token vào log.",
       "exercise": "Chạy Prometheus và Grafana bằng Docker Compose, vẽ biểu đồ số request của một ứng dụng nhỏ.",
       "quiz": [
         {
