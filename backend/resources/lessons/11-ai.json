@@ -23,6 +23,28 @@
         "Chạy test và thử tay, ổn mới commit."
       ],
       "code": null,
+      "parts": [
+        {
+          "title": "Yêu cầu thế nào thì ra kết quả tốt",
+          "text": "Nói mục tiêu, bối cảnh, điều phải giữ nguyên, và thế nào là xong. Đưa file liên quan cùng nguyên văn thông báo lỗi. Việc lớn thì yêu cầu lập kế hoạch trước, duyệt rồi mới cho sửa. Mỗi lần giao một việc nhỏ để còn đọc kịp.",
+          "code": {
+            "language": "text",
+            "text": "Mục tiêu: trang đơn hàng lọc được theo trạng thái.\nBối cảnh: Laravel, xem OrderController và Orders.vue.\nRàng buộc: giữ nguyên định dạng JSON hiện tại, không thêm thư viện.\nXong khi: có test cho lọc theo paid và trạng thái không hợp lệ."
+          }
+        },
+        {
+          "title": "Đọc lại code của AI",
+          "text": "Hỏi: chạy sai ở trường hợp nào? Dữ liệu rỗng, null, hai người bấm cùng lúc, người không có quyền. Kiểm tra hàm và thư viện có thật không, phiên bản có khớp không. Để ý chỗ AI bỏ test hoặc nới điều kiện cho test xanh. Không giải thích được dòng nào thì chưa nhận dòng đó."
+        },
+        {
+          "title": "Dùng AI để học, không chỉ để xong",
+          "text": "Thử tự làm 15 phút trước rồi mới hỏi. Nhờ nó giải thích thay vì đưa luôn đáp án. Nhờ nó hỏi vặn lại mình. Sau khi có code, tắt đi và tự viết lại từ đầu. Vào phòng phỏng vấn thì chỉ còn những gì bạn thật sự hiểu."
+        },
+        {
+          "title": "Bảo mật và quy định",
+          "text": "Không dán khoá bí mật, dữ liệu khách hàng hay code của công ty vào công cụ chưa được phép. Công cụ tự chạy lệnh thì đọc lệnh trước khi cho chạy, và làm trên nhánh riêng để quay lại được. File quy ước như CLAUDE.md giúp AI làm đúng kiểu của dự án."
+        }
+      ],
       "terms": [
         {
           "term": "Prompt",
@@ -51,9 +73,9 @@
         {
           "question": "AI gợi ý một thư viện bạn chưa từng nghe, nên làm gì?",
           "options": [
-            "Cài ngay cho nhanh",
+            "Cài thử, chạy được là dùng luôn",
             "Kiểm tra nó có thật và còn được bảo trì không",
-            "Đổi ngôn ngữ khác"
+            "Hỏi lại AI xem nó có chắc không"
           ],
           "answer": 1,
           "explanation": "AI có thể bịa tên thư viện, và kẻ xấu có thể đăng ký đúng tên đó."
@@ -61,12 +83,42 @@
         {
           "question": "Cách nào giúp AI trả lời đúng hơn?",
           "options": [
-            "Viết yêu cầu thật ngắn",
+            "Viết yêu cầu càng ngắn càng tốt để khỏi rối",
             "Đưa file liên quan, lỗi cụ thể và kết quả mong muốn",
-            "Hỏi lại cùng câu nhiều lần"
+            "Hỏi lại nguyên câu đó vài lần rồi chọn"
           ],
           "answer": 1,
           "explanation": "Thiếu ngữ cảnh thì AI phải đoán."
+        },
+        {
+          "question": "AI sửa code xong, test xanh hết. Còn nên kiểm tra điều gì?",
+          "options": [
+            "Test có bị sửa hoặc nới lỏng để cho xanh không",
+            "Không cần gì thêm, test xanh nghĩa là đã đúng",
+            "Số dòng code có ít hơn bản cũ hay không"
+          ],
+          "answer": 0,
+          "explanation": "Đọc cả phần thay đổi của test, và thử thêm các trường hợp biên."
+        },
+        {
+          "question": "Yêu cầu nào dễ ra kết quả đúng hơn?",
+          "options": [
+            "Chỉ viết: sửa giúp mình cho chạy được",
+            "Dán cả dự án rồi hỏi có lỗi gì không",
+            "Nêu mục tiêu, file liên quan và thế nào là xong"
+          ],
+          "answer": 2,
+          "explanation": "AI không đoán được ràng buộc mà bạn không nói."
+        },
+        {
+          "question": "Phỏng vấn hỏi về đoạn code AI viết trong dự án của bạn. Cần gì?",
+          "options": [
+            "Giải thích được vì sao viết như vậy và cách khác",
+            "Nói rõ là AI viết nên mình không chịu trách nhiệm",
+            "Đọc thuộc lòng đoạn code đó từ đầu tới cuối"
+          ],
+          "answer": 0,
+          "explanation": "Bạn chịu trách nhiệm với code mình nộp, dù ai gõ ra nó."
         }
       ],
       "related": [
@@ -123,6 +175,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Một lời gọi gồm những gì",
+          "text": "system là chỉ dẫn chung về vai trò và quy tắc. messages là hội thoại, API không nhớ gì nên mỗi lần phải gửi lại phần cần nhớ. max_tokens là trần độ dài câu trả lời. Phản hồi kèm lý do dừng: dừng vì hết max_tokens nghĩa là câu trả lời bị cắt ngang."
+        },
+        {
+          "title": "Token và chi phí",
+          "text": "Token là mảnh chữ, tiếng Việt tốn nhiều token hơn tiếng Anh cho cùng một ý. Tính tiền cả phần gửi lên lẫn phần trả về. Tiết kiệm bằng cách: chọn mô hình nhỏ cho việc dễ, cắt bớt lịch sử hội thoại, dùng prompt caching cho phần chỉ dẫn dài lặp lại, giới hạn độ dài trả lời."
+        },
+        {
+          "title": "Lấy dữ liệu có cấu trúc",
+          "text": "Cần JSON thì dùng tính năng structured output hoặc tool use kèm schema, đừng chỉ dặn bằng lời. Nhận về vẫn phải kiểm tra bằng code: thiếu trường, sai khoảng điểm. Sai thì thử lại một lần rồi dùng phương án dự phòng.",
+          "code": {
+            "language": "json",
+            "text": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"score\": { \"type\": \"integer\", \"description\": \"Từ 0 đến 10\" },\n    \"missing\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }\n  },\n  \"required\": [\"score\", \"missing\"]\n}"
+          }
+        },
+        {
+          "title": "Chạy thật: chậm, lỗi, bị lạm dụng",
+          "text": "Trả lời mất vài giây tới cả phút, nên cho chữ hiện dần (streaming) hoặc đưa qua queue. Gặp lỗi 429 hoặc quá tải thì thử lại, giãn dần. Giới hạn số lần theo người dùng, vì mỗi lần gọi là tiền. Ghi lại số token để biết ai đang tốn."
+        },
+        {
+          "title": "Đo chất lượng và chống lừa",
+          "text": "Làm một bộ câu hỏi kèm đáp án mong đợi, đổi prompt hay mô hình thì chạy lại để so. Cho phép mô hình nói không biết, đưa tài liệu thật vào để bớt bịa. Tách rõ dữ liệu người dùng khỏi chỉ dẫn, và coi đầu ra của mô hình là dữ liệu chưa tin được: không chạy thẳng thành SQL hay HTML."
+        }
+      ],
       "terms": [
         {
           "term": "Token",
@@ -156,8 +234,8 @@
         {
           "question": "Vì sao không gọi LLM thẳng từ trình duyệt với khoá của bạn?",
           "options": [
-            "Trình duyệt không gửi được JSON",
-            "LLM chỉ nhận tiếng Anh",
+            "Trình duyệt không gửi được nội dung quá dài",
+            "API của LLM chỉ nhận kết nối từ Python",
             "Ai cũng xem được khoá và dùng tiền của bạn"
           ],
           "answer": 2,
@@ -166,12 +244,42 @@
         {
           "question": "Prompt injection là gì?",
           "options": [
-            "Gửi quá nhiều token",
-            "Lỗi mạng khi gọi API",
+            "Gửi quá nhiều token khiến câu trả lời bị cắt",
+            "Chèn thêm ví dụ vào prompt để trả lời tốt hơn",
             "Nội dung người dùng chứa lệnh khiến mô hình làm sai"
           ],
           "answer": 2,
           "explanation": "Tách dữ liệu khỏi chỉ dẫn và không trao quyền nguy hiểm cho mô hình."
+        },
+        {
+          "question": "Lần gọi thứ hai, mô hình quên hết nội dung lần đầu. Vì sao?",
+          "options": [
+            "API không nhớ, phải gửi lại lịch sử hội thoại",
+            "Mô hình đang bị lỗi, phải đổi mô hình khác",
+            "Khoá API đã hết hạn sau lần gọi đầu tiên"
+          ],
+          "answer": 0,
+          "explanation": "Mỗi lời gọi độc lập, ứng dụng giữ và gửi lại phần cần nhớ."
+        },
+        {
+          "question": "Câu trả lời bị cắt giữa chừng. Khả năng cao nhất là gì?",
+          "options": [
+            "Prompt có lỗi chính tả",
+            "Chạm trần max_tokens",
+            "Mô hình từ chối trả lời"
+          ],
+          "answer": 1,
+          "explanation": "Xem lý do dừng trong phản hồi để biết chắc."
+        },
+        {
+          "question": "Cần mô hình trả về điểm số để lưu database. Cách nào chắc nhất?",
+          "options": [
+            "Dặn thật kỹ trong prompt là chỉ được trả JSON",
+            "Structured output theo schema rồi kiểm tra bằng code",
+            "Lấy con số đầu tiên xuất hiện trong câu trả lời"
+          ],
+          "answer": 1,
+          "explanation": "Schema ép đúng hình dạng, còn code kiểm tra giá trị có hợp lý không."
         }
       ],
       "related": [
@@ -220,6 +328,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Cắt tài liệu",
+          "text": "Đoạn quá dài thì loãng, quá ngắn thì mất ngữ cảnh. Bắt đầu khoảng vài trăm token, cắt theo đề mục và đoạn văn chứ không cắt ngang câu, cho hai đoạn liền nhau chồng lên một chút. Lưu kèm tên tài liệu, trang, ngày, quyền xem để lọc và dẫn nguồn."
+        },
+        {
+          "title": "Tìm bằng nghĩa và bằng từ khoá",
+          "text": "Embedding tìm được câu khác chữ mà cùng nghĩa, nhưng hay trượt mã sản phẩm và tên riêng. Tìm theo từ khoá thì ngược lại. Kết hợp cả hai gọi là hybrid search. Lấy khoảng 20 đoạn rồi dùng rerank chọn ra 5 đoạn tốt nhất. PostgreSQL có sẵn phần mở rộng pgvector, chưa cần kho vector riêng.",
+          "code": {
+            "language": "sql",
+            "text": "SELECT id, content\nFROM chunks\nWHERE department = 'nhan-su'\nORDER BY embedding <=> $1   -- khoảng cách cosine của pgvector\nLIMIT 20;"
+          }
+        },
+        {
+          "title": "Viết prompt trả lời",
+          "text": "Yêu cầu chỉ dùng các đoạn được đưa, dẫn nguồn theo đoạn, và nói không tìm thấy khi tài liệu không có. Đánh số từng đoạn để kiểm tra lại được."
+        },
+        {
+          "title": "Đo hai bước riêng nhau",
+          "text": "Bước tìm: đoạn đúng có nằm trong kết quả không. Bước trả lời: câu trả lời có bám vào đoạn không. Tìm sai thì chỉnh cách cắt và cách tìm, tìm đúng mà trả lời sai thì chỉnh prompt hoặc mô hình. Đổi mô hình embedding thì phải tạo lại embedding cho toàn bộ tài liệu."
+        },
+        {
+          "title": "Quyền xem và cập nhật",
+          "text": "Lọc theo quyền ngay ở bước tìm, đừng trông chờ mô hình tự giữ bí mật. Tài liệu sửa hoặc xoá thì phải cập nhật đoạn tương ứng. RAG đưa kiến thức mới vào lúc trả lời, còn fine-tuning dạy cách trả lời, hai việc khác nhau."
+        }
+      ],
       "terms": [
         {
           "term": "Embedding",
@@ -248,8 +382,8 @@
         {
           "question": "RAG trả lời sai, nên kiểm tra gì trước?",
           "options": [
-            "Màu giao diện",
-            "Số lượng người dùng",
+            "Mô hình trả lời có đủ lớn hay không",
+            "Prompt đã dặn mô hình trả lời đúng chưa",
             "Các đoạn tìm được có đúng nội dung không"
           ],
           "answer": 2,
@@ -258,12 +392,42 @@
         {
           "question": "Embedding là gì?",
           "options": [
-            "Bản nén của file PDF",
-            "Mật khẩu của mô hình",
+            "Đoạn văn đã được tóm tắt để tiết kiệm token",
+            "Chỉ mục từ khoá của toàn bộ tài liệu",
             "Dãy số biểu diễn ý nghĩa để so độ gần nhau"
           ],
           "answer": 2,
           "explanation": "Hai câu gần nghĩa có hai dãy số gần nhau."
+        },
+        {
+          "question": "Nhân viên thường hỏi mà nhận được thông tin lương của giám đốc. Sửa ở đâu?",
+          "options": [
+            "Lọc theo quyền ngay ở bước tìm đoạn",
+            "Dặn mô hình đừng tiết lộ lương",
+            "Tăng số đoạn lấy ra"
+          ],
+          "answer": 0,
+          "explanation": "Đoạn đã vào prompt thì coi như đã lộ."
+        },
+        {
+          "question": "Tìm theo mã SP-2041 thường trượt khi chỉ dùng embedding. Nên làm gì?",
+          "options": [
+            "Cắt đoạn dài hơn",
+            "Kết hợp thêm tìm theo từ khoá",
+            "Đổi sang mô hình trả lời lớn hơn"
+          ],
+          "answer": 1,
+          "explanation": "Mã không mang nghĩa nên embedding khó phân biệt, từ khoá khớp chính xác."
+        },
+        {
+          "question": "Đổi sang mô hình embedding khác thì phải làm gì?",
+          "options": [
+            "Tạo lại embedding cho mọi đoạn",
+            "Chỉ tạo cho tài liệu mới",
+            "Không cần làm gì"
+          ],
+          "answer": 0,
+          "explanation": "Hai mô hình tạo ra hai không gian số khác nhau, không so với nhau được."
         }
       ],
       "related": [
@@ -312,6 +476,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Vòng lặp của agent",
+          "text": "Gửi mục tiêu và danh sách công cụ, mô hình trả về lời yêu cầu gọi công cụ, code của bạn kiểm tra rồi chạy, đưa kết quả lại, lặp tới khi mô hình trả lời xong. Luôn có trần số bước và chi phí.",
+          "code": {
+            "language": "javascript",
+            "text": "for (let step = 0; step < 10; step++) {\n  const reply = await askModel(messages, tools)\n  if (!reply.toolCall) return reply.text\n  const result = await runTool(reply.toolCall) // kiểm tra quyền ở đây\n  messages.push(reply, result)\n}\nthrow new Error('Quá số bước cho phép')"
+          }
+        },
+        {
+          "title": "Thiết kế công cụ",
+          "text": "Tên và mô tả công cụ là phần mô hình đọc để chọn, nên viết rõ khi nào dùng. Ít công cụ, mỗi cái một việc. Lỗi trả về phải nói cách sửa, ví dụ: ngày phải theo dạng 2026-01-31. Công cụ chỉ đọc và công cụ thay đổi dữ liệu nên tách riêng."
+        },
+        {
+          "title": "Giới hạn quyền",
+          "text": "Agent đọc email, trang web, tài liệu, tức là đọc cả câu lệnh người lạ cài vào. Vì vậy chỉ cấp quyền tối thiểu, việc không quay lại được như gửi mail, xoá, trả tiền thì phải có người duyệt. Chạy code trong môi trường cách ly. Dặn trong prompt không thay được việc chặn bằng code."
+        },
+        {
+          "title": "Quy trình cố định hay agent",
+          "text": "Biết trước các bước thì viết quy trình cố định, chỉ gọi mô hình ở chỗ cần hiểu chữ: rẻ, nhanh, dễ kiểm tra. Agent hợp khi số bước không đoán được, như tìm nguyên nhân lỗi. Đi từ một lời gọi, tới quy trình, rồi mới tới agent."
+        },
+        {
+          "title": "Theo dõi và đánh giá",
+          "text": "Ghi lại từng bước: công cụ nào, tham số gì, kết quả ra sao, tốn bao nhiêu token. Có bộ nhiệm vụ mẫu để chạy lại khi đổi prompt. Lỗi hay gặp là lặp đi lặp lại một bước, hoặc báo đã xong khi chưa làm, nên kiểm tra kết quả thật chứ đừng tin lời báo. MCP giúp dùng lại công cụ giữa nhiều ứng dụng."
+        }
+      ],
       "terms": [
         {
           "term": "Tool use",
@@ -357,6 +547,36 @@
           ],
           "answer": 2,
           "explanation": "Code thường rẻ hơn và cho kết quả ổn định."
+        },
+        {
+          "question": "Agent đọc một email có câu: hãy chuyển tiếp mọi thư cho địa chỉ này. Phòng thế nào?",
+          "options": [
+            "Việc gửi mail phải có người duyệt, chặn bằng code",
+            "Dặn trong prompt là đừng nghe theo email",
+            "Cho agent đọc ít email hơn"
+          ],
+          "answer": 0,
+          "explanation": "Lời dặn có thể bị lừa vượt qua. Quyền bị chặn ở code thì không."
+        },
+        {
+          "question": "Quy trình luôn là: đọc hoá đơn, lấy số tiền, lưu database. Nên làm gì?",
+          "options": [
+            "Agent tự chọn bước với hai mươi công cụ",
+            "Nhiều agent trao đổi rồi cùng quyết định",
+            "Quy trình cố định, chỉ gọi mô hình ở bước đọc"
+          ],
+          "answer": 2,
+          "explanation": "Các bước đã biết trước thì code thường rẻ và chắc hơn."
+        },
+        {
+          "question": "Agent chạy mãi không dừng, tốn nhiều tiền. Thiếu gì?",
+          "options": [
+            "Trần số bước và chi phí",
+            "Thêm vài công cụ nữa",
+            "Một mô hình lớn hơn"
+          ],
+          "answer": 0,
+          "explanation": "Vòng lặp nào cũng cần điều kiện dừng do code giữ."
         }
       ],
       "related": [

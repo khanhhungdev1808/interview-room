@@ -24,7 +24,7 @@
       ],
       "code": {
         "language": "java",
-        "text": "interface PaymentGateway { void pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public void pay(long amount) { /* gọi API MoMo */ }\n}",
+        "text": "interface PaymentGateway { void pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public void pay(long amount) { System.out.println(\"MoMo: \" + amount); }\n}\n\nclass VnpayGateway implements PaymentGateway {\n    public void pay(long amount) { System.out.println(\"VNPay: \" + amount); }\n}\n\nPaymentGateway gateway = new VnpayGateway();\ngateway.pay(50_000);",
         "notes": [
           {
             "line": 1,
@@ -32,14 +32,76 @@
           },
           {
             "line": 3,
-            "text": "implements nghĩa là lớp này nhận cam kết đó. Sau này thêm VnpayGateway cũng theo cách tương tự."
+            "text": "implements nghĩa là lớp này nhận cam kết đó."
           },
           {
             "line": 4,
-            "text": "Đây là cách làm cụ thể của riêng MoMo. Nơi gọi chỉ biết pay(), không biết phía sau là MoMo hay VNPay."
+            "text": "Đây là cách làm cụ thể của riêng MoMo."
+          },
+          {
+            "line": 7,
+            "text": "Thêm một cổng mới là thêm một lớp, không phải sửa lớp cũ."
+          },
+          {
+            "line": 11,
+            "text": "Biến có kiểu là interface. Đổi sang MoMo chỉ cần sửa đúng dòng này."
+          },
+          {
+            "line": 12,
+            "text": "Đa hình: cùng một lời gọi pay(), chạy bản nào tuỳ đối tượng đang nằm trong biến."
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Lớp, đối tượng và constructor",
+          "text": "Lớp là bản mô tả, đối tượng là thứ được tạo ra từ bản mô tả đó bằng new. Constructor là hàm đặc biệt chạy đúng một lần lúc tạo, để gán giá trị ban đầu. this chỉ chính đối tượng đang chạy. Hai đối tượng cùng lớp có dữ liệu riêng, sửa cái này không đụng cái kia.",
+          "code": {
+            "language": "java",
+            "text": "class Account {\n    private long balance;\n\n    Account(long balance) {\n        this.balance = balance;\n    }\n}\n\nAccount an = new Account(500);\nAccount binh = new Account(900); // hai tài khoản độc lập"
+          }
+        },
+        {
+          "title": "private, protected, public",
+          "text": "Đây là công cụ để đóng gói. private: chỉ trong chính lớp đó. protected: thêm các lớp con và các lớp cùng package. public: ở đâu cũng gọi được. Không ghi gì thì trong Java là chỉ dùng được trong cùng package. Thói quen tốt là để thuộc tính private, rồi mở ra vài phương thức có kiểm tra. Tạo getter và setter cho mọi thuộc tính thì gần như không còn đóng gói nữa.",
+          "code": {
+            "language": "java",
+            "text": "class Account {\n    private long balance;\n\n    public void withdraw(long amount) {\n        if (amount <= 0 || amount > balance) {\n            throw new IllegalArgumentException(\"Số tiền không hợp lệ\");\n        }\n        balance -= amount;\n    }\n}"
+          }
+        },
+        {
+          "title": "Overloading và overriding",
+          "text": "Hai từ nghe giống nhau nên hay bị hỏi. Overloading (nạp chồng) là nhiều phương thức cùng tên nhưng khác tham số, trình biên dịch chọn lúc build. Overriding (ghi đè) là lớp con viết lại phương thức của lớp cha với cùng tên và tham số, lúc chạy mới biết gọi bản nào. Đa hình dựa vào overriding. Luôn ghi @Override để trình biên dịch báo lỗi nếu bạn gõ sai tên.",
+          "code": {
+            "language": "java",
+            "text": "class Shape {\n    double area() { return 0; }\n}\n\nclass Circle extends Shape {\n    private final double r;\n    Circle(double r) { this.r = r; }\n\n    @Override\n    double area() { return Math.PI * r * r; }     // overriding\n\n    double area(double scale) { return area() * scale; } // overloading\n}\n\nShape s = new Circle(2);\ns.area(); // chạy bản của Circle, dù biến có kiểu Shape"
+          }
+        },
+        {
+          "title": "Abstract class và interface",
+          "text": "Abstract class là lớp chưa hoàn chỉnh: có thuộc tính, có constructor, có phương thức viết sẵn và vài phương thức để trống cho lớp con. Interface chỉ mô tả làm được việc gì, không giữ dữ liệu riêng của đối tượng. Từ Java 8, interface có thể có phương thức viết sẵn (default method). Một lớp chỉ kế thừa được một lớp cha, nhưng nhận được nhiều interface. Các lớp cùng bản chất và chung code thì dùng abstract class, chỉ cần chung một khả năng thì dùng interface.",
+          "code": {
+            "language": "java",
+            "text": "abstract class Employee {\n    protected final String name;\n    Employee(String name) { this.name = name; }\n    abstract long salary();          // lớp con phải viết\n    String label() { return name + \": \" + salary(); }\n}\n\ninterface Exportable { String toCsv(); }\n\nclass Developer extends Employee implements Exportable {\n    Developer(String name) { super(name); }\n    long salary() { return 20_000_000; }\n    public String toCsv() { return name + \",\" + salary(); }\n}"
+          }
+        },
+        {
+          "title": "Kế thừa hay composition",
+          "text": "Kế thừa nói rằng lớp con là một dạng của lớp cha: Developer là một Employee. Composition nói rằng lớp này có một lớp kia: OrderService có một PaymentGateway. Kế thừa buộc lớp con phụ thuộc vào chi tiết của lớp cha, sửa cha dễ hỏng con. Composition cho thay phần bên trong bất cứ lúc nào, kể cả thay bằng bản giả khi viết test, nên thường là lựa chọn đầu tiên.",
+          "code": {
+            "language": "java",
+            "text": "class OrderService {\n    private final PaymentGateway gateway;\n\n    OrderService(PaymentGateway gateway) { // đưa từ ngoài vào\n        this.gateway = gateway;\n    }\n\n    void checkout(long amount) { gateway.pay(amount); }\n}\n\nnew OrderService(new MomoGateway()).checkout(50_000);"
+          }
+        },
+        {
+          "title": "static và final",
+          "text": "static nghĩa là thuộc về lớp, không thuộc về đối tượng nào: gọi Math.max() mà không cần new. Biến static được mọi đối tượng dùng chung, nên cẩn thận khi nhiều luồng cùng ghi. final trên biến là không gán lại được, trên phương thức là không cho ghi đè, trên lớp là không cho kế thừa. final chỉ khoá việc gán lại: một danh sách final vẫn thêm bớt phần tử được."
+        },
+        {
+          "title": "SOLID bằng lời dễ hiểu",
+          "text": "S: mỗi lớp chỉ có một lý do để phải sửa.\nO: thêm tính năng bằng cách thêm lớp mới, hạn chế sửa lớp đang chạy ổn.\nL: lớp con phải thay được lớp cha mà không làm hỏng chỗ đang dùng, ví dụ ChimCanhCut kế thừa Chim có hàm bay() là vi phạm.\nI: nhiều interface nhỏ tốt hơn một interface to bắt lớp nào cũng phải viết đủ.\nD: phụ thuộc vào interface chứ không vào lớp cụ thể, như OrderService ở phần trên."
+        }
+      ],
       "terms": [
         {
           "term": "Đóng gói",
@@ -69,6 +131,29 @@
           "en": "abstraction",
           "meaning": "Chỉ lộ phần cần dùng, giấu cách cài đặt",
           "example": "Bạn bấm nút trên remote để bật tivi, không cần biết mạch điện bên trong. Phương thức công khai chính là các nút đó."
+        },
+        {
+          "term": "Overriding",
+          "en": "ghi đè",
+          "meaning": "Lớp con viết lại phương thức của lớp cha với cùng tên và tham số",
+          "example": "Circle viết lại area() của Shape. Gọi qua biến kiểu Shape vẫn ra cách tính của Circle.",
+          "does": "Cho mỗi lớp con có cách làm riêng.",
+          "role": "Là cơ chế phía sau đa hình, bản được gọi chọn lúc chạy."
+        },
+        {
+          "term": "Overloading",
+          "en": "nạp chồng",
+          "meaning": "Nhiều phương thức cùng tên nhưng khác tham số",
+          "example": "print(int) và print(String) cùng tên, trình biên dịch nhìn tham số để chọn.",
+          "does": "Cho cùng một việc nhận nhiều kiểu dữ liệu.",
+          "role": "Được chọn lúc biên dịch, không liên quan tới kế thừa."
+        },
+        {
+          "term": "Composition",
+          "meaning": "Lớp này chứa lớp kia và nhờ nó làm việc",
+          "example": "OrderService có một PaymentGateway bên trong, thay vì kế thừa nó.",
+          "does": "Ghép các phần nhỏ thành phần lớn, thay phần nào cũng được.",
+          "role": "Thường được ưu tiên hơn kế thừa vì ít ràng buộc hơn."
         }
       ],
       "caution": "Đừng kế thừa chỉ để dùng lại vài dòng code. Khi hai lớp không có quan hệ \"là một\", hãy cho lớp này chứa lớp kia (composition).",
@@ -93,6 +178,36 @@
           ],
           "answer": 1,
           "explanation": "Kế thừa ràng buộc rất chặt, chỉ hợp khi lớp con thật sự là một dạng của lớp cha."
+        },
+        {
+          "question": "Lớp Employee có hai hàm salary() và salary(int thuong). Đây là gì?",
+          "options": [
+            "Overloading: cùng tên, khác tham số",
+            "Overriding: lớp con ghi đè lớp cha",
+            "Đa hình lúc chạy nhờ interface"
+          ],
+          "answer": 0,
+          "explanation": "Cùng tên khác tham số là overloading, được chọn lúc biên dịch. Overriding cần lớp con viết lại đúng phương thức của lớp cha."
+        },
+        {
+          "question": "Vì sao nên để thuộc tính balance là private?",
+          "options": [
+            "Để chương trình chạy nhanh hơn khi đọc số dư",
+            "Để mọi thay đổi phải đi qua phương thức có kiểm tra",
+            "Để lớp con kế thừa được thuộc tính đó"
+          ],
+          "answer": 1,
+          "explanation": "Đó là đóng gói: rút quá số dư sẽ bị phương thức chặn lại. private không giúp chạy nhanh hơn, và lớp con cũng không dùng thẳng được."
+        },
+        {
+          "question": "Một lớp cần vừa in được, vừa xuất Excel được, vừa gửi mail được. Mô tả các khả năng này bằng gì?",
+          "options": [
+            "Ba lớp cha, lớp đó kế thừa cả ba",
+            "Một abstract class có ba thuộc tính static",
+            "Ba interface, lớp đó nhận cả ba"
+          ],
+          "answer": 2,
+          "explanation": "Trong Java, một lớp chỉ kế thừa được một lớp cha nhưng nhận được nhiều interface."
         }
       ],
       "related": [
@@ -139,6 +254,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các mức Big O hay gặp",
+          "text": "O(1): lấy phần tử mảng theo vị trí. O(log n): tìm kiếm nhị phân. O(n): duyệt một lượt. O(n log n): sắp xếp tốt. O(n²): hai vòng lặp lồng nhau. Với n là 100.000 thì O(n log n) khoảng 1,7 triệu bước, còn O(n²) là 10 tỉ bước, tức từ chớp mắt thành phải chờ."
+        },
+        {
+          "title": "Cách tự tính Big O",
+          "text": "Nối tiếp thì cộng rồi giữ phần lớn nhất: O(n) rồi O(n²) vẫn là O(n²). Lồng nhau thì nhân. Mỗi vòng giảm một nửa thì là O(log n). Bỏ hằng số: O(3n) viết là O(n). Cẩn thận với hàm có sẵn: includes() trên mảng là O(n), đặt trong vòng lặp thành O(n²).",
+          "code": {
+            "language": "javascript",
+            "text": "// O(n * m): mỗi đơn lại dò cả danh sách khách\norders.map((o) => customers.find((c) => c.id === o.customerId))\n\n// O(n + m): dựng Map một lần rồi tra\nconst byId = new Map(customers.map((c) => [c.id, c]))\norders.map((o) => byId.get(o.customerId))"
+          }
+        },
+        {
+          "title": "Chọn cấu trúc nào",
+          "text": "Cần lấy theo vị trí hoặc duyệt theo thứ tự: mảng. Cần tra theo mã: hash map. Chỉ hỏi đã có chưa: hash set. Việc mới nhất làm trước: stack. Ai tới trước làm trước: queue. Luôn cần cái nhỏ nhất hoặc lớn nhất: heap. Dữ liệu chia nhánh: cây. Quan hệ chằng chịt: đồ thị. Mỗi loại có bài riêng ở tuyến Giải thuật."
+        },
+        {
+          "title": "Bộ nhớ và trường hợp xấu nhất",
+          "text": "Big O cũng dùng cho bộ nhớ: dựng Map cho n phần tử tốn O(n) bộ nhớ, đảo mảng tại chỗ chỉ tốn O(1). Khi nói độ phức tạp, mặc định là trường hợp xấu nhất, trừ khi nói rõ là trung bình. Hash map là ví dụ: trung bình O(1), xấu nhất O(n)."
+        }
+      ],
       "terms": [
         {
           "term": "Hash map",
@@ -197,6 +334,36 @@
           ],
           "answer": 0,
           "explanation": "Phải có thứ tự thì mới biết nên bỏ nửa nào."
+        },
+        {
+          "question": "Đoạn code có một vòng lặp n lần, xong rồi tới hai vòng lồng nhau n lần. Độ phức tạp là gì?",
+          "options": [
+            "O(n³)",
+            "O(2n)",
+            "O(n²)"
+          ],
+          "answer": 2,
+          "explanation": "Hai đoạn nối tiếp thì cộng: O(n) + O(n²), giữ phần lớn nhất là O(n²)."
+        },
+        {
+          "question": "Gọi mang.includes(x) bên trong một vòng lặp n lần thì tốn bao nhiêu?",
+          "options": [
+            "O(n), vì chỉ thấy một vòng lặp",
+            "O(n²), vì includes phải dò mảng",
+            "O(log n), vì includes chia đôi mảng"
+          ],
+          "answer": 1,
+          "explanation": "includes dò từng phần tử nên là O(n), nhân với n lần lặp. Đổi mảng thành Set thì còn O(n)."
+        },
+        {
+          "question": "Ứng dụng in vé cần phục vụ ai tới trước in trước. Chọn cấu trúc nào?",
+          "options": [
+            "Stack",
+            "Queue",
+            "Hash map"
+          ],
+          "answer": 1,
+          "explanation": "Queue là vào trước ra trước. Stack sẽ in vé của người tới sau cùng trước."
         }
       ],
       "related": [

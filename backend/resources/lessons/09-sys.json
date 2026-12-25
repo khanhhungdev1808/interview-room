@@ -44,6 +44,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Cache-aside, cách hay dùng nhất",
+          "text": "Đọc: hỏi cache, không có thì đọc database rồi cất vào cache kèm thời hạn. Ghi: sửa database rồi xoá khoá trong cache, đừng ghi đè, vì hai người ghi cùng lúc có thể để lại bản cũ. TTL là lưới an toàn khi quên xoá.",
+          "code": {
+            "language": "php",
+            "text": "$product = Cache::remember(\"product:$id\", 300, fn () => Product::findOrFail($id)->toArray());\n\n// Khi sửa\n$model->update($data);\nCache::forget(\"product:$id\");"
+          }
+        },
+        {
+          "title": "Các kiểu ghi khác",
+          "text": "Write-through: ghi cache và database cùng lúc, đọc luôn thấy bản mới nhưng ghi chậm hơn. Write-behind: ghi cache trước, ghi database sau, rất nhanh nhưng máy cache hỏng là mất dữ liệu chưa kịp ghi."
+        },
+        {
+          "title": "Ba sự cố hay gặp",
+          "text": "Stampede: khoá nóng hết hạn, hàng nghìn request cùng đổ vào database. Chữa bằng khoá để một người tính lại. Penetration: hỏi mã không tồn tại nên lần nào cũng xuống database. Chữa bằng cách nhớ cả kết quả rỗng trong thời gian ngắn. Avalanche: nhiều khoá hết hạn cùng lúc. Chữa bằng cách cộng thêm thời gian ngẫu nhiên."
+        },
+        {
+          "title": "Cache ở trình duyệt và CDN",
+          "text": "Cache-Control: max-age cho phép dùng lại không cần hỏi. ETag cho phép hỏi có gì mới không, chưa đổi thì máy chủ trả 304 không kèm nội dung. File JS và CSS nên có mã băm trong tên để cache rất lâu, nội dung đổi thì tên đổi. Trang có dữ liệu riêng thì đặt private hoặc no-store, để CDN không giữ lại cho người khác xem."
+        },
+        {
+          "title": "Đặt khoá cho đúng",
+          "text": "Khoá phải chứa mọi thứ làm kết quả khác đi: mã, ngôn ngữ, trang, quyền. Thiếu mã người dùng trong khoá là lộ dữ liệu người này cho người kia. Đo tỉ lệ trúng cache, thấp quá thì cache chỉ thêm phức tạp."
+        }
+      ],
       "terms": [
         {
           "term": "Cache hit, miss",
@@ -83,11 +109,41 @@
           "question": "Cache stampede là gì?",
           "options": [
             "Nhiều request cùng dồn vào database khi cache hết hạn",
-            "Cache bị tin tặc sửa",
-            "Cache chiếm hết ổ đĩa"
+            "Cache đầy nên phải xoá bớt những khoá cũ",
+            "Hai máy chủ giữ hai bản cache khác nhau"
           ],
           "answer": 0,
           "explanation": "Giảm bằng khoá hoặc cho thời gian hết hạn lệch nhau."
+        },
+        {
+          "question": "Sửa giá sản phẩm xong nên làm gì với cache?",
+          "options": [
+            "Chờ TTL hết, không cần làm gì",
+            "Xoá toàn bộ cache",
+            "Xoá khoá của sản phẩm đó"
+          ],
+          "answer": 2,
+          "explanation": "Lần đọc sau sẽ lấy bản mới từ database. Xoá sạch thì mọi request dồn vào database."
+        },
+        {
+          "question": "Kẻ xấu liên tục hỏi mã sản phẩm không tồn tại, cache không đỡ được. Làm gì?",
+          "options": [
+            "Tăng TTL của các sản phẩm có thật",
+            "Nhớ cả kết quả rỗng trong thời gian ngắn",
+            "Bỏ cache đi"
+          ],
+          "answer": 1,
+          "explanation": "Không có kết quả thì không có gì để cache, trừ khi bạn chủ động nhớ là không có."
+        },
+        {
+          "question": "Trang tài khoản cá nhân đi qua CDN nên đặt header nào?",
+          "options": [
+            "Cache-Control: private, no-store",
+            "Cache-Control: public, max-age=86400",
+            "ETag và không gì khác"
+          ],
+          "answer": 0,
+          "explanation": "Nội dung riêng mà cache chung thì người khác có thể xem được."
         }
       ],
       "related": [
@@ -137,6 +193,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Exchange, queue và binding trong RabbitMQ",
+          "text": "Bên gửi không gửi thẳng vào queue mà gửi vào exchange, exchange dựa vào luật nối (binding) để chia tin. direct: đúng tên khoá. topic: theo mẫu như order.*. fanout: gửi cho mọi queue. Nhờ vậy thêm một bên nhận mới không phải sửa bên gửi."
+        },
+        {
+          "title": "Không làm mất tin",
+          "text": "Ba chỗ có thể mất: trên đường gửi, trong broker, lúc worker xử lý. Dùng publisher confirm để biết broker đã nhận, khai báo queue bền và tin bền để sống qua lần khởi động lại, và chỉ gửi ack sau khi xử lý xong. Ack trước rồi mới làm thì worker sập là mất việc."
+        },
+        {
+          "title": "Xử lý trùng",
+          "text": "Worker làm xong nhưng sập trước khi ack thì tin được giao lại. Lưu mã tin đã xử lý trong bảng có ràng buộc unique, cùng transaction với việc chính, gặp lại thì bỏ qua.",
+          "code": {
+            "language": "sql",
+            "text": "BEGIN;\nINSERT INTO processed_messages (message_id) VALUES ('pay-91'); -- trùng thì lỗi, dừng ở đây\nUPDATE accounts SET balance = balance - 50000 WHERE id = 7;\nCOMMIT;"
+          }
+        },
+        {
+          "title": "Thử lại và khi hàng đợi dài ra",
+          "text": "Lỗi tạm thời thì thử lại, giãn dần thời gian. Quá số lần thì chuyển sang dead letter queue và báo cho người trực. Hàng đợi dài ra liên tục nghĩa là làm không kịp: thêm worker, hoặc tìm chỗ chậm. Đặt prefetch để một worker không ôm quá nhiều tin. Nhiều worker cùng chạy thì thứ tự không còn được bảo đảm."
+        }
+      ],
       "terms": [
         {
           "term": "Producer",
@@ -171,9 +249,9 @@
         {
           "question": "Vì sao worker cần idempotent?",
           "options": [
-            "Để chạy nhanh hơn",
+            "Để các tin được xử lý đúng thứ tự",
             "Một tin có thể được xử lý hơn một lần",
-            "Vì RabbitMQ bắt buộc"
+            "Để tin không bị mất khi broker tắt"
           ],
           "answer": 1,
           "explanation": "Worker sập sau khi làm xong nhưng chưa ack thì tin được giao lại."
@@ -182,11 +260,41 @@
           "question": "Dead letter queue để làm gì?",
           "options": [
             "Giữ tin xử lý lỗi nhiều lần để kiểm tra",
-            "Xoá tin cũ",
-            "Tăng tốc hàng đợi"
+            "Giữ tin chờ tới giờ hẹn mới xử lý",
+            "Chứa tin ưu tiên cao cần làm trước"
           ],
           "answer": 0,
           "explanation": "Tin hỏng không làm nghẽn những tin khác."
+        },
+        {
+          "question": "Worker nên gửi ack lúc nào?",
+          "options": [
+            "Ngay khi nhận được tin",
+            "Trước khi bắt đầu xử lý để chạy nhanh hơn",
+            "Sau khi xử lý xong"
+          ],
+          "answer": 2,
+          "explanation": "Ack sớm mà sập giữa chừng là mất việc."
+        },
+        {
+          "question": "Một sự kiện đơn hàng cần tới cả ba queue: mail, kho, thống kê. Dùng exchange nào gọn nhất?",
+          "options": [
+            "direct với một khoá riêng",
+            "fanout",
+            "Không dùng exchange"
+          ],
+          "answer": 1,
+          "explanation": "fanout gửi một bản cho mọi queue đang nối với nó."
+        },
+        {
+          "question": "Số tin trong hàng đợi tăng đều suốt cả ngày. Ý nghĩa là gì?",
+          "options": [
+            "Broker sắp hết hạn dùng",
+            "Tin đang bị gửi trùng",
+            "Worker xử lý không kịp"
+          ],
+          "answer": 2,
+          "explanation": "Cần thêm worker hoặc làm mỗi việc nhanh hơn."
         }
       ],
       "related": [
@@ -242,6 +350,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Consumer group và số partition",
+          "text": "Trong một nhóm, mỗi partition chỉ giao cho một consumer. Topic có 6 partition thì tối đa 6 consumer cùng làm, cái thứ 7 ngồi không. Có consumer vào hoặc ra thì Kafka chia lại partition (rebalance), trong lúc đó việc đọc bị khựng."
+        },
+        {
+          "title": "acks và bản sao",
+          "text": "Mỗi partition có một bản chính và vài bản sao trên máy khác. acks=0 là gửi rồi thôi, acks=1 là bản chính nhận là xong, acks=all là chờ đủ các bản sao đang theo kịp. Dữ liệu quan trọng dùng acks=all cùng min.insync.replicas=2 và bật idempotent producer để gửi lại không bị ghi trùng.",
+          "code": {
+            "language": "properties",
+            "text": "acks=all\nenable.idempotence=true\n# phía topic\nmin.insync.replicas=2"
+          }
+        },
+        {
+          "title": "Ghi offset lúc nào",
+          "text": "Ghi offset trước rồi xử lý: sập là mất tin (at-most-once). Xử lý xong mới ghi: sập thì đọc lại tin cũ (at-least-once), đây là cách hay dùng, kèm xử lý chịu được trùng. Exactly-once của Kafka chỉ trọn vẹn khi cả đọc và ghi đều trong Kafka."
+        },
+        {
+          "title": "Lag, thời hạn lưu và compaction",
+          "text": "Lag là số tin consumer còn chưa đọc, tăng mãi nghĩa là làm không kịp. Kafka giữ tin theo thời gian hoặc dung lượng, mặc định 7 ngày, đọc rồi vẫn còn. Log compaction chỉ giữ giá trị mới nhất của mỗi khoá, hợp để lưu trạng thái hiện tại."
+        },
+        {
+          "title": "Gửi sự kiện cùng lúc với lưu database",
+          "text": "Lưu đơn xong mà sập trước khi gửi Kafka thì các dịch vụ khác không biết có đơn. Cách chữa là outbox: ghi sự kiện vào một bảng trong cùng transaction với đơn hàng, rồi một tiến trình khác đọc bảng đó và gửi đi."
+        }
+      ],
       "terms": [
         {
           "term": "Topic",
@@ -276,8 +410,8 @@
           "question": "Muốn các sự kiện của cùng một đơn được đọc đúng thứ tự thì làm gì?",
           "options": [
             "Dùng mã đơn làm khoá để vào cùng partition",
-            "Tạo mỗi sự kiện một topic",
-            "Tăng số consumer"
+            "Tăng số consumer trong nhóm lên",
+            "Tạo cho mỗi loại sự kiện một topic"
           ],
           "answer": 0,
           "explanation": "Cùng khoá thì vào cùng partition, và trong partition thì có thứ tự."
@@ -286,8 +420,8 @@
           "question": "Hai dịch vụ email và thống kê cùng cần mọi sự kiện thì đặt group thế nào?",
           "options": [
             "Mỗi dịch vụ một consumer group riêng",
-            "Chung một group",
-            "Không cần group"
+            "Chung một consumer group cho cả hai",
+            "Mỗi dịch vụ một topic chép ra riêng"
           ],
           "answer": 0,
           "explanation": "Chung group thì chúng chia nhau, mỗi bên chỉ nhận một phần."
@@ -295,12 +429,32 @@
         {
           "question": "Khác nhau chính giữa Kafka và queue truyền thống?",
           "options": [
-            "Kafka không cần máy chủ",
-            "Queue không thử lại được",
+            "Kafka xoá sự kiện ngay khi có người đọc",
+            "Kafka không cho nhiều bên cùng gửi vào",
             "Kafka giữ sự kiện lại để đọc nhiều lần"
           ],
           "answer": 2,
           "explanation": "Queue thường xoá tin sau khi xử lý xong."
+        },
+        {
+          "question": "Topic có 4 partition, một nhóm có 6 consumer. Bao nhiêu consumer thật sự làm việc?",
+          "options": [
+            "6",
+            "4",
+            "1"
+          ],
+          "answer": 1,
+          "explanation": "Mỗi partition chỉ giao cho một consumer trong nhóm, hai cái còn lại ngồi chờ."
+        },
+        {
+          "question": "Xử lý xong mới ghi offset, giữa chừng bị sập. Chuyện gì xảy ra khi chạy lại?",
+          "options": [
+            "Tin cuối bị mất, không đọc lại được",
+            "Kafka tự bỏ qua cả partition đó",
+            "Tin cuối có thể được xử lý lần nữa"
+          ],
+          "answer": 2,
+          "explanation": "Đó là at-least-once, nên việc xử lý phải chịu được trùng."
         }
       ],
       "related": [
@@ -333,6 +487,28 @@
         "Đơn tạo xong thì phát sự kiện, dịch vụ email và thống kê tự làm phần mình."
       ],
       "code": null,
+      "parts": [
+        {
+          "title": "Chia theo nghiệp vụ, mỗi dịch vụ một database",
+          "text": "Chia theo mảng nghiệp vụ như đơn hàng, kho, thanh toán, không chia theo tầng kỹ thuật. Mỗi dịch vụ giữ database riêng, dịch vụ khác muốn dữ liệu thì gọi API hoặc nghe sự kiện. Hai dịch vụ dùng chung bảng thì vẫn dính chặt như cũ, thêm phần chậm vì mạng."
+        },
+        {
+          "title": "Gọi thẳng hay phát sự kiện",
+          "text": "Gọi thẳng qua REST hoặc gRPC khi cần kết quả ngay. Phát sự kiện khi bên kia làm sau cũng được. Gọi thẳng nối đuôi năm dịch vụ thì thời gian cộng dồn, và một cái sập là cả chuỗi hỏng."
+        },
+        {
+          "title": "Saga: thay cho transaction chung",
+          "text": "Không có một transaction trùm lên nhiều database. Saga chia thành các bước, mỗi bước có một thao tác bù. Tạo đơn, trừ kho, thanh toán lỗi thì trả lại kho và huỷ đơn. Trong lúc đó dữ liệu tạm thời chưa khớp, gọi là nhất quán sau cùng (eventual consistency)."
+        },
+        {
+          "title": "Chịu lỗi",
+          "text": "Đặt timeout cho mọi lời gọi. Thử lại có giới hạn, giãn dần, và chỉ với thao tác gọi lại không gây hại. Circuit breaker ngừng gọi dịch vụ đang lỗi, một lúc sau thử lại vài lời gọi. Có phương án dự phòng: phần gợi ý sản phẩm lỗi thì ẩn đi, trang vẫn mua hàng được."
+        },
+        {
+          "title": "Theo dõi và khi nào nên tách",
+          "text": "Một request đi qua nhiều dịch vụ nên cần một mã chung (trace id) trong log của tất cả. Chỉ tách khi có lý do thật: nhiều đội dẫm chân nhau, một phần cần mở rộng riêng, hoặc cần triển khai độc lập. Tách sớm khi chưa hiểu nghiệp vụ thì ranh giới hay bị sai."
+        }
+      ],
       "terms": [
         {
           "term": "Monolith",
@@ -377,12 +553,42 @@
         {
           "question": "Circuit breaker dùng để làm gì?",
           "options": [
-            "Tắt điện máy chủ",
-            "Chia nhỏ database",
+            "Tự chuyển dữ liệu sang database dự phòng",
+            "Giới hạn số request của mỗi người dùng",
             "Ngừng gọi tạm thời một dịch vụ đang lỗi"
           ],
           "answer": 2,
           "explanation": "Tránh để một dịch vụ hỏng kéo sập những dịch vụ khác."
+        },
+        {
+          "question": "Dịch vụ thanh toán cần tên khách, đang nằm ở dịch vụ khách hàng. Nên làm gì?",
+          "options": [
+            "Gọi API hoặc nghe sự kiện của dịch vụ khách hàng",
+            "JOIN thẳng vào bảng của dịch vụ khách hàng",
+            "Gộp hai database làm một"
+          ],
+          "answer": 0,
+          "explanation": "Dùng chung bảng làm hai dịch vụ dính chặt, đổi cột là hỏng cả hai."
+        },
+        {
+          "question": "Trong saga, bước thanh toán thất bại sau khi đã trừ kho. Làm gì tiếp?",
+          "options": [
+            "ROLLBACK transaction chung của ba dịch vụ",
+            "Giữ nguyên và chờ khách liên hệ lại",
+            "Chạy thao tác bù: trả lại kho và huỷ đơn"
+          ],
+          "answer": 2,
+          "explanation": "Mỗi dịch vụ đã commit riêng nên phải bù lại bằng thao tác ngược."
+        },
+        {
+          "question": "Vì sao phải đặt timeout khi gọi dịch vụ khác?",
+          "options": [
+            "Để dịch vụ bên kia xử lý request nhanh hơn",
+            "Để một dịch vụ treo không kéo treo cả hệ thống",
+            "Vì HTTP bắt buộc mọi lời gọi phải có timeout"
+          ],
+          "answer": 1,
+          "explanation": "Lời gọi chờ mãi sẽ chiếm hết luồng và kết nối."
         }
       ],
       "related": [
@@ -441,6 +647,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Cấu hình hay gặp: trang Vue và API",
+          "text": "File tĩnh trả thẳng từ ổ đĩa. Đường dẫn không có file thì trả index.html để Vue Router tự lo, thiếu dòng này thì tải lại trang con sẽ bị 404. /api chuyển vào ứng dụng, kèm header để ứng dụng biết địa chỉ thật của khách.",
+          "code": {
+            "language": "nginx",
+            "text": "server {\n  listen 80;\n  root /var/www/dist;\n\n  location / {\n    try_files $uri $uri/ /index.html;\n  }\n\n  location /api/ {\n    proxy_pass http://127.0.0.1:8080;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n  }\n}"
+          }
+        },
+        {
+          "title": "Chia tải",
+          "text": "Round robin chia lần lượt. least_conn đưa cho máy đang ít việc nhất. ip_hash đưa cùng một khách về cùng một máy. Máy lỗi liên tục sẽ bị bỏ qua một lúc. Để chia tải thoải mái thì đừng giữ phiên trong từng máy."
+        },
+        {
+          "title": "HTTPS, nén và giới hạn",
+          "text": "Chứng chỉ miễn phí lấy từ Let's Encrypt và tự gia hạn bằng certbot. Bật gzip hoặc brotli cho JS, CSS, JSON. client_max_body_size mặc định chỉ 1 MB, tải ảnh lớn bị lỗi 413 là do đây. limit_req chặn người gọi quá nhanh."
+        },
+        {
+          "title": "Đọc lỗi",
+          "text": "502: ứng dụng phía sau chết hoặc sai cổng. 504: ứng dụng chạy quá lâu. 413: file gửi lên quá lớn. Xem /var/log/nginx/error.log trước. Sửa cấu hình xong chạy nginx -t để kiểm tra rồi mới reload, reload không làm rớt người đang dùng."
+        }
+      ],
       "terms": [
         {
           "term": "Reverse proxy",
@@ -469,8 +697,8 @@
         {
           "question": "Reverse proxy khác forward proxy ở chỗ nào?",
           "options": [
-            "Chỉ dùng cho HTTP",
-            "Không xử lý được HTTPS",
+            "Chỉ chuyển được request tới file tĩnh",
+            "Giấu địa chỉ người dùng khi họ ra internet",
             "Đứng trước máy chủ thay vì trước người dùng"
           ],
           "answer": 2,
@@ -485,6 +713,36 @@
           ],
           "answer": 0,
           "explanation": "Cần nơi lưu phiên dùng chung như Redis."
+        },
+        {
+          "question": "Trang Vue chạy tốt, nhưng tải lại ở /don-hang/5 thì Nginx báo 404. Thiếu gì?",
+          "options": [
+            "proxy_pass tới cổng 8080",
+            "try_files trả về index.html",
+            "Chứng chỉ HTTPS"
+          ],
+          "answer": 1,
+          "explanation": "Trên máy chủ không có file nào tên đó, đường dẫn này do Vue Router xử lý."
+        },
+        {
+          "question": "Nginx báo 502 Bad Gateway. Nên xem gì trước?",
+          "options": [
+            "Đường truyền internet của người dùng có ổn định không",
+            "Ứng dụng phía sau còn chạy và đúng cổng không",
+            "Ảnh người dùng gửi lên có quá lớn không"
+          ],
+          "answer": 1,
+          "explanation": "502 là Nginx không nhận được trả lời hợp lệ từ ứng dụng."
+        },
+        {
+          "question": "Người dùng tải ảnh 5 MB bị lỗi 413. Chỉnh gì?",
+          "options": [
+            "client_max_body_size",
+            "worker_connections",
+            "keepalive_timeout"
+          ],
+          "answer": 0,
+          "explanation": "Mặc định Nginx chỉ nhận 1 MB."
         }
       ],
       "related": [

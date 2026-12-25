@@ -40,10 +40,16 @@ class LessonTest extends TestCase
             foreach ($lesson['terms'] as $term) {
                 $this->assertNotEmpty($term['meaning'] && $term['example'], "{$lesson['slug']}: {$term['term']}");
             }
-            $this->assertGreaterThanOrEqual(2, count($lesson['quiz']), $lesson['slug']);
+            $this->assertCount(5, $lesson['quiz'], $lesson['slug']);
+            // Bài không có hình chạy hay chỗ thực hành thì phải có phần đào sâu.
+            $this->assertTrue(isset($lesson['parts']) || in_array($lesson['track'], ['dsa', 'git'], true), $lesson['slug']);
+            foreach ($lesson['parts'] ?? [] as $part) {
+                $this->assertNotEmpty($part['title'] && $part['text'] && ($part['code']['text'] ?? true), "{$lesson['slug']}: {$part['title']}");
+            }
             foreach ($lesson['quiz'] as $question) {
                 $this->assertArrayHasKey($question['answer'], $question['options'], $lesson['slug']);
                 $this->assertSame($question['options'], array_unique($question['options']), $lesson['slug']);
+                $this->assertNotEmpty($question['explanation'], $lesson['slug']);
             }
             foreach ([...$lesson['related'], ...$lesson['before']] as $other) {
                 $this->assertContains($other, $slugs, $lesson['slug']);

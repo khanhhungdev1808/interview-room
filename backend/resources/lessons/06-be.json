@@ -48,6 +48,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Event loop làm gì trước",
+          "text": "Code đồng bộ chạy hết trước. Tiếp theo là process.nextTick, rồi các Promise, sau đó mới tới timer và I/O. Vì chỉ có một luồng chính, một vòng lặp dài hay JSON.parse một file rất lớn làm mọi request cùng đứng chờ."
+        },
+        {
+          "title": "Middleware trong Express",
+          "text": "Request đi qua các middleware theo đúng thứ tự khai báo. Mỗi cái hoặc trả lời, hoặc gọi next() cho đi tiếp, quên cả hai thì request treo. Middleware xử lý lỗi có bốn tham số và đặt cuối cùng. Express 5 tự chuyển lỗi của hàm async tới đó, Express 4 thì phải tự bắt.",
+          "code": {
+            "language": "javascript",
+            "text": "app.use(express.json())\n\napp.get('/users/:id', async (req, res) => {\n  const user = await findUser(req.params.id)\n  if (!user) return res.status(404).json({ message: 'Không tìm thấy' })\n  res.json(user)\n})\n\napp.use((err, req, res, next) => {\n  console.error(err)\n  res.status(500).json({ message: 'Có lỗi xảy ra' })\n})"
+          }
+        },
+        {
+          "title": "CommonJS và ES module",
+          "text": "CommonJS dùng require và module.exports, là kiểu cũ. ES module dùng import và export, là chuẩn chung với trình duyệt, bật bằng \"type\": \"module\" trong package.json. Dự án mới nên dùng ES module. package-lock.json ghi đúng phiên bản đã cài, phải commit, và CI cài bằng npm ci."
+        },
+        {
+          "title": "Dữ liệu lớn và tận dụng nhiều nhân",
+          "text": "Đọc file lớn thì dùng stream: xử lý từng khúc, không nạp hết vào RAM. Việc tính toán nặng thì đưa sang worker thread. Muốn dùng hết các nhân CPU thì chạy nhiều tiến trình bằng cluster, PM2 hoặc nhiều container. Vì có nhiều tiến trình, đừng giữ phiên đăng nhập trong biến."
+        },
+        {
+          "title": "Cấu trúc và cấu hình",
+          "text": "Tách ba tầng: route nhận request, service lo nghiệp vụ, tầng truy cập dữ liệu. Kiểm tra dữ liệu vào ở biên bằng Zod hoặc Joi. Cấu hình đọc từ process.env. Lỗi Promise không ai bắt sẽ làm tiến trình thoát, nên cần nơi ghi log và công cụ tự bật lại."
+        }
+      ],
       "terms": [
         {
           "term": "Event loop",
@@ -76,8 +102,8 @@
         {
           "question": "Vì sao Node.js phục vụ được nhiều kết nối với một luồng chính?",
           "options": [
-            "Mỗi kết nối có một luồng riêng",
-            "Nó lưu mọi request vào ổ đĩa",
+            "Mỗi kết nối được cấp một luồng riêng của hệ điều hành",
+            "Nó xếp mọi request vào ổ đĩa rồi xử lý lần lượt",
             "Không đứng chờ I/O, xong thì event loop xử lý tiếp"
           ],
           "answer": 2,
@@ -87,11 +113,41 @@
           "question": "Việc nào làm Node.js bị treo?",
           "options": [
             "Vòng lặp tính toán dài trên luồng chính",
-            "Chờ database trả lời",
-            "Đọc file bằng hàm bất đồng bộ"
+            "Chờ database trả lời một câu SQL lâu",
+            "Đọc file lớn bằng hàm bất đồng bộ"
           ],
           "answer": 0,
           "explanation": "Luồng chính bận thì không request nào được xử lý."
+        },
+        {
+          "question": "Middleware Express không gọi next() và cũng không trả lời. Chuyện gì xảy ra?",
+          "options": [
+            "Express tự chuyển sang middleware kế tiếp",
+            "Request treo tới khi hết giờ",
+            "Trả về 404 ngay"
+          ],
+          "answer": 1,
+          "explanation": "Express chờ một trong hai việc: next() hoặc gửi phản hồi."
+        },
+        {
+          "question": "Cần gửi file 3 GB cho người dùng tải. Cách nào ổn?",
+          "options": [
+            "readFileSync rồi res.send",
+            "Dùng stream",
+            "Đọc hết vào một biến toàn cục"
+          ],
+          "answer": 1,
+          "explanation": "Stream gửi từng khúc nên RAM gần như không tăng."
+        },
+        {
+          "question": "Vì sao phải commit package-lock.json?",
+          "options": [
+            "Để mọi máy cài đúng cùng phiên bản thư viện",
+            "Để npm chạy nhanh hơn lúc build",
+            "Vì thiếu nó thì import không hoạt động"
+          ],
+          "answer": 0,
+          "explanation": "package.json chỉ ghi khoảng phiên bản, file lock mới ghi chính xác."
         }
       ],
       "related": [
@@ -154,6 +210,40 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Ba tầng và các annotation",
+          "text": "@RestController nhận HTTP và trả JSON. @Service chứa nghiệp vụ. @Repository nói chuyện với database và dịch lỗi của database sang lỗi chung của Spring. Cả ba đều là @Component nên được tạo thành bean. Mặc định mỗi bean chỉ có một bản dùng chung cho mọi request, nên đừng giữ dữ liệu của người dùng trong thuộc tính của bean."
+        },
+        {
+          "title": "Tiêm phụ thuộc qua constructor",
+          "text": "Đưa phụ thuộc vào constructor thì thuộc tính để final được, thiếu là không khởi động nổi, và viết test chỉ cần new với bản giả. Lớp có một constructor thì không cần ghi @Autowired.",
+          "code": {
+            "language": "java",
+            "text": "@Service\nclass OrderService {\n    private final OrderRepository orders;\n\n    OrderService(OrderRepository orders) {\n        this.orders = orders;\n    }\n}"
+          }
+        },
+        {
+          "title": "DTO và kiểm tra dữ liệu",
+          "text": "Đừng nhận hay trả thẳng entity: dễ lộ trường nhạy cảm, dễ lặp vô hạn khi hai entity trỏ vào nhau, và đổi bảng là hỏng API. Dùng record làm DTO, thêm @Valid để kiểm tra. Gom xử lý lỗi vào @RestControllerAdvice.",
+          "code": {
+            "language": "java",
+            "text": "record CreateUser(@NotBlank String name, @Email String email) {}\n\n@PostMapping(\"/users\")\n@ResponseStatus(HttpStatus.CREATED)\nUserDto create(@Valid @RequestBody CreateUser body) {\n    return service.create(body);\n}"
+          }
+        },
+        {
+          "title": "JPA: lazy và N+1",
+          "text": "Quan hệ @OneToMany mặc định là lazy: chỉ tải khi đụng tới. Lặp qua 100 đơn rồi lấy các dòng hàng của từng đơn là 101 câu SQL. Chữa bằng JOIN FETCH hoặc @EntityGraph. Đụng vào quan hệ lazy khi phiên đã đóng thì gặp LazyInitializationException."
+        },
+        {
+          "title": "@Transactional dễ sai chỗ nào",
+          "text": "Nó hoạt động nhờ proxy, nên gọi từ trong cùng lớp là không có tác dụng. Mặc định chỉ rollback với RuntimeException và Error, checked exception thì vẫn commit trừ khi khai báo rollbackFor. Bắt lỗi rồi nuốt mất thì cũng không rollback. Hàm chỉ đọc nên ghi readOnly = true."
+        },
+        {
+          "title": "Cấu hình và profile",
+          "text": "application.yml chứa cấu hình, application-dev.yml dùng cho profile dev. Biến môi trường ghi đè lên file, nên mật khẩu để ở biến môi trường. Starter gom sẵn thư viện khớp phiên bản, còn auto-configuration nhìn thư viện đang có để tự cấu hình. Actuator cho sẵn /actuator/health để kiểm tra ứng dụng còn sống."
+        }
+      ],
       "terms": [
         {
           "term": "Bean",
@@ -206,9 +296,9 @@
         {
           "question": "Vì sao nên tiêm phụ thuộc qua constructor?",
           "options": [
-            "Chạy nhanh hơn hẳn",
+            "Spring không còn hỗ trợ tiêm qua field",
             "Trường để final được và dễ viết test",
-            "Spring bắt buộc như vậy"
+            "Bean được tạo nhanh hơn khi khởi động"
           ],
           "answer": 1,
           "explanation": "Thiếu phụ thuộc thì biết ngay lúc tạo đối tượng."
@@ -216,12 +306,42 @@
         {
           "question": "@Transactional mất tác dụng khi nào?",
           "options": [
-            "Khi phương thức là public",
-            "Khi dùng PostgreSQL",
+            "Phương thức đó được khai báo là public",
+            "Phương thức gọi tới hai repository",
             "Gọi từ phương thức khác trong cùng lớp"
           ],
           "answer": 2,
           "explanation": "Lời gọi nội bộ không đi qua proxy của Spring."
+        },
+        {
+          "question": "Hàm @Transactional ném một checked exception. Mặc định thì sao?",
+          "options": [
+            "Transaction vẫn commit",
+            "Transaction luôn rollback",
+            "Ứng dụng dừng lại"
+          ],
+          "answer": 0,
+          "explanation": "Mặc định chỉ RuntimeException và Error mới rollback. Cần thì khai báo rollbackFor."
+        },
+        {
+          "question": "Vì sao không trả thẳng entity User ra JSON?",
+          "options": [
+            "Jackson không đổi được entity sang JSON",
+            "Dễ lộ trường nhạy cảm và API dính chặt vào bảng",
+            "Entity chỉ sống được trong lớp @Repository"
+          ],
+          "answer": 1,
+          "explanation": "Dùng DTO để chọn đúng những trường muốn công khai."
+        },
+        {
+          "question": "Hiện 50 đơn kèm sản phẩm mà log có 51 câu SQL. Chữa thế nào?",
+          "options": [
+            "Thêm @Transactional cho controller",
+            "Tăng số kết nối trong pool",
+            "Dùng JOIN FETCH hoặc @EntityGraph"
+          ],
+          "answer": 2,
+          "explanation": "Đây là N+1. Tải luôn quan hệ trong một câu truy vấn."
         }
       ],
       "related": [
@@ -277,6 +397,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Quan hệ trong Eloquent",
+          "text": "hasMany nằm ở bên một, belongsTo nằm ở bảng giữ khoá ngoại, belongsToMany cần bảng trung gian. Gọi $user->orders ra dữ liệu, còn $user->orders() ra câu truy vấn để nối thêm điều kiện.",
+          "code": {
+            "language": "php",
+            "text": "class Order extends Model\n{\n    public function customer(): BelongsTo\n    {\n        return $this->belongsTo(Customer::class);\n    }\n}\n\n// 2 câu SQL thay vì 1 + số đơn\n$orders = Order::with('customer')->latest()->paginate(20);"
+          }
+        },
+        {
+          "title": "Form Request, Policy và mass assignment",
+          "text": "Form Request kiểm tra dữ liệu trước khi vào controller. Policy trả lời người này có được sửa bản ghi này không. $fillable khai báo cột nào được gán hàng loạt, để người dùng không gửi kèm is_admin=1. Chỉ dùng $request->validated(), không dùng $request->all().",
+          "code": {
+            "language": "php",
+            "text": "public function update(UpdateOrderRequest $request, Order $order)\n{\n    Gate::authorize('update', $order);\n    $order->update($request->validated());\n\n    return new OrderResource($order);\n}"
+          }
+        },
+        {
+          "title": "Vòng đời một request",
+          "text": "public/index.php khởi động ứng dụng, các service provider đăng ký dịch vụ, request đi qua middleware chung, router tìm route, qua middleware của route, rồi mới tới controller. Phản hồi đi ngược lại đúng đường đó. Service container tự tạo và đưa vào những lớp bạn khai báo ở constructor."
+        },
+        {
+          "title": "Queue và lịch chạy",
+          "text": "Việc chậm viết thành job và gọi dispatch(). Cần php artisan queue:work chạy nền, thường giữ bằng Supervisor. Đổi code xong phải chạy queue:restart vì worker giữ code cũ trong bộ nhớ. Job hỏng nằm ở bảng failed_jobs. Việc định kỳ khai báo trong routes/console.php, máy chủ chỉ cần một dòng cron."
+        },
+        {
+          "title": "Lên production",
+          "text": "Chạy php artisan config:cache và route:cache. Sau khi cache cấu hình, env() ngoài thư mục config trả về null, nên luôn dùng config(). Tắt APP_DEBUG để không lộ mã nguồn khi có lỗi. Migration chạy bằng migrate --force, thay đổi bảng phải tương thích với bản code cũ đang chạy."
+        }
+      ],
       "terms": [
         {
           "term": "Eloquent",
@@ -306,8 +456,8 @@
           "question": "N+1 query là gì?",
           "options": [
             "Một query lấy danh sách rồi mỗi dòng thêm một query",
-            "Query bị chạy lại khi lỗi",
-            "Hai query chạy song song"
+            "Một query bị chạy lại nhiều lần vì gặp lỗi",
+            "Nhiều query chạy song song trong một request"
           ],
           "answer": 0,
           "explanation": "100 bài viết kèm tác giả có thể thành 101 query."
@@ -321,6 +471,36 @@
           ],
           "answer": 0,
           "explanation": "Người dùng không cần chờ thư gửi xong mới thấy kết quả."
+        },
+        {
+          "question": "Vì sao nên dùng $request->validated() thay cho $request->all()?",
+          "options": [
+            "validated() chạy nhanh hơn all()",
+            "Chỉ lấy những trường đã khai báo quy tắc",
+            "all() không đọc được dữ liệu JSON"
+          ],
+          "answer": 1,
+          "explanation": "all() chứa cả trường người dùng tự thêm, ví dụ is_admin."
+        },
+        {
+          "question": "Sửa code của job, deploy xong mà job vẫn chạy kiểu cũ. Quên gì?",
+          "options": [
+            "php artisan migrate",
+            "composer dump-autoload",
+            "php artisan queue:restart"
+          ],
+          "answer": 2,
+          "explanation": "Worker là tiến trình chạy dài, giữ code cũ trong bộ nhớ tới khi khởi động lại."
+        },
+        {
+          "question": "Kiểm tra người dùng có được sửa đúng bài viết này không thì đặt ở đâu?",
+          "options": [
+            "Migration",
+            "Policy",
+            "Factory"
+          ],
+          "answer": 1,
+          "explanation": "Policy gom luật phân quyền của một model vào một chỗ."
         }
       ],
       "related": [
@@ -375,6 +555,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Dependency injection và vòng đời",
+          "text": "Đăng ký dịch vụ trong Program.cs với ba kiểu. Singleton: một bản cho cả ứng dụng. Scoped: một bản cho mỗi request, DbContext dùng kiểu này. Transient: mỗi lần xin là tạo mới. Đưa dịch vụ scoped vào singleton là lỗi hay gặp, vì nó bị giữ sống mãi.",
+          "code": {
+            "language": "csharp",
+            "text": "builder.Services.AddDbContext<ShopDb>();          // scoped\nbuilder.Services.AddScoped<IOrderService, OrderService>();\nbuilder.Services.AddSingleton<IClock, SystemClock>();"
+          }
+        },
+        {
+          "title": "Thứ tự middleware",
+          "text": "Middleware chạy theo đúng thứ tự viết. Xử lý lỗi đặt đầu tiên để bắt được mọi lỗi phía sau. UseAuthentication phải đứng trước UseAuthorization: biết là ai rồi mới xét có quyền không."
+        },
+        {
+          "title": "Controller và Minimal API",
+          "text": "Minimal API khai báo thẳng trong Program.cs, hợp với dịch vụ nhỏ. Controller gom theo lớp, có sẵn bộ lọc và tự kiểm tra dữ liệu, hợp với dự án lớn. Hai cách dùng chung được trong một ứng dụng.",
+          "code": {
+            "language": "csharp",
+            "text": "app.MapGet(\"/orders/{id:int}\", async (int id, ShopDb db) =>\n    await db.Orders.FindAsync(id) is { } order\n        ? Results.Ok(order)\n        : Results.NotFound());"
+          }
+        },
+        {
+          "title": "Entity Framework Core",
+          "text": "Thêm hoặc sửa object rồi gọi SaveChangesAsync(), mọi thay đổi vào chung một transaction. Truy vấn chỉ đọc thì thêm AsNoTracking() cho nhẹ. Cần quan hệ thì Include() để tránh N+1. Thay đổi bảng quản lý bằng migration."
+        },
+        {
+          "title": "Cấu hình",
+          "text": "appsettings.json là mặc định, appsettings.Development.json ghi đè theo môi trường, rồi biến môi trường ghi đè tiếp. Mật khẩu khi phát triển để trong user-secrets, khi chạy thật thì để trong biến môi trường hoặc Azure Key Vault."
+        }
+      ],
       "terms": [
         {
           "term": "Middleware",
@@ -413,12 +623,42 @@
         {
           "question": "Middleware trong ASP.NET Core làm gì?",
           "options": [
-            "Quản lý kho thư viện",
+            "Ánh xạ các bảng trong database thành lớp C#",
             "Xử lý request theo chuỗi trước và sau endpoint",
-            "Biên dịch C# sang JavaScript"
+            "Tạo tài liệu API từ các controller"
           ],
           "answer": 1,
           "explanation": "Ví dụ ghi log, xác thực, bắt lỗi chung."
+        },
+        {
+          "question": "DbContext nên đăng ký với vòng đời nào?",
+          "options": [
+            "Scoped",
+            "Singleton",
+            "Static"
+          ],
+          "answer": 0,
+          "explanation": "Mỗi request một bản. DbContext không an toàn khi nhiều luồng cùng dùng."
+        },
+        {
+          "question": "Đặt UseAuthorization trước UseAuthentication thì sao?",
+          "options": [
+            "Chưa biết là ai đã xét quyền nên bị từ chối",
+            "Không ảnh hưởng, thứ tự không quan trọng",
+            "Người dùng được cấp mọi quyền"
+          ],
+          "answer": 0,
+          "explanation": "Middleware chạy theo thứ tự viết: xác thực trước, phân quyền sau."
+        },
+        {
+          "question": "Trang danh sách chỉ đọc bằng EF Core nên thêm gì cho nhẹ?",
+          "options": [
+            "SaveChanges()",
+            "AsNoTracking()",
+            "AddTransient()"
+          ],
+          "answer": 1,
+          "explanation": "Không cần theo dõi thay đổi thì đỡ tốn bộ nhớ và thời gian."
         }
       ],
       "related": [
@@ -472,6 +712,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Dữ liệu vào từ đâu",
+          "text": "Tên tham số trùng với phần trong ngoặc nhọn của đường dẫn thì lấy từ đường dẫn. Kiểu đơn giản khác thì lấy từ query. Kiểu là lớp Pydantic thì lấy từ nội dung JSON. FastAPI tự đổi kiểu và kiểm tra, sai thì trả 422.",
+          "code": {
+            "language": "python",
+            "text": "class Review(BaseModel):\n    stars: int = Field(ge=1, le=5)\n    text: str = Field(max_length=500)\n\n@app.post(\"/products/{product_id}/reviews\", status_code=201)\ndef create(product_id: int, review: Review, notify: bool = False):\n    return {\"product\": product_id, \"stars\": review.stars}"
+          }
+        },
+        {
+          "title": "def hay async def",
+          "text": "Dùng async def khi mọi thứ bên trong đều await được. Dùng def thường khi gọi thư viện chặn, FastAPI sẽ tự chạy nó ở một nhóm luồng riêng. Gọi thư viện chặn bên trong async def làm mọi request khác đứng chờ."
+        },
+        {
+          "title": "Depends và dọn dẹp",
+          "text": "Depends đưa vào những thứ dùng chung: kết nối database, người đang đăng nhập. Hàm dùng yield thì phần sau yield chạy khi request xong, hợp để đóng kết nối. Khi test thì thay bằng bản giả qua app.dependency_overrides.",
+          "code": {
+            "language": "python",
+            "text": "def get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()\n\n@app.get(\"/users\")\ndef users(db: Session = Depends(get_db)):\n    return db.query(User).all()"
+          }
+        },
+        {
+          "title": "Giới hạn dữ liệu trả ra và báo lỗi",
+          "text": "response_model chọn đúng những trường được trả, nhờ vậy không lộ mật khẩu. Báo lỗi bằng raise HTTPException(status_code=404). Việc nhỏ sau khi trả lời dùng BackgroundTasks, việc lớn thì đưa vào queue như Celery. Chạy thật thì dùng Uvicorn với nhiều worker."
+        }
+      ],
       "terms": [
         {
           "term": "Pydantic",
@@ -501,8 +767,8 @@
           "question": "Gửi stars là chữ \"năm\" thì FastAPI làm gì?",
           "options": [
             "Trả lỗi 422 kèm chỗ sai",
-            "Lưu nguyên chữ",
-            "Trả lỗi 500"
+            "Đổi chữ thành số 5",
+            "Trả lỗi 500 từ hàm"
           ],
           "answer": 0,
           "explanation": "Pydantic kiểm tra kiểu trước khi vào hàm."
@@ -510,12 +776,42 @@
         {
           "question": "Vì sao FastAPI hợp với dịch vụ AI?",
           "options": [
-            "Nó có sẵn mô hình AI",
-            "Nó chạy không cần máy chủ",
+            "Nó có sẵn mô hình ngôn ngữ để dùng ngay",
+            "Nó tự chuyển phép tính sang GPU cho nhanh",
             "Thư viện AI chủ yếu ở Python và API viết nhanh"
           ],
           "answer": 2,
           "explanation": "Mô hình và API nằm chung một ngôn ngữ."
+        },
+        {
+          "question": "Trong async def có gọi requests.get() (thư viện chặn). Hậu quả?",
+          "options": [
+            "FastAPI tự chuyển sang luồng khác",
+            "Các request khác phải đứng chờ",
+            "Python báo lỗi cú pháp"
+          ],
+          "answer": 1,
+          "explanation": "Dùng httpx với await, hoặc khai báo hàm bằng def thường."
+        },
+        {
+          "question": "Muốn chắc trường password không lọt ra JSON trả về. Dùng gì?",
+          "options": [
+            "Đổi tên trường thành _password",
+            "Trả mã 201 thay cho mã 200",
+            "response_model không có trường đó"
+          ],
+          "answer": 2,
+          "explanation": "response_model lọc đúng những trường đã khai báo."
+        },
+        {
+          "question": "def get(item_id: int) với đường dẫn /items/{item_id}. Gọi /items/abc thì sao?",
+          "options": [
+            "item_id nhận nguyên chuỗi 'abc'",
+            "Trả 422 vì abc không phải số nguyên",
+            "Trả 500 vì hàm bị lỗi giữa chừng"
+          ],
+          "answer": 1,
+          "explanation": "FastAPI kiểm tra kiểu trước khi vào hàm của bạn."
         }
       ],
       "related": [

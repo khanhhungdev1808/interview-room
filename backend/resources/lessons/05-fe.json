@@ -44,6 +44,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "State đổi thì chuyện gì xảy ra",
+          "text": "Gọi hàm set không đổi biến ngay, nó hẹn React chạy lại component. Các lần set trong cùng một sự kiện được gom lại thành một lần render. Giá trị mới dựa trên giá trị cũ thì truyền hàm vào. State là object hay mảng thì phải tạo bản mới, sửa thẳng thì React không biết là đã đổi.",
+          "code": {
+            "language": "jsx",
+            "text": "setCount((c) => c + 1)\nsetUser({ ...user, name: 'Bình' })\nsetItems(items.filter((i) => i.id !== id))"
+          }
+        },
+        {
+          "title": "useEffect và mảng phụ thuộc",
+          "text": "Không ghi mảng thì chạy sau mỗi lần render. Mảng rỗng thì chạy một lần sau khi gắn vào trang. Có giá trị thì chạy lại khi giá trị đó đổi. Hàm trả về là phần dọn dẹp. Lấy dữ liệu theo từ khoá mà không huỷ lần trước thì kết quả cũ có thể về sau và đè lên kết quả mới.",
+          "code": {
+            "language": "jsx",
+            "text": "useEffect(() => {\n  const stop = new AbortController()\n  fetch(`/api/search?q=${q}`, { signal: stop.signal })\n    .then((r) => r.json())\n    .then(setItems)\n    .catch((e) => { if (e.name !== 'AbortError') setError(e) })\n  return () => stop.abort()\n}, [q])"
+          }
+        },
+        {
+          "title": "key trong danh sách",
+          "text": "key giúp React biết phần tử nào là phần tử cũ khi danh sách đổi thứ tự. Dùng mã của dữ liệu. Dùng chỉ số thì khi chèn hoặc xoá, ô nhập và state bên trong gắn nhầm sang dòng khác."
+        },
+        {
+          "title": "Quy tắc của hook và custom hook",
+          "text": "Hook chỉ được gọi ở đầu component hoặc trong hook khác, không gọi trong if hay vòng lặp, vì React nhớ state theo thứ tự gọi. Logic dùng lại được thì tách thành hàm tên bắt đầu bằng use, ví dụ useDebounce. Mỗi nơi gọi có state riêng, không dùng chung."
+        },
+        {
+          "title": "Chia sẻ state và tránh render thừa",
+          "text": "Hai component cần chung dữ liệu thì đưa state lên cha gần nhất. Dữ liệu dùng khắp nơi như người đang đăng nhập thì dùng Context hoặc một store. Cha render lại thì con cũng render lại. Chỉ khi đo thấy chậm mới dùng React.memo, useMemo và useCallback. Dữ liệu từ máy chủ nên giao cho thư viện như TanStack Query."
+        }
+      ],
       "terms": [
         {
           "term": "State",
@@ -83,11 +113,41 @@
           "question": "Khi nào không cần useEffect?",
           "options": [
             "Khi giá trị tính được từ props hoặc state",
-            "Khi gọi API lúc mở trang",
-            "Khi đăng ký sự kiện cửa sổ"
+            "Khi cần gọi API lúc component vừa hiện",
+            "Khi cần nghe sự kiện cuộn của cửa sổ"
           ],
           "answer": 0,
           "explanation": "Tính thẳng khi render vừa đơn giản vừa tránh render thừa."
+        },
+        {
+          "question": "Danh sách việc cần làm dùng chỉ số làm key. Xoá dòng đầu thì có thể gặp gì?",
+          "options": [
+            "React báo lỗi trùng key và dừng cả trang",
+            "Chữ đang gõ ở ô nhập nhảy sang dòng khác",
+            "Danh sách bị đảo ngược thứ tự hiển thị"
+          ],
+          "answer": 1,
+          "explanation": "Chỉ số của các dòng đều đổi, nên state bên trong gắn nhầm dòng."
+        },
+        {
+          "question": "user.name = 'Bình'; setUser(user). Vì sao giao diện không đổi?",
+          "options": [
+            "setUser chỉ nhận chuỗi hoặc số, không nhận object",
+            "Phải gọi thêm hàm render sau khi đổi state",
+            "Vẫn là object cũ nên React coi như không đổi"
+          ],
+          "answer": 2,
+          "explanation": "Tạo object mới: setUser({ ...user, name: 'Bình' })."
+        },
+        {
+          "question": "Hàm mà useEffect trả về dùng để làm gì?",
+          "options": [
+            "Trả dữ liệu cho component cha",
+            "Dọn dẹp: huỷ request, tắt timer, bỏ đăng ký",
+            "Quyết định effect có chạy hay không"
+          ],
+          "answer": 1,
+          "explanation": "Nó chạy trước lần effect kế tiếp và khi component bị gỡ."
         }
       ],
       "related": [
@@ -145,6 +205,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Server Component và Client Component",
+          "text": "Trong App Router, component mặc định chạy ở máy chủ: đọc được database, giữ được khoá bí mật, không gửi JavaScript của nó xuống trình duyệt. Cần useState, onClick hay localStorage thì ghi 'use client' ở đầu file. Nên để phần tương tác thật nhỏ, nằm bên trong phần máy chủ.",
+          "code": {
+            "language": "jsx",
+            "text": "// app/products/[id]/page.jsx, chạy ở máy chủ\nexport default async function Page({ params }) {\n  const { id } = await params\n  const product = await getProduct(id)\n  return <><h1>{product.name}</h1><AddToCart id={id} /></>\n}\n// AddToCart.jsx có dòng 'use client' ở đầu"
+          }
+        },
+        {
+          "title": "SSR, SSG, ISR và CSR",
+          "text": "SSR dựng trang mỗi lần có request, hợp với dữ liệu thay đổi theo người xem. SSG dựng sẵn lúc build, nhanh nhất, hợp với bài viết. ISR là dựng sẵn nhưng tự làm mới sau một khoảng thời gian. CSR là trình duyệt tự dựng, hợp với trang quản trị. Một trang web có thể dùng cả bốn."
+        },
+        {
+          "title": "Định tuyến theo thư mục",
+          "text": "app/blog/[slug]/page.jsx ứng với /blog/bat-ky. layout.jsx là khung dùng chung, chuyển trang không dựng lại. loading.jsx hiện trong lúc chờ, error.jsx hiện khi lỗi. route.js làm một API nhỏ."
+        },
+        {
+          "title": "Lỗi hydration",
+          "text": "HTML từ máy chủ và lần render đầu ở trình duyệt phải giống nhau. Dùng Date.now(), Math.random() hay window ngay khi render làm hai bên lệch và báo lỗi. Đưa phần đó vào useEffect. Biến môi trường chỉ lộ ra trình duyệt khi tên bắt đầu bằng NEXT_PUBLIC_, nên đừng đặt tên như vậy cho khoá bí mật."
+        }
+      ],
       "terms": [
         {
           "term": "SSR",
@@ -175,9 +257,9 @@
         {
           "question": "SSR giúp ích nhất cho loại trang nào?",
           "options": [
-            "Trang quản trị nội bộ",
+            "Trang quản trị nằm sau đăng nhập",
             "Trang công khai cần SEO và hiện nhanh",
-            "Ứng dụng chạy offline"
+            "Ứng dụng phải chạy khi mất mạng"
           ],
           "answer": 1,
           "explanation": "Nội dung có sẵn trong HTML ngay từ đầu."
@@ -185,12 +267,42 @@
         {
           "question": "Hydration là gì?",
           "options": [
-            "Nén ảnh trước khi gửi",
+            "Tải trước HTML của trang người dùng sắp mở",
             "Gắn JavaScript tương tác vào HTML đã dựng sẵn",
-            "Đồng bộ database"
+            "Làm mới trang tĩnh theo chu kỳ đã đặt"
           ],
           "answer": 1,
           "explanation": "HTML hiện trước, sau đó React tiếp quản để bấm được."
+        },
+        {
+          "question": "Component cần useState và onClick trong App Router thì phải làm gì?",
+          "options": [
+            "Thêm 'use client' ở đầu file",
+            "Đặt file vào thư mục public",
+            "Chuyển cả trang sang SSG"
+          ],
+          "answer": 0,
+          "explanation": "Mặc định component chạy ở máy chủ, nơi không có sự kiện và state."
+        },
+        {
+          "question": "Trang tin tức đổi vài giờ một lần, rất đông người đọc. Cách dựng nào hợp?",
+          "options": [
+            "SSR: dựng lại cho từng người đọc",
+            "CSR: để trình duyệt tự lấy dữ liệu",
+            "ISR: dựng sẵn và tự làm mới định kỳ"
+          ],
+          "answer": 2,
+          "explanation": "ISR nhanh như trang tĩnh mà nội dung vẫn được làm mới."
+        },
+        {
+          "question": "Hiện giờ hiện tại bằng new Date() ngay trong JSX thì hay gặp lỗi gì?",
+          "options": [
+            "Component render lại mãi không dừng",
+            "Dự án không build được vì thiếu dữ liệu",
+            "HTML hai bên lệch nhau, lỗi hydration"
+          ],
+          "answer": 2,
+          "explanation": "Giờ lúc dựng ở máy chủ khác giờ lúc trình duyệt chạy lại."
         }
       ],
       "related": [
@@ -247,6 +359,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "ref hay reactive",
+          "text": "ref nhận mọi kiểu, trong script phải viết .value, trong template thì không. reactive chỉ nhận object và mảng, gán lại cả biến hoặc tách thuộc tính ra thì mất tính phản ứng. Nhiều nhóm chọn dùng ref cho tất cả để đỡ phải nhớ.",
+          "code": {
+            "language": "javascript",
+            "text": "const count = ref(0)\ncount.value++\n\nconst form = reactive({ name: '', age: 0 })\nconst { name } = toRefs(form) // tách ra mà vẫn phản ứng"
+          }
+        },
+        {
+          "title": "computed, method và watch",
+          "text": "computed cho giá trị tính ra từ dữ liệu khác, có nhớ kết quả. Method chạy lại mỗi lần render. watch cho việc phụ khi dữ liệu đổi: gọi API, lưu nháp. Trong computed đừng gọi API hay sửa dữ liệu khác. watch mặc định không chạy lần đầu, muốn chạy luôn thì thêm { immediate: true }."
+        },
+        {
+          "title": "Component nói chuyện với nhau",
+          "text": "Cha đưa dữ liệu xuống bằng props, con báo lên bằng emit. Con không sửa thẳng props. v-model trên component là cách viết gọn của cặp đó, từ Vue 3.4 dùng defineModel() cho ngắn. Cách nhiều tầng thì provide/inject hoặc Pinia.",
+          "code": {
+            "language": "vue",
+            "text": "<script setup>\nconst props = defineProps({ price: Number })\nconst emit = defineEmits(['buy'])\n</script>\n\n<template>\n  <button @click=\"emit('buy')\">Mua {{ price }}</button>\n</template>"
+          }
+        },
+        {
+          "title": "v-if, v-show và key",
+          "text": "v-if gỡ hẳn phần tử khỏi trang, v-show chỉ ẩn bằng CSS. Bật tắt liên tục thì v-show, hiếm khi hiện thì v-if. Đừng đặt v-if và v-for trên cùng một thẻ. key phải là mã của dữ liệu, không dùng chỉ số khi danh sách có thêm bớt."
+        },
+        {
+          "title": "Vòng đời và composable",
+          "text": "onMounted chạy khi đã có phần tử trên trang, dùng để gọi API hoặc gắn thư viện. onUnmounted để dọn timer và sự kiện. Logic dùng lại thì tách thành composable, tức hàm use... chứa ref, computed và các hook. Khác mixin của Vue 2, composable cho thấy rõ biến nào tới từ đâu."
+        }
+      ],
       "terms": [
         {
           "term": "ref",
@@ -275,9 +417,9 @@
         {
           "question": "computed khác gọi hàm trong template ở điểm nào?",
           "options": [
-            "Chạy ở máy chủ",
+            "Chạy bất đồng bộ nên không làm chậm trang",
             "Có cache, chỉ tính lại khi dữ liệu liên quan đổi",
-            "Không dùng được ref"
+            "Chạy lại ở mỗi lần component render"
           ],
           "answer": 1,
           "explanation": "Hàm thường chạy lại mỗi lần render."
@@ -285,12 +427,42 @@
         {
           "question": "Vì sao không nên dùng index làm :key?",
           "options": [
-            "index chạy chậm hơn",
-            "Vue báo lỗi cú pháp",
+            "Vue không cho dùng số làm key",
+            "index làm vòng lặp chạy chậm hơn hẳn",
             "Chèn hoặc xoá phần tử làm state gắn nhầm dòng"
           ],
           "answer": 2,
           "explanation": "Key phải gắn với dữ liệu, không gắn với vị trí."
+        },
+        {
+          "question": "Muốn lưu nháp vào localStorage mỗi khi nội dung đổi. Dùng gì?",
+          "options": [
+            "watch",
+            "computed",
+            "v-show"
+          ],
+          "answer": 0,
+          "explanation": "Đây là việc phụ khi dữ liệu đổi. computed chỉ nên tính giá trị, không làm việc khác."
+        },
+        {
+          "question": "Component con cần đổi giá trị nhận từ cha. Cách đúng là gì?",
+          "options": [
+            "Gán thẳng props.value = 5",
+            "emit sự kiện để cha đổi",
+            "Dùng v-show trên component con"
+          ],
+          "answer": 1,
+          "explanation": "Dữ liệu đi một chiều: xuống bằng props, lên bằng emit."
+        },
+        {
+          "question": "Menu bật tắt hàng chục lần mỗi phút nên dùng gì?",
+          "options": [
+            "v-if",
+            "v-for",
+            "v-show"
+          ],
+          "answer": 2,
+          "explanation": "v-show chỉ đổi CSS nên rẻ hơn việc gỡ ra rồi dựng lại."
         }
       ],
       "related": [
@@ -343,6 +515,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Component và template",
+          "text": "Mỗi component là một lớp TypeScript kèm template. Ngày nay component mặc định là standalone, khai báo thẳng những gì nó dùng trong imports, không cần NgModule. Template dùng @if và @for có sẵn. @for bắt buộc có track, vai trò giống key của React.",
+          "code": {
+            "language": "typescript",
+            "text": "@Component({\n  selector: 'app-cart',\n  template: `\n    @for (item of items(); track item.id) { <p>{{ item.name }}</p> }\n    <button (click)=\"clear()\">Xoá hết</button>\n  `,\n})\nexport class CartComponent {\n  items = signal([{ id: 1, name: 'Áo' }])\n  clear() { this.items.set([]) }\n}"
+          }
+        },
+        {
+          "title": "Service và dependency injection",
+          "text": "Service chứa phần gọi API và nghiệp vụ, component chỉ lo hiển thị. @Injectable({ providedIn: 'root' }) tạo một bản dùng chung cho cả ứng dụng. Lấy ra bằng inject(). Khi test, thay bản giả rất dễ."
+        },
+        {
+          "title": "RxJS và signal",
+          "text": "Observable là luồng giá trị theo thời gian, HttpClient trả về Observable và chỉ gọi mạng khi có người subscribe. Không bỏ đăng ký thì rò rỉ bộ nhớ, dùng async pipe hoặc takeUntilDestroyed cho tự dọn. Signal đơn giản hơn, hợp cho state trên giao diện. switchMap bỏ request cũ khi có từ khoá mới, đúng cho ô tìm kiếm."
+        },
+        {
+          "title": "Form và bảo vệ đường dẫn",
+          "text": "Reactive form khai báo trong code, dễ kiểm tra và viết test, hợp với form phức tạp. Template-driven form viết trong template, hợp với form nhỏ. Route guard chặn người chưa có quyền vào một trang. Interceptor gắn token vào mọi request ở một chỗ. Guard chỉ để giao diện gọn, máy chủ vẫn phải kiểm tra quyền."
+        }
+      ],
       "terms": [
         {
           "term": "Service",
@@ -371,9 +565,9 @@
         {
           "question": "Angular khác React ở điểm nào rõ nhất?",
           "options": [
-            "Không dùng component",
+            "Không chia giao diện thành component",
             "Là framework đầy đủ, có sẵn định tuyến, form, HTTP",
-            "Chỉ chạy trên máy chủ"
+            "Dùng virtual DOM còn React thì không"
           ],
           "answer": 1,
           "explanation": "React chỉ lo giao diện, phần còn lại tự chọn thư viện."
@@ -381,12 +575,42 @@
         {
           "question": "AngularJS và Angular là gì của nhau?",
           "options": [
-            "Hai tên của cùng một thứ",
-            "Angular là bản rút gọn của AngularJS",
+            "Hai tên gọi của cùng một framework, chỉ khác phiên bản nhỏ",
+            "Angular là bản rút gọn của AngularJS cho di động",
             "Hai framework khác nhau, AngularJS là bản cũ đã ngừng hỗ trợ"
           ],
           "answer": 2,
           "explanation": "Tin tuyển dụng ghi nhầm hai tên này khá thường xuyên."
+        },
+        {
+          "question": "Muốn gắn token vào mọi request HTTP mà không sửa từng chỗ gọi. Dùng gì?",
+          "options": [
+            "Interceptor",
+            "Route guard",
+            "Pipe"
+          ],
+          "answer": 0,
+          "explanation": "Interceptor đứng giữa mọi request và response của HttpClient."
+        },
+        {
+          "question": "Ô tìm kiếm gõ nhanh, kết quả cũ về sau đè kết quả mới. Toán tử RxJS nào chữa được?",
+          "options": [
+            "switchMap",
+            "map",
+            "filter"
+          ],
+          "answer": 0,
+          "explanation": "switchMap bỏ request đang chạy khi có giá trị mới."
+        },
+        {
+          "question": "track trong @for dùng để làm gì?",
+          "options": [
+            "Ghi lại số lần vòng lặp đã chạy",
+            "Sắp xếp danh sách trước khi hiển thị",
+            "Nhận ra phần tử nào là phần tử cũ"
+          ],
+          "answer": 2,
+          "explanation": "Nhờ đó Angular chỉ sửa đúng dòng thay đổi, giống key trong React."
         }
       ],
       "related": [

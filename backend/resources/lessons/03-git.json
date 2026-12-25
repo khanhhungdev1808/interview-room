@@ -144,6 +144,36 @@
           ],
           "answer": 2,
           "explanation": "Commit chụp vùng chuẩn bị, không chụp thư mục làm việc."
+        },
+        {
+          "question": "Git và GitHub khác nhau thế nào?",
+          "options": [
+            "Git quản lý phiên bản trên máy, GitHub là nơi đặt repo trên mạng",
+            "Git là bản miễn phí, GitHub là bản trả tiền của cùng một phần mềm",
+            "GitHub là phiên bản mới thay cho Git"
+          ],
+          "answer": 0,
+          "explanation": "Không có GitHub thì Git vẫn chạy bình thường."
+        },
+        {
+          "question": "Lời commit nào tốt nhất?",
+          "options": [
+            "Cập nhật code theo góp ý hôm qua",
+            "Sửa lỗi giỏ hàng tính sai khi có mã giảm giá",
+            "Sửa vài lỗi nhỏ và dọn dẹp lại file"
+          ],
+          "answer": 1,
+          "explanation": "Sáu tháng sau đọc lại vẫn hiểu đã đổi gì."
+        },
+        {
+          "question": "Muốn xem những gì sắp được commit thì gõ gì?",
+          "options": [
+            "git log --oneline",
+            "git status --short",
+            "git diff --staged"
+          ],
+          "answer": 2,
+          "explanation": "git diff không có gì thêm chỉ hiện phần chưa add."
         }
       ],
       "related": [
@@ -327,6 +357,36 @@
           ],
           "answer": 0,
           "explanation": "pull là fetch rồi gộp luôn. Muốn xem trước thì fetch."
+        },
+        {
+          "question": "Lần đầu lấy một dự án có sẵn về máy thì dùng lệnh nào?",
+          "options": [
+            "git pull",
+            "git init",
+            "git clone"
+          ],
+          "answer": 2,
+          "explanation": "pull chỉ dùng khi trên máy đã có repo đó."
+        },
+        {
+          "question": "git push bị từ chối vì trên GitHub có commit mới. Nên làm gì?",
+          "options": [
+            "git push --force cho nhanh",
+            "git pull để gộp vào rồi push lại",
+            "Xoá repo trên GitHub rồi tạo lại"
+          ],
+          "answer": 1,
+          "explanation": "--force sẽ đè mất commit của người khác."
+        },
+        {
+          "question": "README nên có gì trước tiên?",
+          "options": [
+            "Dự án làm gì và chạy thế nào",
+            "Danh sách mọi file trong repo",
+            "Lịch sử từng commit"
+          ],
+          "answer": 0,
+          "explanation": "Người mở repo muốn biết hai điều đó trong một phút đầu."
         }
       ],
       "related": [
@@ -505,8 +565,8 @@
         {
           "question": "Vì sao không nên rebase nhánh dùng chung?",
           "options": [
-            "Rebase làm mất code trong nhánh chính",
-            "Rebase chỉ chạy được trên máy chủ",
+            "Rebase xoá mất code mà người khác đã viết trên nhánh chính",
+            "Rebase chỉ dùng được khi nhánh chưa có commit nào",
             "Commit cũ bị thay bằng commit mới, bản của người khác bị lệch"
           ],
           "answer": 2,
@@ -515,9 +575,9 @@
         {
           "question": "main không có commit mới kể từ lúc bạn tách nhánh. git merge sẽ làm gì?",
           "options": [
-            "Tạo một merge commit",
+            "Tạo một merge commit có hai cha",
             "Dời nhãn main tới commit cuối của bạn",
-            "Báo conflict"
+            "Báo conflict và chờ bạn xử lý"
           ],
           "answer": 1,
           "explanation": "Đó là fast-forward. Muốn luôn có merge commit thì thêm --no-ff."
@@ -531,6 +591,26 @@
           ],
           "answer": 0,
           "explanation": "Nhánh chỉ là nhãn. Các commit đã nằm trong lịch sử của main."
+        },
+        {
+          "question": "Sau khi rebase nhánh riêng đã từng push, lệnh push nào an toàn hơn?",
+          "options": [
+            "git push --force",
+            "git push --force-with-lease",
+            "git pull --rebase rồi bỏ qua lỗi"
+          ],
+          "answer": 1,
+          "explanation": "Nó từ chối nếu có ai vừa đẩy thêm lên nhánh đó."
+        },
+        {
+          "question": "Bản vá lỗi nằm trong một commit ở nhánh dev, cần đưa riêng nó sang nhánh release. Dùng gì?",
+          "options": [
+            "git cherry-pick",
+            "git merge dev",
+            "git rebase dev"
+          ],
+          "answer": 0,
+          "explanation": "cherry-pick chép đúng một commit, merge sẽ kéo theo mọi thứ của dev."
         }
       ],
       "related": [
@@ -713,9 +793,9 @@
         {
           "question": "Đã sửa file cho đúng và xoá hết dấu conflict. Bước tiếp theo?",
           "options": [
-            "git push",
+            "git push thẳng lên GitHub",
             "git add file đó rồi git commit",
-            "git merge lại lần nữa"
+            "git merge lại nhánh kia lần nữa"
           ],
           "answer": 1,
           "explanation": "git add báo cho Git là đã xử lý xong file này, commit để kết thúc lần merge."
@@ -723,12 +803,32 @@
         {
           "question": "package-lock.json bị conflict dài 2.000 dòng. Nên làm gì?",
           "options": [
-            "Sửa tay từng dòng",
-            "Xoá file khỏi repo",
+            "Đọc và sửa tay từng dòng một",
+            "Xoá file đó khỏi repo luôn cho gọn",
             "Lấy một bên rồi chạy lại npm install"
           ],
           "answer": 2,
           "explanation": "File này do công cụ sinh ra, để công cụ tạo lại là chắc nhất."
+        },
+        {
+          "question": "Đang merge dở, rối quá muốn quay về như cũ. Dùng lệnh nào?",
+          "options": [
+            "git push --force",
+            "git branch -D main",
+            "git merge --abort"
+          ],
+          "answer": 2,
+          "explanation": "Abort đưa mọi thứ về trước lúc merge."
+        },
+        {
+          "question": "Phần nằm giữa <<<<<<< HEAD và ======= là của bên nào?",
+          "options": [
+            "Nhánh bạn đang đứng",
+            "Nhánh đang được gộp vào",
+            "Tổ tiên chung của hai nhánh"
+          ],
+          "answer": 0,
+          "explanation": "Phần sau ======= mới là của nhánh kia."
         }
       ],
       "related": [
@@ -918,8 +1018,8 @@
         {
           "question": "Lỡ chạy git reset --hard HEAD~2, muốn lấy lại hai commit. Dùng gì?",
           "options": [
-            "Không lấy lại được",
-            "git stash pop",
+            "Không lấy lại được vì --hard xoá hẳn",
+            "git stash pop để lấy lại phần vừa mất",
             "git reflog để tìm mã rồi reset về đó"
           ],
           "answer": 2,
@@ -934,6 +1034,26 @@
           ],
           "answer": 0,
           "explanation": "--soft chỉ dời nhãn nhánh, không đụng tới vùng chuẩn bị và file."
+        },
+        {
+          "question": "Sửa file app.js hỏng, chưa add, chưa commit, muốn bỏ hết sửa đổi. Dùng gì?",
+          "options": [
+            "git restore app.js",
+            "git revert HEAD",
+            "git reflog"
+          ],
+          "answer": 0,
+          "explanation": "revert dành cho commit đã có, ở đây chưa commit gì."
+        },
+        {
+          "question": "Đang làm dở thì phải sang nhánh khác sửa gấp. Cất tạm bằng gì?",
+          "options": [
+            "git reset --hard",
+            "git commit --amend",
+            "git stash"
+          ],
+          "answer": 2,
+          "explanation": "reset --hard sẽ xoá hẳn phần đang làm."
         }
       ],
       "related": [
@@ -1118,9 +1238,9 @@
         {
           "question": "Người review yêu cầu sửa. Bạn gửi bản sửa thế nào?",
           "options": [
-            "Đóng PR, mở PR mới",
+            "Đóng PR này rồi mở một PR mới",
             "Commit và push tiếp vào đúng nhánh đó",
-            "Gửi file qua tin nhắn"
+            "Sửa thẳng trên nhánh main cho nhanh"
           ],
           "answer": 1,
           "explanation": "PR gắn với nhánh, nên push thêm là nó tự cập nhật và góp ý cũ vẫn còn."
@@ -1134,6 +1254,36 @@
           ],
           "answer": 2,
           "explanation": "Rebase and merge vẫn đưa đủ 10 commit vào main."
+        },
+        {
+          "question": "Vì sao nên giữ pull request nhỏ?",
+          "options": [
+            "Người review đọc kỹ được và dễ hoàn tác",
+            "GitHub giới hạn số dòng của mỗi PR",
+            "Để có nhiều PR hơn trong tháng"
+          ],
+          "answer": 0,
+          "explanation": "PR hàng nghìn dòng thường chỉ được lướt qua."
+        },
+        {
+          "question": "Viết Closes #42 trong mô tả PR thì chuyện gì xảy ra khi gộp vào nhánh mặc định?",
+          "options": [
+            "PR 42 bị xoá",
+            "42 commit được gộp thành một",
+            "Issue 42 tự đóng"
+          ],
+          "answer": 2,
+          "explanation": "GitHub tự nối PR với issue nhờ từ khoá này."
+        },
+        {
+          "question": "Không đồng ý với một góp ý khi review. Nên làm gì?",
+          "options": [
+            "Giải thích lý do ngay dưới góp ý đó",
+            "Im lặng bỏ qua rồi bấm gộp",
+            "Đóng PR này và mở PR khác"
+          ],
+          "answer": 0,
+          "explanation": "Trao đổi công khai giúp cả nhóm hiểu, và có thể bạn hoặc họ đang thiếu thông tin."
         }
       ],
       "related": [
@@ -1247,8 +1397,8 @@
           "question": "Workflow báo không tìm thấy package.json dù file có trong repo. Thường thiếu gì?",
           "options": [
             "Step actions/checkout",
-            "Quyền admin",
-            "File README"
+            "Lệnh npm test",
+            "Khai báo secrets"
           ],
           "answer": 0,
           "explanation": "Runner là máy trống, phải tải code về trước."
@@ -1272,6 +1422,26 @@
           ],
           "answer": 1,
           "explanation": "Mặc định các job chạy song song, needs bắt job này chờ job kia thành công."
+        },
+        {
+          "question": "Vì sao trong CI nên dùng npm ci thay cho npm install?",
+          "options": [
+            "Cài đúng phiên bản trong package-lock.json",
+            "npm install không chạy được trên máy Linux",
+            "npm ci tự vá các lỗ hổng bảo mật đã biết"
+          ],
+          "answer": 0,
+          "explanation": "npm install có thể đổi file lock, khiến kết quả mỗi lần một khác."
+        },
+        {
+          "question": "Muốn chạy test trên cả Node 22 và 24. Dùng gì?",
+          "options": [
+            "needs",
+            "Hai repository",
+            "matrix"
+          ],
+          "answer": 2,
+          "explanation": "matrix chạy cùng một job với nhiều cấu hình."
         }
       ],
       "related": [

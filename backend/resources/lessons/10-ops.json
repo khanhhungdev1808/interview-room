@@ -60,6 +60,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Dockerfile viết cho gọn",
+          "text": "Mỗi lệnh tạo một lớp, lớp không đổi thì lấy từ cache. Thứ ít đổi đặt lên trước: khai báo thư viện rồi mới tới code. Multi-stage: tầng đầu có đủ công cụ để build, tầng cuối chỉ chép kết quả. Dùng .dockerignore để không chép node_modules và .env vào.",
+          "code": {
+            "language": "dockerfile",
+            "text": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html"
+          }
+        },
+        {
+          "title": "CMD, ENTRYPOINT, COPY, EXPOSE",
+          "text": "CMD là lệnh mặc định, người chạy ghi lệnh khác là bị thay. ENTRYPOINT là lệnh cố định, phần ghi thêm trở thành tham số. COPY chép file, đừng dùng ADD trừ khi cần giải nén. EXPOSE chỉ là ghi chú, muốn truy cập từ ngoài phải mở cổng bằng -p 8080:80."
+        },
+        {
+          "title": "Volume và mạng",
+          "text": "Volume giữ dữ liệu khi container bị xoá. Bind mount nối thẳng thư mục trên máy vào container, hợp khi phát triển. Các container trong cùng mạng gọi nhau bằng tên service. Bên trong container, localhost là chính container đó, nên ứng dụng phải nối tới db chứ không phải localhost."
+        },
+        {
+          "title": "Docker Compose",
+          "text": "Một file khai báo cả hệ thống. depends_on mặc định chỉ chờ container bật lên, chưa chắc đã sẵn sàng, nên thêm healthcheck và condition: service_healthy.",
+          "code": {
+            "language": "yaml",
+            "text": "services:\n  app:\n    build: .\n    ports: [\"8080:80\"]\n    environment:\n      DB_HOST: db\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}\n    volumes: [\"db-data:/var/lib/mysql\"]\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"localhost\"]\nvolumes:\n  db-data:"
+          }
+        },
+        {
+          "title": "Tìm lỗi",
+          "text": "docker compose ps xem cái nào đang chạy. docker compose logs -f app xem log. docker compose exec app sh vào bên trong. Container bật lên rồi tắt ngay thường do lệnh chính kết thúc hoặc lỗi. Đừng chạy ứng dụng bằng quyền root, và quét lỗ hổng của image định kỳ."
+        }
+      ],
       "terms": [
         {
           "term": "Image",
@@ -89,8 +119,8 @@
           "question": "Vì sao chép package.json trước rồi mới chép code?",
           "options": [
             "Để dùng lại lớp cache khi thư viện không đổi",
-            "Vì npm bắt buộc",
-            "Để giảm số cổng mở"
+            "Vì npm cần file đó nằm ở lớp đầu tiên",
+            "Để image cuối không chứa package.json"
           ],
           "answer": 0,
           "explanation": "Sửa code không làm phải cài lại thư viện."
@@ -104,6 +134,36 @@
           ],
           "answer": 1,
           "explanation": "Volume tồn tại độc lập với container."
+        },
+        {
+          "question": "Trong container app, nối database bằng localhost:3306 thì bị từ chối. Sửa thế nào?",
+          "options": [
+            "Mở thêm cổng 3306 trên container app",
+            "Cài thêm MySQL vào trong container app",
+            "Đổi localhost thành tên service, ví dụ db"
+          ],
+          "answer": 2,
+          "explanation": "localhost bên trong container là chính nó, không phải container database."
+        },
+        {
+          "question": "Dockerfile có EXPOSE 80 mà máy ngoài không vào được. Thiếu gì?",
+          "options": [
+            "Mở cổng bằng -p hoặc ports",
+            "Thêm EXPOSE 443",
+            "Dùng ENTRYPOINT thay CMD"
+          ],
+          "answer": 0,
+          "explanation": "EXPOSE chỉ là ghi chú, không tự mở cổng."
+        },
+        {
+          "question": "Lợi ích chính của multi-stage build?",
+          "options": [
+            "Chạy được nhiều container một lúc",
+            "Không cần viết .dockerignore",
+            "Image cuối nhỏ, không chứa công cụ build"
+          ],
+          "answer": 2,
+          "explanation": "Tầng cuối chỉ chép kết quả từ tầng build."
         }
       ],
       "related": [
@@ -163,6 +223,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Tháp kiểm thử",
+          "text": "Nhiều unit test: nhanh, kiểm tra từng phần nhỏ. Vừa phải integration test: nhiều phần chạy cùng nhau, ví dụ API với database thật. Ít end-to-end test: mô phỏng người dùng trên trình duyệt, chậm và dễ vỡ. Chỉ viết end-to-end cho luồng quan trọng nhất như đăng nhập, thanh toán."
+        },
+        {
+          "title": "Một pipeline thường có gì",
+          "text": "Cài thư viện có cache, lint, kiểm tra kiểu, test, build, rồi mới deploy. Bước nhanh chạy trước để hỏng thì biết sớm. Build một lần và dùng lại đúng bản đó cho mọi môi trường, đừng build lại, vì bản đã test mới là bản đáng tin."
+        },
+        {
+          "title": "Các cách đưa bản mới lên",
+          "text": "Rolling: thay dần từng máy. Blue-green: chạy song song hai bản rồi chuyển một lần, lỗi thì chuyển về ngay, tốn gấp đôi máy trong lúc đó. Canary: cho một phần nhỏ người dùng dùng thử trước, ổn thì tăng dần. Feature flag: đưa code lên nhưng tắt tính năng, bật sau."
+        },
+        {
+          "title": "Đổi database mà không dừng hệ thống",
+          "text": "Trong lúc cập nhật, bản cũ và bản mới cùng chạy, nên bảng phải hợp với cả hai. Muốn đổi tên cột: thêm cột mới, code ghi cả hai, chép dữ liệu cũ, chuyển sang đọc cột mới, lần sau mới xoá cột cũ. Code quay về bản cũ dễ, dữ liệu đã xoá thì không."
+        },
+        {
+          "title": "Môi trường và cấu hình",
+          "text": "Thường có dev, staging giống thật, và production. Cùng một bản build, khác nhau ở biến môi trường. Khoá bí mật nằm trong secrets của CI hoặc kho bí mật, mỗi môi trường một bộ, chỉ commit .env.example."
+        }
+      ],
       "terms": [
         {
           "term": "Pipeline",
@@ -191,9 +273,9 @@
         {
           "question": "CI giúp gì nhiều nhất?",
           "options": [
-            "Viết code thay bạn",
+            "Tăng tốc máy chủ đang chạy thật",
             "Phát hiện lỗi ngay khi đẩy code",
-            "Tăng tốc máy chủ"
+            "Thay cho việc review code"
           ],
           "answer": 1,
           "explanation": "Lỗi tìm ra càng sớm càng dễ sửa."
@@ -207,6 +289,36 @@
           ],
           "answer": 0,
           "explanation": "Secrets được mã hoá và che trong log."
+        },
+        {
+          "question": "Muốn cho 5% người dùng thử bản mới trước. Đó là kiểu triển khai nào?",
+          "options": [
+            "Blue-green",
+            "Rollback",
+            "Canary"
+          ],
+          "answer": 2,
+          "explanation": "Canary tăng dần tỉ lệ khi thấy ổn. Blue-green chuyển toàn bộ một lần."
+        },
+        {
+          "question": "Loại test nào nên có nhiều nhất?",
+          "options": [
+            "Unit test",
+            "End-to-end test",
+            "Test bằng tay"
+          ],
+          "answer": 0,
+          "explanation": "Unit test nhanh và chỉ rõ chỗ hỏng. End-to-end chậm và dễ vỡ nên chỉ giữ vài luồng quan trọng."
+        },
+        {
+          "question": "Đang chạy nhiều máy, muốn đổi tên cột trong database. Bước đầu tiên?",
+          "options": [
+            "Đổi tên cột ngay trong migration",
+            "Xoá cột cũ rồi tạo lại",
+            "Thêm cột mới, giữ cột cũ"
+          ],
+          "answer": 2,
+          "explanation": "Bản code cũ vẫn đang chạy và cần cột cũ."
         }
       ],
       "related": [
@@ -241,6 +353,28 @@
         "Cuối tháng tính tiền theo thời gian chạy và dung lượng."
       ],
       "code": null,
+      "parts": [
+        {
+          "title": "Region, AZ và mạng riêng",
+          "text": "Region là khu vực địa lý, chọn gần người dùng, ví dụ Singapore. Mỗi region có nhiều Availability Zone, tức các cụm trung tâm dữ liệu tách nhau, đặt máy ở hai AZ để một nơi hỏng vẫn chạy. VPC là mạng riêng của bạn: máy chủ web ở phần công khai, database ở phần riêng không ra internet."
+        },
+        {
+          "title": "Mở cổng và phân quyền",
+          "text": "Security group là tường lửa quanh từng máy: chỉ mở 80 và 443 cho mọi người, SSH chỉ cho địa chỉ của bạn, database chỉ cho máy chủ web. IAM cho mỗi người và mỗi dịch vụ đúng quyền cần dùng. Máy EC2 nên dùng IAM role thay vì chép khoá vào file."
+        },
+        {
+          "title": "S3 và link tải lên có hạn",
+          "text": "S3 không phải ổ đĩa mà là kho object theo khoá. Bucket mặc định là riêng tư, hãy giữ như vậy. Cho người dùng tải ảnh lên bằng presigned URL: máy chủ tạo một link có hạn vài phút, trình duyệt gửi thẳng lên S3, không đi qua máy chủ của bạn."
+        },
+        {
+          "title": "Máy chủ, container hay Lambda",
+          "text": "EC2: thuê máy ảo, tự lo mọi thứ. ECS hoặc App Runner: đưa container lên, bớt việc quản máy. Lambda: chỉ đưa hàm lên, trả tiền theo lần chạy, tối đa 15 phút mỗi lần và lần đầu có thể chậm (cold start). Dự án nhỏ một máy EC2 hoặc Lightsail là đủ."
+        },
+        {
+          "title": "Tự co giãn và chi phí",
+          "text": "Load balancer chia request cho nhiều máy, Auto Scaling thêm máy khi tải cao và bớt khi vắng. Muốn vậy thì máy không được giữ dữ liệu riêng. Đặt cảnh báo ngân sách ngay ngày đầu, bật MFA cho tài khoản root. Các khoản hay bị quên: NAT Gateway, ổ đĩa của máy đã xoá, dữ liệu đi ra ngoài."
+        }
+      ],
       "terms": [
         {
           "term": "EC2",
@@ -294,6 +428,36 @@
           ],
           "answer": 0,
           "explanation": "Chỉ cấp đúng quyền cần dùng."
+        },
+        {
+          "question": "Database RDS nên cho ai kết nối tới?",
+          "options": [
+            "Mọi địa chỉ, miễn là có mật khẩu mạnh",
+            "Mọi máy trong cùng region",
+            "Chỉ security group của máy chủ ứng dụng"
+          ],
+          "answer": 2,
+          "explanation": "Database không cần ra internet, càng ít nơi chạm tới càng tốt."
+        },
+        {
+          "question": "Ứng dụng trên EC2 cần đọc S3. Cấp quyền thế nào là tốt nhất?",
+          "options": [
+            "Gắn IAM role cho máy EC2",
+            "Chép access key của root vào file .env",
+            "Mở bucket thành công khai"
+          ],
+          "answer": 0,
+          "explanation": "Role cấp quyền tạm thời và tự đổi, không có khoá nào nằm trong file để lộ."
+        },
+        {
+          "question": "Đặt máy ở hai Availability Zone để làm gì?",
+          "options": [
+            "Để giảm một nửa chi phí",
+            "Một nơi gặp sự cố thì nơi kia vẫn chạy",
+            "Để người dùng nước ngoài truy cập nhanh hơn"
+          ],
+          "answer": 1,
+          "explanation": "AZ nằm trong cùng một region nên không giúp người ở xa, nó giúp chịu sự cố."
         }
       ],
       "related": [
@@ -354,6 +518,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Pod, Deployment, Service, Ingress",
+          "text": "Pod là đơn vị nhỏ nhất, chứa một hoặc vài container. Deployment giữ đủ số pod và lo việc cập nhật. Service cho một địa chỉ ổn định trước nhóm pod. Ingress nhận request từ ngoài và chia theo tên miền, đường dẫn.",
+          "code": {
+            "language": "yaml",
+            "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: shop/web:1.4\n          readinessProbe: { httpGet: { path: /health, port: 80 } }\n          resources:\n            requests: { cpu: 100m, memory: 128Mi }\n            limits: { memory: 256Mi }"
+          }
+        },
+        {
+          "title": "Liveness và readiness",
+          "text": "readinessProbe hỏi đã sẵn sàng nhận khách chưa, chưa thì không gửi request tới. livenessProbe hỏi còn sống không, chết thì khởi động lại. Đừng cho liveness kiểm tra database, vì database chậm một chút là mọi pod bị khởi động lại cùng lúc."
+        },
+        {
+          "title": "Cấu hình, bí mật và dữ liệu",
+          "text": "ConfigMap giữ cấu hình thường, Secret giữ mật khẩu. Secret mặc định chỉ được viết ở dạng base64, không phải mã hoá, nên phải giới hạn ai được xem. Dữ liệu cần giữ thì dùng PersistentVolume. Nhiều nhóm để database ở dịch vụ bên ngoài cho nhẹ đầu."
+        },
+        {
+          "title": "Tài nguyên, tự co giãn và tắt êm",
+          "text": "requests là phần giữ chỗ, limits là trần. Vượt trần bộ nhớ thì container bị tắt (OOMKilled). HorizontalPodAutoscaler thêm pod khi CPU cao. Khi tắt, Kubernetes gửi SIGTERM và mặc định chờ 30 giây, ứng dụng nên làm nốt request đang dở."
+        },
+        {
+          "title": "Tìm lỗi bằng kubectl",
+          "text": "kubectl get pods xem trạng thái. kubectl describe pod xem vì sao không bật được. kubectl logs xem log, thêm --previous để xem lần chạy trước khi chết. CrashLoopBackOff là container cứ bật lên lại chết. ImagePullBackOff là không tải được image. kubectl rollout undo để quay về bản trước."
+        }
+      ],
       "terms": [
         {
           "term": "Pod",
@@ -383,8 +573,8 @@
           "question": "Khai báo replicas: 3 mà một pod chết thì sao?",
           "options": [
             "Kubernetes tạo pod mới để đủ 3",
-            "Hệ thống dừng lại",
-            "Phải tự bật tay"
+            "Hai pod còn lại chạy tới khi bạn bật tay",
+            "Cả ba pod được khởi động lại từ đầu"
           ],
           "answer": 0,
           "explanation": "Nó liên tục đưa trạng thái thật về trạng thái khai báo."
@@ -392,12 +582,42 @@
         {
           "question": "Vì sao cần Service?",
           "options": [
-            "Để lưu dữ liệu",
+            "Để giữ dữ liệu khi pod bị xoá và tạo lại",
             "Địa chỉ pod thay đổi, Service cho địa chỉ ổn định",
-            "Để build image"
+            "Để giới hạn CPU và bộ nhớ cho từng pod"
           ],
           "answer": 1,
           "explanation": "Pod bị thay liên tục nên không gọi thẳng được."
+        },
+        {
+          "question": "Pod vừa bật, ứng dụng cần 20 giây để khởi động. Cái gì ngăn khách bị gửi tới quá sớm?",
+          "options": [
+            "livenessProbe",
+            "Ingress",
+            "readinessProbe"
+          ],
+          "answer": 2,
+          "explanation": "Pod chưa sẵn sàng thì Service không gửi request tới."
+        },
+        {
+          "question": "Pod ở trạng thái CrashLoopBackOff. Lệnh nào giúp xem vì sao nó chết?",
+          "options": [
+            "kubectl scale --replicas=5",
+            "kubectl logs --previous",
+            "kubectl apply --force"
+          ],
+          "answer": 1,
+          "explanation": "Log của lần chạy trước thường có dòng lỗi cuối cùng."
+        },
+        {
+          "question": "Container bị OOMKilled nghĩa là gì?",
+          "options": [
+            "Dùng quá giới hạn bộ nhớ",
+            "Hết dung lượng ổ đĩa",
+            "Image không tải được"
+          ],
+          "answer": 0,
+          "explanation": "Tăng limit nếu cần thật, hoặc tìm chỗ rò rỉ bộ nhớ."
         }
       ],
       "related": [
@@ -442,6 +662,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Resource, variable, output",
+          "text": "resource là thứ cần có. variable là giá trị truyền từ ngoài vào. output in ra kết quả để dùng tiếp. Resource nhắc tới nhau thì Terraform tự biết cái nào phải tạo trước.",
+          "code": {
+            "language": "hcl",
+            "text": "variable \"env\" { type = string }\n\nresource \"aws_s3_bucket\" \"images\" {\n  bucket = \"shop-images-${var.env}\"\n}\n\noutput \"bucket\" {\n  value = aws_s3_bucket.images.bucket\n}"
+          }
+        },
+        {
+          "title": "State",
+          "text": "State là sổ ghi Terraform đang quản lý những gì. Cả nhóm phải dùng chung một state, ví dụ để trong S3 có khoá, để hai người không apply cùng lúc. Mất state thì Terraform tưởng chưa có gì và định tạo lại từ đầu. State có thể chứa mật khẩu nên phải giới hạn ai được đọc."
+        },
+        {
+          "title": "Đọc plan cho kỹ",
+          "text": "Dấu + là thêm, ~ là sửa, - là xoá, -/+ là xoá rồi tạo lại. Gặp -/+ ở database thì dừng lại ngay. Ai đó bấm tay trên trang quản trị làm thực tế lệch với code, gọi là drift, plan sẽ cho thấy. Tài nguyên quan trọng thì thêm prevent_destroy."
+        },
+        {
+          "title": "Module và môi trường",
+          "text": "Module là một nhóm tài nguyên dùng lại được, như một hàm có tham số. Mỗi môi trường nên có state riêng. Commit file .terraform.lock.hcl để mọi người dùng cùng phiên bản provider. Terraform dựng hạ tầng, còn cài phần mềm bên trong máy là việc của Ansible hoặc của image."
+        }
+      ],
       "terms": [
         {
           "term": "Plan",
@@ -470,8 +712,8 @@
         {
           "question": "Lợi ích chính của hạ tầng bằng code?",
           "options": [
-            "Máy chủ chạy nhanh hơn",
-            "Không cần trả tiền cloud",
+            "Hoá đơn cloud tự động giảm xuống",
+            "Ứng dụng chạy nhanh hơn trên cùng máy",
             "Dựng lại được và xem được lịch sử thay đổi"
           ],
           "answer": 2,
@@ -486,6 +728,36 @@
           ],
           "answer": 0,
           "explanation": "Đọc plan để tránh xoá nhầm tài nguyên."
+        },
+        {
+          "question": "Plan hiện -/+ ở database production. Nghĩa là gì?",
+          "options": [
+            "Chỉ sửa cấu hình, dữ liệu vẫn nguyên",
+            "Sẽ xoá rồi tạo lại, có thể mất dữ liệu",
+            "Sẽ thêm một bản sao bên cạnh bản cũ"
+          ],
+          "answer": 1,
+          "explanation": "Dừng lại và tìm xem thay đổi nào bắt buộc tạo lại."
+        },
+        {
+          "question": "Hai người cùng chạy apply một lúc. Cái gì ngăn hỏng?",
+          "options": [
+            "Commit file state vào Git",
+            "State dùng chung có khoá",
+            "Mỗi người giữ một state riêng"
+          ],
+          "answer": 1,
+          "explanation": "Người thứ hai phải chờ khoá, nên không ghi đè lên nhau."
+        },
+        {
+          "question": "Muốn dựng staging giống production mà không chép code. Dùng gì?",
+          "options": [
+            "terraform destroy rồi apply",
+            "Bấm tay trên trang quản trị",
+            "Module với tham số khác nhau"
+          ],
+          "answer": 2,
+          "explanation": "Cùng một module, truyền biến khác nhau cho từng môi trường."
         }
       ],
       "related": [
@@ -534,6 +806,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Bốn số đo cần có",
+          "text": "Lưu lượng: bao nhiêu request mỗi giây. Lỗi: tỉ lệ request hỏng. Độ trễ: xem p95, p99 chứ không xem trung bình. Độ đầy: CPU, bộ nhớ, kết nối database còn bao nhiêu. Có bốn số này là trả lời được phần lớn câu hỏi khi web chậm."
+        },
+        {
+          "title": "Counter, gauge, histogram",
+          "text": "Counter chỉ tăng: tổng số request. Gauge lên xuống: số người đang kết nối. Histogram chia thời gian xử lý vào các khoảng để tính p95. Đừng gắn nhãn có quá nhiều giá trị như mã người dùng, Prometheus sẽ hết bộ nhớ.",
+          "code": {
+            "language": "text",
+            "text": "# số request mỗi giây trong 5 phút gần nhất\nrate(http_requests_total[5m])\n\n# p95 thời gian xử lý\nhistogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))"
+          }
+        },
+        {
+          "title": "Log viết sao cho tìm được",
+          "text": "Ghi log dạng JSON có thời gian, mức độ, mã request và người dùng. INFO cho việc bình thường, WARN cho điều lạ, ERROR cho thứ cần người xem. Mỗi request một mã, truyền qua mọi dịch vụ, để gom log lại theo mã đó. Không ghi mật khẩu, token, số thẻ."
+        },
+        {
+          "title": "Cảnh báo có ích",
+          "text": "Cảnh báo theo thứ người dùng thấy: tỉ lệ lỗi, độ trễ. CPU cao mà web vẫn nhanh thì chưa cần đánh thức ai. Cảnh báo nào cũng phải có việc để làm, kêu nhiều quá thì không ai đọc nữa. SLO là mục tiêu như 99,9% request thành công trong tháng."
+        },
+        {
+          "title": "Khi hệ thống gặp sự cố",
+          "text": "Xác định ảnh hưởng tới ai và từ lúc nào. Xem vừa thay đổi gì, do bản mới thì quay về bản cũ trước. Khôi phục xong mới tìm nguyên nhân gốc. Sau đó viết lại chuyện gì đã xảy ra và cách tránh lần sau, không đổ lỗi cho cá nhân."
+        }
+      ],
       "terms": [
         {
           "term": "Metric",
@@ -564,8 +862,8 @@
           "question": "p95 = 800 ms nghĩa là gì?",
           "options": [
             "95% request xong trong 800 ms",
-            "Trung bình là 800 ms",
-            "95 request mỗi giây"
+            "Trung bình mỗi request mất 800 ms",
+            "95 request được xử lý trong 800 ms"
           ],
           "answer": 0,
           "explanation": "Nó cho thấy nhóm chậm mà trung bình che mất."
@@ -579,6 +877,36 @@
           ],
           "answer": 1,
           "explanation": "Trace ghi thời gian ở từng chặng."
+        },
+        {
+          "question": "Web bắt đầu lỗi ngay sau khi lên bản mới. Việc đầu tiên nên làm?",
+          "options": [
+            "Ngồi đọc code tìm nguyên nhân gốc",
+            "Thêm máy chủ",
+            "Quay về bản cũ"
+          ],
+          "answer": 2,
+          "explanation": "Khôi phục cho người dùng trước, tìm nguyên nhân sau."
+        },
+        {
+          "question": "Số người đang trực tuyến nên đo bằng loại nào?",
+          "options": [
+            "Gauge",
+            "Counter",
+            "Trace"
+          ],
+          "answer": 0,
+          "explanation": "Con số này lên xuống được. Counter chỉ tăng."
+        },
+        {
+          "question": "Vì sao không gắn mã người dùng làm nhãn trong Prometheus?",
+          "options": [
+            "Prometheus không cho nhãn có giá trị là số",
+            "Mỗi giá trị tạo một chuỗi số riêng, tốn bộ nhớ",
+            "Nhãn chỉ dùng được cho log, không cho số đo"
+          ],
+          "answer": 1,
+          "explanation": "Triệu người dùng là triệu chuỗi. Thông tin đó nên nằm trong log."
         }
       ],
       "related": [
@@ -627,6 +955,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Tìm lỗi có phương pháp",
+          "text": "Tái hiện được lỗi trước đã. Đọc thông báo và stack trace từ trên xuống, tìm dòng đầu tiên thuộc code của mình. Đặt giả thuyết rồi kiểm tra bằng breakpoint. Mỗi lần chỉ đổi một thứ. Sửa xong viết một test để lỗi đó không quay lại."
+        },
+        {
+          "title": "Các loại breakpoint",
+          "text": "Breakpoint thường dừng ở một dòng. Có điều kiện: chỉ dừng khi biểu thức đúng, ví dụ order.id === 91. Logpoint in ra giá trị mà không dừng, khỏi phải sửa code. Bật dừng khi có exception để thấy đúng chỗ lỗi phát sinh. F10 đi qua, F11 đi vào hàm, Shift F11 đi ra."
+        },
+        {
+          "title": "File launch.json",
+          "text": "Khai báo cách khởi động debug để cả nhóm dùng chung, commit cùng dự án.",
+          "code": {
+            "language": "json",
+            "text": "{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    {\n      \"name\": \"Chạy máy chủ\",\n      \"type\": \"node\",\n      \"request\": \"launch\",\n      \"program\": \"${workspaceFolder}/src/server.js\"\n    }\n  ]\n}"
+          }
+        },
+        {
+          "title": "Phím tắt đáng nhớ",
+          "text": "Ctrl P mở file, Ctrl Shift P mở bảng lệnh, Ctrl Shift F tìm trong cả dự án, F12 tới nơi định nghĩa, Shift F12 xem nơi đang dùng, F2 đổi tên ở mọi chỗ, Ctrl D chọn thêm từ giống nhau. Trên Mac thay Ctrl bằng Cmd."
+        },
+        {
+          "title": "Công cụ của trình duyệt và WSL",
+          "text": "F12 trong trình duyệt: tab Network xem request gửi gì, nhận gì, tab Console xem lỗi, tab Sources đặt breakpoint, tab Performance tìm chỗ giật. Dùng WSL thì cài extension WSL rồi gõ code . trong thư mục dự án, VS Code chạy công cụ ngay bên trong Linux."
+        }
+      ],
       "terms": [
         {
           "term": "Breakpoint",
@@ -656,8 +1010,8 @@
           "question": "Breakpoint có điều kiện hữu ích khi nào?",
           "options": [
             "Khi lỗi chỉ xảy ra ở một phần tử trong vòng lặp dài",
-            "Khi muốn code chạy nhanh hơn",
-            "Khi chưa cài Git"
+            "Khi muốn dừng ở mọi lần vòng lặp chạy qua dòng đó",
+            "Khi muốn xem hàm nào gọi tới hàm hiện tại"
           ],
           "answer": 0,
           "explanation": "Chương trình chỉ dừng khi điều kiện đúng."
@@ -666,11 +1020,41 @@
           "question": "Step into làm gì?",
           "options": [
             "Đi vào bên trong hàm sắp gọi",
-            "Bỏ qua hàm",
-            "Dừng chương trình"
+            "Chạy hết hàm rồi dừng dòng sau",
+            "Chạy tiếp tới breakpoint kế"
           ],
           "answer": 0,
           "explanation": "Step over thì chạy hết hàm đó rồi dừng ở dòng sau."
+        },
+        {
+          "question": "Muốn in giá trị biến mà không dừng chương trình và không sửa code. Dùng gì?",
+          "options": [
+            "Step into",
+            "Logpoint",
+            "Breakpoint thường"
+          ],
+          "answer": 1,
+          "explanation": "Logpoint in ra ở cửa sổ debug, xong việc thì bỏ, code không đổi."
+        },
+        {
+          "question": "Đổi tên một hàm dùng ở 30 file. Cách nào an toàn nhất?",
+          "options": [
+            "Tìm và thay thế chữ trong cả dự án",
+            "Sửa tay từng file",
+            "F2, Rename Symbol"
+          ],
+          "answer": 2,
+          "explanation": "Rename hiểu code nên không đổi nhầm chữ trùng tên ở chỗ khác."
+        },
+        {
+          "question": "Gọi API từ trang web mà không ra dữ liệu. Nhìn vào đâu trước?",
+          "options": [
+            "Tab Performance của trình duyệt",
+            "File launch.json của dự án",
+            "Tab Network của trình duyệt"
+          ],
+          "answer": 2,
+          "explanation": "Network cho thấy request có đi không, mã trả về và nội dung nhận được."
         }
       ],
       "related": [

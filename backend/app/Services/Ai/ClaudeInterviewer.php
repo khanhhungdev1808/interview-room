@@ -155,7 +155,7 @@ class ClaudeInterviewer implements Interviewer
             [
                 'cau_hoi' => $request->question,
                 'cho_chua_hieu' => $request->passage,
-                'bai_hoc' => $request->lesson === null ? null : Arr::only($request->lesson, ['title', 'what', 'simple', 'does', 'role', 'say', 'steps', 'code', 'terms', 'caution']),
+                'bai_hoc' => $request->lesson === null ? null : Arr::only($request->lesson, ['title', 'what', 'simple', 'does', 'role', 'say', 'steps', 'code', 'parts', 'terms', 'caution']),
                 'da_hoi' => $request->history,
             ],
             ['short' => ['type' => 'string'], 'detail' => ['type' => 'string'], 'example' => ['type' => 'string'], 'next' => self::strings()],

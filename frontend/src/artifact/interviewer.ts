@@ -108,8 +108,8 @@ export async function summarize(answers: { topic: string; question: string; scor
   return { overview, strengths: list(r.strengths, 3), priorities }
 }
 
-export async function explain(question: string, passage: string, lesson: { title: string; what: string; simple: string; does: string; role: string; steps: string[]; code: object | null; terms: object[]; caution: string } | undefined, history: object[]): Promise<NonNullable<Explanation['answer']>> {
-  const about = lesson && { title: lesson.title, what: lesson.what, simple: lesson.simple, does: lesson.does, role: lesson.role, steps: lesson.steps, code: lesson.code, terms: lesson.terms, caution: lesson.caution }
+export async function explain(question: string, passage: string, lesson: { title: string; what: string; simple: string; does: string; role: string; steps: string[]; code: object | null; parts?: object[]; terms: object[]; caution: string } | undefined, history: object[]): Promise<NonNullable<Explanation['answer']>> {
+  const about = lesson && { title: lesson.title, what: lesson.what, simple: lesson.simple, does: lesson.does, role: lesson.role, steps: lesson.steps, code: lesson.code, parts: lesson.parts, terms: lesson.terms, caution: lesson.caution }
   const r = await ask(
     `Trả lời cau_hoi của người học. cho_chua_hieu là đoạn họ đang đọc, bai_hoc là bài chứa đoạn đó, da_hoi là các câu vừa hỏi. ` +
       `short: trả lời thẳng trong 1-2 câu. detail: giải thích kỹ hơn trong 3-6 câu, nói rõ nó là gì, làm gì và vai trò trong hệ thống nếu hợp với câu hỏi; mỗi ý một dòng, không dùng ký hiệu markdown. ` +

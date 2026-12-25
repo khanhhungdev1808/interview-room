@@ -52,6 +52,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các mã trạng thái cần thuộc",
+          "text": "200 thành công, 201 đã tạo, 204 thành công không có nội dung. 301 chuyển hẳn, 302 chuyển tạm, 304 dùng bản cache. 400 gửi sai, 401 chưa đăng nhập, 403 không có quyền, 404 không có, 409 trùng hoặc lệch với dữ liệu hiện có, 422 dữ liệu không hợp lệ, 429 gọi quá nhiều. 500 lỗi máy chủ, 502 và 504 là lớp đứng trước không nhận được trả lời tử tế từ ứng dụng."
+        },
+        {
+          "title": "Phương thức và idempotent",
+          "text": "GET chỉ đọc. POST tạo mới, gọi hai lần thì tạo hai cái. PUT thay toàn bộ, PATCH sửa một phần, DELETE xoá. GET, PUT, DELETE gọi lại nhiều lần thì kết quả cuối vẫn như gọi một lần, nên mất mạng thì thử lại an toàn. POST thanh toán muốn thử lại được thì gửi kèm một mã duy nhất (idempotency key)."
+        },
+        {
+          "title": "Cookie và header hay gặp",
+          "text": "Set-Cookie: HttpOnly để JavaScript không đọc được, Secure để chỉ gửi qua HTTPS, SameSite để hạn chế gửi từ trang khác. Content-Type nói dữ liệu gửi đi là gì, Accept nói muốn nhận gì, Authorization mang token.",
+          "code": {
+            "language": "http",
+            "text": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: max-age=60\nSet-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax"
+          }
+        },
+        {
+          "title": "CORS",
+          "text": "Trình duyệt chặn JavaScript ở trang này đọc phản hồi từ nguồn khác, trừ khi máy chủ kia cho phép bằng Access-Control-Allow-Origin. Request có header lạ hoặc phương thức như PUT thì trình duyệt hỏi trước bằng OPTIONS (preflight). Sửa ở máy chủ, không sửa được ở frontend. Postman không phải trình duyệt nên không gặp lỗi này."
+        },
+        {
+          "title": "Gõ địa chỉ rồi Enter thì chuyện gì xảy ra",
+          "text": "Tra DNS ra địa chỉ IP, mở kết nối TCP và bắt tay TLS, gửi request, máy chủ trả HTML, trình duyệt đọc HTML và CSS để dựng trang, gặp file JS thì tải và chạy. HTTP/2 gửi nhiều request trên cùng một kết nối. HTTP/3 chạy trên QUIC, mất gói thì ít bị nghẽn hơn."
+        }
+      ],
       "terms": [
         {
           "term": "2xx",
@@ -104,6 +130,36 @@
           ],
           "answer": 0,
           "explanation": "Gửi POST hai lần có thể tạo hai đơn hàng."
+        },
+        {
+          "question": "Gửi form thiếu email, máy chủ nên trả mã nào?",
+          "options": [
+            "500",
+            "301",
+            "422"
+          ],
+          "answer": 2,
+          "explanation": "Dữ liệu người dùng gửi không hợp lệ là lỗi phía gửi, nhóm 4xx."
+        },
+        {
+          "question": "Gọi API bằng Postman được, bằng trang web thì báo lỗi CORS. Sửa ở đâu?",
+          "options": [
+            "Máy chủ API, thêm header cho phép nguồn đó",
+            "Trang web, đổi từ fetch sang dùng axios",
+            "Trình duyệt, xoá cookie rồi tải lại trang"
+          ],
+          "answer": 0,
+          "explanation": "Chỉ trình duyệt áp luật này, và chỉ máy chủ mới nới được."
+        },
+        {
+          "question": "Cookie đăng nhập nên có thuộc tính nào để JavaScript không đọc được?",
+          "options": [
+            "SameSite=None",
+            "Max-Age",
+            "HttpOnly"
+          ],
+          "answer": 2,
+          "explanation": "HttpOnly giảm thiệt hại khi trang bị XSS."
         }
       ],
       "related": [
@@ -159,6 +215,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Đặt đường dẫn",
+          "text": "Danh từ số nhiều, phương thức HTTP nói lên hành động. Quan hệ cha con thì lồng một cấp là đủ. Hành động khó gọi tên thì coi nó là tài nguyên: huỷ đơn có thể là POST /orders/91/cancellation.",
+          "code": {
+            "language": "http",
+            "text": "GET    /api/orders?status=paid&page=2\nPOST   /api/orders\nGET    /api/orders/91\nPATCH  /api/orders/91\nDELETE /api/orders/91\nGET    /api/orders/91/items"
+          }
+        },
+        {
+          "title": "Phân trang",
+          "text": "Theo số trang (page, limit) dễ làm và nhảy trang được, nhưng trang xa thì chậm và dữ liệu mới chen vào làm lệch. Theo con trỏ (cursor) dùng mã dòng cuối cùng: luôn nhanh, hợp cho cuộn vô tận, nhưng không nhảy thẳng tới trang 50 được. Luôn đặt giới hạn tối đa cho limit."
+        },
+        {
+          "title": "Báo lỗi thống nhất",
+          "text": "Mọi lỗi cùng một hình dạng để frontend xử lý một lần: thông báo cho người đọc, và lỗi theo từng trường. Không trả stack trace ra ngoài.",
+          "code": {
+            "language": "json",
+            "text": "{\n  \"message\": \"Dữ liệu chưa hợp lệ\",\n  \"errors\": { \"email\": [\"Email đã được dùng\"] }\n}"
+          }
+        },
+        {
+          "title": "Đổi API mà không làm hỏng người dùng cũ",
+          "text": "Thêm trường mới thì an toàn. Xoá, đổi tên hoặc đổi kiểu là phá vỡ. Cần phá vỡ thì ra phiên bản mới, ví dụ /api/v2, và giữ bản cũ một thời gian. Ứng dụng di động càng phải cẩn thận vì người dùng không cập nhật ngay."
+        },
+        {
+          "title": "Bảo vệ API",
+          "text": "Kiểm tra quyền trên từng bản ghi, không chỉ kiểm tra đã đăng nhập: đổi 91 thành 92 mà xem được đơn của người khác là lỗi rất phổ biến. Giới hạn số lần gọi. Kiểm tra mọi dữ liệu vào. Viết tài liệu bằng OpenAPI để hai bên làm việc song song."
+        }
+      ],
       "terms": [
         {
           "term": "Resource",
@@ -197,12 +283,42 @@
         {
           "question": "Mã 202 nghĩa là gì?",
           "options": [
-            "Đã tạo xong",
+            "Đã tạo xong tài nguyên mới",
             "Đã nhận, đang xử lý sau",
-            "Bị từ chối"
+            "Thành công, không có nội dung"
           ],
           "answer": 1,
           "explanation": "Hợp với việc chạy qua queue."
+        },
+        {
+          "question": "Người dùng A đổi mã trên đường dẫn và xem được đơn của người dùng B. Thiếu gì?",
+          "options": [
+            "Kiểm tra quyền trên từng đơn hàng",
+            "Mã hoá đường dẫn bằng HTTPS",
+            "Phân trang cho danh sách đơn"
+          ],
+          "answer": 0,
+          "explanation": "Đã đăng nhập chưa đủ, phải xét bản ghi này có thuộc về người đó không."
+        },
+        {
+          "question": "Danh sách cuộn vô tận, dữ liệu mới thêm liên tục. Phân trang kiểu nào?",
+          "options": [
+            "Con trỏ theo dòng cuối",
+            "Số trang và OFFSET",
+            "Trả hết rồi cắt ở frontend"
+          ],
+          "answer": 0,
+          "explanation": "Con trỏ không bị lệch khi có dòng mới và không chậm dần."
+        },
+        {
+          "question": "Thay đổi nào dễ làm hỏng ứng dụng đang dùng API?",
+          "options": [
+            "Thêm trường avatar vào phản hồi",
+            "Thêm một đường dẫn mới",
+            "Đổi tên trường name thành full_name"
+          ],
+          "answer": 2,
+          "explanation": "Bên gọi đang đọc name sẽ nhận được undefined."
         }
       ],
       "related": [
@@ -251,6 +367,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Session và JWT, chọn cái nào",
+          "text": "Session: máy chủ giữ thông tin, cookie chỉ mang mã phiên. Thu hồi được ngay, nhưng nhiều máy chủ thì cần kho chung như Redis. JWT: thông tin nằm trong token, máy chủ chỉ kiểm tra chữ ký, không cần tra kho, nhưng khó thu hồi trước hạn. Web thường chọn session, API cho nhiều dịch vụ hay di động hay chọn JWT."
+        },
+        {
+          "title": "JWT gồm những gì",
+          "text": "Ba phần cách nhau dấu chấm: header, payload, chữ ký. Payload chỉ được mã hoá kiểu Base64URL, ai cũng đọc được. Chữ ký chống sửa. Access token để hạn ngắn vài phút, refresh token hạn dài dùng để xin access token mới, và phải thu hồi được.",
+          "code": {
+            "language": "text",
+            "text": "header.payload.signature\npayload = { \"sub\": \"42\", \"role\": \"user\", \"exp\": 1767225600 }"
+          }
+        },
+        {
+          "title": "Lưu mật khẩu",
+          "text": "Không bao giờ lưu mật khẩu gốc và cũng không mã hoá để giải lại. Băm bằng bcrypt hoặc Argon2: có muối riêng cho từng người và cố ý chạy chậm. Báo lỗi đăng nhập chung chung, đừng nói rõ là email không tồn tại. Giới hạn số lần thử."
+        },
+        {
+          "title": "XSS và CSRF",
+          "text": "XSS: kẻ xấu chèn được script chạy trên trang của bạn. Chống bằng cách để framework tự escape, không dùng v-html hay dangerouslySetInnerHTML với dữ liệu người dùng. CSRF: trang xấu lợi dụng cookie của bạn để gửi request. Chống bằng SameSite và CSRF token. Token gửi trong header Authorization thì không dính CSRF, nhưng để trong localStorage thì XSS là mất."
+        },
+        {
+          "title": "OAuth2 và đăng nhập bằng Google",
+          "text": "Bạn chuyển người dùng sang Google, họ đồng ý, Google trả về một mã dùng một lần, máy chủ của bạn đổi mã đó lấy token. Bạn không hề thấy mật khẩu. OAuth2 lo việc cấp quyền, OpenID Connect thêm phần cho biết đó là ai. Xác thực (bạn là ai) và phân quyền (bạn được làm gì) là hai việc khác nhau."
+        }
+      ],
       "terms": [
         {
           "term": "Authentication",
@@ -279,8 +421,8 @@
         {
           "question": "Có nên để mật khẩu trong JWT không?",
           "options": [
-            "Có, vì JWT đã mã hoá",
-            "Có, nếu token hết hạn sớm",
+            "Có, vì JWT được mã hoá bằng khoá bí mật",
+            "Có, nếu token hết hạn sau vài phút",
             "Không, nội dung JWT ai cũng đọc được"
           ],
           "answer": 2,
@@ -290,11 +432,41 @@
           "question": "OAuth2 chủ yếu giải quyết việc gì?",
           "options": [
             "Cấp quyền có giới hạn cho ứng dụng khác",
-            "Mã hoá database",
-            "Nén dữ liệu"
+            "Mã hoá mật khẩu lưu trong database",
+            "Chống tấn công CSRF cho form đăng nhập"
           ],
           "answer": 0,
           "explanation": "Người dùng không phải đưa mật khẩu cho bên thứ ba."
+        },
+        {
+          "question": "Vì sao dùng bcrypt mà không dùng SHA-256 để băm mật khẩu?",
+          "options": [
+            "SHA-256 giải ngược ra mật khẩu gốc được",
+            "bcrypt cố ý chạy chậm nên khó dò hàng loạt",
+            "bcrypt cho ra chuỗi ngắn hơn nên đỡ tốn chỗ"
+          ],
+          "answer": 1,
+          "explanation": "SHA-256 quá nhanh, kẻ tấn công thử được hàng tỉ mật khẩu mỗi giây."
+        },
+        {
+          "question": "Cần khoá tài khoản và đẩy người đó ra ngay lập tức. Cách nào dễ nhất?",
+          "options": [
+            "JWT hạn 7 ngày",
+            "Token trong localStorage",
+            "Session lưu ở máy chủ"
+          ],
+          "answer": 2,
+          "explanation": "Xoá phiên ở máy chủ là xong. JWT còn hạn thì vẫn dùng được trừ khi thêm danh sách chặn."
+        },
+        {
+          "question": "Hiện bình luận của người dùng bằng v-html có nguy cơ gì?",
+          "options": [
+            "CSRF",
+            "XSS",
+            "SQL injection"
+          ],
+          "answer": 1,
+          "explanation": "Bình luận có thể chứa script và chạy trong trình duyệt của người xem."
         }
       ],
       "related": [
@@ -347,6 +519,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Tự nối lại",
+          "text": "Mất mạng là chuyện thường, nên phía trình duyệt phải tự nối lại, chờ lâu dần sau mỗi lần thất bại. Nối lại xong thì hỏi máy chủ những tin đã lỡ kể từ tin cuối cùng nhận được, vì WebSocket không giữ tin giúp bạn.",
+          "code": {
+            "language": "javascript",
+            "text": "let wait = 1000\nfunction connect() {\n  const socket = new WebSocket('wss://example.com/chat')\n  socket.onopen = () => { wait = 1000 }\n  socket.onclose = () => {\n    setTimeout(connect, wait)\n    wait = Math.min(wait * 2, 30000)\n  }\n}\nconnect()"
+          }
+        },
+        {
+          "title": "Nhiều máy chủ",
+          "text": "Hai người chat có thể đang nối vào hai máy khác nhau. Máy nhận tin phát lên một kênh chung (Redis pub/sub), mọi máy nghe kênh đó và gửi cho người đang nối với mình. Lớp đứng trước như Nginx phải được cấu hình để cho nâng cấp kết nối."
+        },
+        {
+          "title": "Bảo mật và giữ kết nối",
+          "text": "Dùng wss. Trình duyệt không cho tự thêm header Authorization vào WebSocket, nên xác thực bằng cookie hoặc bằng tin nhắn đầu tiên. Kiểm tra Origin. Vẫn phải kiểm tra quyền cho từng tin. Gửi ping định kỳ để phát hiện kết nối đã chết."
+        },
+        {
+          "title": "Chọn WebSocket, SSE hay polling",
+          "text": "Hai chiều và liên tục như chat, game: WebSocket. Chỉ máy chủ gửi xuống như thông báo, chữ hiện dần của AI: SSE, đơn giản hơn và tự nối lại sẵn. Cập nhật thưa: hỏi lại định kỳ là đủ. Socket.IO là thư viện thêm sẵn việc nối lại và chia phòng, nhưng không nói chuyện được với WebSocket thuần."
+        }
+      ],
       "terms": [
         {
           "term": "Handshake",
@@ -386,12 +580,42 @@
         {
           "question": "Chạy 3 máy chủ WebSocket thì cần thêm gì?",
           "options": [
-            "Ba tên miền",
-            "Tắt HTTPS",
+            "Ba tên miền riêng, mỗi máy một tên",
+            "Thời gian ping ngắn hơn trên từng máy",
             "Kênh chung để chuyển tin giữa các máy"
           ],
           "answer": 2,
           "explanation": "Người gửi và người nhận có thể nối vào hai máy khác nhau."
+        },
+        {
+          "question": "Chỉ cần máy chủ đẩy thông báo xuống, trình duyệt không gửi gì lên. Cách nào gọn?",
+          "options": [
+            "SSE",
+            "WebSocket kèm Redis",
+            "Tải lại trang mỗi giây"
+          ],
+          "answer": 0,
+          "explanation": "SSE chạy trên HTTP thường và trình duyệt tự nối lại."
+        },
+        {
+          "question": "Mất mạng 30 giây rồi nối lại, tin nhắn trong lúc đó ở đâu?",
+          "options": [
+            "Mất, trừ khi bạn tự hỏi lại máy chủ",
+            "WebSocket tự gửi bù",
+            "Nằm trong bộ nhớ trình duyệt"
+          ],
+          "answer": 0,
+          "explanation": "WebSocket không lưu tin. Hãy xin các tin sau mã tin cuối cùng."
+        },
+        {
+          "question": "Vì sao thời gian chờ nối lại nên tăng dần?",
+          "options": [
+            "Vì trình duyệt chặn những trang nối lại quá nhanh nhiều lần",
+            "Để hàng nghìn máy không cùng dồn vào lúc máy chủ vừa sống lại",
+            "Để máy chủ có thời gian gửi bù những tin đã lỡ"
+          ],
+          "answer": 1,
+          "explanation": "Đó là exponential backoff, thường thêm chút ngẫu nhiên."
         }
       ],
       "related": [
@@ -449,6 +673,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Schema, query và mutation",
+          "text": "Schema là hợp đồng: có kiểu gì, trường nào, dấu ! nghĩa là không được null. Query để đọc, mutation để ghi, subscription để nhận dữ liệu liên tục. Mọi thứ thường gửi tới một địa chỉ duy nhất bằng POST.",
+          "code": {
+            "language": "graphql",
+            "text": "type Product { id: ID! name: String! reviews: [Review!]! }\ntype Review { stars: Int! }\n\ntype Query { product(id: ID!): Product }\ntype Mutation { addReview(productId: ID!, stars: Int!): Review! }"
+          }
+        },
+        {
+          "title": "N+1 và DataLoader",
+          "text": "Mỗi trường có một resolver riêng. Lấy 20 sản phẩm kèm người bán thì resolver người bán chạy 20 lần, sinh 20 câu SQL. DataLoader gom các mã trong cùng một nhịp rồi hỏi database một lần."
+        },
+        {
+          "title": "Lỗi và cache",
+          "text": "Phản hồi thường vẫn là mã 200 dù có lỗi, lỗi nằm trong mảng errors, và có thể vừa có data vừa có errors. Vì thế frontend phải đọc errors. Cache theo địa chỉ của HTTP gần như không dùng được, nên thư viện như Apollo cache theo từng object ở phía trình duyệt."
+        },
+        {
+          "title": "Giữ máy chủ an toàn",
+          "text": "Giới hạn độ sâu và độ phức tạp của truy vấn, giới hạn thời gian. Kiểm tra quyền ở từng resolver, vì cùng một dữ liệu có nhiều đường đi tới. API riêng cho ứng dụng của mình thì chỉ cho chạy những truy vấn đã đăng ký trước."
+        }
+      ],
       "terms": [
         {
           "term": "Schema",
@@ -477,8 +723,8 @@
         {
           "question": "GraphQL giải quyết vấn đề gì của REST?",
           "options": [
-            "Thiếu mã hoá",
-            "Không dùng được JSON",
+            "Không gửi được dữ liệu dạng JSON",
+            "Không dùng được cho ứng dụng di động",
             "Lấy thừa dữ liệu hoặc phải gọi nhiều lần"
           ],
           "answer": 2,
@@ -493,6 +739,36 @@
           ],
           "answer": 1,
           "explanation": "Cần giới hạn độ sâu và chi phí truy vấn."
+        },
+        {
+          "question": "Truy vấn GraphQL bị lỗi một phần. Phản hồi thường trông thế nào?",
+          "options": [
+            "Mã 200 kèm mảng errors",
+            "Mã 404 và nội dung rỗng",
+            "Mã 500 cho mọi lỗi"
+          ],
+          "answer": 0,
+          "explanation": "Nên frontend phải kiểm tra errors, không chỉ nhìn mã trạng thái."
+        },
+        {
+          "question": "Lấy 50 bài viết kèm tác giả sinh ra 51 câu SQL. Dùng gì để gom lại?",
+          "options": [
+            "DataLoader",
+            "Subscription",
+            "Mutation"
+          ],
+          "answer": 0,
+          "explanation": "DataLoader gom các mã tác giả rồi hỏi database một lần."
+        },
+        {
+          "question": "Kiểu String! trong schema nghĩa là gì?",
+          "options": [
+            "Chuỗi, để trống cũng được",
+            "Chuỗi và phải là duy nhất",
+            "Chuỗi và không được null"
+          ],
+          "answer": 2,
+          "explanation": "Dấu ! là cam kết luôn có giá trị."
         }
       ],
       "related": [
@@ -544,6 +820,24 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Viết file .proto",
+          "text": "Mỗi trường có một số thứ tự, dữ liệu truyền đi dùng số đó chứ không dùng tên. Vì vậy đổi tên trường thì được, nhưng không bao giờ đổi hay dùng lại số cũ. Trường đã xoá thì ghi reserved.",
+          "code": {
+            "language": "protobuf",
+            "text": "syntax = \"proto3\";\n\nservice Stock {\n  rpc Check(CheckRequest) returns (CheckReply);\n  rpc Watch(CheckRequest) returns (stream CheckReply);\n}\n\nmessage CheckRequest { int64 product_id = 1; }\nmessage CheckReply { int32 available = 1; }"
+          }
+        },
+        {
+          "title": "Bốn kiểu gọi",
+          "text": "Gọi thường: một hỏi một đáp. Máy chủ gửi luồng: một hỏi, nhiều đáp. Máy khách gửi luồng: nhiều gói lên, một đáp. Hai chiều: cả hai cùng gửi. HTTP/2 cho nhiều lời gọi đi chung một kết nối."
+        },
+        {
+          "title": "Deadline và mã lỗi",
+          "text": "Luôn đặt deadline, vì một dịch vụ treo sẽ kéo cả chuỗi treo theo. Deadline được truyền tiếp cho các dịch vụ phía sau. gRPC có bộ mã lỗi riêng: NOT_FOUND, INVALID_ARGUMENT, UNAVAILABLE, DEADLINE_EXCEEDED. Chỉ tự thử lại với lỗi tạm thời như UNAVAILABLE, và khi thao tác gọi lại không gây hại."
+        }
+      ],
       "terms": [
         {
           "term": "Protocol Buffers",
@@ -582,12 +876,42 @@
         {
           "question": "File .proto dùng để làm gì?",
           "options": [
-            "Lưu dữ liệu người dùng",
-            "Cấu hình máy chủ web",
+            "Lưu dữ liệu tạm giữa hai dịch vụ",
+            "Cấu hình địa chỉ và cổng của dịch vụ",
             "Định nghĩa hợp đồng và sinh code"
           ],
           "answer": 2,
           "explanation": "Client và server cùng sinh code từ một file."
+        },
+        {
+          "question": "Bỏ một trường trong file .proto thì phải nhớ gì?",
+          "options": [
+            "Không dùng lại số thứ tự của trường đó",
+            "Đánh số lại các trường còn lại cho liền",
+            "Đổi tên message để tránh trùng bản cũ"
+          ],
+          "answer": 0,
+          "explanation": "Dữ liệu nhận ra trường theo số. Dùng lại số cũ thì bản cũ sẽ hiểu sai."
+        },
+        {
+          "question": "Vì sao gRPC truyền gọn hơn JSON?",
+          "options": [
+            "Nó tự bỏ bớt những trường ít được dùng tới",
+            "Dữ liệu nhị phân, dùng số thay cho tên trường",
+            "Nó đổi JSON sang file ZIP trước khi gửi đi"
+          ],
+          "answer": 1,
+          "explanation": "Tên trường không được gửi đi, chỉ có số thứ tự và giá trị."
+        },
+        {
+          "question": "Dịch vụ kho treo, dịch vụ đơn hàng gọi sang không đặt deadline. Hậu quả?",
+          "options": [
+            "Lời gọi chờ mãi và chiếm hết tài nguyên",
+            "gRPC tự huỷ lời gọi sau đúng 1 giây",
+            "Dịch vụ kho tự khởi động lại ngay"
+          ],
+          "answer": 0,
+          "explanation": "Các lời gọi đang chờ dồn lại rồi kéo sập cả bên gọi."
         }
       ],
       "related": [

@@ -114,6 +114,8 @@ export interface Lesson {
   steps: string[]
   code: { language: string; text: string; notes: { line: number; text: string }[] } | null
   terms: LessonTerm[]
+  /** Những phần đào sâu mà phỏng vấn hay hỏi tới. */
+  parts?: { title: string; text: string; code?: { language: string; text: string } }[]
   caution: string
   exercise: string
   tasks?: Task[]

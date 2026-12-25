@@ -50,7 +50,7 @@ const rich = computed(() => {
   const l = lesson.value!
   const seen = new Set<Entry>()
   const cut = (text: string) => split(glossary.value, text, l.slug, seen)
-  return { what: cut(l.what), does: cut(l.does), role: cut(l.role), steps: l.steps.map(cut), say: cut(l.say.vi), caution: cut(l.caution), exercise: cut(l.exercise) }
+  return { what: cut(l.what), does: cut(l.does), role: cut(l.role), steps: l.steps.map(cut), parts: (l.parts ?? []).map((p) => ({ ...p, rich: cut(p.text) })), say: cut(l.say.vi), caution: cut(l.caution), exercise: cut(l.exercise) }
 })
 const isDone = (slug: string) => groups.value.some((g) => g.lessons.some((l) => l.slug === slug && l.completed))
 
@@ -130,6 +130,15 @@ function passed() {
           <LessonSection v-if="lesson.code" icon="code" title="Ví dụ, giải thích từng dòng" :lesson="slug" :passage="lesson.code.text">
             <CodeBlock :code="lesson.code" :lesson="slug" />
           </LessonSection>
+          <LessonSection v-if="rich.parts.length" icon="deep" title="Cần nắm thêm" :lesson="slug" :passage="rich.parts.map((p) => `${p.title}: ${p.text}`).join('\n')">
+            <div class="parts">
+              <section v-for="p in rich.parts" :key="p.title">
+                <h3>{{ p.title }}</h3>
+                <p><RichText :parts="p.rich" :lesson="slug" /></p>
+                <pre v-if="p.code" tabindex="0" role="region" :aria-label="`Ví dụ ${p.title}`"><code>{{ p.code.text }}</code></pre>
+              </section>
+            </div>
+          </LessonSection>
           <LessonSection icon="say" title="Nói với người trong ngành" :lesson="slug" :passage="`${lesson.say.vi}\n${lesson.say.en}`">
             <div class="say-it">
               <blockquote><RichText :parts="rich.say" :lesson="slug" /></blockquote>
@@ -203,6 +212,11 @@ aside { position: sticky; top: 24px; align-self: start; }
 .before { gap: 6px 14px; font-weight: 500; }
 .before a { text-underline-offset: 4px; }
 .simple { background: var(--tint); border-radius: 18px; padding: 20px 24px 22px; font-size: 18px; }
+.parts { display: grid; gap: 22px; }
+.parts section { display: grid; gap: 8px; }
+.parts p { white-space: pre-line; }
+.parts h3 { font-size: 18px; }
+.parts pre { margin: 4px 0 0; padding: 14px 18px; overflow-x: auto; border-radius: 16px; background: #062825; color: #e9f3ef; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
 .steps li { position: relative; margin: 0; padding: 4px 0 18px 48px; counter-increment: s; min-height: 48px; max-width: 74ch; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); font-weight: 700; box-sizing: border-box; }

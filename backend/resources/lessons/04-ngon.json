@@ -44,6 +44,40 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "var, let và const",
+          "text": "var có phạm vi cả hàm và dùng được trước dòng khai báo với giá trị undefined, nên dễ sinh lỗi khó thấy. let và const chỉ sống trong cặp ngoặc nhọn. const nghĩa là không gán lại được, nhưng object bên trong vẫn sửa được. Mặc định dùng const, cần gán lại thì let, không dùng var nữa.",
+          "code": {
+            "language": "javascript",
+            "text": "const user = { name: 'An' }\nuser.name = 'Bình'  // được, vì vẫn là object cũ\nuser = {}           // lỗi TypeError"
+          }
+        },
+        {
+          "title": "== và ===",
+          "text": "=== so cả kiểu lẫn giá trị. == tự đổi kiểu rồi mới so, nên 0 == '' là true và '1' == 1 cũng là true. Cứ dùng ===. Object và mảng được so theo tham chiếu: {} === {} là false vì là hai object khác nhau."
+        },
+        {
+          "title": "this và arrow function",
+          "text": "Với function thường, this là thứ đứng trước dấu chấm lúc gọi, nên tách hàm ra khỏi object rồi gọi thì mất this. Arrow function không có this riêng, nó lấy this của nơi được viết ra. Vì vậy arrow function hợp làm callback, không hợp làm phương thức của object.",
+          "code": {
+            "language": "javascript",
+            "text": "const cart = {\n  total: 90,\n  show() {\n    setTimeout(() => console.log(this.total), 100) // 90\n    setTimeout(function () { console.log(this.total) }, 100) // undefined\n  },\n}"
+          }
+        },
+        {
+          "title": "Xử lý bất đồng bộ",
+          "text": "async/await là cách viết gọn của Promise. await dừng hàm đó lại chứ không dừng cả trang. Hai việc không phụ thuộc nhau thì chạy cùng lúc bằng Promise.all, đừng await lần lượt. Bọc try/catch quanh await để bắt lỗi. Quên await thì bạn nhận được một Promise chứ không phải dữ liệu.",
+          "code": {
+            "language": "javascript",
+            "text": "const [user, orders] = await Promise.all([getUser(id), getOrders(id)])"
+          }
+        },
+        {
+          "title": "map, filter, reduce và không sửa bản gốc",
+          "text": "map đổi từng phần tử, filter lọc, reduce gộp thành một giá trị. Cả ba trả về kết quả mới, mảng cũ giữ nguyên. Trong React và Vue, thói quen tạo bản mới bằng dấu ... giúp giao diện nhận ra dữ liệu đã đổi. Dấu ... chỉ chép lớp ngoài, object lồng bên trong vẫn dùng chung."
+        }
+      ],
       "terms": [
         {
           "term": "Closure",
@@ -82,12 +116,42 @@
         {
           "question": "fetch nhận phản hồi 500 thì sao?",
           "options": [
-            "Promise bị reject",
+            "Promise bị reject và nhảy vào catch",
             "Promise vẫn thành công, res.ok là false",
-            "Trình duyệt tự gọi lại"
+            "Trình duyệt tự gọi lại tối đa ba lần"
           ],
           "answer": 1,
           "explanation": "fetch reject khi không nhận được phản hồi, như mất mạng, bị CORS chặn hoặc request bị huỷ. Mã 500 vẫn là một phản hồi."
+        },
+        {
+          "question": "const nums = [1, 2]; nums.push(3). Kết quả là gì?",
+          "options": [
+            "nums thành [1, 2, 3]",
+            "Báo lỗi vì nums là const",
+            "nums vẫn là [1, 2]"
+          ],
+          "answer": 0,
+          "explanation": "const chỉ cấm gán lại biến. Nội dung mảng vẫn sửa được."
+        },
+        {
+          "question": "Hai request không phụ thuộc nhau, mỗi cái mất 1 giây. Làm sao để chỉ chờ khoảng 1 giây?",
+          "options": [
+            "await Promise.all([a(), b()])",
+            "await a() rồi await b()",
+            "Bỏ await ở cả hai lời gọi"
+          ],
+          "answer": 0,
+          "explanation": "await lần lượt mất 2 giây. Bỏ await thì chưa có dữ liệu để dùng."
+        },
+        {
+          "question": "Biểu thức nào cho ra true?",
+          "options": [
+            "{} === {}",
+            "'1' === 1",
+            "0 == ''"
+          ],
+          "answer": 2,
+          "explanation": "== tự đổi kiểu nên 0 bằng chuỗi rỗng. Hai object khác nhau không bằng nhau, còn === thì không đổi kiểu."
         }
       ],
       "related": [
@@ -140,6 +204,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "type hay interface",
+          "text": "Cả hai đều mô tả hình dạng object. interface khai báo lại cùng tên thì được gộp thêm, hợp với thư viện cho người khác mở rộng. type làm được những thứ interface không làm được: union, tuple, kiểu tính ra từ kiểu khác. Trong một dự án, chọn một cách rồi giữ nhất quán.",
+          "code": {
+            "language": "typescript",
+            "text": "interface User { id: number; name: string }\ntype Status = 'pending' | 'paid' | 'cancelled'\ntype UserPreview = Pick<User, 'name'>"
+          }
+        },
+        {
+          "title": "Union có nhãn",
+          "text": "Mỗi trường hợp có một trường nhãn riêng, TypeScript dựa vào nhãn để biết đang ở trường hợp nào. Cách này thay được kiểu có hàng loạt trường không bắt buộc, vốn cho phép những trạng thái vô lý như vừa có dữ liệu vừa có lỗi.",
+          "code": {
+            "language": "typescript",
+            "text": "type Result =\n  | { ok: true; data: string[] }\n  | { ok: false; message: string }\n\nfunction show(r: Result) {\n  if (r.ok) return r.data.join(', ') // chỉ ở đây mới có data\n  return r.message\n}"
+          }
+        },
+        {
+          "title": "Các kiểu tiện ích hay dùng",
+          "text": "Partial<T> biến mọi trường thành không bắt buộc, hợp cho form sửa. Pick và Omit lấy hoặc bỏ vài trường. Record<K, V> là bảng tra từ khoá sang giá trị. ReturnType<typeof ham> lấy kiểu trả về của một hàm. Nhờ chúng bạn khai báo một chỗ rồi suy ra các kiểu khác, sửa một nơi là đủ."
+        },
+        {
+          "title": "strict và ép kiểu bằng as",
+          "text": "Nên bật strict trong tsconfig.json, nếu không TypeScript bỏ qua null và nhiều lỗi khác. as chỉ bảo trình biên dịch tin bạn, không đổi dữ liệu thật. Viết JSON.parse(x) as User mà dữ liệu sai thì lỗi vẫn nổ lúc chạy. Dữ liệu từ ngoài vào nên kiểm tra bằng thư viện như Zod."
+        }
+      ],
       "terms": [
         {
           "term": "Union type",
@@ -168,8 +258,8 @@
         {
           "question": "Khác nhau giữa any và unknown?",
           "options": [
-            "any an toàn hơn unknown",
-            "Chúng giống hệt nhau",
+            "any bắt kiểm tra kiểu, unknown thì không",
+            "Hai kiểu giống nhau, chỉ khác tên gọi",
             "unknown bắt kiểm tra kiểu trước khi dùng"
           ],
           "answer": 2,
@@ -178,12 +268,42 @@
         {
           "question": "API trả dữ liệu sai kiểu đã khai báo thì TypeScript làm gì lúc chạy?",
           "options": [
-            "Tự ném lỗi",
+            "Ném lỗi TypeError ngay khi nhận dữ liệu",
             "Không làm gì, vì kiểu không còn khi chạy",
-            "Tự ép về đúng kiểu"
+            "Tự ép các trường về đúng kiểu đã khai báo"
           ],
           "answer": 1,
           "explanation": "TypeScript chỉ kiểm tra lúc biên dịch."
+        },
+        {
+          "question": "Form sửa hồ sơ chỉ gửi những trường đã đổi. Kiểu nào hợp?",
+          "options": [
+            "Partial<User>",
+            "Record<User, string>",
+            "any"
+          ],
+          "answer": 0,
+          "explanation": "Partial biến mọi trường của User thành không bắt buộc."
+        },
+        {
+          "question": "const user = JSON.parse(text) as User. as làm gì lúc chạy?",
+          "options": [
+            "Kiểm tra text có đúng dạng User không",
+            "Chuyển các trường sai kiểu về đúng kiểu",
+            "Không làm gì, dữ liệu sai vẫn lọt qua"
+          ],
+          "answer": 2,
+          "explanation": "as chỉ có tác dụng với trình biên dịch. Muốn kiểm tra thật thì phải viết code hoặc dùng thư viện."
+        },
+        {
+          "question": "Muốn biến status chỉ nhận 'paid' hoặc 'cancelled'. Khai báo thế nào?",
+          "options": [
+            "type Status = string",
+            "type Status = 'paid' | 'cancelled'",
+            "interface Status { paid: string; cancelled: string }"
+          ],
+          "answer": 1,
+          "explanation": "Đó là union của hai giá trị cụ thể, gõ sai chính tả là bị báo ngay."
         }
       ],
       "related": [
@@ -232,6 +352,36 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "list, tuple, dict, set",
+          "text": "list là dãy sửa được. tuple là dãy không sửa được, hợp làm khoá hoặc trả về nhiều giá trị. dict là bảng khoá và giá trị, tra trung bình O(1). set giữ các giá trị không trùng, hỏi x in s rất nhanh, trong khi x in danh_sach phải dò từng phần tử."
+        },
+        {
+          "title": "Comprehension và generator",
+          "text": "List comprehension viết gọn việc lọc và biến đổi. Đổi ngoặc vuông thành ngoặc tròn thì thành generator: tạo từng phần tử khi cần, không nạp hết vào bộ nhớ. Đọc file vài GB thì phải đi từng dòng kiểu này.",
+          "code": {
+            "language": "python",
+            "text": "nums = [1, 2, 3, 4]\nsquares = [n * n for n in nums if n % 2 == 0]   # [4, 16]\ntotal = sum(n * n for n in nums)                # không tạo list trung gian"
+          }
+        },
+        {
+          "title": "Bẫy tham số mặc định",
+          "text": "Giá trị mặc định chỉ được tạo một lần lúc định nghĩa hàm. Để mặc định là list rỗng thì mọi lần gọi dùng chung list đó, dữ liệu lần trước dính sang lần sau. Dùng None rồi tạo bên trong.",
+          "code": {
+            "language": "python",
+            "text": "def add(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items"
+          }
+        },
+        {
+          "title": "with, exception và decorator",
+          "text": "with mở tài nguyên và chắc chắn đóng lại kể cả khi có lỗi, dùng cho file, kết nối, khoá. try/except nên bắt đúng loại lỗi, đừng except trống vì sẽ nuốt mọi lỗi. Decorator là hàm bọc một hàm khác để thêm việc, dấu @ phía trên hàm chính là nó: @app.get('/') của FastAPI là một decorator."
+        },
+        {
+          "title": "Chạy nhiều việc cùng lúc",
+          "text": "Việc chờ mạng hoặc ổ đĩa thì dùng asyncio hoặc nhiều luồng, vì trong lúc chờ, GIL được nhả ra. Việc tính toán nặng thì dùng nhiều tiến trình (multiprocessing), mỗi tiến trình có GIL riêng. Đã có bản Python không GIL, nhưng bản cài mặc định vẫn có."
+        }
+      ],
       "terms": [
         {
           "term": "venv",
@@ -263,8 +413,8 @@
           "question": "venv dùng để làm gì?",
           "options": [
             "Tách thư viện của từng dự án",
-            "Tăng tốc chương trình",
-            "Mã hoá mã nguồn"
+            "Chạy chương trình nhanh hơn",
+            "Đóng gói mã nguồn thành file .exe"
           ],
           "answer": 0,
           "explanation": "Hai dự án có thể cần hai phiên bản khác nhau của cùng thư viện."
@@ -273,11 +423,41 @@
           "question": "Vì sao NumPy nhanh dù Python chậm?",
           "options": [
             "Phần tính toán chạy bằng code C đã biên dịch",
-            "NumPy bỏ qua kiểm tra lỗi",
-            "NumPy luôn chạy trên GPU"
+            "NumPy bỏ qua việc kiểm tra kích thước mảng",
+            "NumPy luôn chuyển phép tính sang GPU"
           ],
           "answer": 0,
           "explanation": "Python chỉ điều phối, vòng lặp nặng nằm trong C."
+        },
+        {
+          "question": "Hàm add(item, items=[]) được gọi hai lần liên tiếp. Vì sao lần hai có sẵn dữ liệu lần một?",
+          "options": [
+            "Python nhớ kết quả lần gọi trước để dùng lại",
+            "Tên items trùng với một biến toàn cục có sẵn",
+            "List mặc định chỉ tạo một lần và được dùng chung"
+          ],
+          "answer": 2,
+          "explanation": "Giá trị mặc định được tạo lúc định nghĩa hàm. Dùng None rồi tạo list bên trong."
+        },
+        {
+          "question": "Cần kiểm tra hàng nghìn lần xem một email có trong danh sách không. Nên đổi list thành gì?",
+          "options": [
+            "tuple",
+            "set",
+            "generator"
+          ],
+          "answer": 1,
+          "explanation": "set tra trung bình O(1). tuple vẫn phải dò như list, generator đi hết một lần là cạn."
+        },
+        {
+          "question": "Gọi 100 API cùng lúc cho nhanh trong Python thì dùng gì?",
+          "options": [
+            "Vòng lặp for gọi lần lượt",
+            "multiprocessing vì GIL chặn mọi việc chờ mạng",
+            "asyncio hoặc nhiều luồng"
+          ],
+          "answer": 2,
+          "explanation": "Lúc chờ mạng thì GIL được nhả ra, nên không cần tới nhiều tiến trình."
         }
       ],
       "related": [
@@ -332,6 +512,40 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "== và equals, hashCode",
+          "text": "Với kiểu nguyên thuỷ như int, == so giá trị. Với object, == hỏi có phải cùng một object không, còn equals so nội dung nếu lớp đã viết lại nó. Đã viết equals thì phải viết hashCode theo cùng các trường, vì HashMap dùng hashCode để tìm ngăn trước rồi mới dùng equals. record tự sinh sẵn cả hai.",
+          "code": {
+            "language": "java",
+            "text": "record Point(int x, int y) {}\n\nnew Point(1, 2) == new Point(1, 2);      // false\nnew Point(1, 2).equals(new Point(1, 2)); // true"
+          }
+        },
+        {
+          "title": "Chọn collection nào",
+          "text": "ArrayList cho hầu hết danh sách, truy cập theo vị trí O(1). LinkedList hiếm khi nhanh hơn vì dữ liệu nằm rải rác trong bộ nhớ. HashMap tra theo khoá, không giữ thứ tự. LinkedHashMap giữ thứ tự thêm vào. TreeMap luôn sắp theo khoá. Nhiều luồng cùng ghi thì dùng ConcurrentHashMap."
+        },
+        {
+          "title": "Checked và unchecked exception",
+          "text": "Checked exception như IOException thì trình biên dịch bắt phải try/catch hoặc khai báo throws. Unchecked là các lớp con của RuntimeException như NullPointerException, không bắt buộc xử lý. Dùng try-with-resources để file và kết nối tự đóng. Đừng để catch rỗng, lỗi sẽ biến mất không dấu vết.",
+          "code": {
+            "language": "java",
+            "text": "try (var reader = Files.newBufferedReader(path)) {\n    return reader.readLine();\n} // reader tự đóng, kể cả khi có lỗi"
+          }
+        },
+        {
+          "title": "Stream và Optional",
+          "text": "Stream mô tả muốn gì thay vì viết vòng lặp: filter, map, rồi toList. Stream chỉ chạy khi có bước kết thúc và chỉ dùng được một lần. Optional nói rõ kết quả có thể không có, buộc người gọi nghĩ tới trường hợp đó. Dùng Optional cho kiểu trả về, không dùng cho tham số hay thuộc tính.",
+          "code": {
+            "language": "java",
+            "text": "List<String> names = users.stream()\n    .filter(User::active)\n    .map(User::name)\n    .toList();"
+          }
+        },
+        {
+          "title": "Bộ nhớ và luồng",
+          "text": "Object nằm trên heap, garbage collector dọn khi không còn ai trỏ tới. Mỗi luồng có stack riêng chứa biến cục bộ. Hai luồng cùng sửa một biến thì sinh race condition, cần synchronized, Lock hoặc các lớp Atomic. Nên dùng ExecutorService thay vì tự new Thread. Từ Java 21 có virtual thread, rất nhẹ, hợp với việc chờ mạng và database."
+        }
+      ],
       "terms": [
         {
           "term": "JVM",
@@ -378,8 +592,8 @@
           "question": "Vì sao \"a\" == new String(\"a\") là false?",
           "options": [
             "== so sánh tham chiếu, không so nội dung",
-            "Hai chuỗi khác bảng mã",
-            "Java phân biệt hoa thường"
+            "Chuỗi tạo bằng new có thêm ký tự ẩn",
+            "Hai chuỗi dùng hai bảng mã khác nhau"
           ],
           "answer": 0,
           "explanation": "Muốn so nội dung thì dùng equals."
@@ -387,12 +601,42 @@
         {
           "question": "Garbage collector có làm hết rò rỉ bộ nhớ không?",
           "options": [
-            "Có, Java không thể rò rỉ",
+            "Có, Java tự dọn nên không bao giờ rò rỉ được",
             "Không, đối tượng còn bị tham chiếu thì không được dọn",
-            "Chỉ khi tắt chương trình"
+            "Có, nhưng chỉ khi gọi System.gc() thường xuyên"
           ],
           "answer": 1,
           "explanation": "Ví dụ một List static cứ thêm mãi vẫn làm đầy bộ nhớ."
+        },
+        {
+          "question": "Viết equals cho lớp Student mà quên hashCode thì chuyện gì xảy ra?",
+          "options": [
+            "Chương trình không biên dịch được cho tới khi thêm",
+            "equals sẽ luôn trả về false khi so hai sinh viên",
+            "HashSet có thể chứa hai sinh viên giống nhau"
+          ],
+          "answer": 2,
+          "explanation": "Hai object bằng nhau nhưng hashCode khác nhau sẽ vào hai ngăn khác nhau, nên không bị coi là trùng."
+        },
+        {
+          "question": "Cần map mà khi duyệt ra đúng thứ tự đã thêm vào. Chọn gì?",
+          "options": [
+            "LinkedHashMap",
+            "HashMap",
+            "TreeMap"
+          ],
+          "answer": 0,
+          "explanation": "HashMap không hứa thứ tự nào, còn TreeMap sắp theo khoá chứ không theo lúc thêm."
+        },
+        {
+          "question": "Hàm tìm người dùng có thể không thấy ai. Nên trả về gì?",
+          "options": [
+            "Một User rỗng",
+            "Optional<User>",
+            "Ném Exception mọi lúc"
+          ],
+          "answer": 1,
+          "explanation": "Optional nói rõ có thể không có, người gọi buộc phải xử lý. User rỗng dễ bị dùng nhầm như thật."
         }
       ],
       "related": [
@@ -446,6 +690,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "class, struct và record",
+          "text": "class là kiểu tham chiếu: gán sang biến khác thì hai biến cùng trỏ một object. struct là kiểu giá trị: gán là chép cả dữ liệu. record so sánh theo nội dung và tạo bản sao có sửa bằng with, hợp với dữ liệu trao đổi như DTO.",
+          "code": {
+            "language": "csharp",
+            "text": "record User(string Name, int Age);\n\nvar an = new User(\"An\", 20);\nvar older = an with { Age = 21 };\nConsole.WriteLine(an == new User(\"An\", 20)); // True"
+          }
+        },
+        {
+          "title": "Kiểu có thể null",
+          "text": "Từ C# 8, khi bật nullable, string nghĩa là không được null và string? là có thể null. Trình biên dịch cảnh báo chỗ có nguy cơ. ?. chỉ gọi tiếp khi khác null, ?? cho giá trị thay thế: user?.Name ?? \"Khách\"."
+        },
+        {
+          "title": "async và await cho đúng",
+          "text": "await nhả luồng ra trong lúc chờ, nên máy chủ phục vụ được nhiều request hơn. Đừng gọi .Result hay .Wait(), dễ gây nghẽn hoặc treo. Hàm bất đồng bộ trả về Task, chỉ dùng async void cho hàm xử lý sự kiện giao diện, vì lỗi trong async void không bắt được ở nơi gọi."
+        },
+        {
+          "title": "LINQ chạy khi nào",
+          "text": "Viết Where hay Select mới chỉ là lập kế hoạch, tới lúc duyệt hoặc gọi ToList() mới chạy thật. Với Entity Framework, IQueryable được dịch thành SQL. Gọi ToList() quá sớm là kéo cả bảng về máy rồi mới lọc."
+        }
+      ],
       "terms": [
         {
           "term": "LINQ",
@@ -475,9 +741,9 @@
         {
           "question": ".NET hiện nay khác .NET Framework ở điểm chính nào?",
           "options": [
-            "Không còn hỗ trợ C#",
+            "Không còn hỗ trợ ASP.NET",
             "Chạy được trên Linux và macOS",
-            "Chỉ dùng cho game"
+            "Chỉ chạy được trong Docker"
           ],
           "answer": 1,
           "explanation": ".NET Framework gắn với Windows, bản mới thì đa nền tảng."
@@ -485,12 +751,42 @@
         {
           "question": "LINQ giúp làm gì?",
           "options": [
-            "Kết nối mạng nội bộ",
+            "Tự sinh giao diện từ các lớp dữ liệu trong C#",
             "Truy vấn và biến đổi dữ liệu bằng cú pháp trong C#",
-            "Thiết kế giao diện"
+            "Quản lý phiên bản thư viện tải về từ NuGet"
           ],
           "answer": 1,
           "explanation": "Nó tương tự Stream API của Java."
+        },
+        {
+          "question": "db.Users.ToList().Where(u => u.Active) có vấn đề gì?",
+          "options": [
+            "Kéo cả bảng về rồi mới lọc trong bộ nhớ",
+            "Không biên dịch được vì sai thứ tự",
+            "Chạy câu SQL hai lần"
+          ],
+          "answer": 0,
+          "explanation": "ToList() chạy câu SQL ngay, trước khi có điều kiện. Đưa Where lên trước ToList()."
+        },
+        {
+          "question": "So sánh hai object cùng dữ liệu mà muốn ra bằng nhau, không phải tự viết gì. Dùng kiểu nào?",
+          "options": [
+            "class",
+            "interface",
+            "record"
+          ],
+          "answer": 2,
+          "explanation": "record so theo nội dung sẵn. class mặc định so theo tham chiếu."
+        },
+        {
+          "question": "Biểu thức user?.Name ?? \"Khách\" trả về gì khi user là null?",
+          "options": [
+            "\"Khách\"",
+            "null",
+            "Ném NullReferenceException"
+          ],
+          "answer": 0,
+          "explanation": "?. dừng lại và trả null, rồi ?? thay null bằng giá trị bên phải."
         }
       ],
       "related": [
@@ -543,6 +839,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "== và ===",
+          "text": "== tự đổi kiểu nên dễ sai: '0' == false là true. Từ PHP 8, 0 == 'abc' đã thành false, nhưng vẫn nên dùng === cho mọi chỗ. in_array cũng so lỏng, thêm tham số thứ ba là true để so chặt."
+        },
+        {
+          "title": "Kiểu dữ liệu và PHP hiện đại",
+          "text": "Khai báo kiểu cho tham số, thuộc tính và giá trị trả về, thêm declare(strict_types=1) ở đầu file để không bị tự đổi kiểu. enum thay cho các hằng số rời rạc. match so chặt và báo lỗi khi thiếu trường hợp. readonly cho dữ liệu không đổi sau khi tạo.",
+          "code": {
+            "language": "php",
+            "text": "<?php\ndeclare(strict_types=1);\n\nenum Status: string { case Paid = 'paid'; case Pending = 'pending'; }\n\nfinal class Order\n{\n    public function __construct(\n        public readonly int $id,\n        public readonly Status $status,\n    ) {}\n}\n\n$label = match ((new Order(1, Status::Paid))->status) {\n    Status::Paid => 'Đã trả',\n    Status::Pending => 'Chờ trả',\n};"
+          }
+        },
+        {
+          "title": "Nói chuyện với database an toàn",
+          "text": "PDO với prepared statement gửi câu lệnh và dữ liệu riêng nhau, nên dữ liệu không bao giờ thành lệnh. Mật khẩu thì dùng password_hash() để lưu và password_verify() để kiểm tra, không dùng md5 hay sha1.",
+          "code": {
+            "language": "php",
+            "text": "$stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');\n$stmt->execute([$email]);\n$user = $stmt->fetch();"
+          }
+        },
+        {
+          "title": "Autoload, namespace và trait",
+          "text": "Composer tự nạp file theo chuẩn PSR-4: lớp App\\Models\\User nằm ở app/Models/User.php, không cần require từng file. Namespace tránh trùng tên lớp. Trait là đoạn code dùng chung cho nhiều lớp không cùng cha, ví dụ HasFactory trong Laravel."
+        }
+      ],
       "terms": [
         {
           "term": "PHP-FPM",
@@ -574,8 +896,8 @@
           "question": "Vì sao biến trong PHP-FPM không còn ở request sau?",
           "options": [
             "Mỗi request khởi tạo lại từ đầu",
-            "Biến được mã hoá",
-            "Nginx xoá biến"
+            "Nginx xoá biến sau mỗi phản hồi",
+            "Biến được lưu vào session rồi hết hạn"
           ],
           "answer": 0,
           "explanation": "Muốn giữ dữ liệu giữa các request phải dùng session, cache hoặc database."
@@ -583,12 +905,42 @@
         {
           "question": "Cách chống SQL injection đúng là gì?",
           "options": [
-            "Xoá dấu nháy trong chuỗi",
+            "Xoá hết dấu nháy trong dữ liệu người dùng gửi",
             "Dùng tham số ràng buộc (prepared statement)",
-            "Giấu tên bảng"
+            "Kiểm tra độ dài dữ liệu ở giao diện trước"
           ],
           "answer": 1,
           "explanation": "Dữ liệu được gửi tách khỏi câu lệnh nên không thể biến thành lệnh."
+        },
+        {
+          "question": "Lưu mật khẩu người dùng trong PHP thế nào?",
+          "options": [
+            "md5() kèm một chuỗi bí mật dùng chung cho mọi người",
+            "Mã hoá hai chiều để quản trị viên còn xem lại được",
+            "password_hash() khi lưu, password_verify() khi kiểm tra"
+          ],
+          "answer": 2,
+          "explanation": "password_hash có muối riêng cho từng mật khẩu và cố ý chạy chậm để khó dò. md5 quá nhanh nên dễ bị dò."
+        },
+        {
+          "question": "match khác switch ở điểm nào?",
+          "options": [
+            "So bằng === và báo lỗi khi không khớp nhánh nào",
+            "Chỉ dùng được với số nguyên",
+            "Chạy tiếp sang nhánh sau nếu quên break"
+          ],
+          "answer": 0,
+          "explanation": "match so chặt, trả về giá trị và không cần break."
+        },
+        {
+          "question": "Lớp App\\Services\\Cart đặt sai thư mục thì sao?",
+          "options": [
+            "PHP tự tìm trong cả dự án",
+            "Composer không tự nạp được lớp",
+            "Vẫn chạy nhưng chậm hơn"
+          ],
+          "answer": 1,
+          "explanation": "PSR-4 suy ra đường dẫn từ namespace, nên file phải nằm đúng chỗ."
         }
       ],
       "related": [
@@ -649,6 +1001,40 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các loại JOIN",
+          "text": "INNER JOIN chỉ giữ dòng khớp ở cả hai bảng. LEFT JOIN giữ mọi dòng của bảng trái, không khớp thì cột bên phải là NULL. RIGHT JOIN ngược lại, ít dùng. FULL JOIN giữ cả hai phía, MySQL không có sẵn. Muốn tìm khách chưa từng mua thì LEFT JOIN rồi lọc phía phải là NULL.",
+          "code": {
+            "language": "sql",
+            "text": "SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;"
+          }
+        },
+        {
+          "title": "NULL không giống giá trị thường",
+          "text": "NULL nghĩa là không biết, nên NULL = NULL không cho ra đúng. Phải viết IS NULL. COUNT(cot) bỏ qua NULL, còn COUNT(*) thì đếm mọi dòng. NOT IN gặp một giá trị NULL trong danh sách sẽ không trả về dòng nào, nên dùng NOT EXISTS cho chắc."
+        },
+        {
+          "title": "Subquery, CTE và EXISTS",
+          "text": "CTE là đặt tên cho một câu truy vấn con bằng WITH, giúp câu dài dễ đọc từ trên xuống. EXISTS chỉ hỏi có hay không và dừng ngay khi thấy dòng đầu tiên. Nhiều trường hợp viết bằng JOIN, IN hay EXISTS đều ra cùng kết quả, chọn cách dễ đọc rồi xem EXPLAIN.",
+          "code": {
+            "language": "sql",
+            "text": "WITH spending AS (\n  SELECT customer_id, SUM(total) AS spent\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT * FROM spending WHERE spent > 1000000;"
+          }
+        },
+        {
+          "title": "Window function",
+          "text": "GROUP BY gộp nhiều dòng thành một. Window function tính trên nhóm nhưng vẫn giữ từng dòng. Dùng để đánh số, xếp hạng, cộng dồn. Câu hỏi quen thuộc là lấy ba đơn lớn nhất của mỗi khách.",
+          "code": {
+            "language": "sql",
+            "text": "SELECT * FROM (\n  SELECT o.*, ROW_NUMBER() OVER (\n    PARTITION BY customer_id ORDER BY total DESC\n  ) AS rank_no\n  FROM orders o\n) t\nWHERE rank_no <= 3;"
+          }
+        },
+        {
+          "title": "UPDATE và DELETE an toàn",
+          "text": "Quên WHERE là sửa hoặc xoá cả bảng. Trước khi chạy, viết SELECT với cùng điều kiện để xem trúng những dòng nào. Trên dữ liệu thật thì BEGIN trước, xem số dòng bị ảnh hưởng, đúng mới COMMIT."
+        }
+      ],
       "terms": [
         {
           "term": "JOIN",
@@ -677,9 +1063,9 @@
         {
           "question": "Muốn liệt kê cả khách chưa có đơn nào thì dùng gì?",
           "options": [
-            "INNER JOIN",
+            "INNER JOIN hai bảng với nhau",
             "LEFT JOIN từ khách sang đơn",
-            "GROUP BY khách"
+            "GROUP BY khách rồi đếm đơn"
           ],
           "answer": 1,
           "explanation": "INNER JOIN sẽ bỏ khách không có đơn."
@@ -693,6 +1079,36 @@
           ],
           "answer": 2,
           "explanation": "WHERE chạy trước khi có kết quả COUNT."
+        },
+        {
+          "question": "SELECT ... WHERE phone = NULL trả về gì?",
+          "options": [
+            "Không dòng nào",
+            "Mọi dòng chưa có số điện thoại",
+            "Báo lỗi cú pháp"
+          ],
+          "answer": 0,
+          "explanation": "So sánh với NULL luôn ra không biết. Phải viết phone IS NULL."
+        },
+        {
+          "question": "Cần mỗi khách kèm thứ hạng từng đơn của họ, vẫn giữ mọi dòng đơn hàng. Dùng gì?",
+          "options": [
+            "GROUP BY customer_id kèm MAX(total)",
+            "HAVING COUNT(*) > 1 sau GROUP BY",
+            "Window function với PARTITION BY"
+          ],
+          "answer": 2,
+          "explanation": "GROUP BY sẽ gộp các đơn thành một dòng cho mỗi khách."
+        },
+        {
+          "question": "Trước khi chạy DELETE trên dữ liệu thật nên làm gì?",
+          "options": [
+            "Chạy SELECT với cùng WHERE để xem trúng dòng nào",
+            "Thêm LIMIT 1 vào mọi câu DELETE cho chắc",
+            "Tắt khoá ngoại để câu lệnh không bị chặn"
+          ],
+          "answer": 0,
+          "explanation": "Xem trước giúp phát hiện điều kiện sai. Làm trong transaction thì còn ROLLBACK được."
         }
       ],
       "related": [
@@ -739,6 +1155,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Xử lý lỗi",
+          "text": "Cả hai không dùng try/catch. Trong Go, hàm trả thêm một giá trị err và bạn kiểm tra ngay. Trong Rust, hàm trả về Result, trình biên dịch nhắc nếu bạn bỏ qua, dấu ? chuyển lỗi lên trên. Lỗi vì vậy nằm lộ ra trong code, không bay ngầm.",
+          "code": {
+            "language": "go",
+            "text": "data, err := os.ReadFile(\"config.json\")\nif err != nil {\n    return fmt.Errorf(\"đọc cấu hình: %w\", err)\n}"
+          }
+        },
+        {
+          "title": "Chạy đồng thời trong Go",
+          "text": "Thêm go trước lời gọi hàm là nó chạy trong một goroutine. Các goroutine trao đổi qua channel thay vì cùng sửa một biến. Muốn chờ tất cả xong thì dùng sync.WaitGroup. Goroutine chờ mãi không ai gửi là rò rỉ, nên truyền context để huỷ được.",
+          "code": {
+            "language": "go",
+            "text": "ch := make(chan string)\ngo func() { ch <- \"xong\" }()\nfmt.Println(<-ch) // chờ tới khi có tin"
+          }
+        },
+        {
+          "title": "Ownership trong Rust",
+          "text": "Mỗi giá trị có đúng một chủ. Gán cho biến khác là chuyển chủ, biến cũ hết dùng được. Muốn cho mượn thì dùng &: nhiều người mượn để đọc, hoặc đúng một người mượn để sửa. Nhờ vậy không có chuyện dùng bộ nhớ đã giải phóng hay hai luồng cùng sửa một chỗ.",
+          "code": {
+            "language": "rust",
+            "text": "let a = String::from(\"chào\");\nlet b = a;            // a chuyển sang b\n// println!(\"{a}\");   // lỗi biên dịch\nlet len = b.len();    // len() chỉ mượn b\nprintln!(\"{b} {len}\");"
+          }
+        }
+      ],
       "terms": [
         {
           "term": "Goroutine",
@@ -767,8 +1209,8 @@
         {
           "question": "Rust tránh lỗi bộ nhớ bằng cách nào?",
           "options": [
-            "Dùng garbage collector",
-            "Khởi động lại khi lỗi",
+            "Chạy garbage collector ở một luồng riêng",
+            "Kiểm tra mọi con trỏ trong lúc chạy",
             "Kiểm tra quyền sở hữu lúc biên dịch"
           ],
           "answer": 2,
@@ -777,12 +1219,42 @@
         {
           "question": "Goroutine là gì?",
           "options": [
-            "Một loại database",
-            "Trình quản lý gói",
+            "Một tiến trình riêng của hệ điều hành",
+            "Hàm chỉ chạy khi chương trình rảnh",
             "Luồng nhẹ do Go quản lý"
           ],
           "answer": 2,
           "explanation": "Có thể chạy hàng nghìn goroutine cùng lúc."
+        },
+        {
+          "question": "Trong Go, vì sao hay thấy if err != nil?",
+          "options": [
+            "Đó là cú pháp bắt buộc ở cuối mỗi hàm trong Go",
+            "Lỗi được trả về như một giá trị và phải tự kiểm tra",
+            "Go sẽ tự ném exception nếu thiếu dòng kiểm tra đó"
+          ],
+          "answer": 1,
+          "explanation": "Go không có exception kiểu try/catch cho lỗi thường gặp."
+        },
+        {
+          "question": "Rust: let b = a với a là String, sau đó dùng a thì sao?",
+          "options": [
+            "Lỗi biên dịch vì a đã chuyển chủ sang b",
+            "Chạy bình thường vì a và b là hai bản độc lập",
+            "Lỗi lúc chạy vì a đã trở thành null"
+          ],
+          "answer": 0,
+          "explanation": "Muốn hai bản độc lập thì gọi a.clone()."
+        },
+        {
+          "question": "Hai goroutine nên trao đổi dữ liệu bằng gì?",
+          "options": [
+            "Biến toàn cục không khoá",
+            "Channel",
+            "Ghi ra file tạm"
+          ],
+          "answer": 1,
+          "explanation": "Channel vừa chuyển dữ liệu vừa đồng bộ hai bên, tránh race condition."
         }
       ],
       "related": [

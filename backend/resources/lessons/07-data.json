@@ -48,6 +48,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các ràng buộc nên có",
+          "text": "PRIMARY KEY định danh mỗi dòng. FOREIGN KEY bảo đảm trỏ tới dòng có thật. UNIQUE chống trùng, kể cả khi hai request tới cùng lúc, việc mà kiểm tra trong code không làm được. NOT NULL và CHECK chặn giá trị vô lý. ON DELETE quyết định khi xoá dòng cha: cấm (RESTRICT) hay xoá theo (CASCADE).",
+          "code": {
+            "language": "sql",
+            "text": "CREATE TABLE order_items (\n  order_id   BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,\n  quantity   INT NOT NULL CHECK (quantity > 0),\n  price      BIGINT NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);"
+          }
+        },
+        {
+          "title": "Thiết kế bảng và chuẩn hoá",
+          "text": "Mỗi thông tin nằm một chỗ. 1NF: mỗi ô một giá trị, không nhét danh sách. 2NF: cột phụ thuộc vào cả khoá chính, không phải một phần. 3NF: cột không phụ thuộc vào một cột thường khác. Nhiều với nhiều thì cần bảng trung gian. Cố ý lưu lặp khi cần giữ lịch sử, như giá lúc đặt hàng ở bảng trên."
+        },
+        {
+          "title": "Chọn kiểu dữ liệu",
+          "text": "Tiền dùng số nguyên hoặc DECIMAL, không dùng số thực vì 0,1 + 0,2 không ra đúng 0,3. Thời gian nên lưu theo UTC, PostgreSQL dùng timestamptz. Trong MySQL chọn utf8mb4 để lưu đủ tiếng Việt và emoji. Mã công khai ra ngoài có thể dùng UUID để người khác không đoán được số lượng."
+        },
+        {
+          "title": "Kết nối và bản sao",
+          "text": "Mở kết nối tốn thời gian nên ứng dụng giữ sẵn một nhóm kết nối (connection pool). Đọc nhiều thì thêm bản sao chỉ đọc, chấp nhận trễ một chút. Sao lưu định kỳ, và phải thử khôi phục thật, vì bản sao lưu chưa từng thử thì chưa chắc dùng được."
+        },
+        {
+          "title": "PostgreSQL và MySQL",
+          "text": "PostgreSQL có nhiều kiểu dữ liệu hơn, JSONB có index, cho đổi cấu trúc bảng trong transaction. MySQL phổ biến, nhiều nơi cho thuê sẵn, dễ vận hành. Với web thông thường cả hai đều đủ, nên chọn cái nhóm quen."
+        }
+      ],
       "terms": [
         {
           "term": "Khoá chính",
@@ -79,8 +105,8 @@
           "question": "Nên lưu tiền bằng kiểu nào?",
           "options": [
             "Số nguyên hoặc DECIMAL",
-            "FLOAT",
-            "TEXT"
+            "FLOAT hoặc DOUBLE",
+            "Chuỗi có dấu phẩy"
           ],
           "answer": 0,
           "explanation": "Float làm tròn nhị phân nên cộng tiền có thể lệch."
@@ -88,12 +114,42 @@
         {
           "question": "Ràng buộc nên đặt ở đâu?",
           "options": [
-            "Chỉ ở giao diện",
+            "Chỉ ở ứng dụng cho dễ sửa",
             "Cả ở ứng dụng lẫn database",
-            "Chỉ ở ứng dụng"
+            "Chỉ ở form của giao diện"
           ],
           "answer": 1,
           "explanation": "Database là chốt cuối, vì có thể có nhiều nơi cùng ghi vào."
+        },
+        {
+          "question": "Hai người cùng đăng ký một email trong cùng một giây. Cái gì chắc chắn chặn được trùng?",
+          "options": [
+            "Kiểm tra SELECT trong code trước khi INSERT",
+            "Khoá nút Đăng ký ở giao diện",
+            "Ràng buộc UNIQUE trên cột email"
+          ],
+          "answer": 2,
+          "explanation": "Cả hai request có thể cùng SELECT và cùng thấy chưa có. Chỉ database chặn được chắc chắn."
+        },
+        {
+          "question": "Sinh viên học nhiều môn, mỗi môn có nhiều sinh viên. Lưu thế nào?",
+          "options": [
+            "Cột danh_sach_mon chứa các mã cách nhau dấu phẩy",
+            "Bảng trung gian giữ hai khoá ngoại",
+            "Thêm cột mon1, mon2, mon3 vào bảng sinh viên"
+          ],
+          "answer": 1,
+          "explanation": "Quan hệ nhiều với nhiều cần bảng nối, mỗi dòng là một lần đăng ký."
+        },
+        {
+          "question": "Vì sao chi tiết đơn hàng lưu lại giá thay vì lấy từ bảng sản phẩm?",
+          "options": [
+            "Để đơn cũ không đổi khi sản phẩm đổi giá",
+            "Để JOIN chạy được",
+            "Vì khoá ngoại không trỏ được tới giá"
+          ],
+          "answer": 0,
+          "explanation": "Giá lúc mua là một sự kiện đã xảy ra, phải giữ nguyên."
         }
       ],
       "related": [
@@ -151,6 +207,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Index nhiều cột",
+          "text": "Index (customer_id, created_at) sắp theo khách trước, trong mỗi khách mới sắp theo ngày. Nó giúp tìm theo khách, hoặc theo khách và ngày, nhưng gần như không giúp khi chỉ tìm theo ngày. Cột so sánh bằng đặt trước, cột tìm theo khoảng đặt sau.",
+          "code": {
+            "language": "sql",
+            "text": "CREATE INDEX idx_orders ON orders (customer_id, created_at);\n\n-- dùng tốt\nSELECT * FROM orders WHERE customer_id = 7 AND created_at >= '2026-01-01';\n-- gần như không dùng được\nSELECT * FROM orders WHERE created_at >= '2026-01-01';"
+          }
+        },
+        {
+          "title": "Vì sao có index mà không dùng",
+          "text": "Bọc cột trong hàm: WHERE YEAR(created_at) = 2026, hãy đổi thành khoảng ngày. LIKE '%abc' bắt đầu bằng dấu %. So sánh khác kiểu, ví dụ cột chữ so với số. Hoặc điều kiện trúng quá nhiều dòng nên quét cả bảng còn nhanh hơn, khi đó database bỏ qua index là đúng."
+        },
+        {
+          "title": "Đọc EXPLAIN",
+          "text": "EXPLAIN cho biết database định làm gì, EXPLAIN ANALYZE thì chạy thật rồi đo. Trong PostgreSQL, Seq Scan là quét cả bảng, Index Scan là đi theo index. Trong MySQL, cột type là ALL nghĩa là quét cả bảng, cột rows ước lượng số dòng phải xem. Luôn đo lại sau khi thêm index."
+        },
+        {
+          "title": "Covering index và khoá chính",
+          "text": "Khi mọi cột cần lấy đều nằm trong index thì database trả lời luôn, không phải mở bảng. Trong MySQL (InnoDB), dữ liệu bảng nằm ngay trong index của khoá chính, và index phụ chứa giá trị khoá chính, nên khoá chính quá dài làm mọi index phình ra."
+        },
+        {
+          "title": "Nên tạo bao nhiêu",
+          "text": "Tạo cho cột hay lọc, hay JOIN, hay sắp xếp. MySQL tự tạo index cho khoá ngoại, PostgreSQL thì không, phải tự thêm. Mỗi index làm ghi chậm đi, nên bỏ những cái không ai dùng. Bảng lớn đang chạy thật thì trong PostgreSQL tạo bằng CREATE INDEX CONCURRENTLY để không chặn ghi."
+        }
+      ],
       "terms": [
         {
           "term": "B-tree",
@@ -191,12 +273,42 @@
         {
           "question": "Cái giá của index là gì?",
           "options": [
-            "Đọc chậm hơn",
-            "Mất ràng buộc dữ liệu",
+            "Đọc chậm hơn khi bảng lớn dần",
+            "Không thêm được khoá ngoại nữa",
             "Ghi chậm hơn và tốn dung lượng"
           ],
           "answer": 2,
           "explanation": "Mỗi lần thêm, sửa, xoá phải cập nhật cả index."
+        },
+        {
+          "question": "WHERE YEAR(created_at) = 2026 chạy chậm dù có index. Sửa thế nào?",
+          "options": [
+            "Thêm LIMIT 100 vào cuối câu để bớt số dòng trả về",
+            "Đổi thành khoảng ngày từ 2026-01-01 tới trước 2027-01-01",
+            "Tạo thêm một index thứ hai cũng trên cột created_at"
+          ],
+          "answer": 1,
+          "explanation": "Bọc cột trong hàm làm database không đi theo index thường được."
+        },
+        {
+          "question": "Hay lọc status = 'paid' và created_at trong một khoảng. Thứ tự cột trong index nên là gì?",
+          "options": [
+            "(created_at, status)",
+            "(status, created_at)",
+            "Hai index riêng, thứ tự không quan trọng"
+          ],
+          "answer": 1,
+          "explanation": "Cột so sánh bằng đặt trước, cột tìm theo khoảng đặt sau."
+        },
+        {
+          "question": "Muốn biết một câu SQL có dùng index không thì làm gì?",
+          "options": [
+            "Đếm số dòng trong bảng",
+            "Xem dung lượng ổ đĩa",
+            "Chạy EXPLAIN"
+          ],
+          "answer": 2,
+          "explanation": "EXPLAIN cho thấy cách database định lấy dữ liệu."
         }
       ],
       "related": [
@@ -260,6 +372,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các mức cách ly",
+          "text": "READ COMMITTED: chỉ đọc dữ liệu đã commit, nhưng đọc hai lần có thể ra hai kết quả. REPEATABLE READ: trong một transaction, đọc lại vẫn thấy như cũ. SERIALIZABLE: kết quả như thể các transaction chạy lần lượt, an toàn nhất và dễ phải thử lại nhất. PostgreSQL mặc định READ COMMITTED, MySQL InnoDB mặc định REPEATABLE READ."
+        },
+        {
+          "title": "Ba hiện tượng hay bị hỏi",
+          "text": "Dirty read: đọc phải dữ liệu người khác chưa commit. Non-repeatable read: đọc lại một dòng thì giá trị đã khác. Phantom read: chạy lại cùng điều kiện thì xuất hiện thêm dòng mới. Mức cách ly càng cao thì càng ít hiện tượng, nhưng càng phải chờ nhau hoặc thử lại."
+        },
+        {
+          "title": "Khoá bi quan và khoá lạc quan",
+          "text": "Khoá bi quan: SELECT ... FOR UPDATE giữ dòng đó, ai cần thì phải chờ, hợp khi hay tranh nhau. Khoá lạc quan: thêm cột version, lúc ghi kiểm tra version còn như cũ không, không khớp thì báo người dùng thử lại, hợp khi hiếm khi đụng nhau.",
+          "code": {
+            "language": "sql",
+            "text": "UPDATE products\nSET stock = stock - 1, version = version + 1\nWHERE id = 5 AND version = 12;\n-- 0 dòng bị ảnh hưởng: có người đã sửa trước, đọc lại rồi thử tiếp"
+          }
+        },
+        {
+          "title": "Deadlock",
+          "text": "Transaction A giữ dòng 1 và chờ dòng 2, B giữ dòng 2 và chờ dòng 1. Database phát hiện ra và huỷ một bên. Cách phòng: luôn khoá các dòng theo cùng một thứ tự, giữ transaction thật ngắn, và viết code biết thử lại khi bị huỷ."
+        }
+      ],
       "terms": [
         {
           "term": "Atomicity",
@@ -332,8 +466,8 @@
           "question": "Cách nào tránh bán quá số tồn?",
           "options": [
             "UPDATE có điều kiện stock > 0 rồi kiểm tra số dòng",
-            "Đọc tồn kho rồi trừ ở ứng dụng",
-            "Tăng tốc độ máy chủ"
+            "SELECT tồn kho, thấy còn thì trừ ở ứng dụng",
+            "Kiểm tra số tồn ở giao diện trước khi gửi"
           ],
           "answer": 0,
           "explanation": "Đọc rồi trừ để hở khoảng giữa cho người khác chen vào."
@@ -342,11 +476,41 @@
           "question": "Vì sao không gửi mail trong transaction?",
           "options": [
             "Rollback không thu hồi được thư",
-            "Database không cho phép",
-            "Mail làm hỏng index"
+            "Database chặn lời gọi ra mạng",
+            "Mail chỉ gửi được sau khi có index"
           ],
           "answer": 0,
           "explanation": "Gửi sau khi commit, tốt nhất là qua queue."
+        },
+        {
+          "question": "Hai transaction giữ khoá của nhau và cùng chờ. Database làm gì?",
+          "options": [
+            "Chờ mãi tới khi có người khởi động lại",
+            "Commit cả hai cùng lúc",
+            "Huỷ một bên để bên kia chạy tiếp"
+          ],
+          "answer": 2,
+          "explanation": "Đó là deadlock. Ứng dụng nên bắt lỗi này và thử lại."
+        },
+        {
+          "question": "Đọc phải dữ liệu của người khác chưa commit gọi là gì?",
+          "options": [
+            "Phantom read",
+            "Dirty read",
+            "Deadlock"
+          ],
+          "answer": 1,
+          "explanation": "Nếu người kia rollback thì bạn đã dùng dữ liệu chưa từng tồn tại."
+        },
+        {
+          "question": "Trang sửa bài viết hiếm khi có hai người sửa cùng lúc. Cách khoá nào hợp?",
+          "options": [
+            "Giữ FOR UPDATE suốt lúc người dùng gõ",
+            "Khoá cả bảng bài viết",
+            "Khoá lạc quan bằng cột version"
+          ],
+          "answer": 2,
+          "explanation": "Giữ khoá trong lúc chờ người dùng gõ sẽ chặn mọi người khác."
         }
       ],
       "related": [
@@ -399,6 +563,28 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Các kiểu dữ liệu",
+          "text": "String: giá trị đơn, bộ đếm. Hash: một object nhiều trường. List: hàng đợi đơn giản. Set: tập không trùng, ví dụ những người đã thích bài. Sorted set: có điểm và tự sắp, hợp cho bảng xếp hạng. Chọn đúng kiểu thì Redis làm giúp phần lớn việc.",
+          "code": {
+            "language": "bash",
+            "text": "SET product:5 '{\"name\":\"Áo\"}' EX 300\nINCR views:post:9\nZADD ranking 1200 \"an\" 950 \"binh\"\nZREVRANGE ranking 0 2 WITHSCORES"
+          }
+        },
+        {
+          "title": "Một luồng chạy lệnh nên từng lệnh là trọn vẹn",
+          "text": "Redis chạy lệnh lần lượt, vì vậy INCR không bao giờ đếm sót dù nghìn người gọi cùng lúc. Nhưng GET rồi SET là hai lệnh, giữa chừng người khác có thể chen vào. Cần nhiều bước liền nhau thì dùng MULTI hoặc script Lua. Đừng chạy KEYS * trên máy thật vì nó chặn mọi lệnh khác, dùng SCAN."
+        },
+        {
+          "title": "Giới hạn lượt gọi và khoá phân tán",
+          "text": "Giới hạn lượt gọi: INCR một khoá theo người và phút, đặt hạn 60 giây, vượt số cho phép thì từ chối. Khoá phân tán: SET lock:job giá-trị-riêng NX EX 30, chỉ một máy đặt được. Lúc mở khoá phải kiểm tra đúng giá trị của mình, tránh xoá nhầm khoá của máy khác."
+        },
+        {
+          "title": "Lưu bền và khi đầy bộ nhớ",
+          "text": "RDB chụp ảnh định kỳ, nhẹ nhưng mất phần sau lần chụp cuối. AOF ghi lại từng lệnh, mất ít hơn. Đầy RAM thì tuỳ cấu hình maxmemory-policy: allkeys-lru xoá khoá lâu không dùng, hợp cho cache. Mặc định là noeviction, tức là báo lỗi khi ghi."
+        }
+      ],
       "terms": [
         {
           "term": "TTL",
@@ -429,8 +615,8 @@
         {
           "question": "Vì sao Redis nhanh?",
           "options": [
-            "Nó dùng SQL tối ưu",
-            "Nó chạy trong trình duyệt",
+            "Nó nén dữ liệu trước khi ghi ra ổ đĩa",
+            "Nó chia mỗi lệnh cho nhiều luồng cùng chạy",
             "Dữ liệu nằm trong RAM và cấu trúc đơn giản"
           ],
           "answer": 2,
@@ -439,12 +625,42 @@
         {
           "question": "TTL dùng để làm gì?",
           "options": [
-            "Mã hoá dữ liệu",
-            "Khoá bảng",
+            "Giới hạn số khoá trong Redis",
+            "Đếm số lần dữ liệu được đọc",
             "Cho dữ liệu tự hết hạn"
           ],
           "answer": 2,
           "explanation": "Nhờ vậy cache cũ tự biến mất."
+        },
+        {
+          "question": "Làm bảng xếp hạng điểm luôn được sắp sẵn. Dùng kiểu nào?",
+          "options": [
+            "List",
+            "Sorted set",
+            "Hash"
+          ],
+          "answer": 1,
+          "explanation": "Sorted set giữ điểm và tự sắp, lấy top 10 rất nhanh."
+        },
+        {
+          "question": "Đếm lượt xem khi hàng nghìn người mở cùng lúc. Dùng lệnh nào?",
+          "options": [
+            "INCR",
+            "GET rồi SET giá trị cộng 1",
+            "KEYS *"
+          ],
+          "answer": 0,
+          "explanation": "INCR là một lệnh trọn vẹn. GET rồi SET có thể đếm sót khi hai người chen nhau."
+        },
+        {
+          "question": "Redis dùng làm cache bị đầy bộ nhớ. Nên đặt chính sách nào?",
+          "options": [
+            "allkeys-lru",
+            "noeviction",
+            "Tắt TTL của mọi khoá"
+          ],
+          "answer": 0,
+          "explanation": "allkeys-lru bỏ những khoá lâu không dùng. noeviction sẽ báo lỗi khi ghi thêm."
         }
       ],
       "related": [
@@ -493,6 +709,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "Nhúng hay tham chiếu",
+          "text": "Nhúng khi dữ liệu con luôn đọc cùng cha và số lượng có giới hạn: địa chỉ của khách, các dòng của một đơn. Tham chiếu bằng mã khi dữ liệu con lớn, tăng mãi, hoặc nhiều nơi dùng chung: bình luận của bài viết nổi tiếng. Một document tối đa 16 MB, nên đừng nhúng danh sách tăng không giới hạn."
+        },
+        {
+          "title": "Truy vấn và cập nhật",
+          "text": "find lọc theo mẫu giống JSON. $set chỉ sửa trường được nêu, $push thêm vào mảng, $inc cộng thêm. replaceOne thì thay cả document. Quên $set là lỗi hay gặp.",
+          "code": {
+            "language": "javascript",
+            "text": "db.orders.find({ status: 'paid', total: { $gte: 500000 } }).sort({ createdAt: -1 })\ndb.orders.updateOne({ _id: id }, { $set: { status: 'shipped' } })"
+          }
+        },
+        {
+          "title": "Aggregation pipeline",
+          "text": "Dữ liệu đi qua từng bước như dây chuyền: $match lọc, $group gom nhóm, $sort sắp xếp. $lookup làm việc giống LEFT JOIN. Đặt $match lên đầu để bớt dữ liệu và dùng được index.",
+          "code": {
+            "language": "javascript",
+            "text": "db.orders.aggregate([\n  { $match: { status: 'paid' } },\n  { $group: { _id: '$customerId', spent: { $sum: '$total' } } },\n  { $sort: { spent: -1 } },\n])"
+          }
+        },
+        {
+          "title": "Schema, transaction và mở rộng",
+          "text": "Linh hoạt không có nghĩa là bỏ mặc: dùng Mongoose hoặc quy tắc kiểm tra của MongoDB để giữ hình dạng. Ghi một document là trọn vẹn. Transaction qua nhiều document có hỗ trợ khi chạy replica set, nhưng cần nó thường xuyên thì nên xem lại có hợp với database quan hệ hơn không. Dữ liệu quá lớn thì chia ra nhiều máy bằng sharding."
+        }
+      ],
       "terms": [
         {
           "term": "Document",
@@ -537,6 +779,36 @@
           ],
           "answer": 2,
           "explanation": "Cần ràng buộc và ghép nhiều bảng."
+        },
+        {
+          "question": "Bài viết có thể có hàng triệu bình luận. Lưu bình luận thế nào?",
+          "options": [
+            "Nhúng tất cả vào document bài viết",
+            "Collection riêng, mỗi bình luận giữ mã bài viết",
+            "Nối thành một chuỗi dài trong bài viết"
+          ],
+          "answer": 1,
+          "explanation": "Document giới hạn 16 MB, và nhúng danh sách tăng mãi làm mỗi lần đọc bài rất nặng."
+        },
+        {
+          "question": "Chỉ muốn đổi trạng thái của một đơn, giữ các trường khác. Dùng gì?",
+          "options": [
+            "updateOne với $set",
+            "replaceOne với { status }",
+            "deleteOne rồi insertOne"
+          ],
+          "answer": 0,
+          "explanation": "replaceOne thay cả document nên các trường khác sẽ mất."
+        },
+        {
+          "question": "Trong aggregation, bước nào nên đứng đầu?",
+          "options": [
+            "$sort",
+            "$match",
+            "$lookup"
+          ],
+          "answer": 1,
+          "explanation": "Lọc sớm thì các bước sau xử lý ít dữ liệu hơn, và dùng được index."
         }
       ],
       "related": [
@@ -581,6 +853,32 @@
           }
         ]
       },
+      "parts": [
+        {
+          "title": "text và keyword",
+          "text": "Trường text được tách thành từng từ để tìm toàn văn. Trường keyword giữ nguyên cả chuỗi để lọc chính xác, sắp xếp và gom nhóm. Tên sản phẩm thường khai báo cả hai. Mapping là nơi khai báo kiểu, đổi kiểu một trường đã có thì phải tạo index mới rồi chép dữ liệu sang.",
+          "code": {
+            "language": "json",
+            "text": "{\n  \"mappings\": {\n    \"properties\": {\n      \"name\": { \"type\": \"text\", \"fields\": { \"raw\": { \"type\": \"keyword\" } } },\n      \"price\": { \"type\": \"integer\" }\n    }\n  }\n}"
+          }
+        },
+        {
+          "title": "Tìm và lọc",
+          "text": "Phần must tính điểm liên quan, phần filter chỉ có đúng hay sai, không tính điểm và được nhớ lại nên nhanh hơn. Từ khoá để ở must, giá và danh mục để ở filter. fuzziness cho phép gõ sai một hai chữ.",
+          "code": {
+            "language": "json",
+            "text": "{\n  \"query\": {\n    \"bool\": {\n      \"must\": [{ \"match\": { \"name\": { \"query\": \"ao thun\", \"fuzziness\": \"AUTO\" } } }],\n      \"filter\": [{ \"range\": { \"price\": { \"lte\": 300000 } } }]\n    }\n  }\n}"
+          }
+        },
+        {
+          "title": "Tiếng Việt",
+          "text": "Bộ tách từ mặc định cắt theo khoảng trắng, nên \"áo thun\" thành hai từ. Muốn gõ không dấu vẫn ra thì thêm bộ lọc asciifolding, và áp dụng cả lúc lưu lẫn lúc tìm."
+        },
+        {
+          "title": "Giữ đồng bộ với database",
+          "text": "Ghi vào hai nơi trong cùng một request thì dễ lệch khi một nơi lỗi. Nên ghi database trước, phát sự kiện, một worker cập nhật Elasticsearch và thử lại được. Cần có lệnh dựng lại toàn bộ index từ database. Dữ liệu mới thường tìm thấy sau khoảng một giây."
+        }
+      ],
       "terms": [
         {
           "term": "Inverted index",
@@ -611,8 +909,8 @@
           "question": "Vì sao không dùng LIKE '%từ%' cho tìm kiếm lớn?",
           "options": [
             "Phải quét cả bảng và không xếp hạng theo độ liên quan",
-            "LIKE không chạy với tiếng Việt",
-            "LIKE chỉ có ở MySQL"
+            "LIKE không tìm được chữ có dấu tiếng Việt",
+            "LIKE chỉ so được với cột có ràng buộc UNIQUE"
           ],
           "answer": 0,
           "explanation": "Dấu % ở đầu làm index B-tree vô dụng."
@@ -620,12 +918,42 @@
         {
           "question": "Dữ liệu gốc nên nằm ở đâu?",
           "options": [
-            "Chỉ Elasticsearch",
+            "Elasticsearch, database chỉ giữ bản sao lưu",
             "Database chính, Elasticsearch là bản sao để tìm",
-            "Trong cache trình duyệt"
+            "Chia đôi, mỗi bên giữ một nửa số trường"
           ],
           "answer": 1,
           "explanation": "Mất chỉ mục thì dựng lại được từ database."
+        },
+        {
+          "question": "Lọc chính xác theo mã danh mục nên dùng trường kiểu gì?",
+          "options": [
+            "text",
+            "fuzzy",
+            "keyword"
+          ],
+          "answer": 2,
+          "explanation": "text bị tách từ nên không hợp để so khớp cả chuỗi."
+        },
+        {
+          "question": "Điều kiện giá dưới 300.000 nên đặt ở đâu trong truy vấn bool?",
+          "options": [
+            "must",
+            "filter",
+            "highlight"
+          ],
+          "answer": 1,
+          "explanation": "Giá chỉ cần đúng hay sai, không ảnh hưởng độ liên quan, và filter được nhớ lại."
+        },
+        {
+          "question": "Elasticsearch và database bị lệch dữ liệu. Cần có sẵn gì?",
+          "options": [
+            "Bản sao lưu của trình duyệt",
+            "Thêm shard cho index",
+            "Cách dựng lại index từ database"
+          ],
+          "answer": 2,
+          "explanation": "Database là gốc, index chỉ là bản sao nên luôn dựng lại được."
         }
       ],
       "related": [

@@ -92,13 +92,13 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
 
   // Chọn sai trước để lấy đáp án, rồi làm lại cho đúng.
   const groups = page.locator('fieldset')
-  await expect(groups).toHaveCount(3)
-  for (let i = 0; i < 3; i++) await groups.nth(i).getByRole('radio').first().check()
+  await expect(groups).toHaveCount(5)
+  for (let i = 0; i < 5; i++) await groups.nth(i).getByRole('radio').first().check()
   await page.getByRole('button', { name: 'Chấm bài' }).click()
-  await expect(page.getByText('đáp án đúng')).toHaveCount(3)
+  await expect(page.getByText('đáp án đúng')).toHaveCount(5)
   const right = await groups.evaluateAll((all) => all.map((f) => [...f.querySelectorAll('label')].findIndex((l) => l.textContent!.includes('đáp án đúng'))))
   await page.getByRole('button', { name: 'Làm lại' }).click()
-  for (let i = 0; i < 3; i++) await groups.nth(i).getByRole('radio').nth(right[i]!).check()
+  for (let i = 0; i < 5; i++) await groups.nth(i).getByRole('radio').nth(right[i]!).check()
   await page.getByRole('button', { name: 'Chấm bài' }).click()
   await expect(page.getByText('Đúng hết, bài này đã xong.')).toBeVisible()
 
