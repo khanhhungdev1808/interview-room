@@ -7,7 +7,7 @@ import TutorTurn from './TutorTurn.vue'
 import { useAction } from '@/composables/useAction'
 import { usePolling } from '@/composables/usePolling'
 import { glossary, loadGlossary, split } from '@/glossary'
-import { closeHelp, help } from '@/help'
+import { closeHelp, firstIdeas, help } from '@/help'
 import { useAuth } from '@/stores/auth'
 import type { Explanation } from '@/types'
 
@@ -29,7 +29,7 @@ const before = ref(0)
 const older = computed(() => asked.value.slice(0, before.value))
 const current = computed(() => asked.value.slice(before.value))
 const last = computed(() => current.value[current.value.length - 1])
-const ideas = computed(() => (last.value?.answer?.next.length ? last.value.answer.next : ['Giải thích đơn giản hơn giúp mình', 'Cho mình ví dụ trong một web thật', 'Vì sao lại cần cái này?']))
+const ideas = computed(() => (last.value?.answer?.next.length ? last.value.answer.next : firstIdeas(asking.value ?? { passage: '' })))
 /** Không hỏi AI được thì vẫn có sẵn giải thích của những thuật ngữ nằm trong đoạn đó. */
 const known = computed(() => split(glossary.value, asking.value?.passage ?? '', undefined).flatMap((p) => p.entry ?? []).slice(0, 5))
 

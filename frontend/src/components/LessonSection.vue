@@ -9,7 +9,7 @@ defineProps<{ icon: InstanceType<typeof SectionIcon>['$props']['name']; title: s
   <section>
     <div class="head">
       <h2><SectionIcon :name="icon" />{{ title }}</h2>
-      <button type="button" class="quiet" :aria-label="`Chưa hiểu phần ${title}`" @click="askTutor({ lesson, passage, about: title })">Chưa hiểu?</button>
+      <button type="button" class="quiet" :aria-label="`Chưa hiểu phần ${title}`" @click="askTutor({ lesson, passage, about: title, kind: icon === 'code' ? 'code' : undefined })">Chưa hiểu?</button>
     </div>
     <slot />
   </section>

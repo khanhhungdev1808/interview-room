@@ -9,7 +9,7 @@ const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const list = (v: unknown, max = 8) => (Array.isArray(v) ? v.map(text).filter(Boolean).slice(0, max) : [])
 
 const INTERVIEWER = 'Bạn là người phỏng vấn kỹ thuật ở Việt Nam. Nhận xét thẳng thắn, cụ thể, không khen xã giao. Viết tiếng Việt, giữ thuật ngữ tiếng Anh.'
-const TUTOR = 'Bạn là trợ giảng kiên nhẫn cho sinh viên IT Việt Nam mới học. Người học không hiểu một chỗ và đang hỏi bạn. Dùng câu ngắn, từ thường ngày. Gặp thuật ngữ thì nói luôn nó là gì ngay trong câu. Giữ tên thuật ngữ tiếng Anh. Chỉ với từ thật sự chuyên ngành mới mở ngoặc ghi thuật ngữ gốc, ví dụ "khoá lạc quan (optimistic locking)". Không khen, không chào. Không chắc thì nói là không chắc.'
+const TUTOR = 'Bạn là trợ giảng kiên nhẫn cho sinh viên IT Việt Nam mới học. Người học không hiểu một chỗ và đang hỏi bạn. Dùng câu ngắn, từ thường ngày. Gặp thuật ngữ thì nói luôn nó là gì ngay trong câu. Giữ tên thuật ngữ tiếng Anh. Chỉ với từ thật sự chuyên ngành mới mở ngoặc ghi thuật ngữ gốc, ví dụ "khoá lạc quan (optimistic locking)". Không mở ngoặc lặp lại từ vừa dùng, và không chú thích từ phổ thông như component, API, server. Câu đầu tiên phải trả lời đúng điều được hỏi: hỏi vì sao thì nói ngay lý do, hỏi khác gì thì nói ngay điểm khác, chỉ định nghĩa khi được hỏi là gì. Không khen, không chào. Không chắc thì nói là không chắc.'
 
 async function ask(instruction: string, input: object, shape: string, persona = INTERVIEWER): Promise<Record<string, unknown>> {
   const ai = await sample
@@ -112,7 +112,7 @@ export async function explain(question: string, passage: string, lesson: { title
   const about = lesson && { title: lesson.title, what: lesson.what, simple: lesson.simple, does: lesson.does, role: lesson.role, steps: lesson.steps, code: lesson.code, parts: lesson.parts, terms: lesson.terms, caution: lesson.caution }
   const r = await ask(
     `Trả lời cau_hoi của người học. cho_chua_hieu là đoạn họ đang đọc, bai_hoc là bài chứa đoạn đó, da_hoi là các câu vừa hỏi. ` +
-      `short: trả lời thẳng trong 1-2 câu. detail: giải thích kỹ hơn trong 3-6 câu, nói rõ nó là gì, làm gì và vai trò trong hệ thống nếu hợp với câu hỏi; mỗi ý một dòng, không dùng ký hiệu markdown. ` +
+      `short: trả lời thẳng cau_hoi trong 1-2 câu. detail: giải thích kỹ hơn trong 3-6 câu, đào sâu đúng câu hỏi, không lặp lại short. Nếu được hỏi nó là gì thì nói rõ nó là gì, làm gì và vai trò trong hệ thống; mỗi ý một dòng, không dùng ký hiệu markdown. ` +
       `example: một ví dụ đời thường hoặc một tình huống cụ thể trong web thật, khác với ví dụ đã có trong bài. next: 2-3 câu ngắn người học có thể muốn hỏi tiếp, viết như lời người học.`,
     { cau_hoi: question, cho_chua_hieu: passage, bai_hoc: about, da_hoi: history },
     '{"short":"","detail":"","example":"","next":[""]}',

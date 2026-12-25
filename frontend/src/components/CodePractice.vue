@@ -48,7 +48,7 @@ const stuck = () => {
   const w = now.value
   const bad = w.outcome?.results.findIndex((r) => r.state !== 'pass') ?? -1
   const said = w.outcome?.broken ? `Lỗi: ${w.outcome.broken.message}` : bad >= 0 ? `Test sai: ${input(task.value, bad)}. Cần ${wanted(task.value, bad)}, code trả về ${w.outcome!.results[bad]!.got ?? w.outcome!.results[bad]!.error}` : ''
-  askTutor({ lesson: props.lesson.slug, about: `Bài ${task.value.title}`, passage: [`Đề: ${task.value.text}`, said, `Code của mình:\n${w.code}`].filter(Boolean).join('\n') })
+  askTutor({ kind: 'mine', lesson: props.lesson.slug, about: `Bài ${task.value.title}`, passage: [`Đề: ${task.value.text}`, said, `Code của mình:\n${w.code}`].filter(Boolean).join('\n') })
 }
 </script>
 

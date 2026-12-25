@@ -56,7 +56,7 @@ const isDone = (slug: string) => groups.value.some((g) => g.lessons.some((l) => 
 
 /** Bôi đen chỗ nào trong bài thì hiện nút hỏi đúng chỗ đó. */
 const article = ref<HTMLElement>()
-const picked = ref<{ text: string; left: number; top: number } | null>(null)
+const picked = ref<{ text: string; code: boolean; left: number; top: number } | null>(null)
 let settle: ReturnType<typeof setTimeout> | undefined
 function selected() {
   clearTimeout(settle)
@@ -64,12 +64,15 @@ function selected() {
     const selection = getSelection()
     const text = selection?.toString().trim() ?? ''
     if (!selection?.rangeCount || text.length < 2 || !article.value?.contains(selection.getRangeAt(0).commonAncestorContainer)) return void (picked.value = null)
-    const box = selection.getRangeAt(0).getBoundingClientRect()
-    picked.value = { text, left: Math.min(Math.max(12, box.left), innerWidth - 230), top: scrollY + box.bottom + 10 }
+    const range = selection.getRangeAt(0)
+    const box = range.getBoundingClientRect()
+    const code = Boolean(range.startContainer.parentElement?.closest('pre') && range.endContainer.parentElement?.closest('pre'))
+    picked.value = { text, code, left: Math.min(Math.max(12, box.left), innerWidth - 230), top: scrollY + box.bottom + 10 }
   }, 250)
 }
 function askSelected() {
-  askTutor({ lesson: props.slug, passage: picked.value!.text, about: 'Đoạn bạn bôi đen' })
+  const { text, code } = picked.value!
+  askTutor({ lesson: props.slug, passage: text, about: code ? 'Đoạn code bạn bôi đen' : 'Đoạn bạn bôi đen', kind: code ? 'code' : undefined })
   picked.value = null
 }
 onMounted(() => {

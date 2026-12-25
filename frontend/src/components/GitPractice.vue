@@ -83,7 +83,7 @@ function type(text: string) {
   command.value = text
   field.value?.focus()
 }
-const stuck = () => askTutor({ lesson: props.lesson.slug, about: `Bài ${drill.value.title}`, passage: `Đề: ${drill.value.text}\nCác lệnh mình đã gõ:\n${lines.value.map((l) => `$ ${l.command}\n${l.out}`).join('\n').slice(-1200) || 'chưa gõ lệnh nào'}` })
+const stuck = () => askTutor({ kind: 'mine', lesson: props.lesson.slug, about: `Bài ${drill.value.title}`, passage: `Đề: ${drill.value.text}\nCác lệnh mình đã gõ:\n${lines.value.map((l) => `$ ${l.command}\n${l.out}`).join('\n').slice(-1200) || 'chưa gõ lệnh nào'}` })
 </script>
 
 <template>
