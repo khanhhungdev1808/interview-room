@@ -23,7 +23,7 @@ const lessons = computed(() => {
 </script>
 
 <template>
-  <section class="band deep">
+  <section class="band wash">
     <div class="hero-row">
     <div class="stack">
       <p class="say">

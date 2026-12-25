@@ -25,6 +25,6 @@ label { position: relative; cursor: pointer; }
 input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 span { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 23px; }
 label:hover span { border-color: currentColor; }
-input:checked + span { background: light-dark(#00463c, #ffd23f); color: light-dark(#fff, #0f211d); }
+input:checked + span { background: var(--fill); color: light-dark(#fff, #06231f); }
 input:focus-visible + span { outline: 3px solid var(--coral); outline-offset: 2px; }
 </style>

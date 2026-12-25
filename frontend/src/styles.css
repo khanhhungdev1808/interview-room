@@ -6,15 +6,16 @@
   --line: light-dark(#c7d2cd, #2f443d);
   --soft: light-dark(#eef2f0, #152621);
   --bad: light-dark(#a82f1a, #ffa08d);
-  --ok: light-dark(#00694f, #8fdcbc);
-  --deep: #00463c;
-  --lime: #d8f0e3;
+  --ok: light-dark(#0f766e, #7fdcd0);
+  /* Xanh chính của web. Nền đầu trang dùng wash để tách khỏi thanh menu. */
+  --deep: #0f766e;
+  --wash: light-dark(#e4f4f1, #12302d);
   --sun: #ffd23f;
-  --tint: light-dark(#d6efe3, #15382d);
+  --tint: light-dark(#d2ece8, #153e3a);
   --night: #0f211d;
   --coral: #e5533d;
-  --fill: light-dark(#00463c, #8fdcbc);
-  --good-bg: light-dark(#dff5e6, #143a2a);
+  --fill: light-dark(#0f766e, #5ccfc0);
+  --good-bg: light-dark(#ddf4ef, #143c38);
   --bad-bg: light-dark(#ffe6e1, #4a1f17);
   --warn-bg: light-dark(#fff3cf, #453710);
 }
@@ -36,9 +37,9 @@ a { color: inherit; }
 
 .band { padding: clamp(24px, 4vw, 48px) max(4vw, 16px); }
 .band > * { max-width: 1200px; margin-inline: auto; }
-.deep { background: var(--deep); color: #fff; }
+.wash { background: var(--wash); --track: light-dark(#0f766e40, #5ccfc04d); --stop: var(--fill); --stop-bg: var(--bg); }
 .hero { font-size: clamp(30px, 4.4vw, 50px); letter-spacing: -0.015em; }
-.say { color: var(--lime); }
+.say { color: var(--mut); }
 .mut { color: var(--mut); }
 .error { color: var(--bad); }
 .pre { white-space: pre-line; overflow-wrap: anywhere; }
@@ -54,9 +55,8 @@ button, .btn { display: inline-flex; align-items: center; justify-content: cente
 button:hover, .btn:hover { border-color: currentColor; }
 button:disabled { opacity: 0.55; cursor: default; }
 .quiet { border-color: transparent; color: var(--mut); font-weight: 500; }
-.go { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); }
-.deep .go { background: var(--sun); border-color: var(--sun); color: var(--night); }
-.deep .ghost { border-color: #ffffff80; }
+.go { background: var(--fill); border-color: var(--fill); color: light-dark(#fff, #06231f); }
+.ghost { border-color: var(--fill); }
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
 input, textarea, select { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 textarea { resize: vertical; }

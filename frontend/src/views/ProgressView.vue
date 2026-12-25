@@ -51,7 +51,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="band deep">
+  <section class="band wash">
     <div class="top" :class="{ wide: stats?.recent.length }">
       <h1 class="hero">
         <template v-if="!stats">{{ error || 'Đang tải…' }}</template>
@@ -118,8 +118,8 @@ onMounted(async () => {
 @media (min-width: 900px) { .top.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .wide .chart { grid-column: 2; grid-row: 1 / span 2; } .wide h1 { align-self: end; } .wide .row { align-self: start; } }
 .chart { display: flex; align-items: flex-end; gap: 8px; height: 220px; }
 .chart a { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; text-decoration: none; font-size: 14px; }
-.chart i { display: block; background: var(--lime); border-radius: 6px 6px 0 0; }
-.chart a:last-child i { background: var(--sun); }
+.chart i { display: block; background: light-dark(#9fd3cb, #2b6d66); border-radius: 6px 6px 0 0; }
+.chart a:last-child i { background: var(--fill); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px clamp(28px, 5vw, 64px); align-items: start; }
 .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
 .bar i { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }

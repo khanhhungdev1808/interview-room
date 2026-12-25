@@ -126,7 +126,7 @@ const next = () =>
     </div>
   </section>
 
-  <section v-else-if="session.status === 'preparing' || session.status === 'failed'" class="band deep">
+  <section v-else-if="session.status === 'preparing' || session.status === 'failed'" class="band wash">
     <div class="stack" role="status">
       <template v-if="session.status === 'preparing'">
         <h1 class="hero">AI đang soạn câu hỏi riêng cho bạn…</h1>

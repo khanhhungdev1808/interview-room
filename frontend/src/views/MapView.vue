@@ -65,7 +65,7 @@ const review = () =>
 </script>
 
 <template>
-  <section v-if="!current" class="band deep waiting">
+  <section v-if="!current" class="band wash waiting">
     <div class="stack">
       <h1 class="hero">{{ error || 'Đang mở bản đồ…' }}</h1>
       <p v-if="error"><button class="go" @click="load">Thử lại</button></p>
@@ -73,7 +73,7 @@ const review = () =>
   </section>
 
   <template v-else>
-    <section class="band deep top">
+    <section class="band wash top">
       <div class="split">
         <div class="stack station">
           <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
@@ -144,17 +144,16 @@ const review = () =>
 .station { gap: 12px; }
 .station h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.98; letter-spacing: -0.025em; }
 .where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
-.where i { width: 18px; height: 18px; border-radius: 6px; border: 2px solid #fff; color-scheme: light; }
+.where i { width: 18px; height: 18px; border-radius: 6px; }
 .what { font-size: 18px; max-width: 60ch; }
-.ticket { background: #fff; color: var(--night); border-radius: 18px; padding: 18px 22px; display: grid; gap: 12px; color-scheme: light; }
-.ticket .go { background: var(--night); border-color: var(--night); color: #fff; }
+.ticket { background: var(--bg); border-radius: 18px; padding: 18px 22px; display: grid; gap: 12px; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .head .big { font-size: 24px; }
-.line { border-top: 2px dashed #b9c4bf; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.line { border-top: 2px dashed var(--line); padding-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
 .streak { display: flex; align-items: center; gap: 6px; }
 .streak img { width: 26px; }
-.trip i { flex: 1 1 90px; max-width: 170px; height: 10px; border-radius: 5px; background: #dfe7e3; overflow: hidden; }
-.trip b { display: block; height: 100%; background: #0f7a5f; }
+.trip i { flex: 1 1 90px; max-width: 170px; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.trip b { display: block; height: 100%; background: var(--fill); }
 .fold { display: none; }
 .map { max-width: 1280px; margin-inline: auto; padding: 12px max(3vw, 16px) 0; }
 .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 36px; }

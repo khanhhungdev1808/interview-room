@@ -20,7 +20,7 @@ const active = ref(0)
 </template>
 
 <style scoped>
-pre { margin: 0; padding: 14px 0; overflow-x: auto; border-radius: 16px 16px 0 0; background: #06231d; color: #e9f3ef; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
+pre { margin: 0; padding: 14px 0; overflow-x: auto; border-radius: 16px 16px 0 0; background: #062825; color: #e9f3ef; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
 code { display: grid; min-width: max-content; font: inherit; }
 .line { display: block; height: 26px; line-height: 26px; padding: 0 20px 0 8px; white-space: pre; }
 .noted { cursor: pointer; }

@@ -46,11 +46,11 @@ header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; bac
 .brand { font-size: 20px; text-decoration: none; margin-right: auto; }
 nav { gap: 2px; }
 nav .btn, .find { border-color: transparent; padding-inline: 13px; font-weight: 500; }
-nav .router-link-exact-active, nav .here { background: #ffffff24; font-weight: 600; }
+nav .router-link-exact-active, nav .here { background: #00000038; font-weight: 600; }
 .find { border-color: #ffffff59; }
-kbd { font: 500 13px 'Inter Variable', sans-serif; margin-left: 8px; opacity: 0.85; }
+kbd { font: 500 13px 'Inter Variable', sans-serif; margin-left: 8px; }
 main:focus { outline: none; }
-.skip { position: absolute; left: -999px; background: var(--sun); color: var(--night); padding: 10px 16px; z-index: 1; }
+.skip { position: absolute; left: -999px; background: var(--bg); color: var(--ink); padding: 10px 16px; z-index: 1; }
 .skip:focus { left: 8px; top: 8px; }
 /* Trên điện thoại, menu xuống đáy màn hình để bấm được bằng ngón cái. */
 @media (max-width: 640px) {

@@ -56,7 +56,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
 </script>
 
 <template>
-  <section v-if="!catalog" class="band deep empty">
+  <section v-if="!catalog" class="band wash empty">
     <div class="stack">
       <h1 class="hero">{{ error || 'Đang mở phòng…' }}</h1>
       <p v-if="error"><button class="go" @click="load">Thử lại</button></p>
@@ -64,7 +64,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
   </section>
 
   <template v-else>
-    <section class="band deep tight">
+    <section class="band wash tight">
       <div class="stack">
         <div class="ask">
           <StationArt :key="choice.track" v-bind="artOfTrack(choice.track)" live />
@@ -123,7 +123,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-content: start; }
 .launch { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 18px; }
 .launch > :first-child { margin-right: auto; }
-.setup .start { background: light-dark(#0f211d, #ffd23f); border-color: light-dark(#0f211d, #ffd23f); color: light-dark(#fff, #0f211d); padding-inline: 28px; }
+.setup .start { padding-inline: 28px; }
 .full { grid-column: 1 / -1; }
 .tight { padding-block: 24px 32px; }
 .empty { min-height: 60vh; }

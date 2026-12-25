@@ -20,7 +20,7 @@ const label = (date: string) => date.split('-').reverse().map(Number).join('/')
 figure { margin: 0; }
 .grid { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 24px); gap: 4px; margin-bottom: 12px; }
 i { aspect-ratio: 1; border-radius: 4px; background: light-dark(#e3eae7, #1d332d); }
-.c1 { background: light-dark(#8fc2ae, #2f6a58); }
-.c2 { background: light-dark(#3a8a72, #57a48b); }
-.c3 { background: light-dark(#00463c, #b5e6cf); }
+.c1 { background: light-dark(#9fd3cb, #24645d); }
+.c2 { background: light-dark(#45a097, #3f9f94); }
+.c3 { background: light-dark(#0f766e, #a5ebe1); }
 </style>

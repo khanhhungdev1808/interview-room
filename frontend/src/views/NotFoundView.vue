@@ -1,5 +1,5 @@
 <template>
-  <section class="band deep">
+  <section class="band wash">
     <div class="stack">
       <h1 class="hero">Không có trang này.</h1>
       <p class="say">Đường dẫn có thể đã gõ nhầm hoặc nội dung đã bị xoá.</p>

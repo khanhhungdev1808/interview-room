@@ -69,6 +69,6 @@ legend { font-weight: 600; font-size: 18px; padding: 0; margin-bottom: 8px; }
 label { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
 label:hover { border-color: currentColor; }
 input { width: 20px; height: 20px; min-height: 0; flex: none; margin: 2px 0 0; padding: 0; accent-color: var(--fill); }
-.right { border: 2px solid light-dark(#00694f, #8fdcbc); }
+.right { border: 2px solid var(--ok); }
 .wrong { border: 2px solid var(--bad); }
 </style>

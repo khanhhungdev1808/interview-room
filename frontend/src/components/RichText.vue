@@ -15,6 +15,6 @@ const open = (e: Event, entry: Entry) => showTerm(entry, props.lesson, (e.curren
 </template>
 
 <style scoped>
-.term { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 3px; font: inherit; color: inherit; text-align: inherit; background: none; text-decoration: underline dotted 2px; text-decoration-color: light-dark(#0f7a5f, #8fdcbc); text-underline-offset: 4px; }
-.term:hover { background: light-dark(#dff5e6, #143a2a); }
+.term { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 3px; font: inherit; color: inherit; text-align: inherit; background: none; text-decoration: underline dotted 2px; text-decoration-color: var(--fill); text-underline-offset: 4px; }
+.term:hover { background: var(--tint); }
 </style>

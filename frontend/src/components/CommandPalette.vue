@@ -101,7 +101,7 @@ dialog::backdrop { background: #0f211dbf; }
 input { font-size: 18px; min-height: 54px; }
 ul { list-style: none; margin: 10px 0 0; padding: 0; }
 li { margin: 0; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 46px; padding: 6px 14px; border-radius: 12px; cursor: pointer; }
-li[aria-selected='true'] { background: var(--sun); color: var(--night); font-weight: 600; }
+li[aria-selected='true'] { background: var(--tint); font-weight: 600; }
 .hint { font-size: 15px; font-weight: 400; }
 p { padding: 12px 14px 4px; }
 .foot { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 0 14px; }

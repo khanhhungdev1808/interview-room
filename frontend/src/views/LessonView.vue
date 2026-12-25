@@ -86,7 +86,7 @@ function passed() {
 </script>
 
 <template>
-  <section v-if="!lesson" class="band deep">
+  <section v-if="!lesson" class="band wash">
     <div class="stack">
       <h1 class="hero">{{ error || 'Đang mở bài…' }}</h1>
       <p v-if="error"><RouterLink to="/" class="btn go">Về bản đồ</RouterLink></p>
@@ -94,7 +94,7 @@ function passed() {
   </section>
 
   <template v-else>
-    <section class="band deep head">
+    <section class="band wash head">
       <div class="intro">
       <div class="stack">
         <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
@@ -191,18 +191,18 @@ aside { position: sticky; top: 24px; align-self: start; }
 .steps li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 30px; bottom: -2px; width: 6px; background: var(--fill); }
 .steps li:last-child { padding-bottom: 0; }
 .tip { font-size: 15px; margin-top: 18px; }
-.pick { position: absolute; z-index: 6; background: var(--sun); border-color: var(--sun); color: var(--night); box-shadow: 0 6px 20px #0f211d4d; }
+.pick { position: absolute; z-index: 6; box-shadow: 0 6px 20px #0f211d4d; }
 /* Điện thoại đã có menu riêng ngay trên chỗ bôi đen, nên nút của mình nằm ở đáy. */
 @media (hover: none), (max-width: 640px) { .pick { position: fixed; left: 50% !important; top: auto !important; bottom: calc(var(--tab) + 14px); transform: translateX(-50%); white-space: nowrap; } }
 .rail { width: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 26px; }
 .rail a { position: relative; padding: 32px 8px 6px 0; text-decoration: none; font-size: 15px; font-weight: 500; line-height: 1.25; }
 .rail a:hover { text-decoration: underline; }
-.rail a::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 7px; background: #ffffff4d; }
+.rail a::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 7px; background: var(--track); }
 .rail a:last-child::before { right: auto; width: 12px; }
-.rail i { position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; border: 4px solid #fff; background: var(--deep); }
-.rail .done i { background: #fff; }
+.rail i { position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; border: 4px solid var(--fill); background: var(--bg); }
+.rail .done i { background: var(--fill); }
 .rail .router-link-exact-active { font-weight: 700; }
-.rail .router-link-exact-active i { background: var(--sun); }
+.rail .router-link-exact-active i { background: radial-gradient(var(--fill) 4px, var(--bg) 5px); outline: 3px solid var(--track); }
 dl { margin: 0; }
 dt { font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
 dd { margin: 2px 0 12px; color: var(--mut); }
