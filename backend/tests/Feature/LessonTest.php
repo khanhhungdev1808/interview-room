@@ -127,6 +127,61 @@ class LessonTest extends TestCase
         $this->getJson('/api/lessons/git')->assertJsonPath('data.completed', false);
     }
 
+    public function test_practice_work_is_saved_per_user(): void
+    {
+        $url = '/api/lessons/binary-search/practice/search';
+        $this->putJson($url, ['solved' => true])->assertUnauthorized();
+
+        $this->actingAs(User::factory()->create());
+        $this->putJson($url, ['code' => 'function search() {}', 'solved' => true])->assertNoContent();
+        $this->putJson($url, ['code' => 'đang sửa', 'solved' => false])->assertNoContent();
+        $this->getJson('/api/lessons/binary-search')
+            ->assertJsonPath('data.tasks.0.code', 'đang sửa')->assertJsonPath('data.tasks.0.solved', true)
+            ->assertJsonPath('data.tasks.1.code', null)->assertJsonPath('data.tasks.1.solved', false);
+        $this->putJson('/api/lessons/git/practice/first-commit', ['solved' => true])->assertNoContent();
+        $this->getJson('/api/lessons/git')->assertJsonPath('data.drills.0.solved', true);
+        $this->assertDatabaseCount('practice_progress', 2);
+
+        $this->putJson('/api/lessons/binary-search/practice/khong-co', ['solved' => true])->assertNotFound();
+        $this->putJson($url, ['code' => str_repeat('a', 20001), 'solved' => true])->assertUnprocessable();
+
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs(User::factory()->create());
+        $this->getJson('/api/lessons/binary-search')->assertJsonPath('data.tasks.0.solved', false);
+    }
+
+    public function test_every_practice_is_complete(): void
+    {
+        foreach (array_merge(...array_column(app(LessonLibrary::class)->groups(), 'lessons')) as $lesson) {
+            $ids = array_column([...($lesson['tasks'] ?? []), ...($lesson['drills'] ?? [])], 'id');
+            $this->assertSame($ids, array_unique($ids), $lesson['slug']);
+            foreach ($lesson['tasks'] ?? [] as $task) {
+                $this->assertStringContainsString("function {$task['fn']}(", $task['starter'], $task['id']);
+                $this->assertGreaterThanOrEqual(4, count($task['tests']), $task['id']);
+                $this->assertNotEmpty($task['hints'] && $task['why'] && $task['solution'], $task['id']);
+            }
+            foreach ($lesson['drills'] ?? [] as $drill) {
+                $this->assertNotEmpty($drill['setup'] && $drill['solution'] && $drill['hints'] && $drill['why'], $drill['id']);
+            }
+        }
+    }
+
+    public function test_old_databases_move_git_questions_to_their_own_track(): void
+    {
+        $this->seed(QuestionSeeder::class);
+        Question::whereIn('code', ['web-07', 'devops-01'])->update(['track' => 'devops', 'lesson' => 'git']);
+        Question::where('code', 'dsa-05')->update(['lesson' => 'data-structures']);
+
+        $migration = require database_path('migrations/2026_12_25_000008_create_practice_progress_table.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertDatabaseHas('questions', ['code' => 'web-07', 'track' => 'git', 'lesson' => 'git-branch']);
+        $this->assertDatabaseHas('questions', ['code' => 'devops-01', 'track' => 'git', 'lesson' => 'pull-request']);
+        $this->assertDatabaseHas('questions', ['code' => 'dsa-05', 'lesson' => 'sorting']);
+    }
+
     public function test_old_databases_get_corrected_key_points_but_keep_admin_edits(): void
     {
         $this->seed(QuestionSeeder::class);

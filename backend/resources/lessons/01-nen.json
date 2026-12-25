@@ -148,12 +148,26 @@
         {
           "term": "Stack",
           "meaning": "Vào sau ra trước (LIFO)",
-          "example": "Chồng đĩa: đĩa đặt lên sau cùng được lấy ra trước. Nút Hoàn tác cũng làm việc theo cách này."
+          "example": "Chồng đĩa: đĩa đặt lên sau cùng được lấy ra trước. Nút Hoàn tác cũng làm việc theo cách này.",
+          "near": [
+            "stack-queue",
+            "graph",
+            "tree-heap",
+            "recursion",
+            "linked-list"
+          ]
         },
         {
           "term": "Queue",
           "meaning": "Vào trước ra trước (FIFO)",
-          "example": "Hàng người chờ mua vé: ai đến trước mua trước."
+          "example": "Hàng người chờ mua vé: ai đến trước mua trước.",
+          "near": [
+            "stack-queue",
+            "graph",
+            "tree-heap",
+            "recursion",
+            "linked-list"
+          ]
         },
         {
           "term": "O(log n)",
@@ -186,113 +200,10 @@
         }
       ],
       "related": [
+        "array-string",
+        "hash-table",
         "index",
         "oop"
-      ],
-      "before": []
-    },
-    {
-      "slug": "git",
-      "title": "Git và làm việc nhóm",
-      "short": "Git",
-      "priority": 1,
-      "track": "devops",
-      "what": "Git là hệ thống quản lý phiên bản, lưu lại lịch sử thay đổi của mã nguồn theo từng commit. GitHub và GitLab là nơi đặt kho Git để cả nhóm dùng chung.",
-      "simple": "Git giống tính năng lưu tiến trình trong game. Mỗi commit là một điểm lưu, chơi hỏng thì quay lại. Nhánh giống như chép file lưu ra để thử hướng khác, không ảnh hưởng bản chính.",
-      "does": "Nó cho phép nhiều người sửa cùng dự án, xem ai đổi gì và quay về bản cũ khi hỏng.",
-      "role": "Mọi thay đổi trong nhóm đi qua Git: tách nhánh, commit, mở pull request để review, CI chạy test, rồi mới gộp vào nhánh chính.",
-      "say": {
-        "vi": "Em tách feature branch từ main, commit xong thì push rồi mở pull request. Được approve và CI pass thì merge.",
-        "en": "I create a feature branch from main, push my commits and open a pull request. Once it's approved and CI passes, we merge it."
-      },
-      "steps": [
-        "Tách một nhánh từ nhánh chính để làm việc riêng.",
-        "Sửa code, chọn những thay đổi muốn lưu rồi commit kèm lời mô tả.",
-        "Đẩy nhánh lên GitHub và mở pull request để người khác xem.",
-        "Mọi thứ ổn thì gộp vào nhánh chính, cả nhóm lấy bản mới về."
-      ],
-      "code": {
-        "language": "bash",
-        "text": "git switch -c feature/dang-nhap\ngit add -p\ngit commit -m \"Thêm đăng nhập bằng email\"\ngit push -u origin feature/dang-nhap",
-        "notes": [
-          {
-            "line": 1,
-            "text": "Tạo nhánh mới tên feature/dang-nhap và chuyển sang nhánh đó. Chữ c là create."
-          },
-          {
-            "line": 2,
-            "text": "Xem từng đoạn thay đổi và chọn đoạn nào đưa vào lần lưu này. Nhờ vậy không lưu nhầm code thử nghiệm. Lệnh này bỏ qua file mới tạo, file mới phải thêm bằng git add tên-file."
-          },
-          {
-            "line": 3,
-            "text": "Lưu lại một điểm trong lịch sử, chỉ nằm trên máy bạn."
-          },
-          {
-            "line": 4,
-            "text": "Đưa nhánh lên GitHub. -u để lần sau chỉ cần gõ git push."
-          }
-        ]
-      },
-      "terms": [
-        {
-          "term": "Branch",
-          "meaning": "Nhánh làm việc riêng, không ảnh hưởng nhánh chính",
-          "example": "Bạn làm chức năng giỏ hàng trên nhánh gio-hang. Đang dở dang cũng không làm hỏng bản mọi người đang dùng."
-        },
-        {
-          "term": "Pull request",
-          "meaning": "Lời đề nghị gộp nhánh, kèm review",
-          "example": "Bạn làm xong giỏ hàng, mở pull request. Đồng đội đọc, góp ý vài chỗ rồi mới bấm gộp."
-        },
-        {
-          "term": "Merge",
-          "meaning": "Gộp hai nhánh, giữ nguyên lịch sử",
-          "example": "Nhánh gio-hang được gộp vào main bằng một merge commit, lịch sử vẫn thấy rõ chỗ hai nhánh nhập lại. Nếu chọn kiểu squash thì cả nhánh dồn thành một commit."
-        },
-        {
-          "term": "Rebase",
-          "meaning": "Đặt lại commit lên đầu nhánh khác, tạo commit mới",
-          "example": "Bạn tách nhánh từ thứ Hai, main đã có thêm 5 commit. Rebase dời các commit của bạn lên sau 5 commit đó, như thể bạn mới bắt đầu hôm nay."
-        },
-        {
-          "term": "Commit",
-          "meaning": "Một điểm lưu trong lịch sử code, kèm lời mô tả",
-          "example": "git commit -m \"Sửa lỗi đăng nhập\" lưu lại những thay đổi đã chọn, có mã riêng để quay về.",
-          "does": "Ghi lại ai đổi gì, lúc nào, vì sao.",
-          "role": "Là đơn vị nhỏ nhất của lịch sử Git. Mỗi commit nên làm một việc để dễ review và dễ hoàn tác. Khác với commit transaction trong database.",
-          "near": [
-            "cicd",
-            "ai-coding",
-            "vscode"
-          ]
-        }
-      ],
-      "caution": "Không rebase nhánh dùng chung đã có người lấy về. Không commit file .env hay khoá bí mật, vì xoá ở commit sau thì lịch sử vẫn còn.",
-      "exercise": "Cố ý tạo một conflict giữa hai nhánh, tự gộp rồi chạy lại dự án để chắc là không hỏng.",
-      "quiz": [
-        {
-          "question": "Lỡ commit API key lên GitHub, việc cần làm đầu tiên là gì?",
-          "options": [
-            "Thu hồi khoá đó và tạo khoá mới",
-            "Xoá key ở commit tiếp theo",
-            "Chuyển repo sang private"
-          ],
-          "answer": 0,
-          "explanation": "Khoá vẫn nằm trong lịch sử và có thể đã bị lấy, nên phải vô hiệu nó trước."
-        },
-        {
-          "question": "Vì sao không nên rebase nhánh dùng chung?",
-          "options": [
-            "Commit cũ bị thay bằng commit mới, lịch sử người khác bị lệch",
-            "Rebase làm mất code trong nhánh chính",
-            "Rebase chỉ chạy được trên máy chủ"
-          ],
-          "answer": 0,
-          "explanation": "Rebase tạo commit có mã mới, bản của đồng đội không còn khớp."
-        }
-      ],
-      "related": [
-        "cicd"
       ],
       "before": []
     }

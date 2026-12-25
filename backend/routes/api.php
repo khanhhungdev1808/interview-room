@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('me', [AccountController::class, 'destroy']);
     });
     Route::post('logout', [AuthController::class, 'logout']);
+    Route::put('lessons/{slug}/practice/{practice}', [LessonController::class, 'practice'])->middleware('throttle:60,1');
     Route::get('stats', StatsController::class);
 
     Route::get('explanations', [TutorController::class, 'index']);

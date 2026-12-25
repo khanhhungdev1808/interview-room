@@ -29,7 +29,7 @@ const started = computed(() => (done.value ? lines.value.filter((l) => l.done) :
         </li>
       </ul>
     </section>
-    <p v-if="started.length < lines.length"><button type="button" @click="all = !all">{{ all ? 'Chỉ xem tuyến đã đi' : 'Xem cả 9 tuyến' }}</button></p>
+    <p v-if="started.length < lines.length"><button type="button" @click="all = !all">{{ all ? 'Chỉ xem tuyến đã đi' : `Xem cả ${lines.length} tuyến` }}</button></p>
   </div>
 </template>
 

@@ -8,14 +8,16 @@ const COLUMN = 132
 const ROW = 104
 const LEFT = 74
 const TOP = 74
-export const MAP = { width: 1200, height: 660 }
+export const MAP = { width: 1200, height: 868 }
 
 /**
  * Ô [cột, hàng] của từng ga, theo đúng thứ tự bài trong nhóm. Không ô nào dùng hai lần,
  * nên nhãn không đè nhau. Các tuyến đổi hàng ở vài chỗ để ra dáng bản đồ metro.
  */
 const layout: Record<string, { color: string; cells: [number, number][] }> = {
-  nen: { color: 'light-dark(#0f7a5f, #4fc7a3)', cells: [[0, 2], [1, 2], [2, 2]] },
+  nen: { color: 'light-dark(#0f7a5f, #4fc7a3)', cells: [[0, 2], [1, 2]] },
+  algo: { color: 'light-dark(#8a4b1f, #e0a070)', cells: [[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6], [8, 6], [8, 7]] },
+  git: { color: 'light-dark(#c03a5b, #ff8fa8)', cells: [[0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]] },
   ngon: { color: 'light-dark(#1c6bd8, #6ea8ff)', cells: [[0, 1], [1, 1], [2, 1], [3, 1], [4, 0], [5, 0], [6, 0], [7, 0]] },
   fe: { color: 'light-dark(#c2337a, #f583b8)', cells: [[0, 0], [1, 0], [2, 0], [3, 0]] },
   be: { color: 'light-dark(#e5533d, #ff8f7c)', cells: [[4, 1], [5, 1], [6, 1], [7, 1], [8, 2]] },
@@ -51,7 +53,7 @@ const x = (column: number) => LEFT + column * COLUMN
 const y = (row: number) => TOP + row * ROW
 
 /** Thêm bài mà quên xếp chỗ thì đặt ở hàng cuối thay vì làm hỏng cả bản đồ. */
-const cellOf = (key: string, i: number): [number, number] => layout[key]?.cells[i] ?? [i % 9, 5]
+const cellOf = (key: string, i: number): [number, number] => layout[key]?.cells[i] ?? [i % 9, 7]
 
 /** Đi ngang một đoạn, chéo 45 độ sang hàng khác, rồi lại đi ngang. */
 function pathThrough(cells: [number, number][]) {
@@ -60,6 +62,7 @@ function pathThrough(cells: [number, number][]) {
       const previous = cells[i - 1]
       if (!previous) return `M${x(column)} ${y(row)}`
       if (previous[1] === row) return `H${x(column)}`
+      if (previous[0] === column) return `V${y(row)}`
       const lead = (COLUMN - ROW) / 2
       return `H${x(previous[0]) + lead} L${x(column) - lead} ${y(row)} H${x(column)}`
     })

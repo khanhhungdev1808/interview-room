@@ -631,7 +631,7 @@
    "does": "Cho bạn đọc, học và góp vào.",
    "role": "Phần lớn công cụ trong bản đồ này là mã nguồn mở.",
    "plain": true,
-   "more": "git"
+   "more": "github-repo"
   },
   {
    "term": "phiên đăng nhập",
@@ -689,15 +689,6 @@
    "more": "react"
   },
   {
-   "term": "git pull",
-   "aliases": [],
-   "what": "Lấy thay đổi mới từ kho chung về và gộp vào nhánh đang làm.",
-   "does": "Cập nhật để làm trên bản mới nhất.",
-   "role": "Nên làm trước khi bắt đầu việc mới để ít bị conflict.",
-   "plain": true,
-   "more": "git"
-  },
-  {
    "term": "conflict",
    "aliases": [
     "xung đột"
@@ -705,7 +696,7 @@
    "what": "Hai nhánh cùng sửa một chỗ nên Git không tự gộp được.",
    "does": "Git đánh dấu chỗ đó để bạn chọn.",
    "role": "Chuyện bình thường khi làm nhóm. Commit nhỏ và cập nhật thường xuyên thì ít gặp.",
-   "more": "git"
+   "more": "git-conflict"
   },
   {
    "term": "annotation",
@@ -1633,7 +1624,7 @@
    "what": "Hash map của Java: lưu cặp khoá và giá trị. HashSet chỉ lưu khoá, để kiểm tra có hay chưa.",
    "does": "Tính hashCode của khoá để tới thẳng ngăn chứa.",
    "role": "Khoá tự viết phải có equals và hashCode đúng. Nhiều luồng cùng ghi thì dùng ConcurrentHashMap.",
-   "more": "java"
+   "more": "hash-table"
   },
   {
    "term": "ConcurrentHashMap",
@@ -1650,10 +1641,11 @@
    "what": "Một ngăn trong mảng bên trong hash map.",
    "does": "Nhiều khoá có thể rơi vào cùng một ngăn, gọi là va chạm (collision).",
    "role": "Các phần tử trong ngăn được phân biệt bằng equals.",
-   "more": "java",
+   "more": "hash-table",
    "in": [
     "java",
-    "data-structures"
+    "data-structures",
+    "hash-table"
    ]
   },
   {
@@ -1662,7 +1654,7 @@
    "what": "Mức đầy cho phép của hash map trước khi nó tự nới rộng. Java để mặc định 0,75.",
    "does": "Vượt mức thì mảng tăng gấp đôi và xếp lại các phần tử.",
    "role": "Giữ cho các ngăn không quá đông, nhờ vậy tra vẫn nhanh.",
-   "more": "java"
+   "more": "hash-table"
   },
   {
    "term": "red-black tree",
@@ -1673,7 +1665,7 @@
    "what": "Cây tìm kiếm tự giữ cân bằng.",
    "does": "Tìm, thêm, xoá đều O(log n).",
    "role": "HashMap của Java dùng nó khi một ngăn có quá nhiều phần tử. TreeMap cũng xây trên nó.",
-   "more": "data-structures"
+   "more": "tree-heap"
   },
   {
    "term": "BFS",
@@ -1682,7 +1674,7 @@
    "what": "Duyệt đồ thị theo từng lớp: thăm hết hàng xóm gần rồi mới tới xa.",
    "does": "Dùng queue để nhớ đỉnh nào thăm tiếp.",
    "role": "Tìm được đường ít bước nhất khi mọi cạnh như nhau.",
-   "more": "data-structures"
+   "more": "graph"
   },
   {
    "term": "DFS",
@@ -1691,7 +1683,7 @@
    "what": "Duyệt đồ thị bằng cách đi sâu hết một nhánh rồi mới quay lại.",
    "does": "Dùng stack hoặc đệ quy.",
    "role": "Hợp để tìm chu trình, sắp xếp topo, thử mọi khả năng.",
-   "more": "data-structures"
+   "more": "graph"
   },
   {
    "term": "quicksort",
@@ -1700,7 +1692,7 @@
    "what": "Chọn một phần tử làm mốc (pivot), dồn số nhỏ sang trái, số lớn sang phải, rồi làm tiếp với từng bên.",
    "does": "Trung bình O(n log n), xấu nhất O(n²) khi chọn mốc tệ.",
    "role": "Gần như không tốn thêm bộ nhớ nên hay được dùng trong thực tế.",
-   "more": "data-structures"
+   "more": "sorting"
   },
   {
    "term": "mergesort",
@@ -1711,7 +1703,7 @@
    "what": "Chia đôi mảng, sắp từng nửa, rồi trộn hai nửa đã sắp lại.",
    "does": "Luôn O(n log n), nhưng cần thêm bộ nhớ.",
    "role": "Giữ nguyên thứ tự các phần tử bằng nhau, nên hợp khi sắp theo nhiều tiêu chí.",
-   "more": "data-structures"
+   "more": "sorting"
   },
   {
    "term": "divide and conquer",
@@ -1722,7 +1714,7 @@
    "what": "Chia bài toán thành phần nhỏ giống nhau, giải từng phần rồi ghép lại.",
    "does": "Quicksort, mergesort và tìm kiếm nhị phân đều dùng cách này.",
    "role": "Khác quy hoạch động ở chỗ các phần nhỏ không trùng nhau.",
-   "more": "data-structures"
+   "more": "sorting"
   },
   {
    "term": "two pointers",
@@ -1733,7 +1725,7 @@
    "what": "Dùng hai vị trí cùng chạy trên mảng để khỏi lồng hai vòng lặp.",
    "does": "Mảng đã sắp xếp: tổng nhỏ quá thì đẩy con trỏ trái, lớn quá thì kéo con trỏ phải.",
    "role": "Biến O(n²) thành O(n) mà không tốn thêm bộ nhớ.",
-   "more": "data-structures"
+   "more": "array-string"
   },
   {
    "term": "dynamic programming",
@@ -1744,7 +1736,7 @@
    "what": "Giải bài lớn từ các bài con lặp lại, và nhớ kết quả để không tính lại.",
    "does": "Fibonacci tính kiểu thường mất hàng triệu bước, nhớ lại thì chỉ n bước.",
    "role": "Dấu hiệu nhận ra: bài con bị lặp lại, và lời giải tốt nhất ghép từ lời giải tốt nhất của bài con.",
-   "more": "data-structures"
+   "more": "dynamic-programming"
   },
   {
    "term": "memoization",
@@ -1753,7 +1745,7 @@
    "what": "Lưu kết quả của hàm theo tham số, gọi lại thì lấy ra dùng.",
    "does": "Viết đệ quy bình thường rồi thêm một chỗ nhớ.",
    "role": "Là hướng từ trên xuống (top-down) của quy hoạch động. Hướng từ dưới lên gọi là tabulation.",
-   "more": "data-structures"
+   "more": "dynamic-programming"
   },
   {
    "term": "tabulation",
@@ -1762,7 +1754,7 @@
    "what": "Tính các bài con từ nhỏ tới lớn rồi ghi vào bảng.",
    "does": "Dùng vòng lặp, không đệ quy nên không sợ tràn stack.",
    "role": "Là hướng từ dưới lên (bottom-up) của quy hoạch động.",
-   "more": "data-structures"
+   "more": "dynamic-programming"
   },
   {
    "term": "integration test",
@@ -2207,12 +2199,46 @@
   ],
   "ai-agent": [
    "AI agent"
+  ],
+  "array-string": [],
+  "hash-table": [
+   "hash map",
+   "bảng băm",
+   "hash table"
+  ],
+  "linked-list": [
+   "linked list",
+   "danh sách liên kết"
+  ],
+  "stack-queue": [],
+  "recursion": [
+   "đệ quy"
+  ],
+  "binary-search": [
+   "tìm kiếm nhị phân",
+   "binary search"
+  ],
+  "sorting": [
+   "thuật toán sắp xếp"
+  ],
+  "tree-heap": [],
+  "graph": [],
+  "dynamic-programming": [],
+  "github-repo": [
+   "GitHub"
+  ],
+  "git-branch": [],
+  "git-conflict": [
+   "merge conflict"
+  ],
+  "git-undo": [],
+  "pull-request": [],
+  "github-actions": [
+   "GitHub Actions"
   ]
  },
  "everywhere": [
-  "Hash map",
   "Pull request",
-  "Rebase",
   "Closure",
   "Promise",
   "Event loop",
@@ -2289,6 +2315,32 @@
   "Call stack",
   "Exception",
   "RuntimeException",
-  "@Transactional"
+  "@Transactional",
+  "Cửa sổ trượt",
+  "Hash set",
+  "Sắp xếp topo",
+  "Dijkstra",
+  "Fast-forward",
+  "Cherry-pick",
+  "git revert",
+  "git reset",
+  "git stash",
+  "reflog",
+  "git fetch",
+  ".gitignore",
+  "SSH key",
+  "Code review",
+  "Squash and merge",
+  "Hàng đợi ưu tiên",
+  "Cây tìm kiếm nhị phân",
+  "Stack overflow",
+  "Quay lui",
+  "Tham lam",
+  "Prefix sum",
+  "Vùng chuẩn bị",
+  "Sắp xếp ổn định",
+  "Con trỏ nhanh chậm",
+  "Lower bound",
+  "Rebase"
  ]
 }

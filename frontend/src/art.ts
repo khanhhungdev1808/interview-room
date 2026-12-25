@@ -10,7 +10,23 @@ export const logo = (name: string) => logos[`./assets/logos/${name}.svg`]
 export const art: Record<string, { things: [string, string, string]; logos?: string[] }> = {
   oop: { things: ['dna', 'package', 'puzzle-piece'] },
   'data-structures': { things: ['chart-increasing', 'card-index-dividers', 'stopwatch'] },
-  git: { things: ['deciduous-tree', 'shuffle-tracks-button', 'mantelpiece-clock'], logos: ['git-icon'] },
+  'array-string': { things: ['input-numbers', 'left-right-arrow', 'window'] },
+  'hash-table': { things: ['card-file-box', 'key', 'label'] },
+  'linked-list': { things: ['chains', 'paperclip', 'footprints'] },
+  'stack-queue': { things: ['pancakes', 'ticket', 'input-symbols'] },
+  recursion: { things: ['nesting-dolls', 'mirror', 'counterclockwise-arrows-button'] },
+  'binary-search': { things: ['bullseye', 'magnifying-glass-tilted-left', 'scissors'] },
+  sorting: { things: ['bar-chart', 'joker', 'shuffle-tracks-button'] },
+  'tree-heap': { things: ['deciduous-tree', 'trophy', 'leaf-fluttering-in-wind'] },
+  graph: { things: ['spider-web', 'world-map', 'compass'] },
+  'dynamic-programming': { things: ['coin', 'puzzle-piece', 'brain'] },
+  git: { things: ['floppy-disk', 'mantelpiece-clock', 'memo'], logos: ['git-icon'] },
+  'github-repo': { things: ['file-cabinet', 'cloud', 'package'], logos: ['github-icon'] },
+  'git-branch': { things: ['deciduous-tree', 'shuffle-tracks-button', 'link'], logos: ['git-icon'] },
+  'git-conflict': { things: ['collision', 'handshake', 'pencil'], logos: ['git-icon'] },
+  'git-undo': { things: ['ring-buoy', 'counterclockwise-arrows-button', 'mantelpiece-clock'], logos: ['git-icon'] },
+  'pull-request': { things: ['clipboard', 'speech-balloon', 'check-mark-button'], logos: ['github-icon'] },
+  'github-actions': { things: ['robot', 'gear', 'check-mark-button'], logos: ['github-actions'] },
   javascript: { things: ['high-voltage', 'globe-with-meridians', 'artist-palette'], logos: ['javascript'] },
   typescript: { things: ['shield', 'puzzle-piece', 'check-mark-button'], logos: ['typescript-icon'] },
   python: { things: ['snake', 'bar-chart', 'test-tube'], logos: ['python'] },
@@ -61,6 +77,6 @@ export const art: Record<string, { things: [string, string, string]; logos?: str
 }
 
 /** Mảng phỏng vấn dùng chung hình với một ga. */
-const trackArt: Record<string, string> = { spring: 'spring-boot', web: 'http', dsa: 'data-structures', devops: 'git', node: 'nodejs', data: 'postgresql', system: 'kafka', ai: 'llm-api' }
-const trackLine: Record<string, string> = { vue: 'fe', react: 'fe', laravel: 'be', spring: 'be', sql: 'data', web: 'api', oop: 'nen', dsa: 'nen', devops: 'ops', node: 'be', data: 'data', system: 'sys', ai: 'ai', hr: 'ngon' }
+const trackArt: Record<string, string> = { spring: 'spring-boot', web: 'http', dsa: 'graph', git: 'git-branch', devops: 'docker', node: 'nodejs', data: 'postgresql', system: 'kafka', ai: 'llm-api' }
+const trackLine: Record<string, string> = { vue: 'fe', react: 'fe', laravel: 'be', spring: 'be', sql: 'data', web: 'api', oop: 'nen', dsa: 'algo', git: 'git', devops: 'ops', node: 'be', data: 'data', system: 'sys', ai: 'ai', hr: 'ngon' }
 export const artOfTrack = (track: string) => ({ slug: trackArt[track] ?? track, line: trackLine[track] ?? 'nen' })

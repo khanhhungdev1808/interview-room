@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SavePracticeRequest;
 use App\Http\Requests\SubmitQuizRequest;
 use App\Models\LessonProgress;
+use App\Models\PracticeProgress;
 use App\Models\User;
 use App\Services\LessonLibrary;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
@@ -46,6 +49,7 @@ class LessonController extends Controller
             ...$lesson,
             // Đáp án chỉ trả về sau khi nộp bài.
             'quiz' => array_map(fn (array $q) => Arr::only($q, ['question', 'options']), $lesson['quiz']),
+            ...$this->practices($lesson, $request->user('sanctum')),
             'related' => $this->titles($lesson['related']),
             'before' => $this->titles($lesson['before']),
             'completed' => in_array($slug, $this->completed($request->user('sanctum')), true),
@@ -76,6 +80,42 @@ class LessonController extends Controller
         }
 
         return response()->json(['data' => ['passed' => $passed, 'score' => $score, 'results' => $results]]);
+    }
+
+    /** Code được chấm ở trình duyệt của người học, ở đây chỉ giữ bài làm để lần sau mở lại. */
+    public function practice(SavePracticeRequest $request, string $slug, string $practice): Response
+    {
+        $lesson = $this->library->find($slug) ?? abort(404);
+        abort_unless(in_array($practice, array_column([...($lesson['tasks'] ?? []), ...($lesson['drills'] ?? [])], 'id'), true), 404);
+
+        /** @var User $user */
+        $user = $request->user();
+        $solved = $user->practiceProgress()->where('lesson_slug', $slug)->where('practice_id', $practice)->value('solved_at');
+        $user->practiceProgress()->updateOrCreate(['lesson_slug' => $slug, 'practice_id' => $practice], [
+            'code' => $request->validated('code'),
+            // Đã giải được rồi thì sửa code cho hỏng cũng không mất dấu.
+            'solved_at' => $solved ?? ($request->boolean('solved') ? now() : null),
+        ]);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Kèm code đã viết và dấu đã giải vào từng bài thực hành.
+     *
+     * @param  array<string, mixed>  $lesson
+     * @return array<string, mixed>
+     */
+    private function practices(array $lesson, ?User $user): array
+    {
+        $saved = $user?->practiceProgress()->where('lesson_slug', $lesson['slug'])->get()->keyBy('practice_id');
+
+        return array_map(fn (array $list) => array_map(function (array $item) use ($saved) {
+            /** @var PracticeProgress|null $mine */
+            $mine = $saved?->get($item['id']);
+
+            return [...$item, 'code' => $mine?->code, 'solved' => $mine?->solved_at !== null];
+        }, $list), Arr::only($lesson, ['tasks', 'drills']));
     }
 
     private function save(User $user, string $slug, int $score, bool $passed): void

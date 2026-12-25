@@ -21,7 +21,7 @@ export default defineConfig({
       transformIndexHtml: { order: 'post', handler: (html) =>
         html.replace(/\s*<link rel="icon"[^>]*>/, '').replace(
           /<meta name="description"[^>]*>/,
-          '<meta name="claude:search" content="Web luyện phỏng vấn cho lập trình viên bằng tiếng Việt. Trang đầu là bản đồ metro gồm 48 ga kiến thức về ngôn ngữ, framework, database, Kafka, Docker, AI, bấm từng ga để học và làm câu kiểm tra. Phần luyện tập cho ngồi trước một người phỏng vấn vẽ tay, trả lời rồi được AI chấm và nhận xét từng dòng như code review. Có lịch ôn, lịch sử điểm và chủ đề yếu.">',
+          '<meta name="claude:search" content="Web luyện phỏng vấn cho lập trình viên bằng tiếng Việt. Trang đầu là bản đồ metro gồm 64 ga kiến thức về giải thuật, Git, ngôn ngữ, framework, database, Kafka, Docker, AI, bấm từng ga để học và làm câu kiểm tra. Bài giải thuật có hình chạy từng bước và ô viết code chấm bằng test, bài Git có chỗ gõ lệnh và xem lịch sử commit đổi theo. Phần luyện tập cho ngồi trước một người phỏng vấn vẽ tay, trả lời rồi được AI chấm và nhận xét từng dòng như code review. Có lịch ôn, lịch sử điểm và chủ đề yếu.">',
         )
           // Trang nằm trong khung cách ly, script thường tải chắc chắn hơn module.
           .replace(/<script type="module" crossorigin/, '<script defer')
@@ -41,7 +41,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist-artifact',
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 1700,
     cssCodeSplit: false,
     assetsInlineLimit: 100_000,
     rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'app.js', assetFileNames: 'app[extname]' } },

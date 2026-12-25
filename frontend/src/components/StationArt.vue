@@ -9,7 +9,7 @@ import { art, logo } from '@/art'
  */
 const props = defineProps<{ slug: string; line: string; live?: boolean; mini?: boolean }>()
 /** Nền ô hình dùng màu tươi hơn màu ray, pha với trắng mới không bị xỉn. */
-const tints: Record<string, string> = { nen: '#2fc78e', ngon: '#4a90ff', fe: '#ff5fa8', be: '#ff7a5c', data: '#ffae2b', api: '#9b6bff', sys: '#1fc0d8', ops: '#5b9be6', ai: '#a9d02c' }
+const tints: Record<string, string> = { nen: '#2fc78e', algo: '#e39a5c', git: '#ff7d95', ngon: '#4a90ff', fe: '#ff5fa8', be: '#ff7a5c', data: '#ffae2b', api: '#9b6bff', sys: '#1fc0d8', ops: '#5b9be6', ai: '#a9d02c' }
 const it = computed(() => art[props.slug])
 </script>
 

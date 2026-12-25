@@ -708,7 +708,7 @@
   },
   {
     "code": "web-07",
-    "track": "web",
+    "track": "git",
     "difficulty": 2,
     "topic": "Git",
     "content": "git merge và git rebase khác nhau thế nào? Khi nào không nên rebase?",
@@ -719,7 +719,7 @@
       "rebase tạo ra commit mới với hash mới",
       "Không rebase nhánh dùng chung đã được người khác lấy về"
     ],
-    "lesson": "git"
+    "lesson": "git-branch"
   },
   {
     "code": "web-08",
@@ -736,6 +736,22 @@
       "Đọc nhiều hơn ghi nên cache; nêu khác biệt 301 và 302 khi cần đếm lượt"
     ],
     "lesson": "rest"
+  },
+  {
+    "code": "web-09",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "Trình duyệt",
+    "content": "Cookie, localStorage và sessionStorage khác nhau thế nào?",
+    "content_en": "How do cookies, localStorage and sessionStorage differ?",
+    "key_points": [
+      "Cookie được gửi kèm mỗi request tới máy chủ, dung lượng nhỏ khoảng 4 KB",
+      "localStorage giữ lâu dài, sessionStorage mất khi đóng tab",
+      "localStorage và sessionStorage chỉ đọc được bằng JavaScript, không tự gửi đi",
+      "Cookie có HttpOnly thì JavaScript không đọc được, giảm rủi ro khi bị XSS",
+      "Không để dữ liệu nhạy cảm trong localStorage"
+    ],
+    "lesson": "auth"
   },
   {
     "code": "hr-01",
@@ -1012,7 +1028,7 @@
       "Stack dùng cho call stack, undo, kiểm tra ngoặc",
       "Queue dùng cho hàng đợi công việc, duyệt BFS"
     ],
-    "lesson": "data-structures"
+    "lesson": "stack-queue"
   },
   {
     "code": "dsa-03",
@@ -1027,7 +1043,7 @@
       "Độ phức tạp O(log n)",
       "Chú ý điều kiện dừng và cách tính chỉ số giữa để tránh lặp vô hạn hoặc tràn số"
     ],
-    "lesson": "data-structures"
+    "lesson": "binary-search"
   },
   {
     "code": "dsa-04",
@@ -1043,7 +1059,7 @@
       "Trường hợp xấu có thể chậm hơn do va chạm",
       "Ví dụ: đếm số lần xuất hiện, bài Two Sum"
     ],
-    "lesson": "data-structures"
+    "lesson": "hash-table"
   },
   {
     "code": "dsa-05",
@@ -1058,7 +1074,7 @@
       "Mergesort cần thêm bộ nhớ O(n), quicksort sắp gần như tại chỗ (in-place)",
       "Mergesort ổn định (stable sort), quicksort thông thường không ổn định"
     ],
-    "lesson": "data-structures"
+    "lesson": "sorting"
   },
   {
     "code": "dsa-06",
@@ -1074,7 +1090,7 @@
       "DFS hợp để tìm chu trình, sắp xếp topo, duyệt hết khả năng",
       "Cần đánh dấu đỉnh đã thăm, cả hai đều O(V + E)"
     ],
-    "lesson": "data-structures"
+    "lesson": "graph"
   },
   {
     "code": "dsa-07",
@@ -1089,7 +1105,7 @@
       "Mảng đã sắp xếp thì dùng hai con trỏ (two pointers), O(1) bộ nhớ",
       "Hỏi rõ hoặc xử lý số trùng và trường hợp không có đáp án"
     ],
-    "lesson": "data-structures"
+    "lesson": "hash-table"
   },
   {
     "code": "dsa-08",
@@ -1105,11 +1121,139 @@
       "Hai hướng: đệ quy có nhớ (memoization, top-down) và lập bảng (tabulation, bottom-up)",
       "Có ví dụ như Fibonacci, đổi tiền, cái túi và nêu độ phức tạp"
     ],
-    "lesson": "data-structures"
+    "lesson": "dynamic-programming"
+  },
+  {
+    "code": "dsa-09",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Danh sách liên kết",
+    "content": "Đảo ngược một danh sách liên kết. Nêu từng bước và độ phức tạp.",
+    "content_en": "Reverse a linked list. Explain each step and the complexity.",
+    "key_points": [
+      "Dùng ba con trỏ: nút trước, nút hiện tại, nút kế tiếp",
+      "Lưu nút kế tiếp trước khi đổi mũi tên, không thì mất phần còn lại",
+      "Kết thúc khi nút hiện tại là null, nút trước là đầu mới",
+      "O(n) thời gian, O(1) bộ nhớ",
+      "Xử lý danh sách rỗng và một nút"
+    ],
+    "lesson": "linked-list"
+  },
+  {
+    "code": "dsa-10",
+    "track": "dsa",
+    "difficulty": 3,
+    "topic": "Danh sách liên kết",
+    "content": "Làm sao biết một danh sách liên kết có vòng lặp?",
+    "content_en": "How do you detect a cycle in a linked list?",
+    "key_points": [
+      "Cách một: hash set nhớ các nút đã qua, O(n) bộ nhớ",
+      "Cách hai: con trỏ nhanh chậm (Floyd), O(1) bộ nhớ",
+      "Có vòng thì con trỏ nhanh sẽ gặp lại con trỏ chậm",
+      "Không có vòng thì con trỏ nhanh gặp null",
+      "So sánh nút theo tham chiếu, không so giá trị"
+    ],
+    "lesson": "linked-list"
+  },
+  {
+    "code": "dsa-11",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Stack",
+    "content": "Kiểm tra một chuỗi ngoặc như \"{[()]}\" có hợp lệ không, bạn làm thế nào?",
+    "content_en": "How would you check whether a bracket string such as \"{[()]}\" is valid?",
+    "key_points": [
+      "Dùng stack",
+      "Gặp ngoặc mở thì push, gặp ngoặc đóng thì pop và so loại",
+      "Stack rỗng mà gặp ngoặc đóng thì sai",
+      "Cuối cùng stack phải rỗng",
+      "O(n) thời gian"
+    ],
+    "lesson": "stack-queue"
+  },
+  {
+    "code": "dsa-12",
+    "track": "dsa",
+    "difficulty": 1,
+    "topic": "Đệ quy",
+    "content": "Đệ quy là gì? Khi nào nên đổi sang vòng lặp?",
+    "content_en": "What is recursion? When should you use a loop instead?",
+    "key_points": [
+      "Hàm gọi lại chính nó với bài toán nhỏ hơn",
+      "Phải có điều kiện dừng và tiến dần về nó",
+      "Mỗi lời gọi chiếm chỗ trong call stack, quá sâu thì stack overflow",
+      "Dữ liệu lồng nhau như cây thì đệ quy gọn hơn",
+      "Dữ liệu rất sâu hoặc chỉ lặp đơn giản thì dùng vòng lặp"
+    ],
+    "lesson": "recursion"
+  },
+  {
+    "code": "dsa-13",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Cửa sổ trượt",
+    "content": "Tìm độ dài đoạn con liên tiếp dài nhất không có ký tự lặp trong một chuỗi.",
+    "content_en": "Find the length of the longest substring without repeating characters.",
+    "key_points": [
+      "Dùng cửa sổ trượt (sliding window) với hai đầu trái và phải",
+      "Hash map hoặc set nhớ ký tự đang có hoặc vị trí gần nhất",
+      "Gặp ký tự lặp thì dời đầu trái qua lần xuất hiện trước, không lùi lại",
+      "Cập nhật độ dài lớn nhất ở mỗi bước",
+      "O(n) thời gian, cách thô là O(n²) trở lên"
+    ],
+    "lesson": "array-string"
+  },
+  {
+    "code": "dsa-14",
+    "track": "dsa",
+    "difficulty": 2,
+    "topic": "Cây",
+    "content": "Cây tìm kiếm nhị phân là gì? Vì sao có lúc nó chậm thành O(n)?",
+    "content_en": "What is a binary search tree? Why can it degrade to O(n)?",
+    "key_points": [
+      "Bên trái nhỏ hơn nút, bên phải lớn hơn nút, đúng cho cả cây con",
+      "Cây cân bằng thì tìm, thêm, xoá O(log n)",
+      "Thêm dữ liệu đã sắp sẵn làm cây lệch thành một đường thẳng, còn O(n)",
+      "Cây tự cân bằng như cây đỏ đen (red-black tree) hoặc AVL khắc phục",
+      "Duyệt giữa cho ra thứ tự tăng dần"
+    ],
+    "lesson": "tree-heap"
+  },
+  {
+    "code": "dsa-15",
+    "track": "dsa",
+    "difficulty": 3,
+    "topic": "Heap",
+    "content": "Lấy 100 số lớn nhất trong một tỉ số, bộ nhớ có hạn. Bạn làm thế nào?",
+    "content_en": "Find the 100 largest numbers among a billion with limited memory.",
+    "key_points": [
+      "Đọc lần lượt, không nạp hết vào bộ nhớ",
+      "Giữ min heap 100 phần tử",
+      "Số mới lớn hơn gốc thì thay gốc và chỉnh lại heap",
+      "O(n log k) thời gian, O(k) bộ nhớ",
+      "So với sắp xếp toàn bộ là O(n log n) và tốn bộ nhớ"
+    ],
+    "lesson": "tree-heap"
+  },
+  {
+    "code": "dsa-16",
+    "track": "dsa",
+    "difficulty": 3,
+    "topic": "Đồ thị",
+    "content": "Cho danh sách môn học và môn tiên quyết. Làm sao biết có học hết được không?",
+    "content_en": "Given courses and prerequisites, how do you tell whether all of them can be finished?",
+    "key_points": [
+      "Coi mỗi môn là đỉnh, quan hệ tiên quyết là cạnh có hướng",
+      "Học hết được khi đồ thị không có chu trình",
+      "Sắp xếp topo: lấy dần các môn không còn môn tiên quyết, đếm xem lấy hết được không",
+      "Hoặc DFS với ba trạng thái: chưa thăm, đang thăm, đã xong",
+      "O(số đỉnh + số cạnh)"
+    ],
+    "lesson": "graph"
   },
   {
     "code": "devops-01",
-    "track": "devops",
+    "track": "git",
     "difficulty": 1,
     "topic": "Git",
     "content": "Quy trình làm việc với Git trong nhóm của bạn như thế nào?",
@@ -1121,11 +1265,11 @@
       "CI chạy test tự động",
       "Cập nhật nhánh thường xuyên để giảm conflict"
     ],
-    "lesson": "git"
+    "lesson": "pull-request"
   },
   {
     "code": "devops-02",
-    "track": "devops",
+    "track": "git",
     "difficulty": 1,
     "topic": "Git",
     "content": "Gặp merge conflict thì bạn xử lý thế nào?",
@@ -1136,7 +1280,7 @@
       "Hỏi người viết khi không chắc, không chọn bừa một bên",
       "Xoá dấu conflict, chạy lại test rồi mới commit"
     ],
-    "lesson": "git"
+    "lesson": "git-conflict"
   },
   {
     "code": "devops-03",
@@ -1231,6 +1375,146 @@
       "Có đường rollback nhanh"
     ],
     "lesson": "kubernetes"
+  },
+  {
+    "code": "devops-09",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Docker",
+    "content": "Docker Compose dùng để làm gì? Khác gì so với chạy docker run?",
+    "content_en": "What is Docker Compose for? How does it differ from docker run?",
+    "key_points": [
+      "Khai báo nhiều container trong một file YAML",
+      "Một lệnh docker compose up bật cả hệ thống",
+      "Các service gọi nhau bằng tên trong cùng mạng",
+      "Khai báo volume, biến môi trường, thứ tự chờ nhau",
+      "Hợp cho môi trường phát triển và triển khai nhỏ trên một máy"
+    ],
+    "lesson": "docker"
+  },
+  {
+    "code": "devops-10",
+    "track": "devops",
+    "difficulty": 2,
+    "topic": "Cấu hình",
+    "content": "Cấu hình và khoá bí mật của ứng dụng nên quản lý thế nào giữa các môi trường?",
+    "content_en": "How should application configuration and secrets be managed across environments?",
+    "key_points": [
+      "Tách cấu hình khỏi code, đọc từ biến môi trường",
+      "Không commit file .env, chỉ commit .env.example",
+      "Mỗi môi trường có giá trị và khoá riêng",
+      "Khoá thật để trong nơi cất bí mật như secrets của CI hoặc AWS Secrets Manager",
+      "Lộ thì thu hồi và đổi khoá ngay"
+    ],
+    "lesson": "cicd"
+  },
+  {
+    "code": "git-01",
+    "track": "git",
+    "difficulty": 1,
+    "topic": "Git căn bản",
+    "content": "Vùng chuẩn bị (staging area) trong Git để làm gì?",
+    "content_en": "What is the staging area in Git for?",
+    "key_points": [
+      "Nằm giữa thư mục làm việc và commit",
+      "git add đưa thay đổi vào, git commit chụp lại đúng những gì đã add",
+      "Cho phép chọn một phần thay đổi để tách thành các commit gọn",
+      "Xem trước bằng git diff --staged"
+    ],
+    "lesson": "git"
+  },
+  {
+    "code": "git-02",
+    "track": "git",
+    "difficulty": 1,
+    "topic": "GitHub",
+    "content": "git fetch và git pull khác nhau thế nào?",
+    "content_en": "What is the difference between git fetch and git pull?",
+    "key_points": [
+      "fetch tải commit mới từ remote về, không đụng vào nhánh đang làm",
+      "pull là fetch rồi merge hoặc rebase luôn",
+      "Dùng fetch khi muốn xem trước thay đổi",
+      "pull có thể gây conflict"
+    ],
+    "lesson": "github-repo"
+  },
+  {
+    "code": "git-03",
+    "track": "git",
+    "difficulty": 2,
+    "topic": "Hoàn tác",
+    "content": "Phân biệt git reset, git revert và git restore. Khi nào dùng cái nào?",
+    "content_en": "Explain git reset, git revert and git restore. When would you use each?",
+    "key_points": [
+      "restore bỏ sửa đổi chưa commit ở file",
+      "reset lùi nhánh về commit cũ, viết lại lịch sử, chỉ dùng khi chưa push",
+      "revert tạo commit mới đảo ngược thay đổi, an toàn cho nhánh chung",
+      "--soft giữ vùng chuẩn bị, --mixed giữ file, --hard xoá hết sửa đổi"
+    ],
+    "lesson": "git-undo"
+  },
+  {
+    "code": "git-04",
+    "track": "git",
+    "difficulty": 3,
+    "topic": "Hoàn tác",
+    "content": "Bạn lỡ chạy git reset --hard và mất hai commit. Có cứu được không?",
+    "content_en": "You ran git reset --hard and lost two commits. Can you recover them?",
+    "key_points": [
+      "Cứu được nếu thay đổi đã từng commit",
+      "git reflog để tìm mã commit cũ",
+      "git reset --hard về mã đó, hoặc tạo nhánh mới từ mã đó",
+      "Sửa đổi chưa commit thì không cứu được bằng reflog",
+      "reflog chỉ có trên máy mình và hết hạn sau một thời gian"
+    ],
+    "lesson": "git-undo"
+  },
+  {
+    "code": "git-05",
+    "track": "git",
+    "difficulty": 1,
+    "topic": "Pull request",
+    "content": "Một pull request tốt trông như thế nào?",
+    "content_en": "What does a good pull request look like?",
+    "key_points": [
+      "Nhỏ, chỉ làm một việc",
+      "Mô tả vì sao đổi và cách thử",
+      "Có test, CI chạy qua",
+      "Tự đọc lại trước khi mời người review",
+      "Trả lời từng góp ý, sửa trên cùng nhánh"
+    ],
+    "lesson": "pull-request"
+  },
+  {
+    "code": "git-06",
+    "track": "git",
+    "difficulty": 2,
+    "topic": "Pull request",
+    "content": "Merge commit, squash and merge, rebase and merge trên GitHub khác nhau thế nào?",
+    "content_en": "How do merge commit, squash and merge, and rebase and merge differ on GitHub?",
+    "key_points": [
+      "Merge commit giữ đủ commit và thêm một commit có hai cha",
+      "Squash dồn cả PR thành một commit, lịch sử main gọn",
+      "Rebase xếp từng commit thẳng hàng, không có merge commit",
+      "Nhóm nên thống nhất một kiểu"
+    ],
+    "lesson": "pull-request"
+  },
+  {
+    "code": "git-07",
+    "track": "git",
+    "difficulty": 2,
+    "topic": "GitHub Actions",
+    "content": "Bạn thiết lập GitHub Actions cho một dự án như thế nào?",
+    "content_en": "How would you set up GitHub Actions for a project?",
+    "key_points": [
+      "File YAML trong .github/workflows",
+      "Chạy khi có pull request và khi đẩy vào nhánh chính",
+      "Các bước: checkout, cài dependency, lint, test, build",
+      "Khoá bí mật để trong repository secrets",
+      "Dùng needs để deploy chỉ chạy sau khi test xanh"
+    ],
+    "lesson": "github-actions"
   },
   {
     "code": "node-01",

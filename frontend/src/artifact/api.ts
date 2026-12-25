@@ -1,7 +1,7 @@
 import type { api as serverApi, NewSession } from '../api'
 import type { Explanation, GlossaryData, InterviewSession, Lesson, LessonGroup, SessionQuestion, Stats } from '../types'
 import * as interviewer from './interviewer'
-import { asks, learned, loaded, remove, save, saveAsk, saveLesson, sessions, type StoredItem, type StoredSession } from './store'
+import { asks, learned, loaded, practiced, remove, save, saveAsk, saveLesson, savePractice, sessions, type StoredItem, type StoredSession } from './store'
 
 /** Thay cho src/api.ts khi chạy trong artifact: cùng các hàm, nhưng dữ liệu và luật nghiệp vụ nằm ngay trong trang. */
 export type { NewSession }
@@ -22,8 +22,8 @@ const groups = Object.keys(files).sort().map((name) => files[name]!)
 const lessons = groups.flatMap((g) => g.lessons)
 
 const tracks: Record<string, string> = {
-  vue: 'Vue', react: 'React', laravel: 'Laravel', spring: 'Spring Boot', sql: 'SQL và database', web: 'Nền tảng web', oop: 'OOP và Java', dsa: 'Cấu trúc dữ liệu',
-  devops: 'Git và DevOps', node: 'TypeScript và Node.js', data: 'PostgreSQL và Redis', system: 'Kafka và hệ thống phân tán', ai: 'AI cho lập trình viên', hr: 'Hành vi và HR',
+  vue: 'Vue', react: 'React', laravel: 'Laravel', spring: 'Spring Boot', sql: 'SQL và database', web: 'Nền tảng web', oop: 'OOP và Java', dsa: 'Cấu trúc dữ liệu và giải thuật',
+  git: 'Git và GitHub', devops: 'DevOps', node: 'TypeScript và Node.js', data: 'PostgreSQL và Redis', system: 'Kafka và hệ thống phân tán', ai: 'AI cho lập trình viên', hr: 'Hành vi và HR',
 }
 const levels: Record<number, string> = { 1: 'Thực tập', 2: 'Fresher', 3: 'Junior' }
 
@@ -202,7 +202,8 @@ export const api: typeof serverApi = {
     await loaded()
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
     const titles = (slugs: string[]) => slugs.map((r) => ({ slug: r, title: lessons.find((x) => x.slug === r)?.title ?? r }))
-    return { ...l, related: titles(l.related), before: titles(l.before), completed: learned.has(slug) }
+    const mine = <T extends { id: string }>(list?: T[]) => list?.map((x) => ({ ...x, code: practiced.get(`${slug}.${x.id}`)?.code ?? null, solved: Boolean(practiced.get(`${slug}.${x.id}`)?.solved) }))
+    return { ...l, ...(l.tasks && { tasks: mine(l.tasks) }), ...(l.drills && { drills: mine(l.drills) }), related: titles(l.related), before: titles(l.before), completed: learned.has(slug) }
   },
   quiz: async (slug, answers) => {
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
@@ -210,6 +211,11 @@ export const api: typeof serverApi = {
     const score = results.filter((r) => r.correct).length
     if (score === results.length) saveLesson(slug)
     return { passed: score === results.length, score, results }
+  },
+
+  practice: async (slug, id, { code, solved }) => {
+    const key = `${slug}.${id}`
+    savePractice(key, { ...(code !== undefined && { code }), solved: solved || Boolean(practiced.get(key)?.solved) })
   },
 
   glossary: async () => ({ ...words, lessons: lessons.map(({ slug, title, what, does, role, terms }) => ({ slug, title, what, does, role, terms })) }),

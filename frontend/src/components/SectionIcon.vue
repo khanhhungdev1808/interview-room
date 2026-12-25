@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppPicture from './AppPicture.vue'
 
-const names = { work: 'gear', role: 'puzzle-piece', code: 'laptop', care: 'warning', make: 'hammer-and-wrench', words: 'open-book', quiz: 'trophy', simple: 'light-bulb', steps: 'footprints', say: 'technologist' }
+const names = { work: 'gear', role: 'puzzle-piece', code: 'laptop', care: 'warning', make: 'hammer-and-wrench', words: 'open-book', quiz: 'trophy', simple: 'light-bulb', steps: 'footprints', say: 'technologist', play: 'clapper-board' }
 defineProps<{ name: keyof typeof names }>()
 </script>
 

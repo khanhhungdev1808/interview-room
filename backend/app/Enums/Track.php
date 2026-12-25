@@ -12,6 +12,7 @@ enum Track: string
     case Web = 'web';
     case Oop = 'oop';
     case Dsa = 'dsa';
+    case Git = 'git';
     case Devops = 'devops';
     case Node = 'node';
     case Data = 'data';
@@ -29,8 +30,9 @@ enum Track: string
             self::Sql => 'SQL và database',
             self::Web => 'Nền tảng web',
             self::Oop => 'OOP và Java',
-            self::Dsa => 'Cấu trúc dữ liệu',
-            self::Devops => 'Git và DevOps',
+            self::Dsa => 'Cấu trúc dữ liệu và giải thuật',
+            self::Git => 'Git và GitHub',
+            self::Devops => 'DevOps',
             self::Node => 'TypeScript và Node.js',
             self::Data => 'PostgreSQL và Redis',
             self::System => 'Kafka và hệ thống phân tán',

@@ -553,6 +553,80 @@
         "security": []
       }
     },
+    "/lessons/{slug}/practice/{practice}": {
+      "put": {
+        "tags": [
+          "Học"
+        ],
+        "summary": "Lưu bài thực hành: code đã viết và dấu đã giải",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "practice",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Mã bài viết code hoặc bài gõ lệnh Git trong bài học"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 20000
+                  },
+                  "solved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "solved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Đã lưu"
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          },
+          "404": {
+            "description": "Không có bài này"
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn lượt gọi"
+          }
+        }
+      }
+    },
     "/glossary": {
       "get": {
         "tags": [

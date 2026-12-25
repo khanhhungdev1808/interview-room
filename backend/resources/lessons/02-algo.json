@@ -1,0 +1,2635 @@
+{
+  "key": "algo",
+  "label": "Giải thuật",
+  "lessons": [
+    {
+      "slug": "array-string",
+      "title": "Mảng và chuỗi",
+      "short": "Mảng",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Mảng là dãy ô nhớ nằm liền nhau, lấy phần tử theo vị trí mất O(1). Chuỗi gần như một mảng ký tự. Rất nhiều bài phỏng vấn chỉ xoay quanh hai cách đi trên mảng: hai con trỏ (two pointers) và cửa sổ trượt (sliding window).",
+      "simple": "Một dãy ghế đánh số trong rạp phim. Biết số ghế thì tới thẳng. Hai con trỏ giống hai người dò từ hai đầu dãy tiến vào giữa. Cửa sổ trượt giống một khung nhìn rộng ba ghế: dịch sang phải một ghế thì chỉ thêm một người mới và bớt một người cũ, không phải đếm lại cả ba.",
+      "does": "Hai con trỏ và cửa sổ trượt giúp bỏ bớt một vòng lặp, biến nhiều bài O(n²) thành O(n) mà không tốn thêm bộ nhớ.",
+      "role": "Mảng có mặt ở khắp nơi: danh sách trả về từ API, các dòng của bảng, chuỗi người dùng nhập. Cửa sổ trượt dùng để tính trung bình 7 ngày gần nhất hoặc đếm lượt gọi trong một phút.",
+      "say": {
+        "vi": "Mảng đã sort sẵn nên em dùng two pointers, một đứa ở đầu một đứa ở cuối, chạy O(n) và không tốn thêm memory. Còn tìm đoạn liên tiếp thì em nghĩ tới sliding window.",
+        "en": "The array is already sorted, so I use two pointers from both ends: O(n) time and no extra memory. For a contiguous range I'd think of a sliding window."
+      },
+      "steps": [
+        "Đọc đề xem mảng đã sắp xếp chưa và có hỏi về một đoạn liên tiếp không.",
+        "Đã sắp xếp và cần tìm một cặp: đặt một con trỏ ở đầu, một ở cuối.",
+        "So tổng với đích. Nhỏ quá thì đẩy con trỏ trái sang phải, lớn quá thì kéo con trỏ phải sang trái.",
+        "Hỏi về đoạn liên tiếp: giữ một cửa sổ, mỗi bước thêm phần tử mới bên phải và bỏ phần tử cũ bên trái.",
+        "Kiểm tra lại mảng rỗng, mảng một phần tử và trường hợp không có đáp án."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Mảng đã sắp xếp: tìm hai số có tổng bằng target\nfunction pairSum(nums, target) {\n  let left = 0\n  let right = nums.length - 1\n  while (left < right) {\n    const sum = nums[left] + nums[right]\n    if (sum === target) return [left, right]\n    if (sum < target) left++\n    else right--\n  }\n  return []\n}",
+        "notes": [
+          {
+            "line": 5,
+            "text": "Hai con trỏ chưa gặp nhau thì còn cặp để thử."
+          },
+          {
+            "line": 8,
+            "text": "Tổng nhỏ quá. Số bên phải đã là lớn nhất còn lại, nên chỉ có thể đổi số bên trái lên lớn hơn."
+          },
+          {
+            "line": 9,
+            "text": "Tổng lớn quá thì ngược lại, đổi số bên phải xuống nhỏ hơn. Mỗi bước loại hẳn một số nên tối đa n bước."
+          },
+          {
+            "line": 11,
+            "text": "Không có cặp nào thì trả mảng rỗng. Nên hỏi người phỏng vấn họ muốn trả gì trong trường hợp này."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Chỉ số",
+          "en": "index",
+          "meaning": "Vị trí của phần tử, đếm từ 0",
+          "example": "Mảng [5, 8, 2] thì nums[0] là 5, nums[2] là 2."
+        },
+        {
+          "term": "Cửa sổ trượt",
+          "en": "sliding window",
+          "meaning": "Giữ một đoạn liên tiếp và dịch dần sang phải, chỉ cập nhật phần thay đổi",
+          "example": "Tổng 3 ngày gần nhất: hôm nay cộng thêm số mới, trừ đi số của 3 ngày trước.",
+          "does": "Tránh tính lại cả đoạn sau mỗi bước.",
+          "role": "Dùng cho bài hỏi về đoạn con liên tiếp: dài nhất, ngắn nhất, tổng lớn nhất."
+        },
+        {
+          "term": "Prefix sum",
+          "meaning": "Mảng ghi tổng cộng dồn từ đầu tới từng vị trí",
+          "example": "Doanh thu cộng dồn tới ngày 10 trừ cộng dồn tới ngày 4 ra ngay doanh thu ngày 5 tới 10.",
+          "does": "Tính tổng một đoạn bất kỳ trong O(1), sau khi dựng mảng mất O(n).",
+          "role": "Dùng khi phải hỏi tổng của nhiều đoạn trên cùng một mảng."
+        },
+        {
+          "term": "Tại chỗ",
+          "en": "in-place",
+          "meaning": "Sửa ngay trên mảng đang có, không tạo mảng mới",
+          "example": "Đảo ngược mảng bằng cách đổi chỗ phần tử đầu với cuối, rồi tiến dần vào giữa."
+        }
+      ],
+      "caution": "Hai con trỏ kiểu này cần mảng đã sắp xếp, chưa sắp thì dùng hash map. Cửa sổ trượt co giãn theo tổng chỉ đúng khi các số không âm. Trong JavaScript, chèn hoặc xoá ở đầu mảng (unshift, shift) là O(n), đặt trong vòng lặp dễ thành O(n²).",
+      "exercise": "Viết hàm kiểm tra một chuỗi đọc xuôi và đọc ngược có giống nhau không, bằng hai con trỏ, bỏ qua khoảng trắng và chữ hoa.",
+      "quiz": [
+        {
+          "question": "Mảng đã sắp xếp, tổng hiện tại nhỏ hơn đích. Bước tiếp theo là gì?",
+          "options": [
+            "Kéo con trỏ phải sang trái",
+            "Đẩy con trỏ trái sang phải",
+            "Đẩy cả hai con trỏ vào giữa"
+          ],
+          "answer": 1,
+          "explanation": "Con trỏ phải đang ở số lớn nhất còn lại, nên muốn tổng tăng thì chỉ có thể tăng số bên trái."
+        },
+        {
+          "question": "Tìm tổng lớn nhất của 7 ngày liên tiếp trong 1.000 ngày. Cách nào gọn nhất?",
+          "options": [
+            "Cộng lại 7 số ở mỗi vị trí",
+            "Sắp xếp rồi lấy 7 số lớn nhất",
+            "Cửa sổ trượt: cộng ngày mới, trừ ngày cũ"
+          ],
+          "answer": 2,
+          "explanation": "Sắp xếp làm mất thứ tự ngày. Cửa sổ trượt chỉ cần hai phép tính mỗi bước."
+        }
+      ],
+      "related": [
+        "hash-table",
+        "binary-search"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "pair-sum",
+          "title": "Cặp số trong mảng đã sắp xếp",
+          "text": "Mảng nums đã sắp xếp tăng dần. Trả về vị trí [i, j] của hai số có tổng bằng target, với i nhỏ hơn j. Không có thì trả về []. Mỗi bài có nhiều nhất một cặp đúng.",
+          "fn": "pairSum",
+          "starter": "function pairSum(nums, target) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  4,
+                  6,
+                  9
+                ],
+                10
+              ],
+              "expected": [
+                0,
+                4
+              ]
+            },
+            {
+              "args": [
+                [
+                  2,
+                  5,
+                  8,
+                  12
+                ],
+                13
+              ],
+              "expected": [
+                1,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                100
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [],
+                5
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  -4,
+                  -1,
+                  0,
+                  3
+                ],
+                -5
+              ],
+              "expected": [
+                0,
+                1
+              ]
+            },
+            {
+              "label": "mảng 200.000 số",
+              "make": "[Array.from({ length: 200000 }, (_, i) => i * 2), 399998 + 399996]",
+              "expected": [
+                199998,
+                199999
+              ]
+            }
+          ],
+          "hints": [
+            "Đặt left ở 0, right ở cuối mảng.",
+            "Tổng nhỏ hơn target thì tăng left, lớn hơn thì giảm right."
+          ],
+          "solution": "function pairSum(nums, target) {\n  let left = 0\n  let right = nums.length - 1\n  while (left < right) {\n    const sum = nums[left] + nums[right]\n    if (sum === target) return [left, right]\n    if (sum < target) left++\n    else right--\n  }\n  return []\n}",
+          "why": "O(n) thời gian, O(1) bộ nhớ. Hai vòng lặp lồng nhau cũng đúng nhưng test cuối sẽ chạy quá giờ."
+        },
+        {
+          "id": "max-window",
+          "title": "Doanh thu k ngày cao nhất",
+          "text": "Cho mảng doanh thu nums và số k (k không lớn hơn độ dài mảng). Trả về tổng lớn nhất của k ngày liên tiếp.",
+          "fn": "maxWindow",
+          "starter": "function maxWindow(nums, k) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  2,
+                  1,
+                  5,
+                  1,
+                  3,
+                  2
+                ],
+                3
+              ],
+              "expected": 9
+            },
+            {
+              "args": [
+                [
+                  4
+                ],
+                1
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                [
+                  -3,
+                  -1,
+                  -2
+                ],
+                2
+              ],
+              "expected": -3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                4
+              ],
+              "expected": 10
+            },
+            {
+              "label": "200.000 ngày, k = 100.000",
+              "make": "[Array.from({ length: 200000 }, () => 1), 100000]",
+              "expected": 100000
+            }
+          ],
+          "hints": [
+            "Tính tổng k số đầu tiên trước.",
+            "Từ ngày k trở đi: cộng nums[i], trừ nums[i - k], rồi so với kết quả tốt nhất."
+          ],
+          "solution": "function maxWindow(nums, k) {\n  let sum = 0\n  for (let i = 0; i < k; i++) sum += nums[i]\n  let best = sum\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k]\n    best = Math.max(best, sum)\n  }\n  return best\n}",
+          "why": "Đặt best bằng tổng đầu tiên chứ không phải 0, vì mọi số có thể đều âm."
+        }
+      ]
+    },
+    {
+      "slug": "hash-table",
+      "title": "Hash map và hash set",
+      "short": "Hash map",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Hash map lưu các cặp khoá và giá trị. Từ khoá, nó tính ra ngay ngăn chứa (bucket) cần mở, nên tra, thêm, xoá trung bình đều O(1). Hash set giống vậy nhưng chỉ lưu khoá, để trả lời câu hỏi: đã có chưa?",
+      "simple": "Quầy gửi đồ có 10 ngăn. Bạn đưa số điện thoại, nhân viên lấy chữ số cuối làm số ngăn. Khi quay lại, họ nhìn chữ số cuối và mở đúng ngăn đó, không phải lục cả quầy. Hai người trùng chữ số cuối thì đồ nằm chung ngăn, lúc trả phải nhìn thêm tên.",
+      "does": "Đổi bộ nhớ lấy tốc độ: nhớ lại những gì đã gặp để khỏi dò lại từ đầu.",
+      "role": "Là cấu trúc hữu ích nhất khi phỏng vấn và khi làm thật: ghép hai danh sách theo mã, đếm số lần xuất hiện, loại trùng, làm cache. Object và Map của JavaScript, HashMap của Java, array có khoá của PHP đều dựa trên ý tưởng này.",
+      "say": {
+        "vi": "Em dùng hash map để nhớ các số đã gặp, nên với mỗi số chỉ cần lookup phần còn thiếu là O(1). Tổng thể O(n) time, đổi lại O(n) space.",
+        "en": "I keep a hash map of the numbers I've seen, so for each number I look up its complement in O(1). Overall it's O(n) time in exchange for O(n) space."
+      },
+      "steps": [
+        "Đưa khoá qua hàm băm (hash function) để ra một con số.",
+        "Lấy số đó chia lấy dư cho số ngăn, ra ngăn cần mở.",
+        "Ngăn trống thì đặt cặp khoá và giá trị vào.",
+        "Ngăn đã có khoá khác thì gọi là va chạm (collision). Cách hay gặp là để chung ngăn thành một danh sách ngắn.",
+        "Khi quá đầy, bảng tăng số ngăn rồi xếp lại toàn bộ."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Tìm vị trí hai số có tổng bằng target, mảng không cần sắp xếp\nfunction twoSum(nums, target) {\n  const seen = new Map()\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i]\n    if (seen.has(need)) return [seen.get(need), i]\n    seen.set(nums[i], i)\n  }\n  return []\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "Map nhớ: số đã gặp nằm ở vị trí nào."
+          },
+          {
+            "line": 5,
+            "text": "Đang cầm nums[i] thì chỉ còn thiếu đúng một số."
+          },
+          {
+            "line": 6,
+            "text": "Hỏi Map: số còn thiếu đã gặp chưa? Trung bình O(1)."
+          },
+          {
+            "line": 7,
+            "text": "Ghi sau khi hỏi, để một phần tử không ghép với chính nó."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Hàm băm",
+          "en": "hash function",
+          "meaning": "Biến khoá bất kỳ thành một con số, cùng khoá luôn ra cùng số",
+          "example": "Lấy chữ số cuối của số điện thoại là một hàm băm rất đơn giản.",
+          "does": "Chọn ngăn chứa cho khoá.",
+          "role": "Hàm băm tốt rải đều các khoá, hàm tệ dồn mọi thứ vào một ngăn và làm tra chậm thành O(n)."
+        },
+        {
+          "term": "Va chạm",
+          "en": "collision",
+          "meaning": "Hai khoá khác nhau rơi vào cùng một ngăn",
+          "example": "Số 0901 và 7351 đều kết thúc bằng 1 nên cùng vào ngăn 1.",
+          "does": "Bắt bảng băm phải so lại khoá thật trong ngăn.",
+          "role": "Không tránh được hoàn toàn, chỉ giữ cho ít bằng hàm băm tốt và đủ ngăn."
+        },
+        {
+          "term": "Hash set",
+          "meaning": "Chỉ lưu khoá, mỗi khoá một lần",
+          "example": "new Set([3, 3, 5]) chỉ còn 3 và 5."
+        },
+        {
+          "term": "Đếm tần suất",
+          "en": "frequency map",
+          "meaning": "Đi qua dữ liệu một lần và đếm mỗi giá trị xuất hiện bao nhiêu lần",
+          "example": "Đếm số đơn của từng khách: gặp khách nào thì cộng 1 cho khách đó."
+        }
+      ],
+      "caution": "O(1) là trung bình, xấu nhất là O(n) khi mọi khoá va chạm. Hash map không giữ dữ liệu theo thứ tự tăng dần, cần thứ tự thì sắp xếp hoặc dùng cây. Trong JavaScript, object làm khoá của Map được so theo tham chiếu: hai object giống hệt nội dung vẫn là hai khoá khác nhau.",
+      "exercise": "Viết hàm nhóm các từ là đảo chữ của nhau, ví dụ \"tam\", \"mat\" vào một nhóm. Gợi ý: chọn khoá sao cho các từ cùng nhóm ra cùng khoá.",
+      "quiz": [
+        {
+          "question": "Vì sao trong Two Sum phải tra Map trước rồi mới ghi số hiện tại vào?",
+          "options": [
+            "Để một phần tử không ghép với chính nó",
+            "Để Map tốn ít bộ nhớ hơn",
+            "Vì Map không cho ghi trùng khoá"
+          ],
+          "answer": 0,
+          "explanation": "Với target 6 và số 3, ghi trước thì sẽ tìm thấy chính số 3 vừa ghi."
+        },
+        {
+          "question": "Hash map tra trung bình O(1). Khi nào nó có thể chậm thành O(n)?",
+          "options": [
+            "Khi khoá là chuỗi",
+            "Khi có nhiều hơn 1.000 phần tử",
+            "Khi quá nhiều khoá rơi vào cùng một ngăn"
+          ],
+          "answer": 2,
+          "explanation": "Mọi khoá chung một ngăn thì tra lại thành dò danh sách."
+        },
+        {
+          "question": "Cần biết email nào xuất hiện hai lần trong 1 triệu dòng. Dùng gì?",
+          "options": [
+            "Hai vòng lặp so từng cặp",
+            "Hash set những email đã gặp",
+            "Stack"
+          ],
+          "answer": 1,
+          "explanation": "Gặp email đã có trong set là trùng, chỉ đi qua dữ liệu một lần."
+        }
+      ],
+      "related": [
+        "array-string",
+        "java",
+        "index"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "two-sum",
+          "title": "Two Sum",
+          "text": "Mảng nums chưa sắp xếp. Trả về vị trí [i, j] của hai số khác vị trí có tổng bằng target, với i nhỏ hơn j. Không có thì trả về []. Mỗi bài có nhiều nhất một cặp đúng.",
+          "fn": "twoSum",
+          "starter": "function twoSum(nums, target) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  2,
+                  7,
+                  11,
+                  15
+                ],
+                9
+              ],
+              "expected": [
+                0,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  3,
+                  2,
+                  4
+                ],
+                6
+              ],
+              "expected": [
+                1,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  3,
+                  3
+                ],
+                6
+              ],
+              "expected": [
+                0,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2
+                ],
+                7
+              ],
+              "expected": []
+            },
+            {
+              "label": "mảng 200.000 số",
+              "make": "[Array.from({ length: 200000 }, (_, i) => i), 399997]",
+              "expected": [
+                199998,
+                199999
+              ]
+            }
+          ],
+          "hints": [
+            "Với mỗi số, số còn thiếu là target - nums[i].",
+            "Dùng Map nhớ số đã gặp nằm ở vị trí nào."
+          ],
+          "solution": "function twoSum(nums, target) {\n  const seen = new Map()\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i]\n    if (seen.has(need)) return [seen.get(need), i]\n    seen.set(nums[i], i)\n  }\n  return []\n}",
+          "why": "O(n) thời gian, O(n) bộ nhớ. Đây là câu hay gặp nhất khi phỏng vấn fresher."
+        },
+        {
+          "id": "first-unique",
+          "title": "Ký tự đầu tiên không lặp",
+          "text": "Cho chuỗi s. Trả về vị trí của ký tự đầu tiên chỉ xuất hiện đúng một lần. Không có thì trả về -1.",
+          "fn": "firstUnique",
+          "starter": "function firstUnique(s) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                "hoahoc"
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                "aabb"
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                "z"
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                "ababc"
+              ],
+              "expected": 4
+            }
+          ],
+          "hints": [
+            "Đi hai lượt: lượt đầu đếm, lượt sau tìm.",
+            "Đếm bằng Map: count.set(c, (count.get(c) ?? 0) + 1)."
+          ],
+          "solution": "function firstUnique(s) {\n  const count = new Map()\n  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1)\n  for (let i = 0; i < s.length; i++) {\n    if (count.get(s[i]) === 1) return i\n  }\n  return -1\n}",
+          "why": "Hai vòng lặp nối tiếp nhau vẫn là O(n), khác với hai vòng lồng nhau."
+        }
+      ]
+    },
+    {
+      "slug": "linked-list",
+      "title": "Danh sách liên kết",
+      "short": "Linked list",
+      "priority": 2,
+      "track": "dsa",
+      "what": "Danh sách liên kết (linked list) gồm các nút (node). Mỗi nút giữ một giá trị và mũi tên chỉ tới nút kế tiếp. Các nút không cần nằm cạnh nhau trong bộ nhớ như mảng.",
+      "simple": "Trò truy tìm kho báu: mỗi mẩu giấy ghi một món quà và chỗ giấu mẩu giấy tiếp theo. Muốn tới mẩu thứ năm thì phải đi qua bốn mẩu trước. Nhưng muốn chèn thêm một chặng thì chỉ cần sửa địa chỉ trên một mẩu.",
+      "does": "Thêm hoặc bỏ phần tử ở chỗ đang đứng chỉ tốn O(1), vì chỉ đổi mũi tên. Đổi lại, muốn lấy phần tử theo vị trí thì phải đi từ đầu, O(n).",
+      "role": "Trong công việc hằng ngày bạn ít tự viết nó, vì mảng thường nhanh hơn. Nhưng nó nằm bên trong nhiều thứ: ngăn chứa của hash map, cache LRU, các khối nhớ trong hệ điều hành. Phỏng vấn hay hỏi vì nó thử khả năng làm việc cẩn thận với tham chiếu.",
+      "say": {
+        "vi": "Em giữ ba con trỏ prev, current và next. Lưu next trước rồi mới đảo mũi tên, không thì mất phần còn lại của list. Chạy O(n), O(1) space.",
+        "en": "I keep three pointers: prev, current and next. I save next before reversing the link, otherwise I lose the rest of the list. It's O(n) time and O(1) space."
+      },
+      "steps": [
+        "Bắt đầu với prev bằng null, current là nút đầu.",
+        "Lưu lại nút kế tiếp vào next, vì sắp cắt mất đường tới nó.",
+        "Quay mũi tên của current về prev.",
+        "Dời prev tới current, current tới next.",
+        "Lặp tới khi current bằng null. Lúc đó prev là đầu mới của danh sách."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Đảo ngược danh sách liên kết\nfunction reverseList(head) {\n  let prev = null\n  let current = head\n  while (current) {\n    const next = current.next\n    current.next = prev\n    prev = current\n    current = next\n  }\n  return prev\n}",
+        "notes": [
+          {
+            "line": 6,
+            "text": "Nhớ nút kế tiếp trước. Bỏ dòng này thì sau dòng 7 không còn đường nào tới phần còn lại."
+          },
+          {
+            "line": 7,
+            "text": "Quay mũi tên ngược lại."
+          },
+          {
+            "line": 8,
+            "text": "Dời hai con trỏ lên một bước. Thứ tự hai dòng 8 và 9 không đổi được."
+          },
+          {
+            "line": 11,
+            "text": "current đã đi quá cuối nên là null, prev mới là nút đầu mới."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Nút",
+          "en": "node",
+          "meaning": "Một phần tử của danh sách: giá trị kèm mũi tên tới nút sau",
+          "example": "{ value: 5, next: nút chứa 8 }"
+        },
+        {
+          "term": "Danh sách liên kết đôi",
+          "en": "doubly linked list",
+          "meaning": "Mỗi nút có cả mũi tên tới nút sau và nút trước",
+          "example": "Danh sách phát nhạc bấm được cả bài kế và bài trước.",
+          "does": "Xoá được một nút trong O(1) khi đang cầm nó.",
+          "role": "Ghép với hash map để làm cache LRU."
+        },
+        {
+          "term": "Con trỏ nhanh chậm",
+          "en": "fast and slow pointers",
+          "meaning": "Hai con trỏ cùng xuất phát, một bước một và một bước hai",
+          "example": "Đứa chạy nhanh tới cuối thì đứa chạy chậm đang ở giữa.",
+          "does": "Tìm điểm giữa, phát hiện vòng lặp mà không tốn thêm bộ nhớ.",
+          "role": "Nếu danh sách có vòng, đứa nhanh chắc chắn đuổi kịp đứa chậm."
+        },
+        {
+          "term": "Nút giả",
+          "en": "dummy node",
+          "meaning": "Nút tạm đặt trước đầu danh sách để khỏi xử lý riêng trường hợp đầu",
+          "example": "Xoá nút đầu cũng giống xoá nút giữa, vì luôn có một nút đứng trước."
+        }
+      ],
+      "caution": "Lỗi hay gặp nhất là đọc next của null. Luôn thử với danh sách rỗng và danh sách một nút. Khi làm thật, cần một danh sách thì cứ dùng mảng (ArrayList trong Java), vì dữ liệu nằm liền nhau nên CPU đọc nhanh hơn nhiều.",
+      "exercise": "Vẽ ra giấy danh sách 1, 2, 3 rồi tự đảo từng bước, ghi lại prev, current, next sau mỗi vòng. Làm được trên giấy rồi hãy viết code.",
+      "quiz": [
+        {
+          "question": "Khi đảo danh sách, vì sao phải lưu current.next trước?",
+          "options": [
+            "Để chạy nhanh hơn",
+            "Vì next là từ khoá của JavaScript",
+            "Vì đổi mũi tên xong là mất đường tới phần còn lại"
+          ],
+          "answer": 2,
+          "explanation": "Mũi tên tới phần sau chỉ nằm ở current.next, ghi đè lên là mất."
+        },
+        {
+          "question": "Lấy phần tử thứ 500 của danh sách liên kết tốn bao nhiêu?",
+          "options": [
+            "O(n), phải đi từ đầu",
+            "O(1), giống mảng",
+            "O(log n), nhờ chia đôi"
+          ],
+          "answer": 0,
+          "explanation": "Không có cách tới thẳng, chỉ có thể đi theo từng mũi tên."
+        }
+      ],
+      "related": [
+        "array-string",
+        "stack-queue",
+        "java"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "reverse-list",
+          "title": "Đảo ngược danh sách",
+          "text": "head là nút đầu, mỗi nút có value và next. Đảo chiều mọi mũi tên rồi trả về nút đầu mới. Danh sách rỗng thì head là null.",
+          "fn": "reverseList",
+          "starter": "// Mỗi nút có dạng { value, next }\nfunction reverseList(head) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              ],
+              "expected": [
+                4,
+                3,
+                2,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  7
+                ]
+              ],
+              "expected": [
+                7
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  1,
+                  1,
+                  2
+                ]
+              ],
+              "expected": [
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "label": "danh sách 100.000 nút",
+              "make": "[Array.from({ length: 100000 }, (_, i) => i)]",
+              "expect": "Array.from({ length: 100000 }, (_, i) => 99999 - i)"
+            }
+          ],
+          "hints": [
+            "Cần ba con trỏ: prev, current, next.",
+            "Lưu next trước khi đổi current.next."
+          ],
+          "solution": "function reverseList(head) {\n  let prev = null\n  let current = head\n  while (current) {\n    const next = current.next\n    current.next = prev\n    prev = current\n    current = next\n  }\n  return prev\n}",
+          "why": "O(n) thời gian, O(1) bộ nhớ. Viết đệ quy cũng được nhưng danh sách dài sẽ tràn call stack.",
+          "args": [
+            "list"
+          ],
+          "returns": "list"
+        },
+        {
+          "id": "middle",
+          "title": "Nút ở giữa",
+          "text": "Trả về value của nút ở giữa danh sách. Số nút chẵn thì lấy nút thứ hai trong hai nút giữa. Danh sách rỗng thì trả về null. Thử làm chỉ với một lượt đi.",
+          "fn": "middle",
+          "starter": "// Mỗi nút có dạng { value, next }\nfunction middle(head) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  9
+                ]
+              ],
+              "expected": 9
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": null
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "expected": 2
+            }
+          ],
+          "hints": [
+            "Cho hai con trỏ cùng xuất phát từ head.",
+            "slow đi một bước, fast đi hai bước, dừng khi fast hết đường."
+          ],
+          "solution": "function middle(head) {\n  let slow = head\n  let fast = head\n  while (fast && fast.next) {\n    slow = slow.next\n    fast = fast.next.next\n  }\n  return slow ? slow.value : null\n}",
+          "why": "Đếm số nút rồi đi lại từ đầu cũng đúng và cũng O(n), nhưng cách này là mẹo nên biết vì còn dùng để tìm vòng lặp.",
+          "args": [
+            "list"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "stack-queue",
+      "title": "Stack và queue",
+      "short": "Stack, queue",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Stack lấy ra phần tử vào sau cùng (LIFO). Queue lấy ra phần tử vào đầu tiên (FIFO). Cả hai chỉ cho đụng vào đầu hoặc cuối, và chính giới hạn đó làm chúng hữu ích.",
+      "simple": "Stack là chồng đĩa: đĩa rửa xong đặt lên trên cùng, lấy cũng từ trên cùng. Queue là hàng người chờ mua vé: ai tới trước mua trước.",
+      "does": "Stack nhớ những việc đang dở để quay lại theo thứ tự ngược. Queue giữ việc theo đúng thứ tự đến.",
+      "role": "Stack có trong nút Hoàn tác, nút Back của trình duyệt, call stack khi hàm gọi hàm, kiểm tra ngoặc khi biên dịch. Queue có trong hàng việc chạy nền, hàng chờ in, và thuật toán BFS.",
+      "say": {
+        "vi": "Bài ngoặc thì em dùng stack: gặp ngoặc mở thì push, gặp ngoặc đóng thì pop ra và check có match không. Cuối cùng stack phải empty thì mới valid.",
+        "en": "For brackets I use a stack: push on an opening bracket, pop on a closing one and check that they match. At the end the stack must be empty."
+      },
+      "steps": [
+        "Tự hỏi: thứ cần xử lý tiếp theo là thứ mới nhất hay thứ cũ nhất?",
+        "Mới nhất thì dùng stack: push để thêm, pop để lấy ra.",
+        "Cũ nhất thì dùng queue: thêm vào cuối, lấy ra ở đầu.",
+        "Trước khi lấy ra, luôn kiểm tra xem còn phần tử nào không."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Kiểm tra các dấu ngoặc có khớp nhau không\nfunction isValid(s) {\n  const open = { ')': '(', ']': '[', '}': '{' }\n  const stack = []\n  for (const c of s) {\n    if (c in open) {\n      if (stack.pop() !== open[c]) return false\n    } else {\n      stack.push(c)\n    }\n  }\n  return stack.length === 0\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "Bảng tra: mỗi ngoặc đóng ứng với ngoặc mở nào."
+          },
+          {
+            "line": 7,
+            "text": "Ngoặc đóng phải khớp với ngoặc mở gần nhất, tức là cái trên cùng. Stack rỗng thì pop trả undefined, cũng thành sai."
+          },
+          {
+            "line": 9,
+            "text": "Ngoặc mở thì cất lại, chờ cặp của nó."
+          },
+          {
+            "line": 12,
+            "text": "Còn thừa ngoặc mở chưa đóng thì cũng là sai. Dòng này hay bị quên."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "LIFO",
+          "en": "last in, first out",
+          "meaning": "Vào sau ra trước",
+          "example": "Chồng đĩa: đĩa đặt cuối cùng được lấy trước."
+        },
+        {
+          "term": "FIFO",
+          "en": "first in, first out",
+          "meaning": "Vào trước ra trước",
+          "example": "Hàng chờ ở quầy: người tới trước được phục vụ trước."
+        },
+        {
+          "term": "Push, pop",
+          "meaning": "Thêm vào đỉnh stack, lấy ra khỏi đỉnh stack",
+          "example": "stack.push(5) rồi stack.pop() sẽ trả về 5."
+        },
+        {
+          "term": "Hàng đợi ưu tiên",
+          "en": "priority queue",
+          "meaning": "Lấy ra phần tử quan trọng nhất trước, không theo thứ tự đến",
+          "example": "Phòng cấp cứu: ca nặng được vào trước dù tới sau.",
+          "does": "Luôn đưa ra phần tử nhỏ nhất hoặc lớn nhất.",
+          "role": "Thường được làm bằng heap."
+        },
+        {
+          "term": "Stack đơn điệu",
+          "en": "monotonic stack",
+          "meaning": "Stack luôn giữ các phần tử theo thứ tự tăng hoặc giảm",
+          "example": "Tìm ngày ấm hơn kế tiếp: bỏ khỏi stack mọi ngày lạnh hơn hôm nay."
+        }
+      ],
+      "caution": "Trong JavaScript, dùng mảng làm queue bằng shift() có thể chậm với hàng đợi rất dài, vì các phần tử phía sau phải dời lên. Hàng đợi lớn thì giữ một biến chỉ vị trí đầu thay vì xoá thật. Trong Java, dùng ArrayDeque thay cho lớp Stack cũ.",
+      "exercise": "Làm một queue chỉ bằng hai stack. Tự giải thích vì sao trung bình mỗi thao tác vẫn là O(1).",
+      "quiz": [
+        {
+          "question": "Nút Hoàn tác (Ctrl Z) nên dùng cấu trúc nào?",
+          "options": [
+            "Queue",
+            "Stack",
+            "Hash set"
+          ],
+          "answer": 1,
+          "explanation": "Hoàn tác bỏ thao tác mới nhất trước, đúng kiểu vào sau ra trước."
+        },
+        {
+          "question": "Chuỗi \"([)]\" có hợp lệ không?",
+          "options": [
+            "Không, vì ngoặc đóng ) gặp [ ở đỉnh stack",
+            "Có, vì đủ số ngoặc mở và đóng",
+            "Có, vì mỗi loại ngoặc đều có cặp"
+          ],
+          "answer": 0,
+          "explanation": "Đếm số lượng là chưa đủ. Ngoặc mở gần nhất phải được đóng trước."
+        }
+      ],
+      "related": [
+        "graph",
+        "recursion",
+        "message-queue"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "brackets",
+          "title": "Dấu ngoặc hợp lệ",
+          "text": "Chuỗi s chỉ gồm các ký tự ()[]{}. Trả về true nếu mọi ngoặc được đóng đúng loại và đúng thứ tự.",
+          "fn": "isValid",
+          "starter": "function isValid(s) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                "()[]{}"
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "{[()]}"
+              ],
+              "expected": true
+            },
+            {
+              "args": [
+                "(]"
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                "([)]"
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                "(("
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                "]"
+              ],
+              "expected": false
+            },
+            {
+              "args": [
+                ""
+              ],
+              "expected": true
+            }
+          ],
+          "hints": [
+            "Gặp ngoặc mở thì push vào stack.",
+            "Gặp ngoặc đóng thì pop ra và so. Cuối cùng stack phải rỗng."
+          ],
+          "solution": "function isValid(s) {\n  const open = { ')': '(', ']': '[', '}': '{' }\n  const stack = []\n  for (const c of s) {\n    if (c in open) {\n      if (stack.pop() !== open[c]) return false\n    } else {\n      stack.push(c)\n    }\n  }\n  return stack.length === 0\n}",
+          "why": "O(n) thời gian, O(n) bộ nhớ trong trường hợp xấu nhất là toàn ngoặc mở."
+        },
+        {
+          "id": "recent-calls",
+          "title": "Đếm lượt gọi gần đây",
+          "text": "times là thời điểm các request tới, tính bằng mili giây, tăng dần. Với mỗi request, đếm xem trong 3.000 ms gần nhất có bao nhiêu request, tính cả nó và cả request đúng 3.000 ms trước. Trả về mảng các số đếm. Đây là cách giới hạn lượt gọi API hoạt động.",
+          "fn": "recentCalls",
+          "starter": "function recentCalls(times) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  100,
+                  3001,
+                  3002
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                3,
+                3
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  0,
+                  3000,
+                  6000,
+                  6001
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  5
+                ]
+              ],
+              "expected": [
+                1
+              ]
+            }
+          ],
+          "hints": [
+            "Giữ một queue các request còn trong khoảng 3.000 ms.",
+            "Có request mới thì thêm vào cuối, rồi bỏ ở đầu những cái quá cũ."
+          ],
+          "solution": "function recentCalls(times) {\n  let start = 0\n  return times.map((now, i) => {\n    while (times[start] < now - 3000) start++\n    return i - start + 1\n  })\n}",
+          "why": "Queue ở đây là đoạn từ start tới i trên chính mảng times, nên không cần shift(). Mỗi phần tử chỉ vào và ra một lần, tổng cộng O(n)."
+        }
+      ]
+    },
+    {
+      "slug": "recursion",
+      "title": "Đệ quy và quay lui",
+      "short": "Đệ quy",
+      "priority": 2,
+      "track": "dsa",
+      "what": "Đệ quy (recursion) là hàm tự gọi lại chính nó với bài toán nhỏ hơn. Quay lui (backtracking) là đệ quy để thử mọi khả năng: chọn một bước, đi tiếp, không ổn thì bỏ lựa chọn đó và thử cái khác.",
+      "simple": "Búp bê Nga: mở con lớn ra thấy con nhỏ hơn, mở tiếp tới con không mở được nữa thì dừng, rồi đóng lại từng con. Quay lui giống đi mê cung: tới ngõ cụt thì lùi về ngã rẽ gần nhất và chọn đường khác.",
+      "does": "Giải gọn những bài có cấu trúc lồng nhau, nơi mỗi phần giống hệt bài toán lớn nhưng nhỏ hơn.",
+      "role": "Bạn gặp nó khi duyệt cây thư mục, bình luận trả lời lồng nhau, danh mục nhiều cấp, dữ liệu JSON sâu. Quay lui dùng cho xếp lịch, giải Sudoku, sinh mọi tổ hợp lựa chọn.",
+      "say": {
+        "vi": "Em xác định base case trước, rồi tin là lời gọi với input nhỏ hơn đã đúng và chỉ lo bước ghép kết quả. Backtracking thì chọn, đệ quy, rồi undo lựa chọn đó.",
+        "en": "I define the base case first, trust that the call on a smaller input is correct, and only handle combining the result. For backtracking it's choose, recurse, then undo the choice."
+      },
+      "steps": [
+        "Viết điều kiện dừng (base case): trường hợp nhỏ nhất trả lời được ngay.",
+        "Viết phần gọi lại chính nó với dữ liệu nhỏ hơn, phải tiến dần về điều kiện dừng.",
+        "Ghép kết quả nhỏ thành kết quả lớn.",
+        "Với quay lui: thêm lựa chọn vào danh sách đang thử, gọi đệ quy, rồi lấy nó ra.",
+        "Ước lượng số lời gọi. Mỗi phần tử có hai lựa chọn thì có 2ⁿ khả năng."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Mọi tập con của nums\nfunction subsets(nums) {\n  const result = []\n  const chosen = []\n  function go(i) {\n    if (i === nums.length) {\n      result.push([...chosen])\n      return\n    }\n    chosen.push(nums[i])\n    go(i + 1)\n    chosen.pop()\n    go(i + 1)\n  }\n  go(0)\n  return result\n}",
+        "notes": [
+          {
+            "line": 6,
+            "text": "Điều kiện dừng: đã quyết định xong cho mọi phần tử."
+          },
+          {
+            "line": 7,
+            "text": "Phải chép ra mảng mới, vì chosen còn bị sửa tiếp. Quên dấu ... thì mọi kết quả đều thành mảng rỗng."
+          },
+          {
+            "line": 10,
+            "text": "Khả năng thứ nhất: chọn nums[i]."
+          },
+          {
+            "line": 12,
+            "text": "Quay lui: bỏ lựa chọn vừa rồi, trả chosen về như cũ."
+          },
+          {
+            "line": 13,
+            "text": "Khả năng thứ hai: không chọn nums[i]."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Điều kiện dừng",
+          "en": "base case",
+          "meaning": "Trường hợp nhỏ nhất, trả lời ngay mà không gọi tiếp",
+          "example": "Giai thừa của 0 là 1.",
+          "does": "Chặn việc gọi mãi không ngừng.",
+          "role": "Thiếu nó hoặc không tiến về nó thì tràn call stack."
+        },
+        {
+          "term": "Quay lui",
+          "en": "backtracking",
+          "meaning": "Bỏ lựa chọn vừa thử để thử lựa chọn khác",
+          "example": "Đặt quân hậu vào một ô, thấy bị ăn thì nhấc lên đặt ô khác.",
+          "does": "Đi hết mọi khả năng mà chỉ cần một danh sách đang thử.",
+          "role": "Chạy theo cấp số nhân nên chỉ hợp với dữ liệu nhỏ, và nên cắt sớm nhánh chắc chắn sai."
+        },
+        {
+          "term": "Cắt nhánh",
+          "en": "pruning",
+          "meaning": "Bỏ qua sớm những hướng chắc chắn không ra kết quả",
+          "example": "Đang tìm tổng 10 mà đã cộng tới 12 và các số đều dương thì dừng luôn."
+        },
+        {
+          "term": "Stack overflow",
+          "meaning": "Lỗi khi hàm gọi lồng quá sâu, hết chỗ trong call stack",
+          "example": "JavaScript thường báo Maximum call stack size exceeded sau khoảng chục nghìn lớp gọi.",
+          "does": "Dừng chương trình khi đệ quy quá sâu.",
+          "role": "Sửa bằng cách xem lại điều kiện dừng, hoặc đổi sang vòng lặp với stack tự quản."
+        }
+      ],
+      "caution": "Đệ quy ngây thơ có thể tính lại cùng một việc hàng triệu lần, ví dụ Fibonacci. Khi đó hãy nhớ kết quả lại, đó là quy hoạch động. Với dữ liệu rất sâu, dùng vòng lặp và một stack riêng để không tràn call stack.",
+      "exercise": "Viết hàm in cây thư mục từ một object lồng nhau, mỗi cấp thụt vào hai dấu cách.",
+      "quiz": [
+        {
+          "question": "Hàm đệ quy thiếu điều kiện dừng thì sao?",
+          "options": [
+            "Trả về undefined",
+            "Gọi mãi rồi báo lỗi tràn call stack",
+            "Tự dừng sau 1.000 lần"
+          ],
+          "answer": 1,
+          "explanation": "Mỗi lời gọi chiếm một chỗ trong call stack, hết chỗ thì chương trình báo lỗi."
+        },
+        {
+          "question": "Trong quay lui, vì sao phải pop() sau khi gọi đệ quy?",
+          "options": [
+            "Để giải phóng bộ nhớ",
+            "Để kết quả được sắp xếp",
+            "Để trả danh sách về như trước rồi thử lựa chọn khác"
+          ],
+          "answer": 2,
+          "explanation": "Các nhánh dùng chung một danh sách, không trả lại thì nhánh sau dính lựa chọn của nhánh trước."
+        }
+      ],
+      "related": [
+        "tree-heap",
+        "dynamic-programming",
+        "stack-queue"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "nested-sum",
+          "title": "Tổng của mảng lồng nhau",
+          "text": "nested là mảng chứa số hoặc mảng con, lồng bao nhiêu cấp cũng được. Trả về tổng mọi số.",
+          "fn": "nestedSum",
+          "starter": "function nestedSum(nested) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    [
+                      5
+                    ]
+                  ]
+                ]
+              ],
+              "expected": 15
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  [
+                    [
+                      [
+                        7
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "expected": 7
+            },
+            {
+              "args": [
+                [
+                  1,
+                  -1,
+                  [
+                    2,
+                    [
+                      -2
+                    ]
+                  ]
+                ]
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  [],
+                  [
+                    1,
+                    []
+                  ]
+                ]
+              ],
+              "expected": 1
+            }
+          ],
+          "hints": [
+            "Với từng phần tử: là số thì cộng, là mảng thì gọi lại chính hàm này.",
+            "Array.isArray(x) cho biết x có phải mảng không."
+          ],
+          "solution": "function nestedSum(nested) {\n  let sum = 0\n  for (const x of nested) sum += Array.isArray(x) ? nestedSum(x) : x\n  return sum\n}",
+          "why": "Điều kiện dừng nằm ẩn: mảng không còn mảng con nào thì không gọi tiếp."
+        },
+        {
+          "id": "subsets",
+          "title": "Mọi tập con",
+          "text": "Các số trong nums khác nhau. Trả về mọi tập con, gồm cả tập rỗng. Thứ tự không quan trọng.",
+          "fn": "subsets",
+          "starter": "function subsets(nums) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  2
+                ]
+              ],
+              "expected": [
+                [],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": [
+                []
+              ]
+            },
+            {
+              "args": [
+                [
+                  5
+                ]
+              ],
+              "expected": [
+                [],
+                [
+                  5
+                ]
+              ]
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ],
+              "expected": [
+                [],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          ],
+          "hints": [
+            "Mỗi phần tử có hai khả năng: chọn hoặc không.",
+            "Khi lưu kết quả nhớ chép mảng ra: [...chosen]."
+          ],
+          "solution": "function subsets(nums) {\n  const result = []\n  const chosen = []\n  function go(i) {\n    if (i === nums.length) {\n      result.push([...chosen])\n      return\n    }\n    chosen.push(nums[i])\n    go(i + 1)\n    chosen.pop()\n    go(i + 1)\n  }\n  go(0)\n  return result\n}",
+          "why": "Có 2ⁿ tập con nên không cách nào nhanh hơn O(2ⁿ).",
+          "unordered": true
+        }
+      ]
+    },
+    {
+      "slug": "binary-search",
+      "title": "Tìm kiếm nhị phân",
+      "short": "Nhị phân",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Tìm kiếm nhị phân (binary search) tìm trong dữ liệu đã sắp xếp bằng cách nhìn vào giữa rồi bỏ đi một nửa. Mỗi bước còn một nửa, nên chạy O(log n).",
+      "simple": "Đoán số từ 1 tới 100, người kia chỉ nói cao hơn hay thấp hơn. Bạn đoán 50 trước, bỏ được một nửa ngay. Nhiều nhất 7 lần là trúng.",
+      "does": "Tìm trong một tỉ phần tử chỉ với khoảng 30 lần so sánh.",
+      "role": "Index trong database dựa trên cùng ý tưởng: dữ liệu có thứ tự thì khỏi dò hết. git bisect dùng nó để tìm commit gây lỗi. Nó còn dùng để tìm ngưỡng, ví dụ số máy chủ ít nhất đủ chịu tải.",
+      "say": {
+        "vi": "Dữ liệu sort rồi nên em dùng binary search, O(log n). Em giữ khoảng đóng hai đầu, điều kiện là left nhỏ hơn hoặc bằng right, và luôn cập nhật bằng mid cộng hoặc trừ 1 để không lặp vô hạn.",
+        "en": "The data is sorted, so I use binary search in O(log n). I keep both ends inclusive, loop while left is at most right, and always move past mid so it can't loop forever."
+      },
+      "steps": [
+        "Đặt left ở đầu và right ở cuối.",
+        "Tính mid là vị trí giữa.",
+        "Bằng đích thì trả về mid.",
+        "Nhỏ hơn đích thì đích nằm bên phải: left = mid + 1. Lớn hơn thì right = mid - 1.",
+        "left vượt qua right nghĩa là không có."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "function search(nums, target) {\n  let left = 0\n  let right = nums.length - 1\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2)\n    if (nums[mid] === target) return mid\n    if (nums[mid] < target) left = mid + 1\n    else right = mid - 1\n  }\n  return -1\n}",
+        "notes": [
+          {
+            "line": 4,
+            "text": "Dấu <= vì khi left bằng right vẫn còn một phần tử chưa xem. Viết < thì sẽ bỏ sót."
+          },
+          {
+            "line": 5,
+            "text": "Trong Java nên viết left + (right - left) / 2 để không tràn số khi mảng cực lớn."
+          },
+          {
+            "line": 7,
+            "text": "Bỏ luôn mid vì đã xem rồi. Viết left = mid thì có thể lặp mãi không dừng."
+          },
+          {
+            "line": 10,
+            "text": "Khoảng tìm đã rỗng, tức là không có."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Khoảng tìm",
+          "en": "search range",
+          "meaning": "Đoạn từ left tới right, nơi đích còn có thể nằm",
+          "example": "Đoán số: sau khi biết cao hơn 50, khoảng tìm là 51 tới 100."
+        },
+        {
+          "term": "Lower bound",
+          "meaning": "Vị trí đầu tiên có giá trị lớn hơn hoặc bằng đích",
+          "example": "Trong [1, 3, 3, 7], lower bound của 3 là vị trí 1, của 4 là vị trí 3.",
+          "does": "Cho biết chỗ đầu tiên của một giá trị, hoặc chỗ nên chèn vào.",
+          "role": "Dùng khi dữ liệu có số trùng hoặc cần tìm theo khoảng."
+        },
+        {
+          "term": "Tìm trên đáp án",
+          "en": "binary search on the answer",
+          "meaning": "Tìm nhị phân trên khoảng kết quả có thể, thay vì trên mảng",
+          "example": "Cần ít nhất mấy máy chủ? Thử 50 máy, đủ thì thử ít hơn, thiếu thì thử nhiều hơn.",
+          "does": "Biến bài tìm giá trị nhỏ nhất thành nhiều câu hỏi đủ hay chưa đủ.",
+          "role": "Chỉ đúng khi đáp án đơn điệu: 50 đủ thì 51 cũng đủ."
+        },
+        {
+          "term": "git bisect",
+          "meaning": "Lệnh Git tìm commit gây lỗi bằng cách chia đôi lịch sử",
+          "example": "1.000 commit chỉ cần thử khoảng 10 lần.",
+          "does": "Đưa bạn tới commit ở giữa, bạn báo tốt hay hỏng, rồi nó chia đôi tiếp.",
+          "role": "Rất nhanh khi biết trước đây chạy đúng mà bây giờ hỏng.",
+          "near": [
+            "git-undo",
+            "git"
+          ]
+        }
+      ],
+      "caution": "Dữ liệu phải có thứ tự. Chưa sắp xếp mà chỉ tìm một lần thì dò thẳng O(n) còn nhanh hơn sắp xếp rồi mới tìm. Lỗi hay gặp là sai một đơn vị: < hay <=, mid hay mid + 1. Thử tay với mảng 0, 1 và 2 phần tử.",
+      "exercise": "Dùng tìm kiếm nhị phân để tính căn bậc hai làm tròn xuống của một số nguyên, không dùng Math.sqrt.",
+      "quiz": [
+        {
+          "question": "Mảng 1.000.000 phần tử đã sắp xếp. Cần nhiều nhất khoảng bao nhiêu lần so sánh?",
+          "options": [
+            "20",
+            "1.000",
+            "500.000"
+          ],
+          "answer": 0,
+          "explanation": "2 mũ 20 hơn một triệu, nên chia đôi 20 lần là hết."
+        },
+        {
+          "question": "Viết left = mid thay vì left = mid + 1 thì có thể xảy ra gì?",
+          "options": [
+            "Bỏ sót phần tử đầu",
+            "Kết quả lệch một vị trí",
+            "Lặp vô hạn"
+          ],
+          "answer": 2,
+          "explanation": "Khi left và right sát nhau, mid bằng left nên left không đổi, vòng lặp không dừng."
+        }
+      ],
+      "related": [
+        "array-string",
+        "index",
+        "sorting"
+      ],
+      "before": [
+        "data-structures"
+      ],
+      "tasks": [
+        {
+          "id": "search",
+          "title": "Tìm kiếm nhị phân",
+          "text": "nums đã sắp xếp tăng dần, không có số trùng. Trả về vị trí của target, không có thì trả về -1.",
+          "fn": "search",
+          "starter": "function search(nums, target) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  5,
+                  7,
+                  9
+                ],
+                7
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  5,
+                  7,
+                  9
+                ],
+                4
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                [
+                  5
+                ],
+                5
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [],
+                1
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                [
+                  2,
+                  4
+                ],
+                4
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                [
+                  2,
+                  4
+                ],
+                2
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "Giữ hai biến left và right, lặp khi left <= right.",
+            "Bỏ mid ra khỏi khoảng tìm sau khi đã xem nó."
+          ],
+          "solution": "function search(nums, target) {\n  let left = 0\n  let right = nums.length - 1\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2)\n    if (nums[mid] === target) return mid\n    if (nums[mid] < target) left = mid + 1\n    else right = mid - 1\n  }\n  return -1\n}",
+          "why": "Dò từ đầu tới cuối cũng qua được test, nhưng là O(n). Hãy chắc là bạn viết được bản O(log n)."
+        },
+        {
+          "id": "lower-bound",
+          "title": "Vị trí đầu tiên không nhỏ hơn đích",
+          "text": "nums đã sắp xếp tăng dần, có thể có số trùng. Trả về vị trí đầu tiên có giá trị lớn hơn hoặc bằng target. Mọi số đều nhỏ hơn thì trả về nums.length.",
+          "fn": "lowerBound",
+          "starter": "function lowerBound(nums, target) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  3,
+                  7
+                ],
+                3
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  3,
+                  7
+                ],
+                4
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  3,
+                  7
+                ],
+                8
+              ],
+              "expected": 4
+            },
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  3,
+                  7
+                ],
+                0
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [],
+                5
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  2,
+                  2,
+                  2
+                ],
+                2
+              ],
+              "expected": 0
+            }
+          ],
+          "hints": [
+            "Lần này right bắt đầu ở nums.length, vì đáp án có thể nằm sau phần tử cuối.",
+            "Gặp số đủ lớn thì chưa dừng: giữ nó lại (right = mid) và tìm tiếp bên trái."
+          ],
+          "solution": "function lowerBound(nums, target) {\n  let left = 0\n  let right = nums.length\n  while (left < right) {\n    const mid = Math.floor((left + right) / 2)\n    if (nums[mid] < target) left = mid + 1\n    else right = mid\n  }\n  return left\n}",
+          "why": "Ở đây khoảng tìm không tính right, nên điều kiện là < và được phép gán right = mid."
+        }
+      ]
+    },
+    {
+      "slug": "sorting",
+      "title": "Thuật toán sắp xếp",
+      "short": "Sắp xếp",
+      "priority": 1,
+      "track": "dsa",
+      "what": "Sắp xếp là đưa dữ liệu về thứ tự. Cách đơn giản như nổi bọt (bubble sort) tốn O(n²). Cách nhanh như mergesort và quicksort chia để trị, trung bình O(n log n).",
+      "simple": "Xếp bài trên tay: rút từng lá chèn vào đúng chỗ, ít lá thì nhanh, cả nghìn lá thì mệt. Mergesort giống chia chồng bài cho hai người, mỗi người xếp một nửa, rồi trộn hai chồng đã xếp bằng cách luôn lấy lá nhỏ hơn ở trên cùng.",
+      "does": "Sắp xong thì nhiều việc trở nên dễ: tìm nhị phân, gom nhóm, loại trùng, lấy mười cái lớn nhất.",
+      "role": "Khi làm thật, bạn gọi hàm có sẵn: sort trong JavaScript và Java, ORDER BY trong SQL. Phỏng vấn hỏi để xem bạn có hiểu vì sao O(n log n), thế nào là ổn định, và chọn cách nào khi nào.",
+      "say": {
+        "vi": "Mergesort lúc nào cũng O(n log n) và stable, nhưng tốn O(n) memory. Quicksort average O(n log n), worst case O(n²) khi chọn pivot tệ, bù lại gần như in-place nên thực tế hay nhanh hơn.",
+        "en": "Merge sort is always O(n log n) and stable but needs O(n) extra memory. Quicksort averages O(n log n), degrades to O(n²) with bad pivots, but it's nearly in-place and often faster in practice."
+      },
+      "steps": [
+        "Chia mảng làm hai nửa.",
+        "Sắp xếp từng nửa bằng chính cách này, tới khi mỗi phần còn một phần tử.",
+        "Trộn hai nửa đã sắp: so hai phần tử đầu, lấy cái nhỏ hơn, lặp lại.",
+        "Có log n tầng chia, mỗi tầng trộn hết n phần tử, nên tổng là O(n log n)."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "function mergeSort(nums) {\n  if (nums.length <= 1) return nums\n  const mid = Math.floor(nums.length / 2)\n  const left = mergeSort(nums.slice(0, mid))\n  const right = mergeSort(nums.slice(mid))\n  const out = []\n  let i = 0\n  let j = 0\n  while (i < left.length && j < right.length) {\n    out.push(left[i] <= right[j] ? left[i++] : right[j++])\n  }\n  return [...out, ...left.slice(i), ...right.slice(j)]\n}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Điều kiện dừng: mảng 0 hoặc 1 phần tử thì đã sắp sẵn."
+          },
+          {
+            "line": 4,
+            "text": "Tin là lời gọi này trả về nửa trái đã sắp xong."
+          },
+          {
+            "line": 10,
+            "text": "Dấu <= để khi bằng nhau thì lấy bên trái trước. Nhờ vậy mergesort giữ nguyên thứ tự cũ, gọi là ổn định."
+          },
+          {
+            "line": 12,
+            "text": "Một bên hết trước thì phần còn lại của bên kia vốn đã có thứ tự, nối thẳng vào."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Sắp xếp ổn định",
+          "en": "stable sort",
+          "meaning": "Các phần tử bằng nhau giữ nguyên thứ tự ban đầu",
+          "example": "Danh sách đã xếp theo tên, giờ xếp theo điểm. Hai bạn cùng 8 điểm vẫn đúng thứ tự tên.",
+          "does": "Cho phép xếp theo nhiều tiêu chí bằng nhiều lượt.",
+          "role": "sort của JavaScript và Collections.sort của Java đều ổn định."
+        },
+        {
+          "term": "Pivot",
+          "meaning": "Phần tử làm mốc của quicksort: nhỏ hơn dồn sang trái, lớn hơn sang phải",
+          "example": "Chọn 5 làm mốc thì [3, 8, 5, 1] thành [3, 1], 5, [8].",
+          "does": "Quyết định mảng được chia đều hay lệch.",
+          "role": "Luôn chọn phần tử đầu trên mảng đã sắp sẵn sẽ thành O(n²), nên thường chọn ngẫu nhiên hoặc lấy số giữa trong ba số.",
+          "near": [
+            "sorting"
+          ]
+        },
+        {
+          "term": "Hàm so sánh",
+          "en": "comparator",
+          "meaning": "Hàm cho biết hai phần tử, cái nào đứng trước",
+          "example": "nums.sort((a, b) => a - b) xếp số tăng dần.",
+          "does": "Trả số âm thì a đứng trước, số dương thì b đứng trước, 0 là ngang nhau.",
+          "role": "Muốn xếp theo nhiều tiêu chí thì so tiêu chí đầu, bằng nhau mới so tiếp tiêu chí sau."
+        },
+        {
+          "term": "Bubble sort",
+          "meaning": "Đi qua mảng nhiều lượt, đổi chỗ hai phần tử cạnh nhau nếu sai thứ tự",
+          "example": "Sau lượt đầu, số lớn nhất đã trôi về cuối."
+        }
+      ],
+      "caution": "Trong JavaScript, [10, 9, 1].sort() cho ra [1, 10, 9], vì mặc định so theo chữ. Sắp số phải đưa hàm so sánh. sort() cũng sửa luôn mảng gốc, muốn giữ mảng cũ thì dùng toSorted(). Dữ liệu nằm trong database thì để ORDER BY làm, đừng lấy hết về rồi sắp.",
+      "exercise": "Viết quicksort chọn pivot ngẫu nhiên, rồi so số bước với bản luôn chọn phần tử đầu trên mảng đã sắp sẵn 5.000 phần tử.",
+      "quiz": [
+        {
+          "question": "[10, 9, 1].sort() trong JavaScript cho ra gì?",
+          "options": [
+            "[1, 9, 10]",
+            "[1, 10, 9]",
+            "[10, 9, 1]"
+          ],
+          "answer": 1,
+          "explanation": "Mặc định các phần tử được đổi sang chữ rồi so, \"10\" đứng trước \"9\"."
+        },
+        {
+          "question": "Sắp đơn hàng theo ngày, giữ nguyên thứ tự cũ khi trùng ngày. Cần tính chất nào?",
+          "options": [
+            "Ổn định",
+            "Tại chỗ",
+            "Đệ quy"
+          ],
+          "answer": 0,
+          "explanation": "Ổn định nghĩa là phần tử bằng nhau không đổi thứ tự với nhau."
+        },
+        {
+          "question": "Quicksort rơi vào O(n²) khi nào?",
+          "options": [
+            "Khi mảng có số âm",
+            "Khi mảng quá lớn",
+            "Khi pivot luôn là số nhỏ nhất hoặc lớn nhất"
+          ],
+          "answer": 2,
+          "explanation": "Lúc đó mỗi lần chỉ bớt được một phần tử thay vì chia đôi."
+        }
+      ],
+      "related": [
+        "binary-search",
+        "recursion",
+        "tree-heap"
+      ],
+      "before": [
+        "data-structures",
+        "recursion"
+      ],
+      "tasks": [
+        {
+          "id": "merge",
+          "title": "Trộn hai mảng đã sắp xếp",
+          "text": "a và b đều đã sắp tăng dần. Trả về một mảng mới gồm mọi phần tử theo thứ tự tăng dần, không gọi sort().",
+          "fn": "merge",
+          "starter": "function merge(a, b) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  4,
+                  7
+                ],
+                [
+                  2,
+                  3,
+                  9
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                3,
+                4,
+                7,
+                9
+              ]
+            },
+            {
+              "args": [
+                [],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "expected": [
+                1,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  5
+                ],
+                []
+              ],
+              "expected": [
+                5
+              ]
+            },
+            {
+              "args": [
+                [],
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1
+                ]
+              ],
+              "expected": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "hints": [
+            "Giữ i cho a, j cho b. Mỗi bước lấy phần tử nhỏ hơn.",
+            "Hết một bên thì nối phần còn lại của bên kia."
+          ],
+          "solution": "function merge(a, b) {\n  const out = []\n  let i = 0\n  let j = 0\n  while (i < a.length && j < b.length) {\n    out.push(a[i] <= b[j] ? a[i++] : b[j++])\n  }\n  return [...out, ...a.slice(i), ...b.slice(j)]\n}",
+          "why": "Đây là trái tim của mergesort. O(a + b) vì mỗi phần tử chỉ được lấy một lần."
+        },
+        {
+          "id": "sort-products",
+          "title": "Xếp sản phẩm",
+          "text": "products là mảng { name, price }. Trả về mảng tên, xếp theo giá tăng dần, cùng giá thì theo tên a tới z. Không sửa mảng gốc.",
+          "fn": "sortProducts",
+          "starter": "function sortProducts(products) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  {
+                    "name": "chuot",
+                    "price": 200
+                  },
+                  {
+                    "name": "ban phim",
+                    "price": 1000
+                  },
+                  {
+                    "name": "loa",
+                    "price": 200
+                  }
+                ]
+              ],
+              "expected": [
+                "chuot",
+                "loa",
+                "ban phim"
+              ]
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "args": [
+                [
+                  {
+                    "name": "b",
+                    "price": 9
+                  },
+                  {
+                    "name": "a",
+                    "price": 10
+                  }
+                ]
+              ],
+              "expected": [
+                "b",
+                "a"
+              ]
+            },
+            {
+              "args": [
+                [
+                  {
+                    "name": "b",
+                    "price": 5
+                  },
+                  {
+                    "name": "a",
+                    "price": 5
+                  }
+                ]
+              ],
+              "expected": [
+                "a",
+                "b"
+              ]
+            }
+          ],
+          "hints": [
+            "Chép mảng ra trước: [...products].",
+            "So giá trước: a.price - b.price. Bằng 0 thì mới so tên bằng localeCompare."
+          ],
+          "solution": "function sortProducts(products) {\n  return [...products]\n    .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name))\n    .map((p) => p.name)\n}",
+          "why": "Viết a.price - b.price || ... được vì 0 bị coi là sai, nên JavaScript lấy vế sau.",
+          "frozen": true
+        }
+      ]
+    },
+    {
+      "slug": "tree-heap",
+      "title": "Cây và heap",
+      "short": "Cây, heap",
+      "priority": 2,
+      "track": "dsa",
+      "what": "Cây (tree) là dữ liệu chia nhánh: một gốc, mỗi nút có các nút con. Cây tìm kiếm nhị phân (binary search tree) để số nhỏ bên trái, số lớn bên phải nên tìm nhanh. Heap là cây luôn giữ phần tử nhỏ nhất (hoặc lớn nhất) ở gốc.",
+      "simple": "Cây giống sơ đồ công ty: giám đốc ở trên, mỗi người quản lý vài người. Heap giống giải đấu loại trực tiếp: nhìn lên đỉnh là biết ngay ai mạnh nhất, còn hạng nhì hạng ba thì chưa rõ.",
+      "does": "Cây tìm kiếm cân bằng cho tìm, thêm, xoá O(log n) mà vẫn giữ thứ tự. Heap xem phần tử nhỏ nhất O(1), thêm và lấy ra O(log n).",
+      "role": "DOM của trang web, thư mục, danh mục nhiều cấp, index B-tree trong database đều là cây. Heap dùng cho hàng đợi ưu tiên, lấy 10 sản phẩm bán chạy nhất, đặt lịch việc theo giờ.",
+      "say": {
+        "vi": "Duyệt cây em viết đệ quy: null thì return 0, còn lại lấy max của hai bên cộng 1. Lấy top K thì em giữ một min heap kích thước K, chạy O(n log k) thay vì sort hết.",
+        "en": "For tree problems I use recursion: return 0 on null, otherwise 1 plus the max of both sides. For top K I keep a min-heap of size K, which is O(n log k) instead of sorting everything."
+      },
+      "steps": [
+        "Thêm vào heap: đặt phần tử mới ở cuối mảng.",
+        "So với cha ở vị trí (i - 1) / 2 làm tròn xuống. Nhỏ hơn cha thì đổi chỗ và lặp lại.",
+        "Lấy phần tử nhỏ nhất: lấy gốc ra, đưa phần tử cuối lên gốc.",
+        "So với hai con ở 2i + 1 và 2i + 2, đổi chỗ với con nhỏ hơn cho tới khi đúng chỗ.",
+        "Mỗi lần chỉ đi dọc một nhánh nên tốn O(log n)."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Độ sâu của cây nhị phân, mỗi nút có dạng { value, left, right }\nfunction maxDepth(root) {\n  if (!root) return 0\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right))\n}\n\n// Duyệt giữa: trái, gốc, phải. Trên cây tìm kiếm thì ra thứ tự tăng dần\nfunction inorder(root, out = []) {\n  if (!root) return out\n  inorder(root.left, out)\n  out.push(root.value)\n  inorder(root.right, out)\n  return out\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "Điều kiện dừng: không có nút thì sâu 0. Gần như bài cây nào cũng bắt đầu bằng dòng này."
+          },
+          {
+            "line": 4,
+            "text": "Hỏi hai cây con sâu bao nhiêu, lấy bên sâu hơn rồi cộng thêm nút hiện tại."
+          },
+          {
+            "line": 10,
+            "text": "Đi hết bên trái trước, tức là các số nhỏ hơn."
+          },
+          {
+            "line": 11,
+            "text": "Tới lượt nút hiện tại, sau đó mới tới bên phải."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Gốc, lá",
+          "en": "root, leaf",
+          "meaning": "Gốc là nút trên cùng, lá là nút không có con",
+          "example": "Ổ đĩa C là gốc, một file không chứa gì bên trong là lá."
+        },
+        {
+          "term": "Cây tìm kiếm nhị phân",
+          "en": "binary search tree",
+          "meaning": "Cây mà bên trái luôn nhỏ hơn, bên phải luôn lớn hơn nút hiện tại",
+          "example": "Tìm 7 ở gốc 5 thì chỉ cần đi sang phải, bỏ hẳn nửa trái.",
+          "does": "Tìm, thêm, xoá đều đi dọc một nhánh.",
+          "role": "Thêm số theo thứ tự tăng dần làm cây dài thành một đường thẳng và chậm O(n). Cây tự cân bằng như cây đỏ đen tránh được việc này."
+        },
+        {
+          "term": "Heap",
+          "meaning": "Cây lưu trong mảng, cha luôn nhỏ hơn hoặc bằng con (min heap), hoặc ngược lại (max heap)",
+          "example": "Mảng [1, 3, 2, 7] là một min heap: 1 ở gốc, con là 3 và 2.",
+          "does": "Luôn đưa ra phần tử nhỏ nhất hoặc lớn nhất trong O(log n).",
+          "role": "Là cách làm hàng đợi ưu tiên: PriorityQueue trong Java, heapq trong Python. JavaScript chưa có sẵn."
+        },
+        {
+          "term": "Duyệt cây",
+          "en": "tree traversal",
+          "meaning": "Đi qua mọi nút theo một thứ tự",
+          "example": "Duyệt giữa (trái, gốc, phải) trên cây tìm kiếm cho ra dãy tăng dần."
+        },
+        {
+          "term": "Top K",
+          "meaning": "Bài toán lấy k phần tử lớn nhất",
+          "example": "10 bài hát được nghe nhiều nhất trong hàng triệu bài.",
+          "does": "Giữ heap nhỏ k phần tử thay vì sắp xếp tất cả.",
+          "role": "Dùng min heap: phần tử mới lớn hơn gốc thì thay gốc."
+        }
+      ],
+      "caution": "Heap không phải mảng đã sắp xếp, chỉ chắc chắn gốc là nhỏ nhất. Bài cây hay hỏng vì quên trường hợp nút null. Cây rất lệch có thể sâu tới hàng chục nghìn tầng, đệ quy sẽ tràn call stack.",
+      "exercise": "Viết hàm kiểm tra một cây có phải cây tìm kiếm nhị phân không. Cẩn thận: so mỗi nút với cha của nó là chưa đủ.",
+      "quiz": [
+        {
+          "question": "Lấy 10 số lớn nhất trong 10 triệu số, bộ nhớ ít. Cách nào hợp nhất?",
+          "options": [
+            "Sắp xếp cả 10 triệu số",
+            "Min heap 10 phần tử",
+            "Cây tìm kiếm chứa hết 10 triệu số"
+          ],
+          "answer": 1,
+          "explanation": "Heap chỉ giữ 10 số, mỗi số mới chỉ so với gốc."
+        },
+        {
+          "question": "Duyệt cây tìm kiếm nhị phân theo thứ tự trái, gốc, phải thì được gì?",
+          "options": [
+            "Từng tầng từ trên xuống",
+            "Dãy giảm dần",
+            "Dãy tăng dần"
+          ],
+          "answer": 2,
+          "explanation": "Bên trái nhỏ hơn gốc, bên phải lớn hơn gốc, nên đi như vậy ra đúng thứ tự tăng."
+        }
+      ],
+      "related": [
+        "graph",
+        "recursion",
+        "index"
+      ],
+      "before": [
+        "recursion"
+      ],
+      "tasks": [
+        {
+          "id": "max-depth",
+          "title": "Độ sâu của cây",
+          "text": "root là gốc, mỗi nút có value, left, right. Trả về số tầng của cây. Cây rỗng thì root là null, độ sâu là 0. Test ghi cây theo từng tầng, null là chỗ trống.",
+          "fn": "maxDepth",
+          "starter": "// Mỗi nút có dạng { value, left, right }\nfunction maxDepth(root) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  3,
+                  9,
+                  20,
+                  null,
+                  null,
+                  15,
+                  7
+                ]
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  1
+                ]
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                [
+                  1,
+                  null,
+                  2,
+                  null,
+                  3
+                ]
+              ],
+              "expected": 3
+            }
+          ],
+          "hints": [
+            "Cây rỗng thì trả về 0.",
+            "Còn lại là 1 cộng với bên sâu hơn trong hai cây con."
+          ],
+          "solution": "function maxDepth(root) {\n  if (!root) return 0\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right))\n}",
+          "why": "O(n) vì mỗi nút được thăm đúng một lần.",
+          "args": [
+            "tree"
+          ]
+        },
+        {
+          "id": "kth-largest",
+          "title": "Số lớn thứ k",
+          "text": "Trả về số lớn thứ k trong nums, tính cả số trùng. Ví dụ [3, 3, 1] thì lớn thứ hai là 3. k luôn hợp lệ. Hãy làm bản sắp xếp trước cho đúng, rồi thử tự viết min heap.",
+          "fn": "kthLargest",
+          "starter": "function kthLargest(nums, k) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                2
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                [
+                  3,
+                  3,
+                  1
+                ],
+                2
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  10,
+                  9,
+                  100
+                ],
+                1
+              ],
+              "expected": 100
+            },
+            {
+              "args": [
+                [
+                  -1
+                ],
+                1
+              ],
+              "expected": -1
+            },
+            {
+              "label": "200.000 số, k = 10",
+              "make": "[Array.from({ length: 200000 }, (_, i) => (i * 7919) % 200003), 10]",
+              "expect": "Array.from({ length: 200000 }, (_, i) => (i * 7919) % 200003).sort((a, b) => b - a)[9]"
+            }
+          ],
+          "hints": [
+            "Bản đơn giản: sắp giảm dần rồi lấy vị trí k - 1. Nhớ hàm so sánh cho số.",
+            "Bản heap: giữ k số lớn nhất, gốc của min heap chính là đáp án."
+          ],
+          "solution": "function kthLargest(nums, k) {\n  const heap = []\n  const swap = (a, b) => ([heap[a], heap[b]] = [heap[b], heap[a]])\n  const up = (i) => {\n    while (i > 0) {\n      const parent = (i - 1) >> 1\n      if (heap[parent] <= heap[i]) return\n      swap(i, parent)\n      i = parent\n    }\n  }\n  const down = (i) => {\n    for (;;) {\n      let min = i\n      for (const child of [2 * i + 1, 2 * i + 2]) {\n        if (child < heap.length && heap[child] < heap[min]) min = child\n      }\n      if (min === i) return\n      swap(i, min)\n      i = min\n    }\n  }\n  for (const n of nums) {\n    if (heap.length < k) {\n      heap.push(n)\n      up(heap.length - 1)\n    } else if (n > heap[0]) {\n      heap[0] = n\n      down(0)\n    }\n  }\n  return heap[0]\n}",
+          "why": "Heap chạy O(n log k) và chỉ giữ k số. Bản sắp xếp O(n log n) ngắn hơn nhiều và thường đã đủ dùng."
+        }
+      ]
+    },
+    {
+      "slug": "graph",
+      "title": "Đồ thị, BFS và DFS",
+      "short": "Đồ thị",
+      "priority": 2,
+      "track": "dsa",
+      "what": "Đồ thị (graph) gồm các đỉnh nối với nhau bằng cạnh, như bạn bè hay đường đi giữa các thành phố. BFS đi lan ra từng lớp bằng queue. DFS đi sâu hết một hướng rồi mới quay lại, bằng đệ quy hoặc stack.",
+      "simple": "BFS giống ném đá xuống hồ: gợn sóng lan đều, chỗ gần chạm trước. DFS giống đi mê cung với tay luôn chạm một bên tường: đi tới cùng mới quay lại.",
+      "does": "BFS tìm đường ít bước nhất khi mọi cạnh như nhau. DFS hợp để đi hết một vùng, tìm chu trình, sắp thứ tự việc phụ thuộc nhau.",
+      "role": "Gợi ý kết bạn, tìm đường, thứ tự cài thư viện của npm, phát hiện hai bảng tham chiếu vòng đều là bài toán đồ thị. Cây chỉ là đồ thị không có vòng.",
+      "say": {
+        "vi": "Em coi mỗi ô là một node, hàng xóm là 4 ô cạnh bên. Tìm đường ngắn nhất thì dùng BFS vì các cạnh có weight bằng nhau, và đánh dấu visited ngay lúc push vào queue để không thêm trùng.",
+        "en": "I treat each cell as a node with four neighbours. For the shortest path I use BFS because every edge has the same weight, and I mark a node visited when I enqueue it so it isn't added twice."
+      },
+      "steps": [
+        "Biến đề thành đồ thị: cái gì là đỉnh, hai đỉnh nối nhau khi nào.",
+        "Lưu danh sách kề: mỗi đỉnh đi được tới những đỉnh nào.",
+        "BFS: cho đỉnh xuất phát vào queue và đánh dấu đã thăm.",
+        "Lấy đỉnh ở đầu queue ra, đưa các hàng xóm chưa thăm vào cuối queue và đánh dấu luôn.",
+        "Queue rỗng là đã đi hết những chỗ tới được."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Số bước ít nhất từ start tới goal, -1 nếu không tới được\nfunction shortestPath(graph, start, goal) {\n  const distance = new Map([[start, 0]])\n  const queue = [start]\n  for (let i = 0; i < queue.length; i++) {\n    const node = queue[i]\n    if (node === goal) return distance.get(node)\n    for (const next of graph[node] ?? []) {\n      if (distance.has(next)) continue\n      distance.set(next, distance.get(node) + 1)\n      queue.push(next)\n    }\n  }\n  return -1\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "Vừa nhớ khoảng cách vừa đóng vai danh sách đã thăm."
+          },
+          {
+            "line": 5,
+            "text": "Dùng i đi dọc mảng thay cho shift(), để không phải dời cả hàng đợi."
+          },
+          {
+            "line": 7,
+            "text": "BFS thăm theo từng lớp, nên lần đầu gặp goal chính là đường ngắn nhất."
+          },
+          {
+            "line": 9,
+            "text": "Đã thăm thì bỏ qua. Thiếu dòng này mà đồ thị có vòng thì chạy mãi."
+          },
+          {
+            "line": 10,
+            "text": "Đánh dấu ngay khi đưa vào queue, không đợi tới lúc lấy ra."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Đỉnh, cạnh",
+          "en": "vertex, edge",
+          "meaning": "Đỉnh là một điểm, cạnh là đường nối hai điểm",
+          "example": "Mỗi người là một đỉnh, quan hệ bạn bè là một cạnh."
+        },
+        {
+          "term": "Danh sách kề",
+          "en": "adjacency list",
+          "meaning": "Với mỗi đỉnh, liệt kê những đỉnh nối trực tiếp với nó",
+          "example": "{ An: ['Bình', 'Chi'], Bình: ['An'] }",
+          "does": "Lấy nhanh hàng xóm của một đỉnh.",
+          "role": "Là cách lưu đồ thị hay dùng nhất, tốn bộ nhớ theo số đỉnh cộng số cạnh."
+        },
+        {
+          "term": "Đồ thị có hướng",
+          "en": "directed graph",
+          "meaning": "Cạnh chỉ đi được một chiều",
+          "example": "Theo dõi trên Instagram: bạn theo dõi họ, họ chưa chắc theo dõi bạn."
+        },
+        {
+          "term": "Sắp xếp topo",
+          "en": "topological sort",
+          "meaning": "Xếp thứ tự sao cho việc cần trước luôn đứng trước",
+          "example": "Phải học Đệ quy trước Cây, nên Đệ quy đứng trước.",
+          "does": "Đưa ra thứ tự làm việc khi các việc phụ thuộc nhau.",
+          "role": "Chỉ làm được khi không có vòng phụ thuộc. Dùng trong npm, công cụ build, Airflow."
+        },
+        {
+          "term": "Dijkstra",
+          "meaning": "Thuật toán tìm đường ngắn nhất khi các cạnh dài ngắn khác nhau",
+          "example": "Tìm đường ít km nhất giữa hai thành phố.",
+          "does": "Luôn đi tiếp từ đỉnh có tổng đường nhỏ nhất hiện tại, lấy ra bằng heap.",
+          "role": "Dùng khi cạnh có trọng số không âm. Cạnh bằng nhau thì BFS là đủ."
+        },
+        {
+          "term": "Đã thăm",
+          "en": "visited set",
+          "meaning": "Tập hợp ghi nhớ những đỉnh đã đi qua",
+          "example": "Rắc vụn bánh trong mê cung để không đi lại đường cũ."
+        }
+      ],
+      "caution": "Quên đánh dấu đã thăm là lỗi hay gặp nhất, đồ thị có vòng sẽ chạy mãi. DFS không bảo đảm đường ngắn nhất. DFS đệ quy trên lưới lớn có thể tràn call stack, khi đó đổi sang stack tự quản.",
+      "exercise": "Cho danh sách môn học và môn tiên quyết, viết hàm trả lời: có học hết được không, hay có hai môn chờ nhau thành vòng?",
+      "quiz": [
+        {
+          "question": "Tìm số lần bắt cầu quen biết ít nhất giữa hai người. Dùng gì?",
+          "options": [
+            "BFS",
+            "DFS",
+            "Sắp xếp"
+          ],
+          "answer": 0,
+          "explanation": "BFS lan theo từng lớp nên gặp người kia ở lớp gần nhất."
+        },
+        {
+          "question": "BFS không đánh dấu đỉnh đã thăm thì sao?",
+          "options": [
+            "Chỉ chậm hơn một chút",
+            "Kết quả vẫn đúng nhưng ngược thứ tự",
+            "Có thể chạy mãi nếu đồ thị có vòng"
+          ],
+          "answer": 2,
+          "explanation": "Hai đỉnh nối nhau sẽ đưa nhau vào queue liên tục."
+        }
+      ],
+      "related": [
+        "tree-heap",
+        "stack-queue"
+      ],
+      "before": [
+        "stack-queue",
+        "recursion"
+      ],
+      "tasks": [
+        {
+          "id": "islands",
+          "title": "Đếm số đảo",
+          "text": "grid là lưới gồm 1 (đất) và 0 (nước). Một đảo gồm các ô đất nối nhau theo bốn hướng trên, dưới, trái, phải. Trả về số đảo.",
+          "fn": "countIslands",
+          "starter": "function countIslands(grid) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ]
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    1
+                  ]
+                ]
+              ],
+              "expected": 5
+            },
+            {
+              "args": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                []
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ]
+              ],
+              "expected": 1
+            }
+          ],
+          "hints": [
+            "Đi qua từng ô. Gặp ô đất chưa thăm thì cộng một đảo.",
+            "Từ ô đó, lan ra hết các ô đất nối với nó và đánh dấu đã thăm."
+          ],
+          "solution": "function countIslands(grid) {\n  const seen = grid.map((row) => row.map(() => false))\n  let islands = 0\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (!grid[r][c] || seen[r][c]) continue\n      islands++\n      seen[r][c] = true\n      const stack = [[r, c]]\n      while (stack.length) {\n        const [y, x] = stack.pop()\n        for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (!grid[ny]?.[nx] || seen[ny][nx]) continue\n          seen[ny][nx] = true\n          stack.push([ny, nx])\n        }\n      }\n    }\n  }\n  return islands\n}",
+          "why": "Mỗi ô vào stack nhiều nhất một lần nên là O(số ô). Dùng stack tự quản để lưới lớn không tràn call stack."
+        },
+        {
+          "id": "shortest-path",
+          "title": "Đường ít chặng nhất",
+          "text": "Có n thành phố đánh số từ 0. edges là các cặp [a, b] đi được hai chiều. Trả về số chặng ít nhất từ from tới to, không tới được thì trả về -1.",
+          "fn": "shortestPath",
+          "starter": "function shortestPath(n, edges, from, to) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                5,
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    0,
+                    3
+                  ]
+                ],
+                0,
+                2
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                3,
+                [
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                0,
+                2
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                1,
+                [],
+                0,
+                0
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                4,
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                3,
+                0
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                6,
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ],
+                0,
+                5
+              ],
+              "expected": 4
+            }
+          ],
+          "hints": [
+            "Dựng danh sách kề trước, nhớ thêm cả hai chiều.",
+            "BFS từ from. Khoảng cách của hàng xóm bằng khoảng cách hiện tại cộng 1."
+          ],
+          "solution": "function shortestPath(n, edges, from, to) {\n  const near = Array.from({ length: n }, () => [])\n  for (const [a, b] of edges) {\n    near[a].push(b)\n    near[b].push(a)\n  }\n  const distance = Array(n).fill(-1)\n  distance[from] = 0\n  const queue = [from]\n  for (let i = 0; i < queue.length; i++) {\n    for (const next of near[queue[i]]) {\n      if (distance[next] !== -1) continue\n      distance[next] = distance[queue[i]] + 1\n      queue.push(next)\n    }\n  }\n  return distance[to]\n}",
+          "why": "O(số đỉnh + số cạnh). Mảng distance vừa là kết quả vừa cho biết đỉnh nào đã thăm."
+        }
+      ]
+    },
+    {
+      "slug": "dynamic-programming",
+      "title": "Quy hoạch động",
+      "short": "Quy hoạch động",
+      "priority": 3,
+      "track": "dsa",
+      "what": "Quy hoạch động (dynamic programming) giải bài lớn bằng cách ghép kết quả của các bài nhỏ, và lưu lại mỗi kết quả để không tính lần hai.",
+      "simple": "Tính 1+1+1+1+1 ra 5. Giờ thêm +1 nữa, bạn trả lời 6 ngay chứ không đếm lại từ đầu, vì đã nhớ 5. Quy hoạch động chỉ là vậy: nhớ kết quả cũ để dùng tiếp.",
+      "does": "Biến lời giải chạy theo cấp số nhân thành chạy theo số bài con khác nhau, thường là O(n) hoặc O(n × m).",
+      "role": "Dùng khi hỏi có bao nhiêu cách, tốn ít nhất bao nhiêu, dài nhất bao nhiêu. Ngoài đời, lệnh diff của Git và tính năng gợi ý sửa lỗi chính tả đều dựa trên những bài toán dạng này.",
+      "say": {
+        "vi": "Em định nghĩa dp[i] là số đồng xu ít nhất để đủ i đồng. Với mỗi coin thì dp[i] là min của dp[i - coin] cộng 1, base case dp[0] bằng 0. Complexity O(amount nhân số loại coin).",
+        "en": "I define dp[i] as the fewest coins that make i. For each coin, dp[i] is the minimum of dp[i - coin] plus 1, with dp[0] = 0. It's O(amount × number of coins)."
+      },
+      "steps": [
+        "Định nghĩa trạng thái bằng một câu: dp[i] nghĩa là gì?",
+        "Tìm công thức: dp[i] tính từ những ô nào đã biết?",
+        "Điền trường hợp cơ sở, ví dụ dp[0] = 0.",
+        "Điền bảng theo thứ tự sao cho ô cần dùng luôn có trước.",
+        "Đọc đáp án ở ô cuối. Sau đó mới nghĩ tới việc bớt bộ nhớ."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Số đồng xu ít nhất để đổi đủ amount, -1 nếu không đổi được\nfunction coinChange(coins, amount) {\n  const dp = Array(amount + 1).fill(Infinity)\n  dp[0] = 0\n  for (let i = 1; i <= amount; i++) {\n    for (const coin of coins) {\n      if (coin <= i) dp[i] = Math.min(dp[i], dp[i - coin] + 1)\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount]\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "dp[i] là số đồng ít nhất để đủ i. Chưa biết thì để vô cực."
+          },
+          {
+            "line": 4,
+            "text": "Trường hợp cơ sở: đủ 0 đồng thì không cần đồng nào."
+          },
+          {
+            "line": 7,
+            "text": "Nếu đồng cuối cùng là coin thì trước đó phải đủ i - coin. Chọn cách ít đồng nhất."
+          },
+          {
+            "line": 10,
+            "text": "Vẫn là vô cực nghĩa là không ghép được."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Trạng thái",
+          "en": "state",
+          "meaning": "Những con số đủ để mô tả một bài con",
+          "example": "Đổi tiền: chỉ cần biết còn thiếu bao nhiêu.",
+          "does": "Quyết định bảng có mấy chiều.",
+          "role": "Định nghĩa sai trạng thái thì công thức không viết ra được, nên hãy viết thành một câu trước."
+        },
+        {
+          "term": "Công thức chuyển",
+          "en": "transition",
+          "meaning": "Cách tính một trạng thái từ những trạng thái nhỏ hơn",
+          "example": "Số cách lên bậc n bằng số cách lên bậc n - 1 cộng số cách lên bậc n - 2."
+        },
+        {
+          "term": "Bài con lặp lại",
+          "en": "overlapping subproblems",
+          "meaning": "Cùng một bài nhỏ bị hỏi nhiều lần",
+          "example": "Fibonacci(5) cần Fibonacci(3) hai lần, càng lớn càng lặp nhiều.",
+          "does": "Là dấu hiệu nên nhớ kết quả.",
+          "role": "Không lặp lại thì nhớ cũng vô ích, khi đó chia để trị là đủ."
+        },
+        {
+          "term": "Tham lam",
+          "en": "greedy",
+          "meaning": "Mỗi bước chọn cái tốt nhất trước mắt, không nhìn lại",
+          "example": "Đổi 6 đồng với các đồng 1, 3, 4: lấy 4 trước rồi 1, 1 là ba đồng, trong khi 3 + 3 chỉ hai đồng.",
+          "does": "Nhanh và ngắn, nhưng không phải lúc nào cũng đúng.",
+          "role": "Chỉ dùng khi chứng minh được lựa chọn trước mắt không làm hỏng về sau."
+        }
+      ],
+      "caution": "Đừng cố nghĩ ra bảng ngay. Hãy viết đệ quy thử mọi cách trước, thấy bài con lặp lại thì thêm chỗ nhớ, sau đó mới đổi sang bảng. Đây là phần khó, fresher thường chỉ bị hỏi mức leo cầu thang hoặc đổi tiền.",
+      "exercise": "Có dãy nhà với số tiền trong từng nhà, không được chọn hai nhà cạnh nhau. Viết công thức cho tổng lớn nhất, rồi viết code.",
+      "quiz": [
+        {
+          "question": "Các đồng 1, 3, 4. Cách ít đồng nhất để đủ 6 là gì?",
+          "options": [
+            "4 + 1 + 1",
+            "3 + 3",
+            "3 + 1 + 1 + 1"
+          ],
+          "answer": 1,
+          "explanation": "Tham lam lấy 4 trước sẽ ra ba đồng. Quy hoạch động xét mọi đồng cuối nên tìm ra hai đồng."
+        },
+        {
+          "question": "Dấu hiệu nào cho thấy nên dùng quy hoạch động?",
+          "options": [
+            "Bài con bị tính lặp lại nhiều lần",
+            "Dữ liệu đã sắp xếp",
+            "Dữ liệu là đồ thị"
+          ],
+          "answer": 0,
+          "explanation": "Lặp lại thì nhớ kết quả mới có lợi."
+        }
+      ],
+      "related": [
+        "recursion",
+        "graph"
+      ],
+      "before": [
+        "recursion"
+      ],
+      "tasks": [
+        {
+          "id": "stairs",
+          "title": "Leo cầu thang",
+          "text": "Cầu thang có n bậc. Mỗi lần bước 1 hoặc 2 bậc. Có bao nhiêu cách lên tới đỉnh? n từ 1 trở lên.",
+          "fn": "climbStairs",
+          "starter": "function climbStairs(n) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                1
+              ],
+              "expected": 1
+            },
+            {
+              "args": [
+                2
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                3
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                5
+              ],
+              "expected": 8
+            },
+            {
+              "label": "n = 70, đệ quy không nhớ sẽ quá giờ",
+              "args": [
+                70
+              ],
+              "expected": 308061521170129
+            }
+          ],
+          "hints": [
+            "Bước cuối cùng là 1 bậc hoặc 2 bậc. Vậy trước đó đang ở đâu?",
+            "ways(n) = ways(n - 1) + ways(n - 2). Chỉ cần nhớ hai số gần nhất."
+          ],
+          "solution": "function climbStairs(n) {\n  let before = 1\n  let current = 1\n  for (let i = 2; i <= n; i++) {\n    const next = before + current\n    before = current\n    current = next\n  }\n  return current\n}",
+          "why": "Đệ quy thẳng theo công thức tính lại cùng một bậc rất nhiều lần, n = 70 sẽ không bao giờ xong. Nhớ lại thì chỉ 70 bước."
+        },
+        {
+          "id": "coins",
+          "title": "Đổi tiền",
+          "text": "coins là các loại đồng xu, mỗi loại dùng bao nhiêu lần cũng được. Trả về số đồng ít nhất có tổng đúng bằng amount, không đổi được thì trả về -1.",
+          "fn": "coinChange",
+          "starter": "function coinChange(coins, amount) {\n  // Viết code ở đây\n}",
+          "tests": [
+            {
+              "args": [
+                [
+                  1,
+                  3,
+                  4
+                ],
+                6
+              ],
+              "expected": 2
+            },
+            {
+              "args": [
+                [
+                  1,
+                  2,
+                  5
+                ],
+                11
+              ],
+              "expected": 3
+            },
+            {
+              "args": [
+                [
+                  2
+                ],
+                3
+              ],
+              "expected": -1
+            },
+            {
+              "args": [
+                [
+                  5
+                ],
+                0
+              ],
+              "expected": 0
+            },
+            {
+              "args": [
+                [
+                  186,
+                  419,
+                  83,
+                  408
+                ],
+                6249
+              ],
+              "expected": 20
+            }
+          ],
+          "hints": [
+            "Gọi dp[i] là số đồng ít nhất để đủ i. dp[0] bằng bao nhiêu?",
+            "dp[i] là số nhỏ nhất trong các dp[i - coin] + 1."
+          ],
+          "solution": "function coinChange(coins, amount) {\n  const dp = Array(amount + 1).fill(Infinity)\n  dp[0] = 0\n  for (let i = 1; i <= amount; i++) {\n    for (const coin of coins) {\n      if (coin <= i) dp[i] = Math.min(dp[i], dp[i - coin] + 1)\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount]\n}",
+          "why": "O(amount × số loại đồng). Lấy đồng lớn nhất trước sẽ sai ngay ở test đầu tiên."
+        }
+      ]
+    }
+  ]
+}

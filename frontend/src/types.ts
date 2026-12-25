@@ -116,11 +116,41 @@ export interface Lesson {
   terms: LessonTerm[]
   caution: string
   exercise: string
+  tasks?: Task[]
+  drills?: Drill[]
   quiz: { question: string; options: string[] }[]
   related: { slug: string; title: string }[]
   before: { slug: string; title: string }[]
   completed: boolean
 }
+
+/** Bài viết code, chạy và chấm ngay trong trình duyệt. */
+export interface Task {
+  id: string
+  title: string
+  text: string
+  /** Tên hàm phải viết. */
+  fn: string
+  starter: string
+  tests: TaskTest[]
+  hints: string[]
+  solution: string
+  why: string
+  /** Cách dựng tham số: danh sách liên kết hoặc cây từ mảng. */
+  args?: ('list' | 'tree' | 'raw')[]
+  returns?: 'list'
+  /** Kết quả là tập các nhóm, không xét thứ tự. */
+  unordered?: boolean
+  /** Bài yêu cầu không sửa dữ liệu vào. */
+  frozen?: boolean
+  code?: string | null
+  solved?: boolean
+}
+/** make là biểu thức tạo tham số cho test dữ liệu lớn, khỏi phải lưu cả mảng. */
+export interface TaskTest { args?: unknown[]; make?: string; expected?: unknown; expect?: string; label?: string }
+
+/** Bài tập gõ lệnh Git. Đạt khi lịch sử có cùng hình dạng với lời giải. */
+export interface Drill { id: string; title: string; text: string; setup: string[]; solution: string[]; also?: string[][]; hints: string[]; why: string; solved?: boolean }
 
 export interface QuizResult {
   passed: boolean

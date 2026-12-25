@@ -2,6 +2,10 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api } from '@/api'
 import LessonQuiz from '@/components/LessonQuiz.vue'
+import CodePractice from '@/components/CodePractice.vue'
+import GitPractice from '@/components/GitPractice.vue'
+import StepDemo from '@/components/StepDemo.vue'
+import { demos } from '@/visuals'
 import CodeBlock from '@/components/CodeBlock.vue'
 import LessonSection from '@/components/LessonSection.vue'
 import RichText from '@/components/RichText.vue'
@@ -117,6 +121,7 @@ function passed() {
             <h2><SectionIcon name="simple" />Hiểu nhanh bằng ví dụ đời thường</h2>
             <p>{{ lesson.simple }}</p>
           </div>
+          <LessonSection v-if="demos[slug]" icon="play" title="Xem nó chạy" :lesson="slug" :passage="lesson.steps.join('\n')"><StepDemo :lesson="slug" /></LessonSection>
           <LessonSection icon="work" title="Nó làm gì" :lesson="slug" :passage="lesson.does"><p><RichText :parts="rich.does" :lesson="slug" /></p></LessonSection>
           <LessonSection icon="role" title="Vai trò trong hệ thống" :lesson="slug" :passage="lesson.role"><p><RichText :parts="rich.role" :lesson="slug" /></p></LessonSection>
           <LessonSection icon="steps" title="Diễn ra từng bước" :lesson="slug" :passage="lesson.steps.join('\n')">
@@ -142,6 +147,11 @@ function passed() {
           <p class="mut tip">Chữ có gạch chấm bên dưới thì bấm được để xem giải thích. Hoặc bôi đen bất kỳ đoạn nào để hỏi.</p>
         </aside>
       </div>
+    </section>
+
+    <section v-if="lesson.tasks || lesson.drills" class="band practice">
+      <CodePractice v-if="lesson.tasks" :lesson="lesson" />
+      <GitPractice v-if="lesson.drills" :lesson="lesson" />
     </section>
 
     <section class="band soft"><div class="stack">
@@ -179,6 +189,7 @@ function passed() {
 </template>
 
 <style scoped>
+.practice { border-top: 1px solid var(--line); }
 .lead { font-size: 19px; max-width: 65ch; }
 .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 36px clamp(28px, 5vw, 72px); }
 .main { gap: 28px; align-content: start; }

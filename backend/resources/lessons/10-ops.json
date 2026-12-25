@@ -210,6 +210,8 @@
         }
       ],
       "related": [
+        "github-actions",
+        "pull-request",
         "git",
         "docker"
       ],

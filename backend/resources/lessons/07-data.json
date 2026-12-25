@@ -200,6 +200,7 @@
         }
       ],
       "related": [
+        "binary-search",
         "sql",
         "postgresql",
         "cache"

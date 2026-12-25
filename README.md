@@ -6,13 +6,15 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 
 ## Tính năng
 
-- **Bản đồ kiến thức:** 48 bài học là 48 ga trên 9 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
+- **Bản đồ kiến thức:** 64 bài học là 64 ga trên 11 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
 - **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
-- **Học trước, phỏng vấn sau:** 48 bài về ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, khi nào không nên dùng, bài tập và câu kiểm tra. Từ chuyên ngành có kèm thuật ngữ gốc trong ngoặc, ví dụ "nền tảng truyền sự kiện (event streaming platform)", và mục "Nói với người trong ngành" cho sẵn câu mẫu tiếng Việt lẫn tiếng Anh. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
-- **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 260 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
+- **Học trước, phỏng vấn sau:** 64 bài về giải thuật, Git và GitHub, ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, khi nào không nên dùng, bài tập và câu kiểm tra. Từ chuyên ngành có kèm thuật ngữ gốc trong ngoặc, ví dụ "nền tảng truyền sự kiện (event streaming platform)", và mục "Nói với người trong ngành" cho sẵn câu mẫu tiếng Việt lẫn tiếng Anh. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
+- **Giải thuật có hình chạy từng bước và chỗ viết code:** 10 bài từ hai con trỏ tới quy hoạch động. Bấm tiến, lùi hoặc cho tự chạy, đổi được dữ liệu vào. Mỗi bài có hai đề viết bằng JavaScript, chấm bằng test ngay trong trình duyệt, vòng lặp vô hạn cũng không treo trang.
+- **Gõ lệnh Git ngay trong trang:** 12 tình huống như gộp nhánh, gỡ conflict, lấy lại commit đã mất. Hình lịch sử commit đổi theo từng lệnh, làm đúng thì được báo.
+- **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 480 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
 - **Trợ giảng:** mỗi phần có nút "Chưa hiểu?", hoặc bôi đen một đoạn bất kỳ rồi hỏi bằng lời của bạn. AI trả lời dựa trên đúng bài đang đọc và nhớ các câu bạn vừa hỏi. Làm sai câu kiểm tra thì hỏi được vì sao sai.
 - **Yếu chỗ nào, về đúng bài đó:** câu trả lời dưới 8 điểm có link tới bài cần học, cuối buổi có danh sách bài nên học lại.
-- **112 câu hỏi, 14 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu, Git và DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
+- **130 câu hỏi, 15 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu và giải thuật, Git và GitHub, DevOps, AI, HR. Ba cấp độ, mỗi câu có bản tiếng Anh.
 - **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so.
 - **Tìm nhanh bằng Ctrl K:** bài học, thuật ngữ, mảng phỏng vấn, gõ không dấu cũng được.
 - **Bị hỏi về chính dự án của mình:** dán tin tuyển dụng hoặc mô tả dự án, AI soạn câu hỏi riêng.
@@ -25,6 +27,10 @@ Web luyện phỏng vấn cho lập trình viên. Bạn trả lời từng câu 
 - **Quản trị ngân hàng câu hỏi**, quên mật khẩu, đổi mật khẩu, xoá tài khoản.
 
 ![Một bài học](docs/bai-hoc.png)
+
+![Bài giải thuật chạy từng bước](docs/giai-thuat.png)
+
+![Gõ lệnh Git và xem lịch sử commit đổi theo](docs/git.png)
 
 ![Trợ giảng, câu trả lời mẫu](docs/tro-giang.png)
 
@@ -155,13 +161,16 @@ backend/app/
   Services/Ai          Chấm bằng Claude hoặc bằng từ khoá
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
-backend/resources/lessons/     48 bài học, chia theo nhóm
+backend/resources/lessons/     64 bài học, chia theo nhóm
 backend/resources/glossary.json        Thuật ngữ nền và các tên gọi của từng bài
 backend/database/data/questions.json   Ngân hàng câu hỏi gốc
 frontend/e2e/          Test trên trình duyệt thật
 frontend/src/
   views, components    Màn hình
   composables          Polling, lưu nháp, đồng hồ, giọng nói
+  visuals/             Hình chạy từng bước của các bài giải thuật
+  code/                Ô soạn code và phần chấm bằng test trong Web Worker
+  git/                 Git thu nhỏ cho phần gõ lệnh
   metro.ts             Vị trí các ga và tuyến trên bản đồ
   art.ts               Hình cho từng ga, chọn từ `assets/`
   api.ts               Mọi lời gọi API
@@ -169,6 +178,8 @@ frontend/src/
 ```
 
 Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi. Thêm thuật ngữ nền thì sửa `backend/resources/glossary.json`, thuật ngữ riêng của một bài nằm ngay trong `terms` của bài đó.
+
+Bài viết code nằm trong `tasks`, bài gõ lệnh Git nằm trong `drills` của bài học. `npm test` chạy thử mọi lời giải mẫu, và chạy lại từng bài Git trên Git thật để chắc bản thu nhỏ cho ra cùng kết quả.
 
 Bài mới cần thêm một ô toạ độ trong `frontend/src/metro.ts` và một hình trong `frontend/src/art.ts`. Thiếu hình thì `npm test` sẽ báo.
 

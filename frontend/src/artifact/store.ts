@@ -37,12 +37,17 @@ export interface StoredSession {
   summaryStatus?: 'pending' | 'done' | 'failed' | null
 }
 
+export interface Practice { code?: string; solved: boolean }
+
 export const sessions = new Map<number, StoredSession>()
 export const learned = new Set<string>()
+/** Bài viết code và bài gõ lệnh Git, khoá là "bài học.mã bài". */
+export const practiced = new Map<string, Practice>()
 export const asks = new Map<number, Explanation>()
 let sessionDocs: Collection<StoredSession> | null = null
 let lessonDocs: Collection<{ at: number }> | null = null
 let askDocs: Collection<Explanation> | null = null
+let practiceDocs: Collection<Practice> | null = null
 
 export const ready: Promise<void> = (async () => {
   const [db, user] = await Promise.all([use('db'), use('user')])
@@ -51,13 +56,18 @@ export const ready: Promise<void> = (async () => {
   sessionDocs = db.collection(`data/users/${id}`)
   lessonDocs = db.collection(`data/users/${id}/lists/learn`)
   askDocs = db.collection(`data/users/${id}/lists/asks`)
-  const [old, done, asked] = await Promise.all([sessionDocs.get(), lessonDocs.get(), askDocs.get().catch(() => ({ docs: [] }))])
+  practiceDocs = db.collection(`data/users/${id}/lists/practice`)
+  const [old, done, asked, work] = await Promise.all([sessionDocs.get(), lessonDocs.get(), askDocs.get().catch(() => ({ docs: [] })), practiceDocs.get().catch(() => ({ docs: [] }))])
   for (const doc of old.docs) {
     const s = doc.data()
     // Bản đọc ra bị đóng băng, phải chép lại mới sửa được.
     if (s && Array.isArray(s.items)) sessions.set(Number(doc.id), upgrade(structuredClone(s)))
   }
   done.docs.forEach((doc) => learned.add(doc.id))
+  for (const doc of work.docs) {
+    const p = doc.data()
+    if (p) practiced.set(doc.id, structuredClone(p))
+  }
   for (const doc of [...asked.docs].sort((a, b) => Number(a.id) - Number(b.id))) {
     const a = doc.data()
     if (a?.question) asks.set(Number(doc.id), structuredClone(a))
@@ -105,6 +115,10 @@ export function saveLesson(slug: string) {
   if (learned.has(slug)) return
   learned.add(slug)
   lessonDocs?.doc(slug).set({ at: Date.now() }).catch(() => {})
+}
+export function savePractice(key: string, value: Practice) {
+  practiced.set(key, value)
+  practiceDocs?.doc(key).set(value).catch(() => {})
 }
 /** Chỉ lưu khi đã có kết quả. Câu hỏi hỏng thì không cần giữ. */
 export function saveAsk(asked: Explanation) {

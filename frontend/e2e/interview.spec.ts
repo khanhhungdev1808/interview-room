@@ -1,12 +1,20 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
+/** Đăng nhập qua giao diện một lần rồi dùng lại phiên đó, vì máy chủ giới hạn số lần đăng nhập mỗi phút. */
+let session: Awaited<ReturnType<BrowserContext['cookies']>> | undefined
 async function login(page: Page) {
+  if (session) {
+    await page.context().addCookies(session)
+    await page.goto('/')
+    return void (await expect(page.getByRole('link', { name: 'Tiến bộ' })).toBeVisible())
+  }
   await page.goto('/dang-nhap')
   await page.getByLabel('Email').fill('demo@example.com')
   await page.getByLabel('Mật khẩu').fill('demo-12345')
   await page.getByRole('button', { name: 'Đăng nhập' }).click()
   await expect(page.getByRole('link', { name: 'Tiến bộ' })).toBeVisible()
+  session = await page.context().cookies()
 }
 
 test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) => {
@@ -17,7 +25,7 @@ test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) =
   await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-dai')
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
 
-  await expect(page.getByText('0 trên 48 ga đã qua')).toBeVisible()
+  await expect(page.getByText('0 trên 64 ga đã qua')).toBeVisible()
   await page.getByRole('link', { name: 'Luyện tập' }).click()
   await page.getByRole('radio', { name: '3', exact: true }).check()
   await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
@@ -99,7 +107,7 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
   await page.goto('/hoc')
-  await expect(page.getByText(/^[1-9]\d* trên 48 ga đã qua/)).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* trên 64 ga đã qua/)).toBeVisible()
 })
 
 test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {
@@ -165,13 +173,58 @@ test('bấm từ khoá trong bài chấm, sang học rồi quay lại đúng câ
   await expect(page.getByText('/10')).toBeVisible()
 })
 
+test('học giải thuật: xem từng bước, viết code, chấm bằng test và lưu lại bài làm', async ({ page }) => {
+  await login(page)
+  await page.goto('/hoc/binary-search')
+  await expect(page.getByText('Bước 1/5')).toBeVisible()
+  await page.getByRole('button', { name: 'Tiến' }).click()
+  await expect(page.getByText(/^Số ở giữa là 23/)).toBeVisible()
+  await page.getByLabel('Số cần tìm').fill('abc')
+  await page.getByRole('button', { name: 'Chạy với dữ liệu này' }).click()
+  await expect(page.getByText('Số cần tìm: nhập số nguyên.')).toBeVisible()
+
+  const write = async (code: string) => {
+    await page.getByRole('textbox', { name: 'Code của bài Tìm kiếm nhị phân' }).click()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.insertText(code)
+    await page.keyboard.press('ControlOrMeta+Enter')
+  }
+  await write('function search() {\n  while (true) {}\n}')
+  await expect(page.getByText('Quá 3 giây')).toBeVisible({ timeout: 10_000 })
+  await write('function search(nums, target) {\n  return nums.indexOf(target)\n}')
+  await expect(page.getByText('Đạt hết 6 test.')).toBeVisible()
+  await expect(page.getByText('Đã giải 1 trên 2 bài')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('nums.indexOf')).toBeVisible()
+  await expect(page.getByText('Đã giải 1 trên 2 bài')).toBeVisible()
+})
+
+test('gõ lệnh Git trong trang và được báo khi làm đúng', async ({ page }) => {
+  await login(page)
+  await page.goto('/hoc/git-conflict')
+  const command = page.getByLabel('Gõ lệnh')
+  const type = async (text: string) => {
+    await command.fill(text)
+    await command.press('Enter')
+  }
+  await type('git merge gio-mo-cua')
+  await expect(page.getByText('Automatic merge failed')).toBeVisible()
+  await expect(page.getByText('gio.txt (conflict)')).toBeVisible()
+  await type('echo "Mở cửa lúc 9:00" > gio.txt && git add .')
+  await type('git commit')
+  await expect(page.getByText('Đúng rồi.')).toBeVisible()
+  await expect(page.getByText('Đã làm 1 trên 2 bài')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Đã làm 1 trên 2 bài')).toBeVisible()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`dễ tiếp cận và không tràn ngang trên điện thoại (${scheme})`, async ({ page }) => {
     // Tắt chuyển động, vì đo độ tương phản lúc trang còn đang hiện dần thì ra kết quả sai.
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
-    for (const url of ['/', '/luyen', '/hoc/kafka', '/tien-bo', '/tai-khoan', '/phong/1']) {
+    for (const url of ['/', '/luyen', '/hoc/kafka', '/hoc/graph', '/hoc/sorting', '/hoc/git-branch', '/tien-bo', '/tai-khoan', '/phong/1']) {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)

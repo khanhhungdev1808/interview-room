@@ -11,8 +11,16 @@
     "build:artifact": "vite build --config vite.artifact.config.ts"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/inter-tight": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "node-diff3": "^4.0.0",
     "pinia": "^4.1.1",
     "vue": "^3.5.48",
     "vue-router": "^5.7.6"

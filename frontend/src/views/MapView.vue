@@ -28,7 +28,7 @@ const last = visit.last?.user === auth.user?.id ? visit.last : undefined
 const groups = ref<LessonGroup[]>(last?.groups ?? [])
 const stats = ref<Stats | null>(last?.stats ?? null)
 const unfinished = ref<InterviewSession | null>(null)
-/** Trên điện thoại, 48 ga rất dài nên mỗi tuyến gập lại, chỉ mở sẵn tuyến đang học. */
+/** Trên điện thoại, danh sách ga rất dài nên mỗi tuyến gập lại, chỉ mở sẵn tuyến đang học. */
 const opened = ref<string[]>(last?.open ?? [])
 const search = ref('')
 const priority = ref<0 | 1 | 2 | 3>(0)

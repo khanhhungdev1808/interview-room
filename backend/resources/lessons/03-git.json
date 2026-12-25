@@ -1,0 +1,1287 @@
+{
+  "key": "git",
+  "label": "Git và GitHub",
+  "lessons": [
+    {
+      "slug": "git",
+      "title": "Git căn bản",
+      "short": "Git",
+      "priority": 1,
+      "track": "git",
+      "what": "Git là hệ thống quản lý phiên bản: nó lưu lại lịch sử thay đổi của mã nguồn theo từng commit, ngay trên máy bạn. GitHub là chuyện khác, đó là nơi đặt bản Git trên mạng để cả nhóm dùng chung.",
+      "simple": "Git giống tính năng lưu tiến trình trong game. Mỗi commit là một điểm lưu, chơi hỏng thì quay lại. Vùng chuẩn bị giống giỏ hàng: bỏ vào giỏ những thứ muốn lấy, rồi mới thanh toán một lần.",
+      "does": "Cho biết ai đổi gì, lúc nào, vì sao, và quay về được bản cũ khi hỏng.",
+      "role": "Gần như mọi nhóm phần mềm đều dùng Git. CI/CD, review code, deploy, hoàn tác bản lỗi đều dựa trên lịch sử này.",
+      "say": {
+        "vi": "Em commit nhỏ, mỗi commit một việc, message nói rõ vì sao đổi. Trước khi commit em xem lại bằng git diff --staged.",
+        "en": "I make small commits, one change each, with a message that explains why. Before committing I review with git diff --staged."
+      },
+      "steps": [
+        "Sửa file. Lúc này thay đổi chỉ nằm trong thư mục làm việc.",
+        "git add để chọn thay đổi nào sẽ vào lần lưu này, tức là đưa vào vùng chuẩn bị.",
+        "git commit để chụp vùng chuẩn bị thành một điểm lưu, kèm lời mô tả.",
+        "git status bất cứ lúc nào để biết file nào đang ở đâu.",
+        "git log để xem lại lịch sử."
+      ],
+      "code": {
+        "language": "bash",
+        "text": "git status\ngit diff\ngit add src/login.js\ngit add -p\ngit diff --staged\ngit commit -m \"Sửa lỗi đăng nhập khi email có chữ hoa\"\ngit log --oneline",
+        "notes": [
+          {
+            "line": 1,
+            "text": "File nào đã sửa, file nào đã chọn để lưu, đang ở nhánh nào. Không chắc thì gõ lệnh này trước."
+          },
+          {
+            "line": 2,
+            "text": "Xem mình vừa sửa gì mà chưa add."
+          },
+          {
+            "line": 4,
+            "text": "Hỏi từng đoạn thay đổi có đưa vào không, nhờ vậy không lưu nhầm code thử nghiệm. File mới tạo thì phải add thẳng bằng tên."
+          },
+          {
+            "line": 5,
+            "text": "Xem lần cuối những gì sắp được lưu."
+          },
+          {
+            "line": 6,
+            "text": "Lời mô tả nói rõ đổi gì. \"update\" hay \"fix bug\" thì tháng sau không ai hiểu."
+          },
+          {
+            "line": 7,
+            "text": "Mỗi commit một dòng, kèm mã ngắn để dùng trong các lệnh khác."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Commit",
+          "meaning": "Một điểm lưu trong lịch sử code, kèm lời mô tả",
+          "example": "git commit -m \"Sửa lỗi đăng nhập\" lưu lại những thay đổi đã chọn, có mã riêng để quay về.",
+          "does": "Ghi lại ai đổi gì, lúc nào, vì sao.",
+          "role": "Là đơn vị nhỏ nhất của lịch sử Git. Mỗi commit nên làm một việc để dễ review và dễ hoàn tác. Khác với commit transaction trong database.",
+          "near": [
+            "cicd",
+            "ai-coding",
+            "vscode",
+            "git-branch",
+            "git-conflict",
+            "git-undo",
+            "github-repo",
+            "pull-request",
+            "github-actions"
+          ]
+        },
+        {
+          "term": "Vùng chuẩn bị",
+          "en": "staging area",
+          "meaning": "Nơi chứa những thay đổi đã chọn cho commit sắp tới",
+          "example": "Sửa 5 file nhưng chỉ git add 2 file thì commit chỉ có 2 file đó.",
+          "does": "Cho bạn chọn từng phần thay vì lưu tất cả.",
+          "role": "Nhờ nó mà một buổi sửa lung tung vẫn tách được thành các commit gọn gàng.",
+          "near": [
+            "git-undo",
+            "git-conflict"
+          ]
+        },
+        {
+          "term": "Thư mục làm việc",
+          "en": "working tree",
+          "meaning": "Các file bạn đang thấy và sửa trên máy",
+          "example": "File vừa sửa trong VS Code mà chưa add thì chỉ nằm ở đây.",
+          "near": [
+            "git-undo",
+            "git-conflict"
+          ]
+        },
+        {
+          "term": "HEAD",
+          "meaning": "Chỗ bạn đang đứng trong lịch sử, thường là commit mới nhất của nhánh hiện tại",
+          "example": "HEAD~1 là commit ngay trước đó.",
+          "does": "Cho Git biết commit tiếp theo sẽ nối vào đâu.",
+          "role": "Xuất hiện trong nhiều lệnh: git reset HEAD~1, git show HEAD.",
+          "near": [
+            "git-branch",
+            "git-undo",
+            "git-conflict"
+          ]
+        },
+        {
+          "term": "Repository",
+          "meaning": "Dự án kèm toàn bộ lịch sử Git của nó, hay gọi tắt là repo",
+          "example": "Thư mục dự án có thư mục ẩn .git bên trong là một repository.",
+          "does": "Chứa mọi commit và mọi nhánh.",
+          "role": "Mỗi người có một bản đầy đủ trên máy, nên mất mạng vẫn commit được.",
+          "near": [
+            "github-repo",
+            "pull-request",
+            "github-actions",
+            "git-branch",
+            "git-undo",
+            "cicd"
+          ]
+        }
+      ],
+      "caution": "Không commit file .env hay khoá bí mật, vì xoá ở commit sau thì lịch sử vẫn còn. Đừng gom cả tuần làm việc vào một commit: khó review và không thể hoàn tác riêng một phần.",
+      "exercise": "Mở dự án gần nhất của bạn, chạy git log --oneline. Có dòng nào đọc xong vẫn không biết đã đổi gì không? Thử viết lại dòng đó cho rõ.",
+      "quiz": [
+        {
+          "question": "Lỡ commit API key rồi đẩy lên GitHub, việc cần làm đầu tiên là gì?",
+          "options": [
+            "Xoá key ở commit tiếp theo",
+            "Thu hồi khoá đó và tạo khoá mới",
+            "Chuyển repo sang private"
+          ],
+          "answer": 1,
+          "explanation": "Khoá vẫn nằm trong lịch sử và có thể đã bị lấy, nên phải vô hiệu nó trước."
+        },
+        {
+          "question": "Sửa 3 file nhưng chỉ chạy git add cho 1 file rồi commit. Commit có gì?",
+          "options": [
+            "Cả 3 file",
+            "Không có gì, phải add đủ",
+            "Chỉ file đã add"
+          ],
+          "answer": 2,
+          "explanation": "Commit chụp vùng chuẩn bị, không chụp thư mục làm việc."
+        }
+      ],
+      "related": [
+        "git-branch",
+        "git-undo",
+        "github-repo",
+        "cicd"
+      ],
+      "before": [],
+      "drills": [
+        {
+          "id": "first-commit",
+          "title": "Commit đầu tiên",
+          "text": "Trong thư mục đã có file index.html chưa được lưu. Hãy đưa nó vào vùng chuẩn bị rồi commit.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html"
+          ],
+          "solution": [
+            "git add index.html",
+            "git commit -m \"Tạo trang chủ\""
+          ],
+          "hints": [
+            "Gõ git status để xem file đang ở đâu.",
+            "git add tên-file, rồi git commit -m \"lời mô tả\"."
+          ],
+          "why": "Vòng lặp này là việc bạn làm nhiều nhất với Git: sửa, add, commit."
+        },
+        {
+          "id": "two-commits",
+          "title": "Tách thành hai commit",
+          "text": "Bạn vừa sửa hai việc khác nhau: login.js và cart.js. Hãy lưu thành hai commit riêng, login.js trước, cart.js sau.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "echo \"đăng nhập\" > login.js",
+            "echo \"giỏ hàng\" > cart.js"
+          ],
+          "solution": [
+            "git add login.js",
+            "git commit -m \"Thêm đăng nhập\"",
+            "git add cart.js",
+            "git commit -m \"Thêm giỏ hàng\""
+          ],
+          "hints": [
+            "Đừng dùng git add . vì nó lấy cả hai file.",
+            "Add file thứ nhất, commit, rồi mới add file thứ hai."
+          ],
+          "why": "Giỏ hàng có lỗi thì hoàn tác được riêng nó, không đụng tới đăng nhập."
+        }
+      ]
+    },
+    {
+      "slug": "github-repo",
+      "title": "Đưa dự án lên GitHub",
+      "short": "GitHub",
+      "priority": 1,
+      "track": "git",
+      "what": "GitHub là dịch vụ đặt repository trên mạng. Bạn đẩy (push) commit từ máy lên, người khác kéo (pull) về. GitLab và Bitbucket làm việc tương tự.",
+      "simple": "Git là cuốn nhật ký trên bàn bạn. GitHub là tủ hồ sơ chung của cả nhóm: viết xong thì chép một bản vào tủ, sáng ra thì xem trong tủ có gì mới rồi chép về.",
+      "does": "Giữ một bản sao an toàn ngoài máy bạn, và là nơi cả nhóm trao đổi code.",
+      "role": "Là trung tâm làm việc của nhóm: issue, pull request, chạy test tự động, phát hành. Với người đi xin việc, đây còn là hồ sơ năng lực mà nhà tuyển dụng mở ra xem.",
+      "say": {
+        "vi": "Repo bên em để trên GitHub, remote tên là origin. Sáng vào em pull trước rồi mới tách branch, secret thì nằm trong .env và đã có trong .gitignore.",
+        "en": "Our repo is on GitHub and the remote is called origin. I pull before creating a branch, and secrets live in .env, which is in .gitignore."
+      },
+      "steps": [
+        "Tạo một repository rỗng trên GitHub, không tick thêm README nếu máy bạn đã có code.",
+        "Viết .gitignore để loại node_modules, vendor, .env.",
+        "Trên máy: git init, add, commit.",
+        "Nối máy với GitHub bằng git remote add origin và địa chỉ repo.",
+        "git push -u origin main để đẩy lên. Từ lần sau chỉ cần git push.",
+        "Viết README: dự án làm gì, chạy thế nào, kèm một ảnh chụp màn hình."
+      ],
+      "code": {
+        "language": "bash",
+        "text": "git init -b main\nprintf 'node_modules\\nvendor\\n.env\\n' > .gitignore\ngit add .\ngit commit -m \"Khởi tạo dự án\"\ngit remote add origin git@github.com:ten-ban/du-an.git\ngit push -u origin main\n\n# Người khác lấy dự án về lần đầu\ngit clone git@github.com:ten-ban/du-an.git",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Biến thư mục này thành repository, nhánh đầu tiên tên là main."
+          },
+          {
+            "line": 2,
+            "text": "Viết trước lần add đầu tiên. File đã được commit rồi thì .gitignore không còn tác dụng với nó."
+          },
+          {
+            "line": 5,
+            "text": "origin chỉ là tên gọi tắt cho địa chỉ dài phía sau."
+          },
+          {
+            "line": 6,
+            "text": "-u ghi nhớ main trên máy đi đôi với main trên GitHub, nên lần sau chỉ cần git push."
+          },
+          {
+            "line": 9,
+            "text": "Tải cả dự án và toàn bộ lịch sử về."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Remote",
+          "meaning": "Địa chỉ của repository nằm ở nơi khác, thường tên là origin",
+          "example": "git remote -v cho xem các địa chỉ đang nối.",
+          "does": "Cho Git biết push đi đâu và pull từ đâu.",
+          "role": "Một repo có thể có nhiều remote. Khi đóng góp cho dự án của người khác, hay có thêm remote tên upstream.",
+          "near": [
+            "git",
+            "git-branch",
+            "pull-request"
+          ]
+        },
+        {
+          "term": "Push, pull",
+          "meaning": "Push đẩy commit của bạn lên remote, pull lấy commit mới về rồi gộp vào nhánh đang đứng",
+          "example": "Sáng git pull để có code mới, chiều git push để gửi phần mình làm.",
+          "near": [
+            "git",
+            "git-branch",
+            "git-conflict",
+            "pull-request"
+          ]
+        },
+        {
+          "term": "git fetch",
+          "meaning": "Tải commit mới về nhưng chưa đụng vào code của bạn",
+          "example": "Fetch xong chạy git log main..origin/main để xem người khác vừa thêm gì.",
+          "does": "Cho bạn xem trước khi gộp.",
+          "role": "git pull chính là fetch rồi merge (hoặc rebase, tuỳ cài đặt).",
+          "near": [
+            "git-branch",
+            "git-conflict"
+          ]
+        },
+        {
+          "term": ".gitignore",
+          "meaning": "File liệt kê những thứ Git không theo dõi",
+          "example": "Thêm dòng .env thì git add . sẽ bỏ qua file đó.",
+          "does": "Giữ thư viện, file build và khoá bí mật nằm ngoài repo.",
+          "role": "File đã lỡ theo dõi thì phải bỏ ra bằng git rm --cached tên-file.",
+          "near": [
+            "git"
+          ]
+        },
+        {
+          "term": "SSH key",
+          "meaning": "Cặp khoá để GitHub nhận ra máy bạn mà không cần mật khẩu",
+          "example": "Tạo bằng ssh-keygen, dán khoá công khai vào phần cài đặt của GitHub.",
+          "does": "Đăng nhập an toàn khi push và pull.",
+          "role": "GitHub không nhận mật khẩu tài khoản cho lệnh git nữa. Dùng SSH key, token, hoặc đăng nhập qua Git Credential Manager."
+        },
+        {
+          "term": "Fork",
+          "meaning": "Bản sao repository của người khác về tài khoản của bạn",
+          "example": "Muốn sửa lỗi cho Vue thì fork, sửa trên bản của mình, rồi gửi pull request.",
+          "near": [
+            "pull-request"
+          ]
+        }
+      ],
+      "caution": ".gitignore không xoá được thứ đã nằm trong lịch sử. Repo công khai thì mọi commit cũ đều xem được, nên trước khi mở công khai phải chắc không có khoá nào từng lọt vào. GitHub chặn file lớn hơn 100 MB, dữ liệu và video nên để nơi khác.",
+      "exercise": "Đưa một dự án của bạn lên GitHub kèm README có đủ: dự án làm gì, ảnh màn hình, cách chạy. Rồi clone về một thư mục khác và làm đúng theo README xem có chạy không.",
+      "quiz": [
+        {
+          "question": "Đã commit file .env, sau đó mới thêm .env vào .gitignore. Chuyện gì xảy ra?",
+          "options": [
+            "Git tự xoá .env khỏi repo",
+            "Git vẫn theo dõi .env như cũ",
+            "Lần push sau sẽ báo lỗi"
+          ],
+          "answer": 1,
+          "explanation": "Phải chạy git rm --cached .env. Khoá trong đó cũng nên đổi, vì lịch sử vẫn còn giữ."
+        },
+        {
+          "question": "git fetch khác git pull ở chỗ nào?",
+          "options": [
+            "fetch chỉ tải về, chưa gộp vào code của bạn",
+            "fetch chỉ lấy file mới nhất, không lấy lịch sử",
+            "fetch đẩy lên, pull kéo về"
+          ],
+          "answer": 0,
+          "explanation": "pull là fetch rồi gộp luôn. Muốn xem trước thì fetch."
+        }
+      ],
+      "related": [
+        "git",
+        "pull-request",
+        "github-actions"
+      ],
+      "before": [
+        "git"
+      ],
+      "drills": [
+        {
+          "id": "push",
+          "title": "Đẩy commit lên GitHub",
+          "text": "Repo đã nối với origin. Bạn có một commit mới trên máy mà GitHub chưa có. Hãy đẩy lên nhánh main.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "git push -u origin main",
+            "echo \"Giới thiệu\" > about.html",
+            "git add .",
+            "git commit -m \"Thêm trang giới thiệu\""
+          ],
+          "solution": [
+            "git push"
+          ],
+          "hints": [
+            "git status sẽ nói bạn đang hơn origin/main mấy commit.",
+            "Nhánh đã được nối từ trước nên chỉ cần git push."
+          ],
+          "why": "Nhãn origin/main là chỗ Git biết GitHub đang đứng. Push xong nó đuổi kịp main."
+        },
+        {
+          "also": [
+            [
+              "git pull --rebase",
+              "git push"
+            ]
+          ],
+          "id": "pull-first",
+          "title": "Push bị từ chối",
+          "text": "Đồng đội vừa đẩy một commit lên trước bạn, nên git push của bạn sẽ bị từ chối. Hãy lấy phần của họ về rồi đẩy lại.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "git push -u origin main",
+            "@team echo \"Liên hệ\" > contact.html :: Thêm trang liên hệ",
+            "echo \"Giới thiệu\" > about.html",
+            "git add .",
+            "git commit -m \"Thêm trang giới thiệu\""
+          ],
+          "solution": [
+            "git pull --no-rebase",
+            "git push"
+          ],
+          "hints": [
+            "Thử git push trước để xem Git nói gì.",
+            "Cả hai bên đều có commit mới, nên phải nói rõ muốn gộp kiểu nào: git pull --no-rebase để merge, hoặc git pull --rebase để xếp thẳng hàng. Sau đó push lại."
+          ],
+          "why": "Git từ chối để bạn không đè mất commit của người khác. Đừng dùng --force ở đây, đó đúng là việc nó đang ngăn."
+        }
+      ]
+    },
+    {
+      "slug": "git-branch",
+      "title": "Nhánh, merge và rebase",
+      "short": "Nhánh",
+      "priority": 1,
+      "track": "git",
+      "what": "Nhánh (branch) là một cái nhãn chỉ vào một commit, cho phép làm việc riêng mà không đụng tới nhánh chính. Xong việc thì đưa về bằng merge hoặc rebase.",
+      "simple": "Bạn đang viết chung một cuốn sách. Nhánh là bản nháp riêng cho chương của bạn. Merge là kẹp chương đó vào sách, vẫn thấy rõ nó được viết riêng. Rebase là chép lại chương đó vào sau trang mới nhất, như thể bạn vừa viết xong hôm nay.",
+      "does": "Cho nhiều người làm nhiều việc cùng lúc, việc nào xong thì đưa về việc đó.",
+      "role": "Cách làm phổ biến: main luôn chạy được, mỗi việc một nhánh ngắn ngày, xong thì mở pull request để gộp.",
+      "say": {
+        "vi": "Mỗi task em tách một branch từ main. Trước khi mở PR em rebase lên main cho lịch sử gọn, vì branch đó chỉ có mình em dùng. Branch nhiều người dùng thì em merge.",
+        "en": "I create one branch per task from main. Before opening a PR I rebase onto main to keep the history clean, since only I use that branch. On shared branches I merge."
+      },
+      "steps": [
+        "Đứng ở main bản mới nhất, tạo nhánh bằng git switch -c tên-nhánh.",
+        "Commit trên nhánh. Nhãn của nhánh tự dời lên commit mới, main đứng yên.",
+        "main chưa có gì mới thì merge chỉ là dời nhãn main lên, gọi là fast-forward.",
+        "main đã có commit mới thì merge tạo một merge commit có hai cha.",
+        "Còn rebase thì chép từng commit của bạn sang đầu main, tạo ra các commit mới."
+      ],
+      "code": {
+        "language": "bash",
+        "text": "git switch main\ngit pull\ngit switch -c feature/gio-hang\n\n# Làm việc, commit vài lần rồi đưa về\ngit switch main\ngit merge feature/gio-hang\ngit branch -d feature/gio-hang\n\n# Hoặc cập nhật nhánh của mình cho thẳng hàng với main\ngit switch feature/gio-hang\ngit rebase main",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Lấy bản mới nhất trước khi tách, để ít conflict về sau."
+          },
+          {
+            "line": 3,
+            "text": "-c là create. Lệnh cũ git checkout -b vẫn dùng được."
+          },
+          {
+            "line": 7,
+            "text": "Gộp nhánh vào chỗ đang đứng, nên phải sang main trước."
+          },
+          {
+            "line": 8,
+            "text": "Xoá nhãn nhánh. Commit đã gộp thì không mất."
+          },
+          {
+            "line": 12,
+            "text": "Đứng ở nhánh của mình rồi rebase lên main. Main không đổi, chỉ nhánh của bạn được chép lại."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Branch",
+          "meaning": "Nhánh làm việc riêng, thật ra chỉ là nhãn chỉ vào một commit",
+          "example": "Bạn làm giỏ hàng trên nhánh gio-hang. Đang dở dang cũng không làm hỏng bản mọi người đang dùng.",
+          "does": "Tách việc của bạn khỏi việc của người khác.",
+          "role": "Tạo nhánh gần như không tốn gì, nên cứ mỗi việc một nhánh.",
+          "near": [
+            "git",
+            "git-conflict",
+            "pull-request",
+            "github-repo",
+            "github-actions",
+            "cicd",
+            "git-undo"
+          ]
+        },
+        {
+          "term": "Merge",
+          "meaning": "Gộp hai nhánh, giữ nguyên lịch sử",
+          "example": "Nhánh gio-hang được gộp vào main bằng một merge commit, lịch sử vẫn thấy rõ chỗ hai nhánh nhập lại.",
+          "does": "Đưa thay đổi của nhánh này vào nhánh đang đứng.",
+          "role": "An toàn cho nhánh dùng chung, vì không đổi commit nào đã có.",
+          "near": [
+            "git",
+            "git-conflict",
+            "pull-request",
+            "github-repo",
+            "cicd"
+          ]
+        },
+        {
+          "term": "Rebase",
+          "meaning": "Chép các commit của bạn sang đầu nhánh khác, tạo commit mới",
+          "example": "Bạn tách nhánh từ thứ Hai, main đã có thêm 5 commit. Rebase dời các commit của bạn lên sau 5 commit đó.",
+          "does": "Cho lịch sử thẳng một hàng, dễ đọc.",
+          "role": "Commit mới có mã mới, nên chỉ làm trên nhánh chưa ai khác dùng.",
+          "near": [
+            "git",
+            "git-conflict",
+            "pull-request",
+            "git-undo"
+          ]
+        },
+        {
+          "term": "Fast-forward",
+          "meaning": "Merge mà chỉ cần dời nhãn nhánh lên, không tạo commit mới",
+          "example": "main đứng yên từ lúc bạn tách nhánh, nên main chỉ việc nhảy tới commit cuối của bạn."
+        },
+        {
+          "term": "Merge commit",
+          "meaning": "Commit có hai cha, đánh dấu chỗ hai nhánh nhập lại",
+          "example": "Dòng Merge branch 'gio-hang' trong git log."
+        },
+        {
+          "term": "Cherry-pick",
+          "meaning": "Chép đúng một commit từ nhánh khác sang nhánh đang đứng",
+          "example": "Bản vá lỗi nằm ở nhánh dev, cần đưa gấp sang bản đang phát hành."
+        }
+      ],
+      "caution": "Không rebase nhánh dùng chung đã có người lấy về: commit của họ và của bạn sẽ lệch nhau. Sau khi rebase nhánh của mình, push cần git push --force-with-lease, lệnh này từ chối nếu có ai vừa đẩy thêm. Nhánh sống càng lâu càng khó gộp.",
+      "exercise": "Trong một repo thử, làm cùng một tình huống hai lần: một lần merge, một lần rebase. So kết quả bằng git log --oneline --graph --all.",
+      "quiz": [
+        {
+          "question": "Vì sao không nên rebase nhánh dùng chung?",
+          "options": [
+            "Rebase làm mất code trong nhánh chính",
+            "Rebase chỉ chạy được trên máy chủ",
+            "Commit cũ bị thay bằng commit mới, bản của người khác bị lệch"
+          ],
+          "answer": 2,
+          "explanation": "Rebase tạo commit có mã mới, bản của đồng đội không còn khớp."
+        },
+        {
+          "question": "main không có commit mới kể từ lúc bạn tách nhánh. git merge sẽ làm gì?",
+          "options": [
+            "Tạo một merge commit",
+            "Dời nhãn main tới commit cuối của bạn",
+            "Báo conflict"
+          ],
+          "answer": 1,
+          "explanation": "Đó là fast-forward. Muốn luôn có merge commit thì thêm --no-ff."
+        },
+        {
+          "question": "Xoá nhánh đã merge bằng git branch -d thì code có mất không?",
+          "options": [
+            "Không, chỉ xoá cái nhãn",
+            "Mất các commit trên nhánh đó",
+            "Mất nếu chưa push"
+          ],
+          "answer": 0,
+          "explanation": "Nhánh chỉ là nhãn. Các commit đã nằm trong lịch sử của main."
+        }
+      ],
+      "related": [
+        "git",
+        "git-conflict",
+        "pull-request"
+      ],
+      "before": [
+        "git"
+      ],
+      "drills": [
+        {
+          "id": "feature",
+          "title": "Làm trên nhánh riêng rồi gộp",
+          "text": "Tạo nhánh gio-hang, thêm file cart.js và commit trên nhánh đó, rồi quay về main và gộp vào.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\""
+          ],
+          "solution": [
+            "git switch -c gio-hang",
+            "echo \"giỏ hàng\" > cart.js",
+            "git add .",
+            "git commit -m \"Thêm giỏ hàng\"",
+            "git switch main",
+            "git merge gio-hang"
+          ],
+          "hints": [
+            "git switch -c gio-hang để tạo và sang nhánh mới.",
+            "Muốn gộp vào main thì phải đang đứng ở main."
+          ],
+          "why": "main chưa có gì mới nên đây là fast-forward: không có merge commit, chỉ dời nhãn main."
+        },
+        {
+          "id": "merge",
+          "title": "Merge khi hai bên cùng đi tiếp",
+          "text": "main và gio-hang đều đã có commit mới. Đứng ở main và gộp gio-hang vào.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "git switch -c gio-hang",
+            "echo \"giỏ hàng\" > cart.js",
+            "git add .",
+            "git commit -m \"Thêm giỏ hàng\"",
+            "git switch main",
+            "echo \"đăng nhập\" > login.js",
+            "git add .",
+            "git commit -m \"Thêm đăng nhập\"",
+            "git switch gio-hang"
+          ],
+          "solution": [
+            "git switch main",
+            "git merge gio-hang"
+          ],
+          "hints": [
+            "Xem đang ở nhánh nào bằng git status.",
+            "Sang main rồi mới merge."
+          ],
+          "why": "Lần này không fast-forward được nên Git tạo merge commit có hai cha."
+        },
+        {
+          "id": "rebase",
+          "title": "Rebase cho thẳng hàng",
+          "text": "Vẫn tình huống đó, nhưng lần này đưa nhánh gio-hang lên đầu main bằng rebase, chưa gộp vào main.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "git switch -c gio-hang",
+            "echo \"giỏ hàng\" > cart.js",
+            "git add .",
+            "git commit -m \"Thêm giỏ hàng\"",
+            "git switch main",
+            "echo \"đăng nhập\" > login.js",
+            "git add .",
+            "git commit -m \"Thêm đăng nhập\""
+          ],
+          "solution": [
+            "git switch gio-hang",
+            "git rebase main"
+          ],
+          "hints": [
+            "Phải đứng ở nhánh muốn dời, tức là gio-hang.",
+            "git rebase main nghĩa là: đặt lại nhánh này lên đầu main."
+          ],
+          "why": "Nhìn hình: commit cũ mờ đi, một commit mới giống hệt nội dung mọc ở đầu main, mã đã khác."
+        }
+      ]
+    },
+    {
+      "slug": "git-conflict",
+      "title": "Xử lý conflict",
+      "short": "Conflict",
+      "priority": 1,
+      "track": "git",
+      "what": "Conflict xảy ra khi hai nhánh sửa cùng một chỗ theo hai cách khác nhau. Git không biết chọn bên nào nên dừng lại và nhờ bạn quyết định. Đây là chuyện bình thường, không phải lỗi.",
+      "simple": "Hai người cùng sửa một câu trong tờ thông báo: người ghi 8 giờ, người ghi 9 giờ. Người gom bản in không tự đoán, họ khoanh tròn chỗ đó và hỏi lại hai người.",
+      "does": "Bảo đảm không ai bị đè mất code mà không hay biết.",
+      "role": "Gặp khi merge, rebase, pull hay cherry-pick. Biết xử lý bình tĩnh là một trong những thứ nhóm trông đợi ở thành viên mới.",
+      "say": {
+        "vi": "Bị conflict thì em đọc cả hai phía xem mỗi bên muốn làm gì, không chắc thì hỏi người viết. Resolve xong em chạy lại test rồi mới commit.",
+        "en": "When I hit a conflict I read both sides to understand the intent, and ask the author if I'm not sure. After resolving I run the tests before committing."
+      },
+      "steps": [
+        "Đọc git status để biết file nào đang conflict.",
+        "Mở file, tìm các dấu <<<<<<<, ======= và >>>>>>>.",
+        "Quyết định nội dung đúng: giữ một bên, hoặc ghép cả hai.",
+        "Xoá hết ba loại dấu đó, chạy thử lại dự án.",
+        "git add file đã sửa, rồi git commit. Nếu đang rebase thì git rebase --continue."
+      ],
+      "code": {
+        "language": "diff",
+        "text": "<<<<<<< HEAD\nconst gioMoCua = '8:00'\n=======\nconst gioMoCua = '9:00'\n>>>>>>> feature/gio-mo-cua",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Từ đây tới dấu bằng là bản của nhánh bạn đang đứng."
+          },
+          {
+            "line": 3,
+            "text": "Ranh giới giữa hai bản."
+          },
+          {
+            "line": 4,
+            "text": "Bản của nhánh đang được gộp vào."
+          },
+          {
+            "line": 5,
+            "text": "Hết chỗ conflict, kèm tên nhánh kia. Cả ba dòng dấu đều phải xoá đi."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Conflict marker",
+          "meaning": "Các dòng <<<<<<<, =======, >>>>>>> Git chèn vào để đánh dấu chỗ hai bên khác nhau",
+          "example": "Quên xoá một dấu thì chương trình báo lỗi cú pháp ngay."
+        },
+        {
+          "term": "git merge --abort",
+          "meaning": "Bỏ dở lần merge, đưa mọi thứ về như trước khi merge",
+          "example": "Đang rối và chưa muốn xử lý thì abort, hỏi đồng đội rồi làm lại.",
+          "does": "Là lối thoát an toàn khi đang conflict.",
+          "role": "Với rebase thì dùng git rebase --abort."
+        },
+        {
+          "term": "Ours, theirs",
+          "meaning": "Ours là bên bạn đang đứng, theirs là bên đang gộp vào",
+          "example": "git checkout --theirs package-lock.json lấy nguyên bản của nhánh kia.",
+          "does": "Lấy nguyên một bên khi chắc chắn bên kia không cần.",
+          "role": "Khi rebase thì hai từ này đảo nghĩa: ours là nhánh đích, theirs là commit của bạn."
+        },
+        {
+          "term": "Tổ tiên chung",
+          "en": "merge base",
+          "meaning": "Commit gần nhất mà hai nhánh cùng có",
+          "example": "Bạn tách nhánh từ thứ Hai, tổ tiên chung là commit cuối của main hôm thứ Hai.",
+          "does": "Làm mốc để biết mỗi bên đã đổi gì.",
+          "role": "Chỉ một bên đổi thì Git tự lấy bên đó, cả hai cùng đổi một chỗ mới thành conflict.",
+          "near": [
+            "git-branch"
+          ]
+        }
+      ],
+      "caution": "Git chỉ so chữ, không hiểu code. Hết conflict không có nghĩa là chạy đúng: một bên đổi tên hàm, bên kia gọi tên cũ ở file khác thì Git không báo gì. Với package-lock.json hay composer.lock, đừng sửa tay, hãy lấy một bên rồi chạy lại lệnh cài.",
+      "exercise": "Rủ một người bạn cùng sửa một dòng trong README trên hai nhánh, rồi tự xử lý conflict khi gộp nhánh thứ hai.",
+      "quiz": [
+        {
+          "question": "Hai nhánh sửa hai file khác nhau. Khi merge sẽ thế nào?",
+          "options": [
+            "Git tự gộp, không conflict",
+            "Luôn conflict",
+            "Lấy nhánh được commit sau cùng"
+          ],
+          "answer": 0,
+          "explanation": "Chỉ sửa cùng một chỗ mới conflict. Dù vậy vẫn nên chạy lại test."
+        },
+        {
+          "question": "Đã sửa file cho đúng và xoá hết dấu conflict. Bước tiếp theo?",
+          "options": [
+            "git push",
+            "git add file đó rồi git commit",
+            "git merge lại lần nữa"
+          ],
+          "answer": 1,
+          "explanation": "git add báo cho Git là đã xử lý xong file này, commit để kết thúc lần merge."
+        },
+        {
+          "question": "package-lock.json bị conflict dài 2.000 dòng. Nên làm gì?",
+          "options": [
+            "Sửa tay từng dòng",
+            "Xoá file khỏi repo",
+            "Lấy một bên rồi chạy lại npm install"
+          ],
+          "answer": 2,
+          "explanation": "File này do công cụ sinh ra, để công cụ tạo lại là chắc nhất."
+        }
+      ],
+      "related": [
+        "git-branch",
+        "pull-request",
+        "git"
+      ],
+      "before": [
+        "git-branch"
+      ],
+      "drills": [
+        {
+          "id": "resolve",
+          "title": "Gỡ một conflict",
+          "text": "Nhánh gio-mo-cua đổi giờ mở cửa thành 9:00, main thì đã đổi thành 8:30. Đang ở main, hãy gộp nhánh đó vào và chốt giờ là 9:00.",
+          "setup": [
+            "echo \"Mở cửa lúc 8:00\" > gio.txt",
+            "git add .",
+            "git commit -m \"Thêm giờ mở cửa\"",
+            "git switch -c gio-mo-cua",
+            "echo \"Mở cửa lúc 9:00\" > gio.txt",
+            "git add .",
+            "git commit -m \"Đổi giờ thành 9:00\"",
+            "git switch main",
+            "echo \"Mở cửa lúc 8:30\" > gio.txt",
+            "git add .",
+            "git commit -m \"Đổi giờ thành 8:30\""
+          ],
+          "solution": [
+            "git merge gio-mo-cua",
+            "echo \"Mở cửa lúc 9:00\" > gio.txt",
+            "git add gio.txt",
+            "git commit"
+          ],
+          "hints": [
+            "Chạy git merge gio-mo-cua, rồi cat gio.txt để xem dấu conflict.",
+            "Ghi lại nội dung đúng: echo \"Mở cửa lúc 9:00\" > gio.txt, sau đó git add và git commit."
+          ],
+          "why": "Khi đang merge dở, git commit không cần lời mô tả vì Git đã soạn sẵn."
+        },
+        {
+          "id": "abort",
+          "title": "Rút lui an toàn",
+          "text": "Lần merge này đang conflict và bạn chưa biết nên chọn bên nào. Hãy đưa mọi thứ về như trước khi merge.",
+          "setup": [
+            "echo \"Mở cửa lúc 8:00\" > gio.txt",
+            "git add .",
+            "git commit -m \"Thêm giờ mở cửa\"",
+            "git switch -c gio-mo-cua",
+            "echo \"Mở cửa lúc 9:00\" > gio.txt",
+            "git add .",
+            "git commit -m \"Đổi giờ thành 9:00\"",
+            "git switch main",
+            "echo \"Mở cửa lúc 8:30\" > gio.txt",
+            "git add .",
+            "git commit -m \"Đổi giờ thành 8:30\"",
+            "git merge gio-mo-cua"
+          ],
+          "solution": [
+            "git merge --abort"
+          ],
+          "hints": [
+            "git status có nhắc sẵn lệnh để thoát."
+          ],
+          "why": "Không mất gì cả. Hỏi lại đồng đội rồi merge lần nữa lúc nào cũng được."
+        }
+      ]
+    },
+    {
+      "slug": "git-undo",
+      "title": "Cứu code khi lỡ tay",
+      "short": "Hoàn tác",
+      "priority": 2,
+      "track": "git",
+      "what": "Git có nhiều cách hoàn tác, mỗi cách cho một tình huống: restore bỏ sửa đổi ở file, reset lùi nhánh, revert tạo commit đảo ngược, stash cất tạm, reflog tìm lại commit tưởng đã mất.",
+      "simple": "Đang soạn thư: gạch bỏ chữ vừa viết là restore. Rút lại lá thư chưa gửi để viết lại là reset. Thư đã gửi thì không rút được, chỉ có thể gửi thêm lá thư đính chính, đó là revert. Stash là cất lá thư dở vào ngăn kéo để làm việc gấp.",
+      "does": "Đưa bạn về trạng thái tốt mà không phải xoá cả thư mục rồi clone lại.",
+      "role": "Dùng hằng ngày ở mức nhỏ như sửa lời commit, và cả lúc gấp như gỡ một thay đổi đang làm hỏng production.",
+      "say": {
+        "vi": "Commit chưa push thì em reset --soft rồi commit lại. Đã push lên branch chung thì em revert để không viết lại lịch sử của người khác.",
+        "en": "If the commit isn't pushed I use reset --soft and commit again. If it's already on a shared branch I revert, so I don't rewrite other people's history."
+      },
+      "steps": [
+        "Hỏi trước: thay đổi này đã commit chưa? Đã push cho người khác thấy chưa?",
+        "Chưa commit và muốn bỏ hẳn: git restore tên-file.",
+        "Đã commit nhưng chưa push: git reset --soft HEAD~1 để giữ code và commit lại.",
+        "Đã push lên nhánh chung: git revert mã-commit.",
+        "Lỡ tay mất commit: git reflog, tìm mã cũ, rồi git reset --hard về mã đó."
+      ],
+      "code": {
+        "language": "bash",
+        "text": "# Quên một file hoặc viết sai lời commit cuối, chưa push\ngit commit --amend\n\n# Bỏ commit cuối nhưng giữ code trong vùng chuẩn bị\ngit reset --soft HEAD~1\n\n# Commit đã push làm hỏng: tạo commit đảo ngược\ngit revert a1b2c3d\n\n# Cất việc dở để sửa lỗi gấp, xong lấy lại\ngit stash\ngit stash pop\n\n# Tìm lại commit vừa lỡ tay xoá\ngit reflog\ngit reset --hard HEAD@{1}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Thay commit cuối bằng commit mới. Đã push rồi thì đừng dùng."
+          },
+          {
+            "line": 5,
+            "text": "--soft giữ mọi thứ đã add. Không ghi gì là --mixed: giữ code nhưng bỏ khỏi vùng chuẩn bị."
+          },
+          {
+            "line": 8,
+            "text": "Lịch sử vẫn còn commit hỏng, kèm một commit gỡ nó ra. An toàn cho nhánh chung."
+          },
+          {
+            "line": 11,
+            "text": "Cất thay đổi của các file đang theo dõi. File mới tạo cần thêm -u."
+          },
+          {
+            "line": 15,
+            "text": "Nhật ký mọi chỗ HEAD từng đứng, kể cả commit không còn thuộc nhánh nào."
+          },
+          {
+            "line": 16,
+            "text": "Quay về đúng chỗ đứng trước đó một bước. Lệnh này cũng xoá sửa đổi chưa commit, nên kiểm tra git status trước."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "git restore",
+          "meaning": "Trả file về như bản đã lưu, bỏ sửa đổi chưa commit",
+          "example": "Sửa hỏng app.js thì git restore app.js. Bỏ khỏi vùng chuẩn bị thì thêm --staged."
+        },
+        {
+          "term": "git reset",
+          "meaning": "Lùi nhánh về một commit cũ hơn",
+          "example": "git reset --soft HEAD~1 bỏ commit cuối, code vẫn còn nguyên.",
+          "does": "Viết lại lịch sử trên máy bạn.",
+          "role": "--soft giữ vùng chuẩn bị, --mixed (mặc định) chỉ giữ file, --hard bỏ hết. Chỉ dùng với commit chưa push.",
+          "near": [
+            "git"
+          ]
+        },
+        {
+          "term": "git revert",
+          "meaning": "Tạo commit mới làm ngược lại một commit cũ",
+          "example": "Commit cũ thêm 3 dòng thì revert xoá đúng 3 dòng đó.",
+          "does": "Gỡ thay đổi mà không sửa lịch sử.",
+          "role": "Là cách đúng khi commit đã nằm trên nhánh chung. Revert một merge commit cần thêm -m 1.",
+          "near": [
+            "cicd",
+            "pull-request",
+            "git"
+          ]
+        },
+        {
+          "term": "git stash",
+          "meaning": "Cất tạm thay đổi chưa commit để có thư mục sạch",
+          "example": "Đang làm dở thì phải sửa lỗi gấp: stash, sang nhánh khác sửa, quay lại rồi stash pop.",
+          "near": [
+            "git-branch",
+            "git"
+          ]
+        },
+        {
+          "term": "reflog",
+          "meaning": "Nhật ký những chỗ HEAD từng đứng trên máy bạn",
+          "example": "Lỡ reset --hard mất hai commit, reflog vẫn cho thấy mã của chúng.",
+          "does": "Tìm lại commit tưởng đã mất.",
+          "role": "Chỉ có trên máy bạn và không giữ mãi, mặc định commit mồ côi còn khoảng 30 ngày. Thứ chưa từng commit thì không cứu được.",
+          "near": [
+            "git-branch",
+            "git"
+          ]
+        },
+        {
+          "term": "Amend",
+          "meaning": "Sửa commit cuối cùng thay vì thêm commit mới",
+          "example": "Quên add một file: git add rồi git commit --amend --no-edit."
+        }
+      ],
+      "caution": "git reset --hard và git restore xoá hẳn sửa đổi chưa commit, reflog cũng không cứu được. Chưa chắc thì commit tạm hoặc stash trước. Đừng reset hay amend commit người khác đã lấy về.",
+      "exercise": "Trong repo thử, commit ba lần rồi git reset --hard HEAD~2. Dùng reflog để lấy lại đủ ba commit.",
+      "quiz": [
+        {
+          "question": "Commit gây lỗi đã nằm trên main và cả nhóm đã pull. Nên làm gì?",
+          "options": [
+            "git reset --hard rồi push --force",
+            "git revert commit đó",
+            "git commit --amend"
+          ],
+          "answer": 1,
+          "explanation": "revert thêm commit mới nên không làm lệch lịch sử của ai."
+        },
+        {
+          "question": "Lỡ chạy git reset --hard HEAD~2, muốn lấy lại hai commit. Dùng gì?",
+          "options": [
+            "Không lấy lại được",
+            "git stash pop",
+            "git reflog để tìm mã rồi reset về đó"
+          ],
+          "answer": 2,
+          "explanation": "Commit vẫn còn trong kho một thời gian, chỉ là không nhánh nào chỉ tới."
+        },
+        {
+          "question": "Lệnh nào bỏ commit cuối mà code vẫn nằm sẵn trong vùng chuẩn bị?",
+          "options": [
+            "git reset --soft HEAD~1",
+            "git reset --hard HEAD~1",
+            "git restore ."
+          ],
+          "answer": 0,
+          "explanation": "--soft chỉ dời nhãn nhánh, không đụng tới vùng chuẩn bị và file."
+        }
+      ],
+      "related": [
+        "git",
+        "git-branch",
+        "cicd"
+      ],
+      "before": [
+        "git"
+      ],
+      "drills": [
+        {
+          "id": "soft",
+          "title": "Gộp hai commit vụn",
+          "text": "Hai commit cuối là \"tạm\" và \"tạm 2\", chưa push. Hãy lùi về nhưng giữ code, rồi commit lại thành một commit duy nhất.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "echo \"nửa đầu\" > cart.js",
+            "git add .",
+            "git commit -m \"tạm\"",
+            "echo \"nửa sau\" >> cart.js",
+            "git add .",
+            "git commit -m \"tạm 2\""
+          ],
+          "solution": [
+            "git reset --soft HEAD~2",
+            "git commit -m \"Thêm giỏ hàng\""
+          ],
+          "hints": [
+            "HEAD~2 là lùi hai commit.",
+            "--soft giữ mọi thứ trong vùng chuẩn bị, chỉ cần commit lại."
+          ],
+          "why": "Pull request gọn hơn hẳn khi không còn những commit tên tạm."
+        },
+        {
+          "id": "revert",
+          "title": "Gỡ commit đã push",
+          "text": "Commit cuối trên main làm hỏng trang và đã push. Hãy gỡ nó mà không viết lại lịch sử, rồi đẩy bản gỡ lên.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "echo \"code hỏng\" > bug.js",
+            "git add .",
+            "git commit -m \"Thêm thống kê\"",
+            "git push -u origin main"
+          ],
+          "solution": [
+            "git revert HEAD",
+            "git push"
+          ],
+          "hints": [
+            "Đã push thì đừng reset.",
+            "git revert HEAD tạo commit đảo ngược, sau đó git push."
+          ],
+          "why": "Lịch sử kể đúng chuyện đã xảy ra: thêm vào, rồi gỡ ra."
+        },
+        {
+          "id": "reflog",
+          "title": "Tìm lại commit đã mất",
+          "text": "Ai đó vừa chạy git reset --hard HEAD~1 và commit \"Thêm thanh toán\" biến mất. Hãy đưa main về lại commit đó.",
+          "setup": [
+            "echo \"Trang chủ\" > index.html",
+            "git add .",
+            "git commit -m \"Tạo trang chủ\"",
+            "echo \"thanh toán\" > pay.js",
+            "git add .",
+            "git commit -m \"Thêm thanh toán\"",
+            "git reset --hard HEAD~1"
+          ],
+          "solution": [
+            "git reflog",
+            "git reset --hard HEAD@{1}"
+          ],
+          "hints": [
+            "git reflog cho xem HEAD từng đứng ở đâu.",
+            "HEAD@{1} là chỗ ngay trước lần reset. Dùng mã commit cũng được."
+          ],
+          "why": "Đã commit thì rất khó mất. Vì vậy cứ commit thường xuyên, kể cả bản nháp trên nhánh riêng."
+        }
+      ]
+    },
+    {
+      "slug": "pull-request",
+      "title": "Pull request và review",
+      "short": "Pull request",
+      "priority": 1,
+      "track": "git",
+      "what": "Pull request (PR) là lời đề nghị gộp nhánh của bạn vào nhánh chính. Nó gom một chỗ: thay đổi gì, vì sao, test đã qua chưa, và mọi góp ý của người review. GitLab gọi là merge request.",
+      "simple": "Bạn viết xong một mục cho báo trường. Trước khi in, bài được đưa cho hai người đọc: họ ghi góp ý bên lề, bạn sửa, họ gật đầu thì mới lên khuôn.",
+      "does": "Bắt lỗi trước khi code vào nhánh chính, và giúp cả nhóm biết phần nào đang đổi.",
+      "role": "Nằm giữa lúc bạn viết xong và lúc deploy. CI chạy test ngay trên PR, nhóm thường đặt luật: phải có người duyệt và test xanh thì mới cho gộp.",
+      "say": {
+        "vi": "Em giữ PR nhỏ, khoảng vài trăm dòng, description ghi rõ vì sao đổi và cách test. Reviewer comment chỗ nào thì em sửa hoặc giải thích lại chỗ đó, approve và CI xanh thì squash and merge.",
+        "en": "I keep PRs small and the description says why the change is needed and how to test it. I address or answer every comment, and once it's approved and CI is green we squash and merge."
+      },
+      "steps": [
+        "Push nhánh của bạn lên, bấm tạo pull request vào main.",
+        "Viết tiêu đề rõ việc, phần mô tả ghi vì sao đổi, cách thử, ảnh chụp nếu có giao diện.",
+        "Tự đọc lại toàn bộ thay đổi một lượt trước khi mời người khác.",
+        "CI chạy. Người review góp ý theo từng dòng.",
+        "Sửa rồi push tiếp vào đúng nhánh đó, PR tự cập nhật.",
+        "Được duyệt thì gộp, xoá nhánh."
+      ],
+      "code": {
+        "language": "markdown",
+        "text": "## Vì sao\nKhách đặt hàng bằng điện thoại không bấm được nút Thanh toán.\nCloses #42\n\n## Đã làm\n- Nút cao 48px, luôn nằm trong màn hình\n- Thêm test cho màn hình rộng 360px\n\n## Cách thử\n1. Mở /gio-hang ở chế độ điện thoại\n2. Bấm Thanh toán, phải sang trang nhập địa chỉ",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Nói vấn đề trước. Người review cần biết vì sao mới đánh giá được cách làm."
+          },
+          {
+            "line": 3,
+            "text": "GitHub tự đóng issue số 42 khi PR được gộp vào nhánh mặc định."
+          },
+          {
+            "line": 6,
+            "text": "Gạch đầu dòng ngắn, không chép lại từng dòng code."
+          },
+          {
+            "line": 10,
+            "text": "Người review làm theo được mà không phải hỏi lại."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Pull request",
+          "meaning": "Lời đề nghị gộp nhánh, kèm chỗ để review và chạy test",
+          "example": "Bạn làm xong giỏ hàng, mở pull request. Đồng đội đọc, góp ý vài chỗ rồi mới bấm gộp.",
+          "does": "Gom thay đổi, thảo luận và kết quả test vào một trang.",
+          "role": "Là cửa kiểm soát trước nhánh chính.",
+          "near": [
+            "git",
+            "git-branch",
+            "git-conflict",
+            "github-repo",
+            "github-actions",
+            "cicd",
+            "terraform",
+            "ai-coding"
+          ]
+        },
+        {
+          "term": "Code review",
+          "meaning": "Người khác đọc thay đổi của bạn và góp ý trước khi gộp",
+          "example": "Chỗ này quên kiểm tra giỏ hàng rỗng."
+        },
+        {
+          "term": "Squash and merge",
+          "meaning": "Dồn mọi commit của PR thành một commit khi gộp",
+          "example": "PR có 8 commit như sửa, sửa tiếp, thử lại. Vào main chỉ còn một commit: Thêm giỏ hàng.",
+          "does": "Giữ lịch sử main gọn, mỗi PR một commit.",
+          "role": "Hai kiểu còn lại là merge commit (giữ đủ commit) và rebase (xếp thẳng, không có merge commit)."
+        },
+        {
+          "term": "Issue",
+          "meaning": "Phiếu ghi lỗi hoặc việc cần làm trên GitHub",
+          "example": "Issue #42: Không bấm được Thanh toán trên điện thoại.",
+          "near": [
+            "github-repo"
+          ]
+        },
+        {
+          "term": "Bảo vệ nhánh",
+          "en": "branch protection",
+          "meaning": "Luật chặn đẩy thẳng vào nhánh chính",
+          "example": "Muốn vào main phải qua pull request, có một người duyệt và test xanh."
+        },
+        {
+          "term": "Draft PR",
+          "meaning": "Pull request còn dở, mở sớm để hỏi ý kiến",
+          "example": "Mới làm được nửa, mở draft để hỏi hướng này ổn không trước khi làm tiếp."
+        }
+      ],
+      "caution": "PR 2.000 dòng thì không ai đọc kỹ nổi. Tách nhỏ, mỗi PR một việc. Khi review, góp ý vào code chứ không vào người, và nói rõ chỗ nào bắt buộc sửa, chỗ nào chỉ là gợi ý. Đừng im lặng bỏ qua góp ý, không đồng ý thì giải thích.",
+      "exercise": "Mở một pull request cho chính repo của bạn, viết mô tả đủ ba phần: vì sao, đã làm, cách thử. Hôm sau đọc lại như một người lạ.",
+      "quiz": [
+        {
+          "question": "Người review yêu cầu sửa. Bạn gửi bản sửa thế nào?",
+          "options": [
+            "Đóng PR, mở PR mới",
+            "Commit và push tiếp vào đúng nhánh đó",
+            "Gửi file qua tin nhắn"
+          ],
+          "answer": 1,
+          "explanation": "PR gắn với nhánh, nên push thêm là nó tự cập nhật và góp ý cũ vẫn còn."
+        },
+        {
+          "question": "PR có 10 commit lặt vặt, muốn main chỉ thêm một commit. Chọn gì?",
+          "options": [
+            "Merge commit",
+            "Rebase and merge",
+            "Squash and merge"
+          ],
+          "answer": 2,
+          "explanation": "Rebase and merge vẫn đưa đủ 10 commit vào main."
+        }
+      ],
+      "related": [
+        "git-branch",
+        "git-conflict",
+        "github-actions"
+      ],
+      "before": [
+        "git-branch",
+        "github-repo"
+      ]
+    },
+    {
+      "slug": "github-actions",
+      "title": "GitHub Actions",
+      "short": "Actions",
+      "priority": 2,
+      "track": "git",
+      "what": "GitHub Actions chạy các việc tự động khi có chuyện xảy ra trong repository: có pull request thì chạy test, gộp vào main thì deploy. Mỗi quy trình là một file YAML trong thư mục .github/workflows.",
+      "simple": "Giống chuông cửa có gắn sẵn kịch bản: ai bấm chuông thì đèn bật, camera quay, điện thoại báo. Bạn soạn kịch bản một lần, sau đó nó tự chạy.",
+      "does": "Dựng một máy sạch, lấy code của bạn về, chạy từng lệnh, rồi báo xanh hoặc đỏ ngay trên pull request.",
+      "role": "Là một công cụ CI/CD, cùng nhóm với GitLab CI và Jenkins. Vì nằm sẵn trong GitHub nên dự án sinh viên và mã nguồn mở hay chọn.",
+      "say": {
+        "vi": "Workflow bên em trigger khi có pull request: checkout, cài dependency, chạy lint và test. Secret để trong repository secrets, không để trong file YAML.",
+        "en": "Our workflow is triggered on pull requests: check out, install dependencies, run lint and tests. Secrets are stored in repository secrets, never in the YAML file."
+      },
+      "steps": [
+        "Có sự kiện khớp với phần on, ví dụ có người mở pull request.",
+        "GitHub cấp một máy sạch, gọi là runner, cho mỗi job.",
+        "Các step trong job chạy lần lượt: lấy code, cài thư viện, chạy test.",
+        "Một step lỗi thì job dừng và báo đỏ. Các job khác vẫn chạy song song, trừ khi khai báo needs.",
+        "Kết quả hiện ngay trên pull request. Đỏ thì mở log ra đọc dòng lỗi đầu tiên."
+      ],
+      "code": {
+        "language": "yaml",
+        "text": "name: CI\non:\n  pull_request:\n  push:\n    branches: [main]\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 22\n          cache: npm\n      - run: npm ci\n      - run: npm test",
+        "notes": [
+          {
+            "line": 3,
+            "text": "Chạy khi có pull request, để biết hỏng trước khi gộp."
+          },
+          {
+            "line": 5,
+            "text": "Và chạy lại khi code vào main."
+          },
+          {
+            "line": 9,
+            "text": "Loại máy để chạy. Máy mới tinh mỗi lần, không còn gì từ lần trước."
+          },
+          {
+            "line": 11,
+            "text": "uses là dùng lại một action có sẵn. Action này tải code của repo về máy, quên nó thì máy trống không."
+          },
+          {
+            "line": 15,
+            "text": "Giữ lại kho tải của npm giữa các lần chạy cho nhanh."
+          },
+          {
+            "line": 16,
+            "text": "npm ci cài đúng phiên bản trong package-lock.json, khác với npm install có thể đổi file đó."
+          },
+          {
+            "line": 17,
+            "text": "Lệnh trả mã lỗi khác 0 thì step báo đỏ."
+          }
+        ]
+      },
+      "terms": [
+        {
+          "term": "Workflow",
+          "meaning": "Một quy trình tự động, là một file YAML trong .github/workflows",
+          "example": "ci.yml chạy test, deploy.yml đưa bản mới lên máy chủ."
+        },
+        {
+          "term": "Job, step",
+          "meaning": "Job là một nhóm việc chạy trên cùng một máy, step là từng việc trong đó",
+          "example": "Job test có các step: lấy code, cài thư viện, chạy test.",
+          "does": "Chia quy trình thành phần nhỏ để dễ biết hỏng ở đâu.",
+          "role": "Các job chạy song song trên máy khác nhau, nên file tạo ở job này không có sẵn ở job kia."
+        },
+        {
+          "term": "Runner",
+          "meaning": "Máy chạy workflow",
+          "example": "ubuntu-latest là máy Linux do GitHub cấp. Nhóm cũng có thể tự dựng runner riêng."
+        },
+        {
+          "term": "Trigger",
+          "meaning": "Sự kiện làm workflow chạy",
+          "example": "pull_request, push, schedule để chạy theo giờ, workflow_dispatch để bấm nút chạy tay.",
+          "near": [
+            "cicd"
+          ]
+        },
+        {
+          "term": "Repository secrets",
+          "meaning": "Chỗ cất khoá bí mật để workflow dùng",
+          "example": "${{ secrets.DEPLOY_KEY }} lấy ra lúc chạy, trong log bị che bằng dấu sao.",
+          "does": "Cho workflow dùng khoá mà không lộ trong code.",
+          "role": "PR từ bản fork không đọc được secret, để người lạ không lấy trộm."
+        },
+        {
+          "term": "Matrix",
+          "meaning": "Chạy cùng một job với nhiều cấu hình",
+          "example": "Chạy test trên Node 22 và 24 cùng lúc."
+        }
+      ],
+      "caution": "Action của người lạ chạy với quyền trong repo của bạn, chỉ dùng nguồn tin được và ghim phiên bản. Đừng in secret ra log. YAML tính theo khoảng trắng, thụt sai một cấp là workflow không chạy. Trên máy bạn chạy được mà CI đỏ thường do thiếu file chưa commit hoặc khác phiên bản.",
+      "exercise": "Thêm workflow chạy test cho một dự án của bạn. Cố ý làm hỏng một test, mở pull request và xem nó báo đỏ ở đâu.",
+      "quiz": [
+        {
+          "question": "Workflow báo không tìm thấy package.json dù file có trong repo. Thường thiếu gì?",
+          "options": [
+            "Step actions/checkout",
+            "Quyền admin",
+            "File README"
+          ],
+          "answer": 0,
+          "explanation": "Runner là máy trống, phải tải code về trước."
+        },
+        {
+          "question": "Khoá để deploy nên để ở đâu?",
+          "options": [
+            "Ghi thẳng trong file YAML cho tiện",
+            "Trong README",
+            "Trong repository secrets"
+          ],
+          "answer": 2,
+          "explanation": "File YAML nằm trong repo nên ai đọc được repo đều thấy."
+        },
+        {
+          "question": "Job deploy chỉ được chạy khi job test đã xanh. Khai báo gì?",
+          "options": [
+            "on: test",
+            "needs: test",
+            "runs-on: test"
+          ],
+          "answer": 1,
+          "explanation": "Mặc định các job chạy song song, needs bắt job này chờ job kia thành công."
+        }
+      ],
+      "related": [
+        "cicd",
+        "pull-request",
+        "docker"
+      ],
+      "before": [
+        "pull-request"
+      ]
+    }
+  ]
+}
