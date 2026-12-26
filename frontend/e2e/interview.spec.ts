@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
@@ -108,6 +109,35 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
   await page.goto('/hoc')
   await expect(page.getByText(/^[1-9]\d* trên 70 ga đã qua/)).toBeVisible()
+})
+
+test('học sâu mức Junior: tình huống, việc tự làm, kiểm tra và tiến độ riêng', async ({ page }) => {
+  await login(page)
+  await page.goto('/hoc/redis?muc=junior')
+  await expect(page.getByRole('heading', { name: 'Kiểm tra mức Junior' })).toBeVisible()
+  await page.getByRole('button', { name: 'Mình đã nghĩ xong, xem cách xử lý' }).click()
+  await page.getByRole('button', { name: 'Xem đáp án mẫu' }).first().click()
+
+  const { questions } = await page.evaluate(async () => {
+    const lesson = (await (await fetch('/api/lessons/redis')).json()).data
+    return { questions: lesson.levels.junior.quiz.length as number }
+  })
+  expect(questions).toBe(5)
+  // Tiêu chí của việc tự làm còn nguyên khi mở lại.
+  const first = page.getByRole('group', { name: 'Xong khi' }).getByRole('checkbox').first()
+  await first.check()
+  await page.reload()
+  await expect(first).toBeChecked()
+
+  // Đáp án đúng đọc từ file nội dung, vì API không gửi đáp án xuống trình duyệt.
+  const all = JSON.parse(readFileSync('../backend/resources/advanced/junior/07-data.json', 'utf8')) as Record<string, { quiz: { answer: number }[] }>
+  for (const [i, q] of all.redis!.quiz.entries()) await page.locator(`input[name=q${i}]`).nth(q.answer).check()
+  await page.getByRole('button', { name: 'Chấm bài' }).click()
+  await expect(page.getByText('Bạn đã xong mức Junior của bài này')).toBeVisible()
+
+  // Mức Junior xong không có nghĩa mức Cơ bản đã xong.
+  await page.goto('/tien-bo')
+  await expect(page.getByRole('region', { name: 'Đã học tới đâu' }).or(page.locator('.levels'))).toContainText('1/70')
 })
 
 test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {
@@ -224,7 +254,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
-    for (const url of ['/', '/luyen', '/hoc/kafka', '/hoc/graph', '/hoc/sorting', '/hoc/git-branch', '/tien-bo', '/tai-khoan', '/phong/1']) {
+    for (const url of ['/', '/luyen', '/hoc/kafka', '/hoc/graph', '/hoc/sorting', '/hoc/git-branch', '/hoc/nginx?muc=junior', '/hoc/docker?muc=middle', '/tien-bo', '/tai-khoan', '/phong/1']) {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)

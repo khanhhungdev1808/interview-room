@@ -11,12 +11,12 @@ Mục lục: [Tính năng](#tính-năng) · [Kiến trúc](#kiến-trúc) · [C�
 - **Bản đồ kiến thức:** 70 bài học là 70 ga trên 11 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
 - **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
 - **Học trước, phỏng vấn sau:** 70 bài về nền tảng, giải thuật, Git và GitHub, HTML và CSS, ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, những phần phỏng vấn hay hỏi sâu, khi nào không nên dùng, bài tập và 5 câu kiểm tra. Từ chuyên ngành có kèm thuật ngữ gốc trong ngoặc, ví dụ "nền tảng truyền sự kiện (event streaming platform)", và mục "Nói với người trong ngành" cho sẵn câu mẫu tiếng Việt lẫn tiếng Anh. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
-- **Học sâu hơn, tới Junior rồi Middle:** mỗi bài có thêm hai mức. Mức nào cũng có kiến thức sâu kèm code, một tình huống khi đi làm để tự nghĩ trước, câu hỏi phỏng vấn kèm đáp án mẫu, từ mới của phần đó và bài kiểm tra riêng. Chọn mức ở đầu bản đồ thì ga tiếp theo, số ga đã qua và nút phỏng vấn đều theo mức đó.
+- **Học sâu hơn, tới Junior rồi Middle:** mỗi bài có thêm hai mức. Mức nào cũng có năm phần kiến thức kèm code, một tình huống khi đi làm để tự nghĩ trước, câu hỏi phỏng vấn kèm đáp án mẫu, một việc tự làm có tiêu chí để biết khi nào xong, từ mới của phần đó và 5 câu kiểm tra riêng. Chọn mức ở đầu bản đồ thì ga tiếp theo, số ga đã qua và nút phỏng vấn đều theo mức đó.
 - **Giải thuật có hình chạy từng bước và chỗ viết code:** 10 bài từ hai con trỏ tới quy hoạch động. Bấm tiến, lùi hoặc cho tự chạy, đổi được dữ liệu vào. Mỗi bài có hai đề viết bằng JavaScript, chấm bằng test ngay trong trình duyệt, vòng lặp vô hạn cũng không treo trang. Code viết dở tự lưu trên trình duyệt.
 - **Gõ lệnh Git ngay trong trang:** 12 tình huống như gộp nhánh, gỡ conflict, lấy lại commit đã mất. Hình lịch sử commit đổi theo từng lệnh, làm đúng thì được báo.
-- **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 480 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
+- **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 1200 mục giải thích, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
 - **Trợ giảng:** mỗi phần có nút "Chưa hiểu?", hoặc bôi đen một đoạn bất kỳ rồi hỏi bằng lời của bạn. AI trả lời dựa trên đúng bài đang đọc và nhớ các câu bạn vừa hỏi. Làm sai câu kiểm tra thì hỏi được vì sao sai.
-- **Yếu chỗ nào, về đúng bài đó:** câu trả lời dưới 8 điểm có link tới bài cần học, cuối buổi có danh sách bài nên học lại.
+- **Yếu chỗ nào, về đúng bài đó:** câu trả lời dưới 8 điểm có link tới bài cần học, cuối buổi có danh sách bài nên học lại. Buổi phỏng vấn cấp nào thì mở đúng mức đó của bài.
 - **303 câu hỏi, 15 mảng:** Vue, React, Laravel, Spring Boot, TypeScript và Node.js, SQL, PostgreSQL và Redis, Kafka và hệ thống phân tán, web, OOP và Java, cấu trúc dữ liệu và giải thuật, Git và GitHub, DevOps, AI, HR. Bốn cấp độ từ Thực tập tới Middle, mảng nào cũng có ít nhất 5 câu ở mỗi cấp, mỗi câu có bản tiếng Anh.
 - **Nhận xét từng dòng như review code:** AI trích đúng chỗ bạn viết, nói đúng hay sai, gợi ý câu nên nói thay. Bấm "Sửa chỗ này" để sửa và nộp lại, bản cũ vẫn giữ để so. Đổi ý thì quay về kết quả cũ, điểm không mất.
 - **Tìm nhanh bằng Ctrl K:** bài học, thuật ngữ, mảng phỏng vấn, gõ không dấu cũng được.
@@ -216,6 +216,8 @@ API được mô tả trong [docs/openapi.json](docs/openapi.json). Có test đ�
 ## Thêm nội dung
 
 Sửa hoặc thêm bài học: sửa file trong `backend/resources/lessons`, rồi chạy `php artisan test --filter=LessonTest` để soát lỗi. Thêm thuật ngữ nền thì sửa `backend/resources/glossary.json`, thuật ngữ riêng của một bài nằm ngay trong `terms` của bài đó.
+
+Phần Junior và Middle nằm trong `backend/resources/advanced/junior` và `backend/resources/advanced/middle`, chia file giống hệt `lessons`. Bài nào cũng phải có đủ hai mức, thiếu thì `LessonTest` sẽ báo.
 
 Bài viết code nằm trong `tasks`, bài gõ lệnh Git nằm trong `drills` của bài học. `npm test` chạy thử mọi lời giải mẫu, và chạy lại từng bài Git trên Git thật để chắc bản thu nhỏ cho ra cùng kết quả.
 
