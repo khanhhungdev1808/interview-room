@@ -2013,5 +2013,2571 @@
       "Lưu phiên bản prompt để so sánh và quay lại"
     ],
     "lesson": "llm-api"
+  },
+  {
+    "code": "vue-09",
+    "track": "vue",
+    "difficulty": 3,
+    "topic": "Router",
+    "content": "Chuyển từ /don/1 sang /don/2 mà trang không tải lại dữ liệu. Vì sao và bạn xử lý thế nào?",
+    "content_en": "Navigating from /orders/1 to /orders/2 does not reload the data. Why, and how do you fix it?",
+    "key_points": [
+      "Vue Router dùng lại cùng một component khi chỉ tham số đổi nên onMounted không chạy lại",
+      "Dùng watch theo tham số để tải lại, hoặc đặt key theo đường dẫn cho RouterView",
+      "Huỷ request cũ để kết quả cũ không đè lên kết quả mới"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-10",
+    "track": "vue",
+    "difficulty": 3,
+    "topic": "Hiệu năng",
+    "content": "Một bảng 5.000 dòng làm trang giật khi gõ vào ô lọc. Bạn tìm và sửa thế nào?",
+    "content_en": "A 5,000-row table makes the page lag while typing in a filter. How do you find and fix it?",
+    "key_points": [
+      "Đo bằng Vue DevTools hoặc Performance trước khi sửa",
+      "Tách ô lọc thành component con, chờ ngừng gõ (debounce) rồi mới lọc",
+      "Dùng shallowRef cho dữ liệu chỉ để hiện",
+      "Chỉ vẽ những dòng đang thấy trên màn hình (virtual scroll)"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-11",
+    "track": "vue",
+    "difficulty": 3,
+    "topic": "Composable",
+    "content": "Viết một composable gọi API theo tham số thay đổi. Cần chú ý những gì?",
+    "content_en": "You write a composable that fetches data for a changing parameter. What do you need to take care of?",
+    "key_points": [
+      "Nhận cả giá trị thường lẫn ref hoặc getter, đọc bằng toValue trong watchEffect",
+      "Huỷ request cũ khi tham số đổi hoặc component bị huỷ",
+      "Trả về cả dữ liệu, trạng thái đang tải và lỗi",
+      "watchEffect chỉ theo dõi những gì đọc trước await đầu tiên"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-12",
+    "track": "vue",
+    "difficulty": 3,
+    "topic": "State",
+    "content": "Khi nào bạn dùng Pinia, khi nào props và emit hay composable là đủ?",
+    "content_en": "When do you reach for Pinia, and when are props, emits or a composable enough?",
+    "key_points": [
+      "State của một nhóm component gần nhau thì props, emit hoặc composable là đủ",
+      "Pinia khi nhiều trang dùng chung và cần xem lại thay đổi trong DevTools",
+      "Biến ref ở ngoài component bị dùng chung giữa các người dùng khi render ở máy chủ"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-13",
+    "track": "vue",
+    "difficulty": 4,
+    "topic": "Kiến trúc",
+    "content": "Bạn tổ chức một ứng dụng Vue 200 màn hình cho bốn đội cùng làm thế nào?",
+    "content_en": "How would you organise a 200-screen Vue application worked on by four teams?",
+    "key_points": [
+      "Chia thư mục theo tính năng, mỗi tính năng có một cửa vào duy nhất",
+      "Kiểm tra tự động việc import xuyên qua ranh giới, ví dụ bằng ESLint",
+      "Phần dùng chung không chứa nghiệp vụ, component chung có phiên bản và tài liệu",
+      "Tải lười theo đường dẫn và đặt giới hạn kích thước gói trong CI"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-14",
+    "track": "vue",
+    "difficulty": 4,
+    "topic": "Thời gian thực",
+    "content": "Bảng điều khiển nhận 200 cập nhật mỗi giây qua WebSocket và trình duyệt bị đơ. Bạn thiết kế lại thế nào?",
+    "content_en": "A dashboard receives 200 WebSocket updates per second and the browser freezes. How do you redesign it?",
+    "key_points": [
+      "Gom tin trong khoảng 100 mili giây rồi cập nhật một lần",
+      "Tránh reactive lồng sâu, dùng shallowRef và mỗi dòng là một component",
+      "Chỉ vẽ phần đang thấy",
+      "Ngừng cập nhật khi tab bị ẩn, quay lại thì lấy bản mới nhất"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-15",
+    "track": "vue",
+    "difficulty": 4,
+    "topic": "SSR",
+    "content": "Đưa ứng dụng Vue lên render ở máy chủ thì những lỗi nào hay gặp và bạn phòng thế nào?",
+    "content_en": "What typically goes wrong when a Vue app moves to server-side rendering, and how do you prevent it?",
+    "key_points": [
+      "State dùng chung ngoài component làm lộ dữ liệu giữa người dùng, phải tạo store cho từng request",
+      "Hydration lệch vì giờ, ngẫu nhiên hoặc API của trình duyệt",
+      "Code đụng window hay localStorage phải nằm trong onMounted",
+      "Đo xem có thật sự cần: SEO, tốc độ hiện nội dung đầu, so với chi phí chạy máy chủ"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-16",
+    "track": "vue",
+    "difficulty": 4,
+    "topic": "Chuyển đổi",
+    "content": "Dự án 300 component viết bằng Options API và mixin. Bạn có chuyển sang Composition API không, chuyển thế nào?",
+    "content_en": "A project has 300 Options API components with mixins. Would you migrate to the Composition API, and how?",
+    "key_points": [
+      "Hai kiểu sống chung được nên không cần chuyển hết một lượt",
+      "Bỏ mixin trước vì khó biết dữ liệu đến từ đâu",
+      "Viết mới bằng Composition API, component cũ đổi khi phải sửa lớn",
+      "Có test ở mức người dùng trước khi đổi bên trong"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-17",
+    "track": "vue",
+    "difficulty": 4,
+    "topic": "Micro frontend",
+    "content": "Có người đề nghị tách ứng dụng Vue thành micro frontend. Bạn cân nhắc những gì?",
+    "content_en": "Someone proposes splitting the Vue app into micro frontends. What do you weigh up?",
+    "key_points": [
+      "Lợi ích chính là các đội phát hành độc lập",
+      "Phải trả giá: tải trùng thư viện, giao diện lệch nhau, khó chia sẻ trạng thái và tìm lỗi",
+      "Ít đội thì một repo chia module với ranh giới được kiểm tra thường đủ",
+      "Nếu làm thì chia theo trang, không chia nhiều mảnh trong một trang"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "react-09",
+    "track": "react",
+    "difficulty": 3,
+    "topic": "useEffect",
+    "content": "Kể vài trường hợp dùng useEffect là thừa hoặc sai. Bạn viết lại thế nào?",
+    "content_en": "Give some cases where useEffect is unnecessary or wrong. How would you rewrite them?",
+    "key_points": [
+      "Giá trị tính được từ props và state thì tính ngay lúc render",
+      "Việc do người dùng bấm thì đặt trong hàm xử lý sự kiện",
+      "Effect chỉ để đồng bộ với thứ nằm ngoài React như kết nối, sự kiện trình duyệt",
+      "Gọi API trong effect phải xử lý kết quả về sai thứ tự"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-10",
+    "track": "react",
+    "difficulty": 3,
+    "topic": "Hiệu năng",
+    "content": "Component chạy lại quá nhiều. Bạn tìm nguyên nhân và xử lý theo thứ tự nào?",
+    "content_en": "A component re-renders too often. In what order do you investigate and fix it?",
+    "key_points": [
+      "Đo bằng React Profiler trước, render lại chưa chắc là chậm",
+      "Đưa state xuống gần nơi dùng, hoặc truyền phần tử con qua children",
+      "Chỉ dùng memo, useMemo, useCallback khi đã đo thấy, hoặc để React Compiler lo",
+      "Tách Context lớn thành nhiều Context nhỏ"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-11",
+    "track": "react",
+    "difficulty": 3,
+    "topic": "Dữ liệu từ server",
+    "content": "Vì sao nhiều dự án dùng TanStack Query thay cho useEffect và useState để tải dữ liệu?",
+    "content_en": "Why do many projects use TanStack Query instead of useEffect plus useState for fetching?",
+    "key_points": [
+      "Dữ liệu từ server chỉ là bản sao có thể đã cũ, cần nhớ lại và làm mới",
+      "Lo sẵn trạng thái tải, lỗi, thử lại và gộp các lời gọi trùng",
+      "Tránh kết quả cũ đè kết quả mới",
+      "Phần state thật sự của giao diện còn lại rất ít"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-12",
+    "track": "react",
+    "difficulty": 3,
+    "topic": "Server Component",
+    "content": "Server Component và Client Component khác nhau thế nào, bạn đặt ranh giới ở đâu?",
+    "content_en": "How do Server and Client Components differ, and where do you draw the boundary?",
+    "key_points": [
+      "Server Component chạy ở máy chủ, không gửi JavaScript của nó xuống trình duyệt",
+      "Client Component cần khi có state, sự kiện hoặc API trình duyệt",
+      "Đặt 'use client' ở mức nhỏ nhất vì mọi thứ được import cũng bị gửi xuống",
+      "Server Action là API công khai nên phải tự kiểm tra quyền"
+    ],
+    "lesson": "nextjs"
+  },
+  {
+    "code": "react-13",
+    "track": "react",
+    "difficulty": 4,
+    "topic": "Kiến trúc state",
+    "content": "Bạn quyết định state nào để ở đâu trong một ứng dụng React lớn?",
+    "content_en": "How do you decide where each piece of state lives in a large React application?",
+    "key_points": [
+      "Chia loại: trên địa chỉ, từ server, của form, của giao diện",
+      "Bộ lọc và trang để trên địa chỉ để chia sẻ link và bấm Quay lại được",
+      "Dữ liệu server để trong cache của thư viện truy vấn",
+      "Kho dùng chung chỉ còn vài thứ thật sự toàn cục"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-14",
+    "track": "react",
+    "difficulty": 4,
+    "topic": "Render đồng thời",
+    "content": "startTransition và useDeferredValue giải quyết việc gì, và chúng đòi hỏi gì ở code của bạn?",
+    "content_en": "What do startTransition and useDeferredValue solve, and what do they require from your code?",
+    "key_points": [
+      "Cho việc gấp như gõ phím được ưu tiên hơn cập nhật nặng",
+      "React có thể bỏ dở và chạy lại một lần render",
+      "Hàm render phải thuần, không gây tác dụng phụ",
+      "Chúng không làm phép tính nhanh hơn, chỉ đổi thứ tự ưu tiên"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-15",
+    "track": "react",
+    "difficulty": 4,
+    "topic": "Tối ưu tải trang",
+    "content": "Ứng dụng quản trị mất 9 giây mới dùng được. Bạn làm gì, theo thứ tự nào?",
+    "content_en": "An admin app takes nine seconds to become usable. What do you do, and in what order?",
+    "key_points": [
+      "Đo từ người dùng thật và xem biểu đồ kích thước gói",
+      "Tải lười theo đường dẫn, bỏ thư viện trùng hoặc quá nặng",
+      "Gọi dữ liệu song song với tải code thay vì nối tiếp",
+      "Đặt ngân sách kích thước trong CI để không tái phát"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-16",
+    "track": "react",
+    "difficulty": 4,
+    "topic": "Cache",
+    "content": "Giá sản phẩm đổi mà trang Next.js vẫn hiện giá cũ. Bạn thiết kế việc làm mới thế nào khi chạy trên nhiều máy?",
+    "content_en": "Prices change but Next.js pages stay stale. How do you design revalidation when running several instances?",
+    "key_points": [
+      "Biết trang đang được dựng tĩnh hay động và nhớ ở những tầng nào",
+      "Gắn nhãn cho dữ liệu và làm mới theo nhãn khi có webhook báo giá đổi",
+      "Nhiều máy thì cần bộ nhớ đệm dùng chung, không thì chỉ một máy được làm mới",
+      "Lúc đặt hàng luôn đọc lại giá từ database"
+    ],
+    "lesson": "nextjs"
+  },
+  {
+    "code": "react-17",
+    "track": "react",
+    "difficulty": 4,
+    "topic": "Cập nhật lạc quan",
+    "content": "Khi nào nên hiện kết quả trước khi server trả lời, và làm sao để không sai?",
+    "content_en": "When should the UI update optimistically, and how do you keep it correct?",
+    "key_points": [
+      "Hợp với việc gần như luôn thành công và dễ hoàn lại, như bấm thích",
+      "Huỷ các lần tải đang chạy và lưu bản cũ trước khi sửa cache",
+      "Lỗi thì trả bản cũ và báo rõ cho người dùng",
+      "Không dùng cho thanh toán hay giành món cuối cùng"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "laravel-09",
+    "track": "laravel",
+    "difficulty": 3,
+    "topic": "Transaction và queue",
+    "content": "Job gửi hoá đơn thỉnh thoảng báo không tìm thấy đơn hàng dù đơn có thật. Nguyên nhân và cách sửa?",
+    "content_en": "An invoice job sometimes says the order does not exist, although it does. What is the cause and the fix?",
+    "key_points": [
+      "Job được đẩy đi trong transaction, worker chạy trước khi commit",
+      "Dùng afterCommit khi đẩy job",
+      "Kiểm tra cả trường hợp worker đọc từ bản sao bị trễ"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-10",
+    "track": "laravel",
+    "difficulty": 3,
+    "topic": "Dữ liệu lớn",
+    "content": "Cần cập nhật trạng thái cho 2 triệu đơn hàng cũ bằng Laravel. Bạn làm thế nào?",
+    "content_en": "You need to update the status of two million old orders in Laravel. How do you do it?",
+    "key_points": [
+      "Không dùng all() hay get() cho cả bảng vì hết bộ nhớ",
+      "Dùng chunkById, không dùng chunk khi đang sửa chính cột để lọc",
+      "Hoặc cập nhật từng đợt bằng một câu SQL, có nghỉ giữa các đợt",
+      "Chạy lại được khi hỏng giữa chừng"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-11",
+    "track": "laravel",
+    "difficulty": 3,
+    "topic": "Queue",
+    "content": "Làm sao để một job trừ tiền chạy hai lần vẫn không trừ hai lần?",
+    "content_en": "How do you make sure a payment job that runs twice does not charge twice?",
+    "key_points": [
+      "Đổi trạng thái có điều kiện bằng một câu UPDATE, 0 dòng thì dừng",
+      "Gửi mã chống trùng (idempotency key) sang cổng thanh toán",
+      "retry_after phải lớn hơn timeout của job",
+      "Ràng buộc duy nhất trong database là chốt chặn cuối"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-12",
+    "track": "laravel",
+    "difficulty": 3,
+    "topic": "Tổ chức code",
+    "content": "Controller của bạn dài 400 dòng. Bạn tách ra thế nào trong Laravel?",
+    "content_en": "Your controller is 400 lines long. How do you break it up in Laravel?",
+    "key_points": [
+      "Kiểm tra dữ liệu chuyển sang Form Request, phân quyền sang Policy",
+      "Nghiệp vụ nhiều bước chuyển sang class service hoặc action, dùng chung cho job và lệnh",
+      "Dữ liệu trả ra dùng API Resource",
+      "Không thêm repository nếu nó chỉ gọi lại Eloquent"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-13",
+    "track": "laravel",
+    "difficulty": 4,
+    "topic": "Nhiều công ty",
+    "content": "Thiết kế ứng dụng Laravel phục vụ nhiều công ty. Bạn tách dữ liệu thế nào và phòng lộ dữ liệu ra sao?",
+    "content_en": "Design a multi-tenant Laravel application. How do you separate data and prevent leaks?",
+    "key_points": [
+      "So ba cách: chung bảng có company_id, mỗi công ty một schema, mỗi công ty một database",
+      "Global scope không áp dụng cho DB::table và phải tự gắn trong job chạy nền",
+      "Có test tự động công ty này không đọc được dữ liệu công ty kia",
+      "Khoá cache, file và hàng đợi cũng phải tách theo công ty"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-14",
+    "track": "laravel",
+    "difficulty": 4,
+    "topic": "Đổi bảng lớn",
+    "content": "Cần đổi kiểu một cột trên bảng 80 triệu dòng mà không dừng web. Bạn lên kế hoạch thế nào?",
+    "content_en": "You must change a column type on an 80-million-row table without downtime. What is your plan?",
+    "key_points": [
+      "Đổi kiểu cột phải chép cả bảng nên không chạy thẳng trong migration",
+      "Thêm cột mới, ghi cả hai, chép dần từng đợt, chuyển việc đọc rồi mới bỏ cột cũ",
+      "Hoặc dùng công cụ như gh-ost",
+      "Ở bước nào bản code trước cũng còn chạy được để quay lại"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-15",
+    "track": "laravel",
+    "difficulty": 4,
+    "topic": "Kiến trúc",
+    "content": "Ứng dụng Laravel có 120 model và mọi thứ gọi lẫn nhau. Bạn dẫn dắt việc chia module thế nào?",
+    "content_en": "A Laravel app has 120 models all calling each other. How do you lead splitting it into modules?",
+    "key_points": [
+      "Chia theo nghiệp vụ, mỗi module tự giữ model và bảng của mình",
+      "Module khác chỉ gọi qua action hoặc nghe sự kiện",
+      "Kiểm tra ranh giới bằng test kiến trúc",
+      "Làm từng phần, bắt đầu từ phần hay sửa nhất, không dừng tính năng mới"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-16",
+    "track": "laravel",
+    "difficulty": 4,
+    "topic": "Octane",
+    "content": "Bạn cân nhắc gì trước khi chuyển Laravel từ PHP-FPM sang Octane?",
+    "content_en": "What do you consider before moving Laravel from PHP-FPM to Octane?",
+    "key_points": [
+      "Đo xem khởi động framework chiếm bao nhiêu thời gian, phần lớn là chờ database thì ít lợi",
+      "Trạng thái sống qua nhiều request: biến static, singleton giữ người dùng cũ",
+      "Rò bộ nhớ tích dần, cần khởi động lại worker định kỳ",
+      "Kiểm tra các gói đang dùng có hợp không và thử với tải thật"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-17",
+    "track": "laravel",
+    "difficulty": 4,
+    "topic": "Queue quy mô lớn",
+    "content": "Chiến dịch 200.000 mail làm mail đặt lại mật khẩu trễ 3 tiếng. Bạn thiết kế lại hàng đợi thế nào?",
+    "content_en": "A 200,000-email campaign delays password reset emails by three hours. How do you redesign the queues?",
+    "key_points": [
+      "Tách hàng cho việc gấp và việc nền, worker riêng cho từng hàng",
+      "Chia chiến dịch thành lô, giới hạn tốc độ theo hạn mức nhà cung cấp",
+      "Theo dõi thời gian chờ của từng hàng, không chỉ số job hỏng",
+      "Cho phép dừng chiến dịch giữa chừng"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "spring-09",
+    "track": "spring",
+    "difficulty": 3,
+    "topic": "Kết nối database",
+    "content": "Log báo HikariPool: Connection is not available dù database rảnh. Bạn tìm nguyên nhân thế nào?",
+    "content_en": "Logs show \"HikariPool: Connection is not available\" while the database is idle. How do you investigate?",
+    "key_points": [
+      "Kết nối bị giữ quá lâu chứ chưa chắc là quá ít",
+      "Tìm @Transactional bọc lời gọi HTTP hoặc việc chậm",
+      "Bật leakDetectionThreshold để biết đoạn nào giữ",
+      "Tăng kích thước nhóm chỉ là bước cuối"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-10",
+    "track": "spring",
+    "difficulty": 3,
+    "topic": "Đồng thời",
+    "content": "Hai nhân viên cùng sửa một sản phẩm, người lưu sau đè mất thay đổi của người trước. Bạn xử lý bằng JPA thế nào?",
+    "content_en": "Two employees edit the same product and the last save overwrites the first. How do you handle it with JPA?",
+    "key_points": [
+      "Khoá lạc quan bằng trường @Version",
+      "Bắt lỗi xung đột và báo người dùng tải lại hoặc gộp",
+      "Tranh nhau nhiều như trừ kho thì dùng khoá bi quan hoặc UPDATE có điều kiện"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-11",
+    "track": "spring",
+    "difficulty": 3,
+    "topic": "Sự kiện",
+    "content": "Gửi mail xác nhận ngay trong hàm @Transactional có vấn đề gì? Bạn làm thế nào cho đúng?",
+    "content_en": "What is wrong with sending a confirmation email inside a @Transactional method, and what is the right way?",
+    "key_points": [
+      "Transaction rollback thì mail đã gửi không lấy lại được",
+      "Gửi mail chậm làm giữ kết nối database",
+      "Dùng @TransactionalEventListener ở pha AFTER_COMMIT",
+      "Muốn chắc chắn không mất thì ghi vào bảng outbox hoặc hàng đợi"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-12",
+    "track": "spring",
+    "difficulty": 3,
+    "topic": "JWT",
+    "content": "Bạn thiết kế access token và refresh token cho ứng dụng di động thế nào?",
+    "content_en": "How do you design access and refresh tokens for a mobile application?",
+    "key_points": [
+      "Access token ngắn hạn, refresh token dài hơn và lưu bản băm ở máy chủ",
+      "Mỗi lần dùng refresh token thì đổi cái mới",
+      "Refresh token cũ bị dùng lại thì huỷ cả phiên",
+      "Lưu trong Keychain hoặc Keystore, đổi mật khẩu thì huỷ mọi phiên"
+    ],
+    "lesson": "auth"
+  },
+  {
+    "code": "spring-13",
+    "track": "spring",
+    "difficulty": 4,
+    "topic": "Chịu lỗi",
+    "content": "Một dịch vụ khởi động lại làm ba dịch vụ khác sập theo. Bạn thiết kế để không lặp lại thế nào?",
+    "content_en": "One service restarting takes down three others. How do you design so it cannot happen again?",
+    "key_points": [
+      "Đặt timeout ngắn và hạn chót cho cả việc, không chỉ từng lần gọi",
+      "Ngắt mạch, giới hạn số việc cùng lúc cho từng dịch vụ ngoài",
+      "Có phương án dự phòng: dữ liệu đã lưu hoặc trả thiếu",
+      "Tắt êm, readiness đúng và diễn tập tắt thử"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-14",
+    "track": "spring",
+    "difficulty": 4,
+    "topic": "Modular monolith",
+    "content": "Vì sao bạn chọn một khối chia module thay vì microservices cho một dự án Spring mới?",
+    "content_en": "Why might you choose a modular monolith over microservices for a new Spring project?",
+    "key_points": [
+      "Ranh giới nghiệp vụ chưa rõ, sửa trong một khối rẻ hơn sửa API giữa các dịch vụ",
+      "Một transaction, một lần phát hành, ít thứ phải vận hành",
+      "Ranh giới được kiểm tra tự động, ví dụ bằng Spring Modulith",
+      "Tách ra sau khi có lý do cụ thể: co giãn khác hẳn hoặc các đội chặn nhau"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-15",
+    "track": "spring",
+    "difficulty": 4,
+    "topic": "Bộ nhớ",
+    "content": "Pod Java bị tắt vì hết bộ nhớ nhưng heap chỉ dùng một nửa. Bạn chẩn đoán thế nào?",
+    "content_en": "A Java pod is OOM-killed while the heap is only half used. How do you diagnose it?",
+    "key_points": [
+      "Phần tăng nằm ngoài heap: stack của luồng, metaspace, bộ đệm trực tiếp",
+      "Bật Native Memory Tracking và so hai thời điểm",
+      "Kiểm tra số luồng, thường do tạo client hoặc nhóm luồng mới mỗi request",
+      "Heap chỉ nên chiếm khoảng 60 đến 75% giới hạn container"
+    ],
+    "lesson": "java"
+  },
+  {
+    "code": "spring-16",
+    "track": "spring",
+    "difficulty": 4,
+    "topic": "WebFlux và luồng ảo",
+    "content": "Dự án dùng WebFlux khó bảo trì. Bạn có chuyển về Spring MVC với luồng ảo không, dựa vào đâu?",
+    "content_en": "A WebFlux codebase is hard to maintain. Would you move to Spring MVC with virtual threads, and on what basis?",
+    "key_points": [
+      "Luồng ảo cho phép chờ nhiều kết nối bằng code tuần tự",
+      "Đo cả hai với tải thật trước khi quyết",
+      "Vẫn phải giới hạn số kết nối database",
+      "WebFlux còn hợp với luồng dữ liệu liên tục và cần kiểm soát tốc độ"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-17",
+    "track": "spring",
+    "difficulty": 4,
+    "topic": "Phân quyền",
+    "content": "Thiết kế phân quyền cho chuỗi 80 chi nhánh: nhân viên chỉ thấy đơn của chi nhánh mình, quản lý vùng thấy nhiều chi nhánh.",
+    "content_en": "Design authorisation for 80 branches where staff see only their branch and area managers see several.",
+    "key_points": [
+      "Vai trò gắn với phạm vi, không tạo mỗi chi nhánh một vai trò",
+      "Mọi quyết định đi qua một chỗ, mặc định từ chối",
+      "Lọc ngay trong truy vấn để danh sách không lộ dữ liệu",
+      "Quyền chi tiết không nhét hết vào token vì khó thu hồi, và phải ghi nhật ký"
+    ],
+    "lesson": "auth"
+  },
+  {
+    "code": "sql-09",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "Window function",
+    "content": "Lấy ba đơn hàng lớn nhất của mỗi khách bằng một câu SQL. Bạn viết thế nào?",
+    "content_en": "Write one SQL query that returns each customer's three largest orders.",
+    "key_points": [
+      "ROW_NUMBER với PARTITION BY theo khách, ORDER BY theo tổng tiền giảm dần",
+      "Đặt trong CTE hoặc truy vấn con rồi lọc số thứ tự nhỏ hơn hoặc bằng 3",
+      "Thêm cột không trùng vào ORDER BY để kết quả cố định",
+      "Phân biệt được ROW_NUMBER, RANK và DENSE_RANK khi bằng nhau"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-10",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "JOIN",
+    "content": "Báo cáo doanh thu cho ra số gấp ba thực tế. Bạn nghi gì và sửa thế nào?",
+    "content_en": "A revenue report shows three times the real amount. What do you suspect and how do you fix it?",
+    "key_points": [
+      "JOIN với bảng nhiều dòng làm mỗi đơn bị lặp lại",
+      "Kiểm tra bằng cách bỏ SUM và xem dòng thật của một đơn",
+      "Gộp bảng con về một dòng mỗi đơn trước khi JOIN",
+      "SUM(DISTINCT) là cách vá sai vì bỏ mất đơn có cùng số tiền"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-11",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "Phân trang",
+    "content": "Trang 5.000 của danh sách đơn mất 8 giây dù đã có index. Vì sao và bạn đổi thế nào?",
+    "content_en": "Page 5,000 of the order list takes eight seconds despite an index. Why, and what do you change?",
+    "key_points": [
+      "OFFSET lớn buộc database đi qua rồi bỏ hết các dòng trước",
+      "Đổi sang phân trang theo con trỏ, nhớ giá trị cuối của trang trước",
+      "Index đúng thứ tự gồm cột sắp xếp và một cột không trùng như id"
+    ],
+    "lesson": "index"
+  },
+  {
+    "code": "sql-12",
+    "track": "sql",
+    "difficulty": 3,
+    "topic": "Đồng thời",
+    "content": "Hai người cùng mua món hàng cuối cùng. Bạn viết phần trừ kho thế nào cho đúng?",
+    "content_en": "Two people buy the last item at the same time. How do you write the stock deduction correctly?",
+    "key_points": [
+      "Đọc kho ra ứng dụng rồi ghi lại thì cả hai cùng thấy còn 1",
+      "Một câu UPDATE có điều kiện stock >= số lượng, kiểm tra số dòng bị đổi",
+      "Hoặc SELECT ... FOR UPDATE trong transaction",
+      "Giữ khoá thật ngắn, không gọi API ngoài khi đang giữ"
+    ],
+    "lesson": "transaction"
+  },
+  {
+    "code": "sql-13",
+    "track": "sql",
+    "difficulty": 4,
+    "topic": "Tách phân tích",
+    "content": "Trang tổng quan của quản lý làm chậm việc đặt hàng. Bạn tách phần báo cáo ra thế nào?",
+    "content_en": "A management dashboard slows down ordering. How do you separate reporting from the live system?",
+    "key_points": [
+      "Cho đọc từ bản sao và đặt thời gian tối đa cho truy vấn",
+      "Bảng tổng hợp theo ngày, tính lại được nhiều lần cho cùng kết quả",
+      "Lớn hơn nữa thì kho dữ liệu lưu theo cột",
+      "Hiện rõ số liệu tính tới lúc nào và thống nhất định nghĩa doanh thu"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-14",
+    "track": "sql",
+    "difficulty": 4,
+    "topic": "Sửa dữ liệu lớn",
+    "content": "Cần điền giá trị cho một cột mới trên bảng 200 triệu dòng đang phục vụ khách. Bạn làm thế nào?",
+    "content_en": "You need to backfill a new column on a live 200-million-row table. How do you do it?",
+    "key_points": [
+      "Chia đợt theo khoá chính, mỗi đợt vài nghìn dòng, có nghỉ",
+      "Theo dõi độ trễ của bản sao và dừng khi quá mức",
+      "Lưu vị trí để chạy tiếp, chạy lại không gây sai",
+      "Code phải chạy được khi cột chưa điền xong"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-15",
+    "track": "sql",
+    "difficulty": 4,
+    "topic": "Bộ tối ưu",
+    "content": "Một câu truy vấn 20 mili giây bỗng thành 40 giây dù không ai đổi gì. Bạn điều tra thế nào?",
+    "content_en": "A 20 ms query suddenly takes 40 seconds and nobody changed anything. How do you investigate?",
+    "key_points": [
+      "So kế hoạch chạy trước và sau, kế hoạch có thể đổi vì thống kê",
+      "Xem số dòng ước lượng so với số thật",
+      "Tham số khác nhau, ví dụ một khách rất lớn, có thể hợp với kế hoạch khác",
+      "Chữa ngay bằng cập nhật thống kê hoặc ghim kế hoạch, chữa gốc bằng index tốt hơn"
+    ],
+    "lesson": "index"
+  },
+  {
+    "code": "sql-16",
+    "track": "sql",
+    "difficulty": 4,
+    "topic": "Dữ liệu nhiều dịch vụ",
+    "content": "Đặt tour gồm giữ phòng, giữ vé và trừ tiền ở ba dịch vụ. Bạn giữ cho dữ liệu khớp thế nào?",
+    "content_en": "Booking a trip holds a room, holds a ticket and charges money across three services. How do you keep it consistent?",
+    "key_points": [
+      "Không có transaction chung, dùng saga với hành động bù",
+      "Bước khó hoàn lại nhất như trừ tiền để cuối",
+      "Lưu trạng thái từng bước, mọi bước thử lại được mà không hại",
+      "Có đối soát định kỳ và người xử lý khi bế tắc"
+    ],
+    "lesson": "transaction"
+  },
+  {
+    "code": "sql-17",
+    "track": "sql",
+    "difficulty": 4,
+    "topic": "Mô hình sổ cái",
+    "content": "Thiết kế bảng cho ví điện tử. Vì sao không chỉ lưu một cột số dư?",
+    "content_en": "Design the tables for an e-wallet. Why not store just a balance column?",
+    "key_points": [
+      "Lưu từng giao dịch không sửa không xoá, số dư là tổng",
+      "Ghi sổ kép để tổng luôn bằng 0 và dễ phát hiện sai",
+      "Giữ thêm số dư tính sẵn, cập nhật trong cùng transaction",
+      "Tiền dùng số nguyên hoặc DECIMAL, có mã chống trùng cho mỗi giao dịch"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "web-09",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Cache",
+    "content": "Vừa phát hành xong, một số khách thấy trang trắng vì thiếu file JavaScript. Vì sao và bạn phòng thế nào?",
+    "content_en": "After a release some users see a blank page because a JavaScript file is missing. Why, and how do you prevent it?",
+    "key_points": [
+      "Trình duyệt giữ index.html cũ trỏ tới file có mã băm đã bị xoá",
+      "index.html đặt no-cache, file có mã băm đặt giữ lâu và immutable",
+      "Giữ các file cũ thêm một thời gian",
+      "Ứng dụng tự tải lại một lần khi tải một phần bị lỗi"
+    ],
+    "lesson": "http"
+  },
+  {
+    "code": "web-10",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Chống trùng",
+    "content": "Mạng đứt giữa chừng, app gửi lại request tạo đơn. Bạn thiết kế API để không có hai đơn thế nào?",
+    "content_en": "The network drops and the app resends a create-order request. How does your API avoid creating two orders?",
+    "key_points": [
+      "Người gọi gửi mã chống trùng (idempotency key)",
+      "Lần đầu xử lý và lưu kết quả, gửi lại cùng mã thì trả kết quả cũ",
+      "Ràng buộc duy nhất trên mã đó ở database",
+      "Làm mờ nút bấm chỉ là phụ"
+    ],
+    "lesson": "rest"
+  },
+  {
+    "code": "web-11",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Phân quyền",
+    "content": "Đã đăng nhập rồi mà đổi số trên đường dẫn vẫn xem được hoá đơn người khác. Bạn sửa và phòng thế nào?",
+    "content_en": "A logged-in user can read someone else's invoice by changing the id in the URL. How do you fix and prevent it?",
+    "key_points": [
+      "Thiếu kiểm tra quyền trên từng bản ghi",
+      "Truy vấn từ dữ liệu của chính người dùng, không thấy thì trả 404",
+      "Áp dụng cho cả sửa, xoá và tải file, kiểm tra ở backend",
+      "Viết test bằng tài khoản thứ hai"
+    ],
+    "lesson": "web-security"
+  },
+  {
+    "code": "web-12",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Hiệu năng hiển thị",
+    "content": "Trang bị nhảy khi ảnh tải xong và menu trượt bị giật. Bạn sửa hai việc này thế nào?",
+    "content_en": "The layout jumps when images load and a sliding menu stutters. How do you fix both?",
+    "key_points": [
+      "Khai width và height cho ảnh để trình duyệt giữ chỗ trước (CLS)",
+      "Khung giữ chỗ cho phần tải sau",
+      "Hoạt ảnh dùng transform hoặc opacity thay vì left, width",
+      "Đo bằng phần Performance của DevTools"
+    ],
+    "lesson": "html-css"
+  },
+  {
+    "code": "web-13",
+    "track": "web",
+    "difficulty": 4,
+    "topic": "CDN",
+    "content": "Bạn thiết kế cache ở CDN cho trang bán hàng thế nào để nhanh mà không lộ dữ liệu người dùng?",
+    "content_en": "How do you design CDN caching for a shop so it is fast without leaking user data?",
+    "key_points": [
+      "Trang công khai dùng s-maxage kèm stale-while-revalidate, xoá theo nhãn khi đổi",
+      "Dữ liệu riêng đặt private hoặc no-store",
+      "Khoá nhớ gồm mọi thứ làm nội dung khác đi, bỏ tham số theo dõi",
+      "Đầu vào ảnh hưởng nội dung mà không nằm trong khoá thì bị làm bẩn cache"
+    ],
+    "lesson": "http"
+  },
+  {
+    "code": "web-14",
+    "track": "web",
+    "difficulty": 4,
+    "topic": "Tiến hoá API",
+    "content": "API có 40 đối tác đang gọi và bạn cần đổi cấu trúc trả về. Bạn làm thế nào?",
+    "content_en": "Forty partners call your API and you need to change the response structure. What do you do?",
+    "key_points": [
+      "Thêm trường mới, giữ trường cũ, không đổi kiểu hay nghĩa",
+      "Đo xem ai còn dùng trường cũ và báo trực tiếp",
+      "Có ngày ngừng hỗ trợ, thay đổi lớn thì mở phiên bản mới chạy song song",
+      "Kiểm tra thay đổi phá vỡ tự động trong CI"
+    ],
+    "lesson": "rest"
+  },
+  {
+    "code": "web-15",
+    "track": "web",
+    "difficulty": 4,
+    "topic": "SSRF và phòng thủ nhiều lớp",
+    "content": "Khách nhập một đường dẫn để hệ thống tải ảnh về. Rủi ro gì và bạn chặn ở những lớp nào?",
+    "content_en": "Users can enter a URL and your server downloads the image. What is the risk and which layers block it?",
+    "key_points": [
+      "SSRF: máy chủ bị dùng để gọi vào địa chỉ nội bộ, lộ khoá tạm của cloud",
+      "Chỉ cho https, kiểm tra IP sau khi phân giải tên và gọi đúng IP đó",
+      "Không tự đi theo chuyển hướng, giới hạn dung lượng và thời gian",
+      "Chặn đường mạng đi ra ở mức hạ tầng"
+    ],
+    "lesson": "web-security"
+  },
+  {
+    "code": "web-16",
+    "track": "web",
+    "difficulty": 4,
+    "topic": "Design system",
+    "content": "Ba đội có bốn kiểu nút khác nhau và 1 MB CSS. Bạn dẫn dắt việc thống nhất giao diện thế nào?",
+    "content_en": "Three teams have four button styles and 1 MB of CSS. How do you lead unifying the UI?",
+    "key_points": [
+      "Kiểm kê và chốt bộ token theo vai trò, component dùng chung có tài liệu",
+      "Chuyển dần từng trang, dùng lớp CSS (@layer) để hai bên sống chung",
+      "So ảnh tự động để phát hiện lệch",
+      "Kiểm tra tiếp cận bằng công cụ, bàn phím và trình đọc màn hình"
+    ],
+    "lesson": "html-css"
+  },
+  {
+    "code": "web-17",
+    "track": "web",
+    "difficulty": 4,
+    "topic": "Chọn kiểu API",
+    "content": "Nhóm tranh luận dùng REST hay GraphQL cho sản phẩm mới. Bạn dẫn dắt quyết định thế nào?",
+    "content_en": "The team is debating REST versus GraphQL for a new product. How do you lead the decision?",
+    "key_points": [
+      "Hỏi số loại giao diện và nhu cầu dữ liệu khác nhau tới đâu",
+      "GraphQL phải lo thêm N+1, giới hạn truy vấn, phân quyền theo trường, cache",
+      "REST đơn giản hơn cho một giao diện và một đội, có thể thêm lớp gộp (BFF)",
+      "Ghi lại quyết định kèm điều kiện sẽ xem lại"
+    ],
+    "lesson": "graphql"
+  },
+  {
+    "code": "oop-09",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Strategy",
+    "content": "Hàm tính phí có 9 nhánh if theo loại khách, tháng nào cũng thêm nhánh. Bạn cấu trúc lại thế nào?",
+    "content_en": "A fee function has nine if branches by customer type and grows monthly. How do you restructure it?",
+    "key_points": [
+      "Tách mỗi cách tính thành một class cùng interface (Strategy)",
+      "Chọn cách tính ở một chỗ, thêm loại mới không sửa code cũ",
+      "Viết test cho hành vi hiện tại trước khi tách",
+      "Nếu chỉ khác con số thì để thành dữ liệu cấu hình, không cần class"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "oop-10",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Đồng thời",
+    "content": "Hai luồng cùng tăng một biến đếm và kết quả bị thiếu. Vì sao, và có những cách sửa nào?",
+    "content_en": "Two threads increment a counter and the result is too low. Why, and what are the fixes?",
+    "key_points": [
+      "Tăng là ba bước đọc, cộng, ghi nên có thể chen nhau",
+      "volatile không giải quyết được vì chỉ bảo đảm thấy giá trị mới",
+      "Dùng AtomicLong hoặc LongAdder, synchronized khi phải đổi nhiều thứ cùng lúc",
+      "Tốt nhất là tránh chia sẻ dữ liệu sửa được"
+    ],
+    "lesson": "java"
+  },
+  {
+    "code": "oop-11",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Observer",
+    "content": "Sau khi thanh toán phải gửi mail, cộng điểm và báo kho. Bạn viết phần này thế nào cho dễ thêm bớt?",
+    "content_en": "After payment you must send an email, add points and notify the warehouse. How do you write this so it is easy to extend?",
+    "key_points": [
+      "Phát một sự kiện, mỗi việc là một bên nghe riêng (Observer)",
+      "Việc bắt buộc như trừ kho thì nên gọi thẳng hoặc cùng transaction",
+      "Việc phụ chạy qua hàng đợi để lỗi không làm hỏng thanh toán",
+      "Nhược điểm: khó lần theo điều gì xảy ra sau sự kiện"
+    ],
+    "lesson": "design-pattern"
+  },
+  {
+    "code": "oop-12",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Bất biến",
+    "content": "Object bất biến là gì, có lợi gì và khi nào không nên dùng?",
+    "content_en": "What is an immutable object, what are its benefits, and when would you avoid it?",
+    "key_points": [
+      "Tạo xong không đổi được, muốn khác thì tạo object mới",
+      "An toàn khi nhiều luồng cùng đọc và làm khoá của map được",
+      "Kiểm tra dữ liệu một lần trong constructor là luôn hợp lệ",
+      "Vòng lặp tính toán dày đặc thì tạo nhiều object có thể tốn"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "oop-13",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "Kiến trúc",
+    "content": "Bạn giữ cho nghiệp vụ không phụ thuộc vào framework và database thế nào? Khi nào việc đó là thừa?",
+    "content_en": "How do you keep business logic independent of the framework and database, and when is that overkill?",
+    "key_points": [
+      "Nghiệp vụ khai interface nó cần, phần ngoài cài đặt (ports and adapters)",
+      "Phụ thuộc chỉ đi một chiều vào trong, có test kiến trúc giữ luật",
+      "Lợi ích thật: test nhanh, đổi được công nghệ, đọc code thấy nghiệp vụ",
+      "Ứng dụng chủ yếu thêm sửa xoá thì không đáng"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "oop-14",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "Gỡ thiết kế thừa",
+    "content": "Bạn tiếp quản một module 60 class theo đủ loại pattern mà không ai dám sửa. Bạn làm gì?",
+    "content_en": "You inherit a 60-class module full of patterns that nobody dares to touch. What do you do?",
+    "key_points": [
+      "Viết test từ hành vi thật trước khi đụng vào",
+      "Theo dấu một lần chạy để biết class nào thật sự có việc",
+      "Gộp các lớp chỉ chuyển tiếp, bỏ interface có đúng một bản cài đặt",
+      "Chạy song song bản mới và so kết quả, ghi lại quyết định"
+    ],
+    "lesson": "design-pattern"
+  },
+  {
+    "code": "oop-15",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "Aggregate",
+    "content": "Đơn hàng, dòng hàng, khách hàng và kho: bạn chia ranh giới transaction thế nào?",
+    "content_en": "Orders, order lines, customers and stock: how do you draw the transaction boundaries?",
+    "key_points": [
+      "Đơn và dòng hàng phải khớp ngay nên cùng một aggregate, một transaction",
+      "Khách hàng là nhóm khác, đơn chỉ giữ mã và bản chụp thông tin lúc mua",
+      "Kho cập nhật bằng câu có điều kiện hoặc qua sự kiện nếu ở dịch vụ khác",
+      "Nhóm càng nhỏ càng ít tranh nhau khoá"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "oop-16",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "Bất đồng bộ",
+    "content": "API .NET đứng khi có 200 người dùng dù CPU chỉ 10%. Bạn chẩn đoán và sửa thế nào?",
+    "content_en": "A .NET API hangs at 200 users while CPU is at 10%. How do you diagnose and fix it?",
+    "key_points": [
+      "Nghi hết luồng trong ThreadPool vì chờ đồng bộ bằng .Result hoặc .Wait()",
+      "Dùng dotnet-counters xem số luồng và độ dài hàng chờ",
+      "Đổi sang await toàn tuyến và truyền CancellationToken",
+      "Kiểm tra HttpClient tạo mới mỗi request và timeout của lời gọi ngoài"
+    ],
+    "lesson": "csharp"
+  },
+  {
+    "code": "oop-17",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "CQRS",
+    "content": "CQRS là gì, bạn áp dụng ở mức nào và phải trả giá gì?",
+    "content_en": "What is CQRS, at what level would you apply it, and what does it cost?",
+    "key_points": [
+      "Tách mô hình ghi và mô hình đọc",
+      "Mức nhẹ: truy vấn đọc riêng trả DTO trên cùng database, gần như luôn có lợi",
+      "Mức nặng: kho đọc riêng cập nhật bằng sự kiện, dữ liệu đọc có thể trễ",
+      "Chỉ dùng mức nặng khi tải hoặc hình dạng đọc và ghi khác hẳn"
+    ],
+    "lesson": "design-pattern"
+  },
+  {
+    "code": "dsa-17",
+    "track": "dsa",
+    "difficulty": 3,
+    "topic": "Tổng tích luỹ",
+    "content": "Đếm số đoạn con có tổng bằng k trong mảng có cả số âm. Bạn làm thế nào và độ phức tạp ra sao?",
+    "content_en": "Count subarrays that sum to k in an array with negative numbers. What is your approach and complexity?",
+    "key_points": [
+      "Cửa sổ trượt không dùng được vì tổng không tăng một chiều",
+      "Tổng tích luỹ kèm hash map đếm các tổng đã gặp",
+      "Với mỗi tổng s, cộng số lần đã gặp s - k",
+      "Thời gian O(n), bộ nhớ O(n)"
+    ],
+    "lesson": "array-string"
+  },
+  {
+    "code": "dsa-18",
+    "track": "dsa",
+    "difficulty": 4,
+    "topic": "Dữ liệu lớn",
+    "content": "Đếm số khách khác nhau mỗi ngày trên 1 tỷ lượt xem. Bạn chọn cấu trúc nào và đánh đổi gì?",
+    "content_en": "Count daily unique visitors over one billion page views. Which structure do you choose and what is the trade-off?",
+    "key_points": [
+      "Giữ hết mã trong một tập thì tốn rất nhiều bộ nhớ",
+      "HyperLogLog chỉ tốn vài chục KB, sai số khoảng 1%",
+      "Gộp được nhiều ngày hoặc nhiều máy lại với nhau",
+      "Cần con số chính xác để tính tiền thì phải đếm đúng bằng dữ liệu gốc"
+    ],
+    "lesson": "data-structures"
+  },
+  {
+    "code": "dsa-19",
+    "track": "dsa",
+    "difficulty": 4,
+    "topic": "Chia dữ liệu",
+    "content": "Vì sao chia cache cho các máy bằng phép chia dư là ý tồi? Bạn thay bằng gì?",
+    "content_en": "Why is modulo hashing a poor way to spread a cache across servers, and what would you use instead?",
+    "key_points": [
+      "Thêm bớt một máy làm gần như mọi khoá đổi chỗ, cache trống",
+      "Băm nhất quán chỉ dời khoảng một phần n số khoá",
+      "Mỗi máy đặt nhiều điểm trên vòng để chia đều",
+      "Vẫn không giải quyết được một khoá quá nóng"
+    ],
+    "lesson": "hash-table"
+  },
+  {
+    "code": "dsa-20",
+    "track": "dsa",
+    "difficulty": 4,
+    "topic": "Hàng đợi",
+    "content": "Hệ thống nhận 40 việc mỗi giây, mỗi việc xử lý 0,5 giây. Cần bao nhiêu worker và vì sao không tính vừa khít?",
+    "content_en": "A system gets 40 jobs per second, each taking 0.5 seconds. How many workers do you need, and why not size it exactly?",
+    "key_points": [
+      "Tối thiểu 20 theo định luật Little",
+      "Bận gần 100% thì thời gian chờ tăng vọt, nên chừa chỗ, khoảng 28 đến 30",
+      "Tính theo giờ cao điểm và kiểm tra phía sau có chịu nổi không",
+      "Quá tải kéo dài thì phải từ chối bớt, hàng dài hơn không giúp được"
+    ],
+    "lesson": "stack-queue"
+  },
+  {
+    "code": "dsa-21",
+    "track": "dsa",
+    "difficulty": 4,
+    "topic": "Mô hình hoá",
+    "content": "Tìm nhóm tài khoản gian lận dùng chung thiết bị và thẻ. Bạn mô hình hoá và giải thế nào?",
+    "content_en": "Find fraud rings that share devices and cards. How do you model and solve it?",
+    "key_points": [
+      "Đồ thị với nút là tài khoản, thiết bị, thẻ, cạnh là đã dùng",
+      "Tìm cụm liên thông bằng BFS hoặc Union-Find",
+      "Bỏ nút quá phổ biến như wifi công cộng",
+      "Chấm điểm rồi đưa người duyệt, đo tỷ lệ bắt nhầm"
+    ],
+    "lesson": "graph"
+  },
+  {
+    "code": "dsa-22",
+    "track": "dsa",
+    "difficulty": 4,
+    "topic": "Chọn cấu trúc",
+    "content": "Thiết kế bảng xếp hạng cho 2 triệu người chơi, cập nhật 5.000 điểm mỗi giây. Bạn dùng cấu trúc gì?",
+    "content_en": "Design a leaderboard for two million players with 5,000 score updates per second. What structure do you use?",
+    "key_points": [
+      "Sắp lại cả danh sách mỗi lần là quá tốn",
+      "Cấu trúc có thứ tự như skip list hoặc cây cân bằng, ví dụ sorted set của Redis",
+      "Cập nhật, lấy top và hỏi hạng đều O(log n)",
+      "Quy ước khi bằng điểm và lưu điểm gốc ở database để dựng lại"
+    ],
+    "lesson": "tree-heap"
+  },
+  {
+    "code": "git-11",
+    "track": "git",
+    "difficulty": 3,
+    "topic": "Khôi phục",
+    "content": "Bạn lỡ git reset --hard và mất hai commit chưa đẩy lên. Bạn lấy lại thế nào, và thứ gì không lấy lại được?",
+    "content_en": "You ran git reset --hard and lost two unpushed commits. How do you recover them, and what cannot be recovered?",
+    "key_points": [
+      "git reflog để tìm mã commit trước lúc reset",
+      "Tạo nhánh hoặc reset về mã đó",
+      "Thay đổi chưa từng add hay commit thì không lấy lại được",
+      "Reflog chỉ có trên máy đó và có thời hạn"
+    ],
+    "lesson": "git-undo"
+  },
+  {
+    "code": "git-12",
+    "track": "git",
+    "difficulty": 3,
+    "topic": "Vá gấp",
+    "content": "Bản đang chạy bị lỗi nặng trong khi main có tính năng dở. Bạn vá thế nào?",
+    "content_en": "Production has a critical bug while main contains unfinished features. How do you ship the fix?",
+    "key_points": [
+      "Tạo nhánh từ đúng tag đang chạy, sửa kèm test",
+      "Phát hành bản vá và gắn tag mới",
+      "Đưa bản vá về lại main để lỗi không quay lại",
+      "Về sau giấu tính năng dở sau công tắc để main luôn phát hành được"
+    ],
+    "lesson": "git-branch"
+  },
+  {
+    "code": "git-13",
+    "track": "git",
+    "difficulty": 3,
+    "topic": "Lộ bí mật",
+    "content": "Bạn phát hiện khoá API đã bị đẩy lên repo công khai. Kể các bước xử lý theo thứ tự.",
+    "content_en": "You discover an API key was pushed to a public repository. List your steps in order.",
+    "key_points": [
+      "Vô hiệu hoá khoá và tạo khoá mới trước tiên",
+      "Xem nhật ký khoá đã bị dùng chưa và báo người phụ trách",
+      "Dọn lịch sử chỉ là việc sau, bản fork và clone vẫn còn",
+      "Bật quét bí mật và để khoá ở biến môi trường"
+    ],
+    "lesson": "github-repo"
+  },
+  {
+    "code": "git-14",
+    "track": "git",
+    "difficulty": 3,
+    "topic": "Tốc độ CI",
+    "content": "CI của nhóm mất 25 phút. Bạn làm gì để nhanh hơn?",
+    "content_en": "Your team's CI takes 25 minutes. How do you make it faster?",
+    "key_points": [
+      "Đo từng bước trước để biết chỗ lâu nhất",
+      "Lưu lại thư viện đã tải và chạy song song các việc không chờ nhau",
+      "Huỷ lần chạy cũ khi có commit mới, bỏ qua phần không bị ảnh hưởng",
+      "Kiểm tra nhanh chạy trước để báo lỗi sớm"
+    ],
+    "lesson": "github-actions"
+  },
+  {
+    "code": "git-15",
+    "track": "git",
+    "difficulty": 4,
+    "topic": "Quy trình nhóm",
+    "content": "Đề xuất quy trình nhánh và phát hành cho nhóm 12 người đang gộp nhánh dài hai tuần một lần.",
+    "content_en": "Propose a branching and release workflow for a 12-person team that merges long-lived branches every two weeks.",
+    "key_points": [
+      "Nhánh ngắn gộp vào main hằng ngày, main luôn phát hành được",
+      "Tính năng dở giấu sau công tắc, công tắc có người giữ và ngày hết hạn",
+      "CI nhanh, đáng tin, một người duyệt, thay đổi nhỏ",
+      "Đo trước và sau: tuổi nhánh, thời gian gỡ conflict, lỗi lọt ra"
+    ],
+    "lesson": "git-branch"
+  },
+  {
+    "code": "git-16",
+    "track": "git",
+    "difficulty": 4,
+    "topic": "Gộp an toàn",
+    "content": "Hai pull request đều xanh nhưng gộp cả hai thì main đỏ. Bạn giải quyết ở mức quy trình thế nào?",
+    "content_en": "Two pull requests are green on their own, but main breaks once both are merged. How do you solve it at process level?",
+    "key_points": [
+      "Chúng chưa từng được thử cùng nhau",
+      "Dùng hàng đợi gộp (merge queue) để thử trên đúng kết quả sẽ gộp",
+      "CI đủ nhanh để hàng đợi không bị dồn",
+      "Main đỏ thì ưu tiên quay lại trước rồi mới tìm nguyên nhân"
+    ],
+    "lesson": "git-conflict"
+  },
+  {
+    "code": "git-17",
+    "track": "git",
+    "difficulty": 4,
+    "topic": "Chuỗi cung ứng",
+    "content": "Một thư viện dùng ở 40 repo có lỗ hổng nghiêm trọng. Bạn dẫn dắt việc vá trong ngày thế nào?",
+    "content_en": "A library used in 40 repositories has a critical vulnerability. How do you lead patching it within a day?",
+    "key_points": [
+      "Tìm repo bị ảnh hưởng bằng đồ thị phụ thuộc hoặc SBOM, kể cả phụ thuộc gián tiếp",
+      "Xếp ưu tiên theo mức mở ra internet và có dùng tới phần lỗi không",
+      "Chặn tạm nếu chưa vá được",
+      "Mở pull request hàng loạt và theo dõi tới khi mọi nơi đã lên bản vá"
+    ],
+    "lesson": "github-repo"
+  },
+  {
+    "code": "git-18",
+    "track": "git",
+    "difficulty": 4,
+    "topic": "Bảo mật CI",
+    "content": "Bạn giữ cho CI/CD an toàn trước action bên ngoài bị chèn mã độc thế nào?",
+    "content_en": "How do you keep CI/CD safe from a compromised third-party action?",
+    "key_points": [
+      "Ghim action theo mã commit và giới hạn danh sách được phép",
+      "Token chỉ đọc theo mặc định, bí mật chỉ có ở việc cần nó",
+      "Dùng OIDC thay cho khoá dài hạn",
+      "Không chạy code của người lạ với quyền cao, máy chạy riêng phải cách ly"
+    ],
+    "lesson": "github-actions"
+  },
+  {
+    "code": "git-19",
+    "track": "git",
+    "difficulty": 4,
+    "topic": "Văn hoá review",
+    "content": "Pull request của nhóm chờ trung bình ba ngày và nhận xét toàn chuyện vặt. Bạn cải thiện thế nào?",
+    "content_en": "Pull requests wait three days on average and comments are mostly nitpicks. How do you improve it?",
+    "key_points": [
+      "Đo thời gian tới phản hồi đầu và kích thước, tìm chỗ dồn",
+      "Để công cụ lo định dạng và lỗi kiểu",
+      "Chia nhỏ pull request, bàn thiết kế trước với việc lớn",
+      "Phân loại nhận xét bắt buộc và gợi ý, đọc theo rủi ro"
+    ],
+    "lesson": "pull-request"
+  },
+  {
+    "code": "devops-09",
+    "track": "devops",
+    "difficulty": 3,
+    "topic": "Image",
+    "content": "Image nặng 1,8 GB và build mất 9 phút. Bạn tối ưu thế nào?",
+    "content_en": "An image is 1.8 GB and takes nine minutes to build. How do you optimise it?",
+    "key_points": [
+      "Chép file khai báo thư viện và cài trước, chép code sau để dùng lại lớp",
+      "Build nhiều giai đoạn, image cuối không có công cụ build",
+      "Thêm .dockerignore và chọn image nền nhỏ hơn",
+      "Lưu cache build trên CI"
+    ],
+    "lesson": "docker"
+  },
+  {
+    "code": "devops-10",
+    "track": "devops",
+    "difficulty": 3,
+    "topic": "Tìm lỗi",
+    "content": "Pod báo CrashLoopBackOff sau khi đưa bản mới lên. Bạn điều tra theo thứ tự nào?",
+    "content_en": "A pod goes into CrashLoopBackOff after a release. In what order do you investigate?",
+    "key_points": [
+      "kubectl describe xem sự kiện và mã thoát, 137 thường là hết bộ nhớ",
+      "kubectl logs --previous để xem log lần chạy vừa chết",
+      "Kiểm tra cấu hình, bí mật, migration và liveness quá gắt",
+      "Quay lại bản cũ bằng rollout undo trong lúc tìm"
+    ],
+    "lesson": "kubernetes"
+  },
+  {
+    "code": "devops-11",
+    "track": "devops",
+    "difficulty": 3,
+    "topic": "Đĩa đầy",
+    "content": "Máy chủ báo hết đĩa lúc nửa đêm. Bạn lấy lại chỗ và tìm nguyên nhân thế nào?",
+    "content_en": "A server runs out of disk space at midnight. How do you free space and find the cause?",
+    "key_points": [
+      "df -h và df -i để biết hết dung lượng hay hết số file",
+      "du theo từng tầng để tìm thư mục lớn",
+      "File đã xoá mà tiến trình còn mở vẫn chiếm chỗ, xem bằng lsof +L1",
+      "Đặt logrotate và cảnh báo sớm"
+    ],
+    "lesson": "linux"
+  },
+  {
+    "code": "devops-12",
+    "track": "devops",
+    "difficulty": 3,
+    "topic": "Test chập chờn",
+    "content": "10% số lần CI đỏ dù code không sai. Bạn xử lý thế nào?",
+    "content_en": "Ten percent of CI runs fail although the code is fine. How do you handle it?",
+    "key_points": [
+      "Ghi lại và tách riêng test hay chập chờn, có người nhận sửa",
+      "Nguyên nhân hay gặp: chờ theo giây, dữ liệu dùng chung, giờ hệ thống, thứ tự chạy",
+      "Chờ theo điều kiện, giả đồng hồ, mỗi test tự chuẩn bị dữ liệu",
+      "Không tập thói quen bấm chạy lại"
+    ],
+    "lesson": "testing"
+  },
+  {
+    "code": "devops-13",
+    "track": "devops",
+    "difficulty": 4,
+    "topic": "Phát hành an toàn",
+    "content": "Thiết kế cách phát hành để nhóm dám đưa lên nhiều lần mỗi ngày, kể cả khi có đổi database.",
+    "content_en": "Design a release process that lets the team deploy many times a day, even with database changes.",
+    "key_points": [
+      "Build một lần, đưa đúng image đó qua các môi trường",
+      "Phát hành dần, tự so số đo nghiệp vụ và tự quay lại",
+      "Đổi database theo kiểu mở rộng rồi thu hẹp, bản trước luôn chạy được",
+      "Tách việc đưa code lên và việc bật tính năng bằng công tắc"
+    ],
+    "lesson": "cicd"
+  },
+  {
+    "code": "devops-14",
+    "track": "devops",
+    "difficulty": 4,
+    "topic": "SLO",
+    "content": "Nhóm bị báo động 40 lần mỗi đêm và bắt đầu bỏ qua. Bạn thiết kế lại cảnh báo thế nào?",
+    "content_en": "The team gets 40 alerts a night and has started ignoring them. How do you redesign alerting?",
+    "key_points": [
+      "Cảnh báo theo ảnh hưởng tới người dùng, không theo CPU",
+      "Đặt SLO và cảnh báo theo tốc độ tiêu ngân sách lỗi",
+      "Chỉ gọi người dậy khi phải hành động ngay, còn lại thành việc cần làm",
+      "Mỗi cảnh báo có hướng dẫn, xoá cái không dẫn tới hành động"
+    ],
+    "lesson": "monitoring"
+  },
+  {
+    "code": "devops-15",
+    "track": "devops",
+    "difficulty": 4,
+    "topic": "Độ trễ",
+    "content": "Dịch vụ trên Kubernetes có p99 rất xấu dù CPU trung bình 35%. Bạn nghi gì và kiểm tra thế nào?",
+    "content_en": "A service on Kubernetes has terrible p99 latency at 35% average CPU. What do you suspect and how do you check?",
+    "key_points": [
+      "Bị bóp CPU theo từng nhịp vì giới hạn CPU, xem nr_throttled",
+      "Ứng dụng mở số luồng theo số nhân của máy chứ không theo giới hạn",
+      "Xem DNS, GC và chỗ chờ khoá hoặc kết nối",
+      "Bỏ hoặc nâng giới hạn CPU, giữ phần xin trước, rồi đo lại"
+    ],
+    "lesson": "kubernetes"
+  },
+  {
+    "code": "devops-16",
+    "track": "devops",
+    "difficulty": 4,
+    "topic": "Chịu thảm hoạ",
+    "content": "Công ty hỏi nếu mất cả một vùng AWS thì sao. Bạn trả lời và thiết kế thế nào?",
+    "content_en": "The company asks what happens if an entire AWS region goes down. How do you answer and design for it?",
+    "key_points": [
+      "Hỏi RPO và RTO: được mất bao nhiêu dữ liệu, phải sống lại trong bao lâu",
+      "So các mức: sao lưu sang vùng khác, giữ sẵn tối thiểu, chạy song song hai vùng",
+      "Chi phí và độ phức tạp tăng mạnh theo từng mức",
+      "Hạ tầng bằng code và diễn tập khôi phục định kỳ"
+    ],
+    "lesson": "aws"
+  },
+  {
+    "code": "devops-17",
+    "track": "devops",
+    "difficulty": 4,
+    "topic": "Hạ tầng nhiều đội",
+    "content": "Nhiều đội cùng dùng Terraform và ai cũng sợ apply. Bạn tổ chức lại thế nào?",
+    "content_en": "Several teams share Terraform and everyone is afraid to apply. How do you reorganise it?",
+    "key_points": [
+      "Chia state theo mức nguy hiểm và tốc độ thay đổi",
+      "Module ít tham số, mặc định an toàn, có phiên bản",
+      "Plan tự chạy trên pull request, luật tự động chặn cấu hình nguy hiểm",
+      "Chỉ quy trình tự động được apply, đánh dấu rõ thay đổi có xoá hoặc thay thế"
+    ],
+    "lesson": "terraform"
+  },
+  {
+    "code": "node-09",
+    "track": "node",
+    "difficulty": 3,
+    "topic": "Event loop",
+    "content": "Cả API chậm lại mỗi khi có người xuất báo cáo Excel. Vì sao và bạn sửa thế nào?",
+    "content_en": "The whole API slows down whenever someone exports an Excel report. Why, and how do you fix it?",
+    "key_points": [
+      "Dựng file là việc tốn CPU nên chặn vòng lặp sự kiện",
+      "Chuyển sang queue với tiến trình riêng, trả 202 và báo khi xong",
+      "Ghi file theo dòng chảy để không tốn bộ nhớ",
+      "Đo độ trễ của vòng lặp để phát hiện sớm"
+    ],
+    "lesson": "nodejs"
+  },
+  {
+    "code": "node-10",
+    "track": "node",
+    "difficulty": 3,
+    "topic": "Kiểu lúc chạy",
+    "content": "Backend đổi tên một trường, frontend TypeScript vẫn build xanh nhưng chạy lỗi. Bạn phòng thế nào?",
+    "content_en": "The backend renamed a field; the TypeScript frontend still builds but breaks at runtime. How do you prevent this?",
+    "key_points": [
+      "Kiểu chỉ tồn tại lúc biên dịch, as không kiểm tra gì",
+      "Sinh kiểu từ OpenAPI và kiểm tra trong CI",
+      "Kiểm tra dữ liệu ở biên bằng thư viện như Zod",
+      "Phía backend giữ tên cũ thêm một thời gian"
+    ],
+    "lesson": "typescript"
+  },
+  {
+    "code": "node-11",
+    "track": "node",
+    "difficulty": 3,
+    "topic": "Mất tin",
+    "content": "Người dùng chat thỉnh thoảng thiếu tin khi đổi mạng. Bạn thiết kế để không mất tin thế nào?",
+    "content_en": "Chat users sometimes miss messages when switching networks. How do you design against message loss?",
+    "key_points": [
+      "Mỗi tin có số tăng dần và được lưu ở máy chủ",
+      "Nối lại thì gửi số cuối đã nhận để nhận bù",
+      "Tin gửi đi có mã tạm, chưa được xác nhận thì gửi lại và chống trùng",
+      "Ping định kỳ để phát hiện kết nối đã chết"
+    ],
+    "lesson": "websocket"
+  },
+  {
+    "code": "node-12",
+    "track": "node",
+    "difficulty": 4,
+    "topic": "Quá tải",
+    "content": "Dịch vụ Node của bạn sập mỗi khi tải tăng gấp ba. Bạn thiết kế để nó chậm đi thay vì sập thế nào?",
+    "content_en": "Your Node service collapses when load triples. How do you make it degrade instead of crash?",
+    "key_points": [
+      "Đo độ trễ vòng lặp và từ chối sớm phần ít quan trọng bằng 503",
+      "Giới hạn số lời gọi ra ngoài cùng lúc, có timeout và ngắt mạch",
+      "Không giữ trạng thái trong tiến trình để thêm máy được",
+      "Việc nặng tách sang worker co giãn riêng"
+    ],
+    "lesson": "nodejs"
+  },
+  {
+    "code": "node-13",
+    "track": "node",
+    "difficulty": 4,
+    "topic": "Rò bộ nhớ",
+    "content": "Bộ nhớ dịch vụ Node tăng đều và phải khởi động lại mỗi đêm. Bạn tìm nguyên nhân thế nào?",
+    "content_en": "A Node service leaks memory and is restarted every night. How do you find the cause?",
+    "key_points": [
+      "Chụp nhiều bản heap cách nhau và so loại object tăng đều",
+      "Xem đường giữ để biết ai còn trỏ tới",
+      "Nghi phạm: listener không gỡ, Map làm cache không giới hạn, closure giữ dữ liệu lớn",
+      "Đặt cảnh báo theo tốc độ tăng và test chạy lâu"
+    ],
+    "lesson": "nodejs"
+  },
+  {
+    "code": "node-14",
+    "track": "node",
+    "difficulty": 4,
+    "topic": "Repo lớn",
+    "content": "Bật strict cho dự án TypeScript 200.000 dòng đang chạy. Bạn làm thế nào?",
+    "content_en": "How do you turn on strict mode in a live 200,000-line TypeScript project?",
+    "key_points": [
+      "Bật từng cờ, bắt đầu bằng strictNullChecks",
+      "Ghi mốc số lỗi hiện có và CI chỉ cho giảm",
+      "File mới phải sạch, chia phần cho từng đội, ưu tiên tiền và quyền",
+      "Không vá hàng loạt bằng dấu chấm than hay any"
+    ],
+    "lesson": "typescript"
+  },
+  {
+    "code": "node-15",
+    "track": "node",
+    "difficulty": 4,
+    "topic": "Quy mô lớn",
+    "content": "Thiết kế hệ thống chat cho livestream có 100.000 người xem cùng lúc.",
+    "content_en": "Design the chat for a livestream with 100,000 concurrent viewers.",
+    "key_points": [
+      "Tách tầng giữ kết nối khỏi nghiệp vụ, nhiều máy nối nhau qua kênh chung",
+      "Gửi một bản tới mỗi máy rồi máy đó tự phát cho người của mình",
+      "Gom tin theo nhịp và bỏ bớt tin khi quá nhiều",
+      "Giới hạn tốc độ gửi của mỗi người, nối lại lệch nhau khi khởi động lại"
+    ],
+    "lesson": "websocket"
+  },
+  {
+    "code": "node-16",
+    "track": "node",
+    "difficulty": 4,
+    "topic": "Trải nghiệm thật",
+    "content": "Lighthouse trên máy bạn 95 điểm nhưng khách dùng điện thoại than trang đơ. Bạn làm gì?",
+    "content_en": "Lighthouse scores 95 on your laptop, but mobile customers say the page freezes. What do you do?",
+    "key_points": [
+      "Thu số đo từ người dùng thật, tách theo loại máy và mạng",
+      "Tìm việc dài hơn 50 mili giây khi giảm tốc CPU",
+      "Chia nhỏ việc, nhường luồng chính hoặc dùng Web Worker",
+      "Theo dõi INP và giới hạn kích thước JavaScript"
+    ],
+    "lesson": "javascript"
+  },
+  {
+    "code": "data-09",
+    "track": "data",
+    "difficulty": 3,
+    "topic": "Rate limit",
+    "content": "Bạn viết giới hạn 100 lượt mỗi phút cho mỗi người bằng Redis thế nào cho đúng khi có nhiều máy chủ?",
+    "content_en": "How do you implement a 100-requests-per-minute limit per user with Redis across several servers?",
+    "key_points": [
+      "Dùng INCR là một bước, không đọc rồi mới ghi",
+      "Đặt thời hạn ở lần tăng đầu, gộp bằng script Lua để không bị sót",
+      "Cửa sổ cố định cho phép dồn ở ranh giới, cần mượt thì cửa sổ trượt hoặc thùng token",
+      "Quyết định trước Redis hỏng thì cho qua hay chặn"
+    ],
+    "lesson": "redis"
+  },
+  {
+    "code": "data-10",
+    "track": "data",
+    "difficulty": 3,
+    "topic": "Migration",
+    "content": "Migration chỉ thêm một cột mà làm web đứng 4 phút. Vì sao và lần sau bạn làm thế nào?",
+    "content_en": "A migration that only adds a column froze the site for four minutes. Why, and what do you do next time?",
+    "key_points": [
+      "ALTER chờ khoá sau một truy vấn dài, các truy vấn tới sau xếp hàng phía sau nó",
+      "Đặt lock_timeout ngắn và thử lại",
+      "Tạo index bằng CONCURRENTLY, ràng buộc thêm NOT VALID rồi kiểm tra sau",
+      "Điền dữ liệu theo từng đợt, tách khỏi việc đổi cấu trúc"
+    ],
+    "lesson": "postgresql"
+  },
+  {
+    "code": "data-11",
+    "track": "data",
+    "difficulty": 3,
+    "topic": "Nhất quán",
+    "content": "Bạn giữ cache khớp với database thế nào? Trường hợp nào vẫn có thể ra dữ liệu cũ?",
+    "content_en": "How do you keep a cache consistent with the database, and when can it still serve stale data?",
+    "key_points": [
+      "Sửa database rồi xoá khoá cache, luôn đặt thời hạn",
+      "Đọc và ghi đan nhau vẫn có thể ghi lại giá trị cũ",
+      "Bản sao đọc bị trễ cũng làm nạp lại giá trị cũ",
+      "Dữ liệu quan trọng lúc quyết định thì đọc thẳng từ gốc"
+    ],
+    "lesson": "cache"
+  },
+  {
+    "code": "data-12",
+    "track": "data",
+    "difficulty": 4,
+    "topic": "Sẵn sàng cao",
+    "content": "Thiết kế PostgreSQL để mất một máy mà mất tối đa vài giây dữ liệu. Bạn lo những rủi ro nào?",
+    "content_en": "Design PostgreSQL so losing one machine costs at most seconds of data. What risks do you plan for?",
+    "key_points": [
+      "Chọn sao chép đồng bộ hay bất đồng bộ theo lượng dữ liệu được mất",
+      "Tránh hai máy cùng là chính (split brain): bầu bằng đa số và cắt máy cũ",
+      "Bản sao không thay cho sao lưu vì lệnh xoá cũng được sao chép",
+      "Sao lưu kèm WAL để quay về một thời điểm, có diễn tập"
+    ],
+    "lesson": "postgresql"
+  },
+  {
+    "code": "data-13",
+    "track": "data",
+    "difficulty": 4,
+    "topic": "Cache hỏng",
+    "content": "Tỷ lệ trúng cache 99%, Redis khởi động lại và cả hệ thống sập, không tự hồi phục. Bạn thiết kế lại thế nào?",
+    "content_en": "With a 99% hit rate, a Redis restart takes the whole system down and it cannot recover. How do you redesign it?",
+    "key_points": [
+      "Database nhận gấp khoảng 100 lần tải bình thường",
+      "Giới hạn số lượt nạp cùng lúc và gộp các lượt hỏi trùng khoá",
+      "Mở lưu lượng dần, làm nóng cache trước",
+      "Diễn tập cache trống với tải thật"
+    ],
+    "lesson": "redis"
+  },
+  {
+    "code": "data-14",
+    "track": "data",
+    "difficulty": 4,
+    "topic": "Thiết kế dữ liệu",
+    "content": "Bạn chọn shard key cho collection đơn hàng của nhiều cửa hàng thế nào?",
+    "content_en": "How do you choose a shard key for an orders collection shared by many shops?",
+    "key_points": [
+      "Khoá tăng dần như thời gian dồn mọi lần ghi vào một shard",
+      "Dựa trên truy vấn hay gặp nhất, thường luôn có mã cửa hàng",
+      "Khoá ghép mã cửa hàng và mã đơn để vừa chia được vừa gần nhau",
+      "Cửa hàng quá lớn phải tính riêng, đổi khoá về sau rất tốn"
+    ],
+    "lesson": "mongodb"
+  },
+  {
+    "code": "data-15",
+    "track": "data",
+    "difficulty": 4,
+    "topic": "Chất lượng tìm kiếm",
+    "content": "Khách chê ô tìm kiếm trả kết quả dở. Bạn cải thiện một cách có hệ thống thế nào?",
+    "content_en": "Customers complain that search results are poor. How do you improve them systematically?",
+    "key_points": [
+      "Lập bộ câu tìm kèm mức phù hợp và tính một điểm như nDCG",
+      "Theo dõi tỷ lệ không ra kết quả và không bấm gì",
+      "Xử lý không dấu, từ đồng nghĩa, trọng số trường, kết hợp tìm theo nghĩa",
+      "Thử A/B trước khi giữ thay đổi"
+    ],
+    "lesson": "elasticsearch"
+  },
+  {
+    "code": "data-16",
+    "track": "data",
+    "difficulty": 4,
+    "topic": "Mở rộng",
+    "content": "Database đang quá tải đọc. Bạn mở rộng theo thứ tự nào trước khi nghĩ tới sharding?",
+    "content_en": "Your database is overloaded with reads. In what order do you scale before considering sharding?",
+    "key_points": [
+      "Sửa truy vấn và index theo tổng thời gian, không theo cảm giác",
+      "Nâng máy và cache",
+      "Bản sao đọc, có xử lý người vừa ghi phải đọc được bản mới",
+      "Chia bảng theo thời gian, tách phần nặng ra riêng, sharding là bước cuối"
+    ],
+    "lesson": "postgresql"
+  },
+  {
+    "code": "system-09",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Consumer",
+    "content": "Nhóm consumer Kafka cứ vài phút lại bị chia lại và xử lý trễ dần. Bạn tìm nguyên nhân thế nào?",
+    "content_en": "A Kafka consumer group keeps rebalancing and falls behind. How do you find the cause?",
+    "key_points": [
+      "So thời gian xử lý một lô với max.poll.interval.ms",
+      "Giảm max.poll.records hoặc tách phần chậm ra ngoài vòng lấy tin",
+      "Kiểm tra ứng dụng có bị khởi động lại không",
+      "Dùng cách chia cooperative-sticky và mã thành viên cố định"
+    ],
+    "lesson": "kafka"
+  },
+  {
+    "code": "system-10",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Outbox",
+    "content": "Đơn đã lưu nhưng sự kiện không gửi được sang kho. Bạn thiết kế thế nào để không bao giờ lệch?",
+    "content_en": "The order was saved but the event never reached the warehouse. How do you design so they never diverge?",
+    "key_points": [
+      "Lưu database và gửi tin không thể cùng lúc trong một transaction",
+      "Ghi sự kiện vào bảng outbox cùng transaction với đơn",
+      "Tiến trình khác đọc và gửi, có thể gửi trùng nên bên nhận phải chống trùng",
+      "Đối chiếu định kỳ để phát hiện lệch"
+    ],
+    "lesson": "message-queue"
+  },
+  {
+    "code": "system-11",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Rút gọn đường dẫn",
+    "content": "Thiết kế dịch vụ rút gọn đường dẫn cho 100 triệu link. Bạn đi qua các bước nào?",
+    "content_en": "Design a URL shortener for 100 million links. Walk me through your steps.",
+    "key_points": [
+      "Hỏi yêu cầu và ước lượng, đọc nhiều hơn ghi rất nhiều",
+      "Mã ngắn từ số tăng dần đổi sang hệ 62, hoặc ngẫu nhiên kèm kiểm tra trùng",
+      "Bảng có index duy nhất theo mã, cache cho link hay bấm",
+      "Đếm lượt bấm qua hàng đợi để không làm chậm chuyển hướng"
+    ],
+    "lesson": "system-design"
+  },
+  {
+    "code": "system-12",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Ranh giới",
+    "content": "Công ty có 40 microservice mà một tính năng phải sửa 6 cái. Bạn làm gì?",
+    "content_en": "The company has 40 microservices and one feature touches six of them. What do you do?",
+    "key_points": [
+      "Dùng lịch sử thay đổi để tìm nhóm luôn đổi cùng nhau",
+      "Gộp các dịch vụ bị cắt sai, mỗi dịch vụ một đội chịu trách nhiệm",
+      "Thay đổi hợp đồng luôn tương thích ngược để phát hành độc lập",
+      "Đo số dịch vụ phải sửa mỗi tính năng và thời gian ra tới khách"
+    ],
+    "lesson": "microservices"
+  },
+  {
+    "code": "system-13",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Bảng tin",
+    "content": "Thiết kế bảng tin cho mạng xã hội 10 triệu người dùng. Bạn xử lý người nổi tiếng thế nào?",
+    "content_en": "Design the news feed for a social network with 10 million users. How do you handle celebrities?",
+    "key_points": [
+      "So chép sẵn lúc đăng và gom lúc đọc",
+      "Người thường thì chép sẵn, người nổi tiếng thì gom lúc đọc rồi trộn",
+      "Bảng tin sẵn để trong Redis và giới hạn độ dài",
+      "Phân trang theo con trỏ, chấp nhận trễ vài giây"
+    ],
+    "lesson": "system-design"
+  },
+  {
+    "code": "system-14",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Tính lại dữ liệu",
+    "content": "Công thức tính doanh thu sai suốt 30 ngày. Bạn tính lại từ Kafka mà không ảnh hưởng hệ thống đang chạy thế nào?",
+    "content_en": "A revenue formula was wrong for 30 days. How do you recompute from Kafka without disturbing production?",
+    "key_points": [
+      "Kiểm tra topic còn giữ đủ dữ liệu",
+      "Nhóm consumer mới đọc từ đầu, ghi ra bảng riêng",
+      "Tính theo thời điểm sự kiện xảy ra, không theo lúc nhận",
+      "Giới hạn băng thông, so hai bảng rồi mới chuyển"
+    ],
+    "lesson": "kafka"
+  },
+  {
+    "code": "system-15",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Lỗi dây chuyền",
+    "content": "Một dịch vụ nhỏ chậm 300 mili giây làm trang chủ lỗi 20%. Giải thích và thiết kế lại.",
+    "content_en": "A small service slowing by 300 ms makes the home page fail 20% of the time. Explain and redesign.",
+    "key_points": [
+      "Thử lại ở nhiều tầng nhân số lời gọi lên nhiều lần",
+      "Chỉ thử lại ở một tầng, có ngân sách và chờ lệch nhau",
+      "Truyền hạn chót xuyên suốt để tầng dưới thôi làm khi hết giờ",
+      "Phần không bắt buộc thì cho thiếu và dùng bản nhớ"
+    ],
+    "lesson": "grpc"
+  },
+  {
+    "code": "system-16",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Thông báo",
+    "content": "Thiết kế hệ thống gửi 30 triệu thông báo mà mã đăng nhập vẫn tới trong vài giây.",
+    "content_en": "Design a system that sends 30 million notifications while login codes still arrive within seconds.",
+    "key_points": [
+      "Tách hoàn toàn đường gấp và đường chiến dịch, kể cả hạn mức nhà cung cấp",
+      "Ước lượng: 30 triệu trong 2 giờ là khoảng 4.200 mỗi giây",
+      "Lọc theo lựa chọn người dùng, chống trùng, có nhà cung cấp dự phòng",
+      "Theo dõi trạng thái từng tin và dừng được chiến dịch"
+    ],
+    "lesson": "system-design"
+  },
+  {
+    "code": "ai-09",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Chất lượng RAG",
+    "content": "Chatbot hỏi đáp tài liệu trả lời sai. Bạn tìm xem lỗi nằm ở khâu nào thế nào?",
+    "content_en": "A document chatbot gives wrong answers. How do you find which stage is at fault?",
+    "key_points": [
+      "Tách riêng khâu tìm và khâu viết câu trả lời",
+      "Đo recall: đoạn đúng có nằm trong kết quả tìm không",
+      "Tìm sai thì sửa cách cắt đoạn, kết hợp từ khoá và nghĩa, thêm bước xếp lại",
+      "Tìm đúng mà viết sai thì sửa lời nhắc, bắt trích nguồn"
+    ],
+    "lesson": "rag"
+  },
+  {
+    "code": "ai-10",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Chạy thật",
+    "content": "Bạn làm gì để tính năng gọi API mô hình ngôn ngữ chịu được lỗi và không cháy chi phí?",
+    "content_en": "How do you make an LLM-backed feature resilient and keep its cost under control?",
+    "key_points": [
+      "Timeout, thử lại chờ lâu dần với 429 và 5xx, không thử lại lỗi 400",
+      "Kiểm tra câu trả lời theo cấu trúc đã khai và có phương án khi hỏng",
+      "Giới hạn theo người dùng và trần chi phí ở máy chủ",
+      "Cache lời nhắc, mô hình nhỏ cho việc dễ, ghi số token theo tính năng"
+    ],
+    "lesson": "llm-api"
+  },
+  {
+    "code": "ai-11",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Đồng thời",
+    "content": "API FastAPI nhanh khi thử một mình nhưng rất chậm khi có 50 người. Bạn nghi gì?",
+    "content_en": "A FastAPI endpoint is fast alone but very slow with 50 users. What do you suspect?",
+    "key_points": [
+      "Gọi hàm chặn như requests hay time.sleep bên trong async def",
+      "Đổi sang thư viện async, hoặc khai def thường để chạy ở nhóm luồng",
+      "Nhóm kết nối database quá nhỏ",
+      "Việc tốn CPU phải chuyển sang tiến trình khác vì GIL"
+    ],
+    "lesson": "python"
+  },
+  {
+    "code": "ai-12",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Công cụ",
+    "content": "Agent hỗ trợ khách bị lừa hoàn tiền sai. Bạn sửa thiết kế thế nào?",
+    "content_en": "A support agent was tricked into issuing wrong refunds. How do you change the design?",
+    "key_points": [
+      "Luật và quyền kiểm tra bằng code trong công cụ, không bằng lời nhắc",
+      "Mã khách lấy từ phiên đăng nhập, không nhận từ mô hình",
+      "Việc khó hoàn lại thì chỉ đề nghị, người duyệt",
+      "Đưa các ca bị lừa vào bộ kiểm tra"
+    ],
+    "lesson": "ai-agent"
+  },
+  {
+    "code": "ai-13",
+    "track": "ai",
+    "difficulty": 4,
+    "topic": "Nền tảng",
+    "content": "Mười tính năng trong công ty gọi thẳng API mô hình ngôn ngữ. Bạn đề xuất kiến trúc chung thế nào?",
+    "content_en": "Ten features in the company call LLM APIs directly. What shared architecture do you propose?",
+    "key_points": [
+      "Một cổng chung quản khoá, hạn mức, log có che dữ liệu và chuyển nhà cung cấp dự phòng",
+      "Tính năng gọi theo tên việc, cổng chọn mô hình",
+      "Lời nhắc có phiên bản, bộ đánh giá chạy trong CI",
+      "Ghim phiên bản mô hình và chuyển dần theo phần trăm"
+    ],
+    "lesson": "llm-api"
+  },
+  {
+    "code": "ai-14",
+    "track": "ai",
+    "difficulty": 4,
+    "topic": "Doanh nghiệp",
+    "content": "Thiết kế hỏi đáp trên tài liệu nội bộ của công ty 2.000 người. Bạn lo những rủi ro nào?",
+    "content_en": "Design question answering over internal documents for a 2,000-person company. Which risks do you plan for?",
+    "key_points": [
+      "Phân quyền lọc ngay ở bước tìm và cập nhật nhanh khi quyền đổi",
+      "Tài liệu nhiều phiên bản, phải biết bản nào còn hiệu lực",
+      "Trích nguồn kiểm tra được và biết nói không tìm thấy",
+      "Bộ câu hỏi thật theo phòng ban, mở dần và có kênh báo sai"
+    ],
+    "lesson": "rag"
+  },
+  {
+    "code": "ai-15",
+    "track": "ai",
+    "difficulty": 4,
+    "topic": "An toàn",
+    "content": "Agent đọc được email người lạ, xem được dữ liệu khách và gửi được mail. Rủi ro gì và bạn thiết kế lại ra sao?",
+    "content_en": "An agent can read untrusted email, access customer data and send mail. What is the risk and how do you redesign it?",
+    "key_points": [
+      "Nội dung lạ có thể chèn lệnh để lấy cắp dữ liệu (prompt injection)",
+      "Bỏ bớt một trong ba khả năng hoặc bắt người duyệt trước khi gửi ra ngoài",
+      "Quyền theo người dùng hiện tại, danh sách nơi nhận được phép",
+      "Màn hình duyệt hiện đúng hành động thật, có nhật ký đầy đủ"
+    ],
+    "lesson": "ai-agent"
+  },
+  {
+    "code": "ai-16",
+    "track": "ai",
+    "difficulty": 4,
+    "topic": "Dùng AI trong đội",
+    "content": "Đội dùng AI viết code sáu tháng, code tăng 60% mà phát hành chậm lại. Bạn phân tích và làm gì?",
+    "content_en": "After six months of AI-assisted coding, the codebase grew 60% but delivery slowed. How do you analyse and respond?",
+    "key_points": [
+      "Đo thời gian tới khách, tỷ lệ phải sửa lại, code trùng, thời gian review",
+      "Giới hạn kích thước thay đổi, người gửi phải giải thích được",
+      "Đầu tư test nhanh, kiểu chặt, ranh giới module để máy và người cùng kiểm tra được",
+      "Quy định rõ dữ liệu nào không được đưa cho công cụ"
+    ],
+    "lesson": "ai-coding"
+  },
+  {
+    "code": "ai-17",
+    "track": "ai",
+    "difficulty": 4,
+    "topic": "Phục vụ mô hình",
+    "content": "Đưa một mô hình học máy lên phục vụ 500 request mỗi giây. Bạn thiết kế thế nào?",
+    "content_en": "Serve a machine-learning model at 500 requests per second. How do you design it?",
+    "key_points": [
+      "Tách dịch vụ suy luận khỏi API, nạp mô hình một lần",
+      "Gom request thành lô trong vài mili giây, giới hạn hàng chờ",
+      "Ghi phiên bản mô hình trong câu trả lời và log",
+      "Chạy song song bản mới để so trước khi chuyển, theo dõi chất lượng theo thời gian"
+    ],
+    "lesson": "fastapi"
+  },
+  {
+    "code": "hr-09",
+    "track": "hr",
+    "difficulty": 3,
+    "topic": "Nhận lỗi",
+    "content": "Kể một lần bạn gây ra lỗi trên hệ thống thật. Bạn đã xử lý và rút ra điều gì?",
+    "content_en": "Tell me about a time you caused a production issue. How did you handle it and what did you learn?",
+    "key_points": [
+      "Kể cụ thể tình huống và phần trách nhiệm của mình, không đổ lỗi",
+      "Báo sớm và ưu tiên giảm thiệt hại cho người dùng",
+      "Tìm nguyên nhân gốc và thay đổi quy trình để không lặp lại",
+      "Có kết quả đo được sau thay đổi"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-10",
+    "track": "hr",
+    "difficulty": 3,
+    "topic": "Bất đồng",
+    "content": "Bạn không đồng ý với quyết định kỹ thuật của trưởng nhóm. Bạn làm gì?",
+    "content_en": "You disagree with a technical decision made by your lead. What do you do?",
+    "key_points": [
+      "Hỏi để hiểu bối cảnh trước khi phản đối",
+      "Đưa căn cứ: số đo, ví dụ, thử nghiệm nhỏ, kèm phương án khác",
+      "Đã quyết thì làm hết sức và ghi lại rủi ro",
+      "Giữ quan hệ tốt, không nói sau lưng"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-11",
+    "track": "hr",
+    "difficulty": 3,
+    "topic": "Ước lượng",
+    "content": "Bạn được giao một việc chưa từng làm và phải báo thời gian. Bạn ước lượng thế nào?",
+    "content_en": "You are given work you have never done before and must estimate it. How do you do it?",
+    "key_points": [
+      "Chia nhỏ và chỉ ra phần chưa biết",
+      "Xin thời gian thử nhanh phần rủi ro nhất trước khi hứa",
+      "Đưa khoảng thời gian kèm giả định, không đưa một con số chắc nịch",
+      "Báo sớm khi lệch và đề nghị cắt phạm vi"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-12",
+    "track": "hr",
+    "difficulty": 3,
+    "topic": "Kèm người mới",
+    "content": "Bạn được giao kèm một thực tập sinh. Tuần đầu bạn làm gì?",
+    "content_en": "You are asked to mentor an intern. What do you do in the first week?",
+    "key_points": [
+      "Giúp chạy được dự án và có một thay đổi nhỏ được gộp sớm",
+      "Giải thích vì sao, không chỉ chỉ cách làm",
+      "Hẹn giờ hỏi cố định và khuyến khích hỏi",
+      "Nhận xét cụ thể, cả điều làm tốt"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-13",
+    "track": "hr",
+    "difficulty": 4,
+    "topic": "Dẫn dắt không quyền",
+    "content": "Kể một lần bạn thuyết phục được đội khác thay đổi dù bạn không phải cấp trên của họ.",
+    "content_en": "Tell me about a time you got another team to change something without having authority over them.",
+    "key_points": [
+      "Hiểu mục tiêu và khó khăn của đội kia",
+      "Đưa dữ liệu và lợi ích cho cả hai bên, bắt đầu bằng thử nhỏ",
+      "Nhận phần việc nặng hoặc giảm công cho họ",
+      "Kết quả cụ thể và quan hệ sau đó"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-14",
+    "track": "hr",
+    "difficulty": 4,
+    "topic": "Nợ kỹ thuật",
+    "content": "Kinh doanh muốn thêm tính năng, đội muốn dọn nợ kỹ thuật. Bạn cân bằng thế nào?",
+    "content_en": "The business wants features while the team wants to pay down technical debt. How do you balance them?",
+    "key_points": [
+      "Quy nợ ra ảnh hưởng đo được: thời gian làm tính năng, số sự cố",
+      "Chọn phần nợ nằm trên đường của tính năng sắp làm",
+      "Thoả thuận tỷ lệ thời gian cố định và cho thấy kết quả",
+      "Biết phần nợ nào cứ để đó được"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-15",
+    "track": "hr",
+    "difficulty": 4,
+    "topic": "Sự cố",
+    "content": "Bạn điều phối một sự cố lớn lúc nửa đêm. Bạn làm những gì trong giờ đầu?",
+    "content_en": "You are coordinating a major incident at midnight. What do you do in the first hour?",
+    "key_points": [
+      "Phân vai: điều phối, tìm lỗi, liên lạc",
+      "Ưu tiên giảm thiệt hại như quay lại bản cũ, tìm nguyên nhân sau",
+      "Ghi lại theo mốc giờ và báo tình hình đều đặn",
+      "Sau đó họp rút kinh nghiệm không đổ lỗi, có việc sửa kèm người nhận"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-16",
+    "track": "hr",
+    "difficulty": 4,
+    "topic": "Phản hồi khó",
+    "content": "Một đồng nghiệp giỏi nhưng hay gắt trong review làm người khác ngại. Bạn xử lý thế nào?",
+    "content_en": "A strong engineer is harsh in code reviews and others avoid them. How do you handle it?",
+    "key_points": [
+      "Nói riêng, dùng ví dụ cụ thể và ảnh hưởng tới người khác",
+      "Tìm hiểu nguyên nhân và ghi nhận điều họ làm tốt",
+      "Thống nhất cách góp ý chung cho cả nhóm",
+      "Theo dõi tiếp, không đổi thì nhờ quản lý"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-17",
+    "track": "hr",
+    "difficulty": 4,
+    "topic": "Định hướng",
+    "content": "Vì sao bạn sẵn sàng cho vị trí Middle? Đưa bằng chứng.",
+    "content_en": "Why are you ready for a mid-level role? Give evidence.",
+    "key_points": [
+      "Đã tự nhận một phần việc từ mơ hồ tới khi chạy thật",
+      "Đưa ra được đánh đổi và chịu trách nhiệm kết quả",
+      "Giúp người khác làm tốt hơn: review, kèm cặp, tài liệu",
+      "Có số liệu hoặc ví dụ cụ thể, nói rõ điều còn muốn học"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "vue-18",
+    "track": "vue",
+    "difficulty": 1,
+    "topic": "Props và emit",
+    "content": "Vì sao component con không nên sửa thẳng props? Muốn đổi thì làm thế nào?",
+    "content_en": "Why should a child component not mutate its props, and what should it do instead?",
+    "key_points": [
+      "Dữ liệu đi một chiều từ cha xuống con để biết ai là người thay đổi",
+      "Con phát sự kiện bằng emit, cha đổi dữ liệu",
+      "v-model là cách viết gọn cho cặp prop và sự kiện đó"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-19",
+    "track": "vue",
+    "difficulty": 2,
+    "topic": "Lifecycle",
+    "content": "onMounted và onUnmounted dùng để làm gì? Quên onUnmounted thì gặp chuyện gì?",
+    "content_en": "What are onMounted and onUnmounted for, and what happens if you forget the latter?",
+    "key_points": [
+      "onMounted chạy khi phần tử đã có trên trang, hợp để gọi API hoặc dùng thư viện cần DOM",
+      "onUnmounted để gỡ sự kiện, dừng setInterval, huỷ request",
+      "Quên thì rò bộ nhớ và code vẫn chạy khi đã rời trang"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "vue-20",
+    "track": "vue",
+    "difficulty": 2,
+    "topic": "Composable",
+    "content": "Composable là gì? Khác gì với một hàm tiện ích thường?",
+    "content_en": "What is a composable, and how does it differ from a plain utility function?",
+    "key_points": [
+      "Hàm dùng lại logic có trạng thái, dùng ref, computed và lifecycle của Vue",
+      "Hàm tiện ích thường không giữ trạng thái và không phụ thuộc Vue",
+      "Mỗi component gọi thì có bản riêng, trừ khi trạng thái đặt ở ngoài hàm"
+    ],
+    "lesson": "vue"
+  },
+  {
+    "code": "react-18",
+    "track": "react",
+    "difficulty": 1,
+    "topic": "State",
+    "content": "Vì sao không được sửa thẳng state trong React, ví dụ items.push(x)?",
+    "content_en": "Why must you not mutate state directly in React, for example items.push(x)?",
+    "key_points": [
+      "React so địa chỉ cũ và mới, sửa tại chỗ thì địa chỉ không đổi nên không vẽ lại",
+      "Tạo mảng hoặc object mới rồi gọi hàm set",
+      "Ví dụ dùng [...items, x]"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-19",
+    "track": "react",
+    "difficulty": 2,
+    "topic": "Chia sẻ state",
+    "content": "Hai component anh em cần dùng chung một dữ liệu. Bạn làm thế nào?",
+    "content_en": "Two sibling components need the same data. How do you share it?",
+    "key_points": [
+      "Đưa state lên component cha gần nhất rồi truyền xuống",
+      "Truyền qua nhiều tầng thì cân nhắc Context",
+      "Dữ liệu từ server thì dùng thư viện truy vấn, cả hai cùng đọc một cache"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "react-20",
+    "track": "react",
+    "difficulty": 2,
+    "topic": "Gọi API",
+    "content": "Bạn gọi API trong một component React thế nào? Cần xử lý những trạng thái nào?",
+    "content_en": "How do you fetch data in a React component, and which states must you handle?",
+    "key_points": [
+      "Có trạng thái đang tải, lỗi, rỗng và có dữ liệu",
+      "Gọi trong useEffect kèm dọn dẹp, hoặc dùng thư viện như TanStack Query",
+      "Huỷ hoặc bỏ qua kết quả của request cũ"
+    ],
+    "lesson": "react"
+  },
+  {
+    "code": "laravel-18",
+    "track": "laravel",
+    "difficulty": 1,
+    "topic": "Migration",
+    "content": "Migration trong Laravel là gì? Vì sao không sửa database bằng tay?",
+    "content_en": "What is a migration in Laravel, and why not change the database by hand?",
+    "key_points": [
+      "File mô tả thay đổi cấu trúc database, lưu trong Git",
+      "Mọi máy chạy ra cùng một cấu trúc theo đúng thứ tự",
+      "Không sửa migration đã chạy, tạo file mới"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-19",
+    "track": "laravel",
+    "difficulty": 2,
+    "topic": "API Resource",
+    "content": "Vì sao nên dùng API Resource thay vì trả thẳng model ra JSON?",
+    "content_en": "Why use API Resources rather than returning models directly as JSON?",
+    "key_points": [
+      "Chọn đúng trường cần trả, không lộ cột nội bộ",
+      "Đổi tên cột trong database mà API không đổi",
+      "Định dạng thống nhất và kèm quan hệ khi đã nạp"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "laravel-20",
+    "track": "laravel",
+    "difficulty": 2,
+    "topic": "Đăng nhập",
+    "content": "Laravel Sanctum làm gì? Web cùng tên miền và app di động dùng nó khác nhau thế nào?",
+    "content_en": "What does Laravel Sanctum do, and how does usage differ between a same-domain web app and a mobile app?",
+    "key_points": [
+      "Web cùng tên miền dùng cookie phiên kèm chống CSRF",
+      "App di động dùng token gửi trong header Authorization",
+      "Token thu hồi được vì lưu trong database, có thể giới hạn quyền"
+    ],
+    "lesson": "laravel"
+  },
+  {
+    "code": "spring-18",
+    "track": "spring",
+    "difficulty": 1,
+    "topic": "Kiến trúc tầng",
+    "content": "Controller, Service và Repository trong Spring Boot mỗi tầng làm gì?",
+    "content_en": "What does each of the Controller, Service and Repository layers do in Spring Boot?",
+    "key_points": [
+      "Controller nhận request và trả response",
+      "Service chứa nghiệp vụ và mở transaction",
+      "Repository đọc ghi database",
+      "Tách ra để dễ test và dễ thay"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-19",
+    "track": "spring",
+    "difficulty": 2,
+    "topic": "Kiểm tra dữ liệu",
+    "content": "Bạn kiểm tra dữ liệu gửi lên trong Spring Boot thế nào?",
+    "content_en": "How do you validate request data in Spring Boot?",
+    "key_points": [
+      "Đặt ràng buộc trên DTO như @NotBlank, @Email và thêm @Valid ở controller",
+      "Lỗi được gom về @RestControllerAdvice để trả định dạng chung",
+      "Luật cần tới database thì kiểm tra trong service"
+    ],
+    "lesson": "spring-boot"
+  },
+  {
+    "code": "spring-20",
+    "track": "spring",
+    "difficulty": 2,
+    "topic": "Xác thực và phân quyền",
+    "content": "Xác thực và phân quyền khác nhau thế nào? Spring Security xử lý hai việc này ở đâu?",
+    "content_en": "How do authentication and authorisation differ, and where does Spring Security handle each?",
+    "key_points": [
+      "Xác thực là bạn là ai, phân quyền là bạn được làm gì",
+      "Chuỗi filter chạy trước controller để xác thực",
+      "Phân quyền theo đường dẫn hoặc @PreAuthorize trên hàm",
+      "Chưa đăng nhập trả 401, không đủ quyền trả 403"
+    ],
+    "lesson": "auth"
+  },
+  {
+    "code": "sql-18",
+    "track": "sql",
+    "difficulty": 1,
+    "topic": "NULL",
+    "content": "NULL trong SQL là gì? Vì sao WHERE cot = NULL không ra kết quả?",
+    "content_en": "What is NULL in SQL, and why does WHERE col = NULL return nothing?",
+    "key_points": [
+      "NULL là không biết giá trị, khác với 0 và chuỗi rỗng",
+      "So sánh với NULL cho kết quả không xác định",
+      "Dùng IS NULL hoặc IS NOT NULL",
+      "COUNT(cot) bỏ qua NULL, COUNT(*) thì không"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-19",
+    "track": "sql",
+    "difficulty": 1,
+    "topic": "GROUP BY",
+    "content": "Đếm số đơn và tổng tiền của mỗi khách, chỉ lấy khách có từ 3 đơn. Bạn viết câu SQL thế nào?",
+    "content_en": "Write SQL to count orders and sum totals per customer, keeping only customers with three or more orders.",
+    "key_points": [
+      "GROUP BY theo khách, dùng COUNT(*) và SUM(total)",
+      "Lọc nhóm bằng HAVING COUNT(*) >= 3",
+      "Khách chưa có đơn sẽ không hiện, muốn hiện phải LEFT JOIN từ bảng khách"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-20",
+    "track": "sql",
+    "difficulty": 2,
+    "topic": "SQL injection",
+    "content": "SQL injection là gì? Prepared statement chặn nó bằng cách nào?",
+    "content_en": "What is SQL injection, and how do prepared statements stop it?",
+    "key_points": [
+      "Dữ liệu người dùng bị ghép vào câu lệnh và được chạy như lệnh",
+      "Prepared statement gửi câu lệnh và dữ liệu riêng",
+      "Tên cột, tên bảng không truyền bằng tham số được, phải so với danh sách cho phép"
+    ],
+    "lesson": "sql"
+  },
+  {
+    "code": "sql-21",
+    "track": "sql",
+    "difficulty": 2,
+    "topic": "Mức cách ly",
+    "content": "Dirty read và non-repeatable read là gì? Mức cách ly nào chặn được chúng?",
+    "content_en": "What are dirty reads and non-repeatable reads, and which isolation levels prevent them?",
+    "key_points": [
+      "Dirty read: đọc dữ liệu người khác chưa commit",
+      "Non-repeatable read: đọc hai lần trong một transaction ra hai kết quả",
+      "READ COMMITTED chặn cái đầu, REPEATABLE READ chặn cả hai",
+      "Mức càng cao càng chờ nhau hoặc bị huỷ nhiều hơn"
+    ],
+    "lesson": "transaction"
+  },
+  {
+    "code": "web-18",
+    "track": "web",
+    "difficulty": 1,
+    "topic": "HTML và CSS",
+    "content": "Semantic HTML là gì? Vì sao nên dùng button thay vì div có sự kiện click?",
+    "content_en": "What is semantic HTML, and why use a button instead of a clickable div?",
+    "key_points": [
+      "Dùng thẻ đúng ý nghĩa như nav, main, article, button",
+      "button có sẵn bàn phím, focus và vai trò cho trình đọc màn hình",
+      "Google và người đọc code cũng hiểu cấu trúc trang"
+    ],
+    "lesson": "html-css"
+  },
+  {
+    "code": "web-19",
+    "track": "web",
+    "difficulty": 1,
+    "topic": "Bố cục",
+    "content": "Flexbox và Grid khác nhau thế nào? Bạn làm trang vừa với điện thoại ra sao?",
+    "content_en": "How do Flexbox and Grid differ, and how do you make a page work on phones?",
+    "key_points": [
+      "Flexbox xếp một chiều, Grid xếp hai chiều",
+      "Viết cho màn hình nhỏ trước rồi thêm media query",
+      "Cần thẻ meta viewport, đơn vị tương đối, ảnh không tràn khung"
+    ],
+    "lesson": "html-css"
+  },
+  {
+    "code": "web-20",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "Bảo mật API",
+    "content": "Kể những điều bạn kiểm tra khi viết một API để nó an toàn.",
+    "content_en": "List what you check to keep an API you write secure.",
+    "key_points": [
+      "Kiểm tra dữ liệu ở backend, không tin giao diện",
+      "Kiểm tra quyền trên từng bản ghi, không chỉ kiểm tra đăng nhập",
+      "Truy vấn bằng tham số, không trả thừa trường nhạy cảm",
+      "Giới hạn số lần gọi và không lộ chi tiết lỗi"
+    ],
+    "lesson": "web-security"
+  },
+  {
+    "code": "git-20",
+    "track": "git",
+    "difficulty": 2,
+    "topic": "Lịch sử",
+    "content": "Bạn cần tìm xem ai đổi một dòng code và vì sao. Dùng Git thế nào?",
+    "content_en": "You need to find who changed a line of code and why. How do you do it with Git?",
+    "key_points": [
+      "git blame cho biết commit và người đổi từng dòng",
+      "git show hoặc git log -p để xem cả thay đổi và lời mô tả",
+      "Từ commit tìm ra pull request để đọc bối cảnh",
+      "Commit có lời mô tả tốt mới trả lời được vì sao"
+    ],
+    "lesson": "git"
+  },
+  {
+    "code": "hr-18",
+    "track": "hr",
+    "difficulty": 1,
+    "topic": "Dự án",
+    "content": "Kể về một dự án bạn từng làm và phần của riêng bạn trong đó.",
+    "content_en": "Tell me about a project you worked on and your own part in it.",
+    "key_points": [
+      "Dự án giải quyết việc gì, cho ai",
+      "Nói rõ phần mình làm, không nói chung chung là nhóm làm",
+      "Một khó khăn cụ thể và cách mình xử lý",
+      "Kết quả đo được hoặc điều đã học"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-19",
+    "track": "hr",
+    "difficulty": 1,
+    "topic": "Tự học",
+    "content": "Gần đây bạn tự học điều gì? Bạn học thế nào?",
+    "content_en": "What have you taught yourself recently, and how?",
+    "key_points": [
+      "Nêu một thứ cụ thể và lý do chọn nó",
+      "Cách học: đọc tài liệu gốc, làm thử, viết lại",
+      "Sản phẩm hoặc code có thể cho xem",
+      "Nói thật mức độ mình biết tới đâu"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "hr-20",
+    "track": "hr",
+    "difficulty": 2,
+    "topic": "Nhận góp ý",
+    "content": "Kể một lần bạn bị góp ý nặng về code. Bạn phản ứng thế nào?",
+    "content_en": "Tell me about a time you received tough feedback on your code. How did you react?",
+    "key_points": [
+      "Nghe và hỏi rõ thay vì biện hộ",
+      "Tách góp ý về code khỏi con người",
+      "Đã thay đổi gì cụ thể sau đó"
+    ],
+    "lesson": null
+  },
+  {
+    "code": "oop-18",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "Đóng gói",
+    "content": "Đóng gói để làm gì? Vì sao không để mọi trường là public?",
+    "content_en": "What is encapsulation for, and why not make every field public?",
+    "key_points": [
+      "Giấu dữ liệu bên trong, chỉ cho đổi qua hàm có kiểm tra",
+      "Object luôn hợp lệ, ví dụ số dư không thể âm",
+      "Đổi cách lưu bên trong mà nơi dùng không phải sửa"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "oop-19",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Exception",
+    "content": "Checked và unchecked exception trong Java khác nhau thế nào? Bạn xử lý lỗi thế nào cho đúng?",
+    "content_en": "How do checked and unchecked exceptions differ in Java, and how do you handle errors properly?",
+    "key_points": [
+      "Checked bắt buộc khai báo hoặc bắt, unchecked kế thừa RuntimeException",
+      "Không bắt rồi bỏ trống, ít nhất phải ghi log hoặc ném tiếp",
+      "Bắt ở nơi xử lý được, giữ lại lỗi gốc làm nguyên nhân",
+      "Dùng try-with-resources để đóng tài nguyên"
+    ],
+    "lesson": "java"
+  },
+  {
+    "code": "oop-20",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Composition",
+    "content": "Vì sao người ta nói ưu tiên ghép (composition) hơn kế thừa? Cho ví dụ.",
+    "content_en": "Why do people say to favour composition over inheritance? Give an example.",
+    "key_points": [
+      "Kế thừa gắn chặt class con với chi tiết của class cha",
+      "Ghép thì đổi được phần bên trong lúc chạy và dễ test",
+      "Kế thừa hợp khi thật sự là một loại của cha",
+      "Ví dụ Car có Engine, không phải Car là Engine"
+    ],
+    "lesson": "oop"
+  },
+  {
+    "code": "devops-18",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Dòng lệnh",
+    "content": "Bạn vào máy chủ Linux và cần biết vì sao web báo lỗi. Bạn gõ những lệnh gì?",
+    "content_en": "You log into a Linux server to find out why the site is failing. Which commands do you run?",
+    "key_points": [
+      "Xem dịch vụ có chạy không bằng systemctl status hoặc docker ps",
+      "Đọc log bằng tail hoặc journalctl, lọc bằng grep",
+      "Kiểm tra cổng bằng ss, đĩa bằng df, bộ nhớ bằng free"
+    ],
+    "lesson": "linux"
+  },
+  {
+    "code": "devops-19",
+    "track": "devops",
+    "difficulty": 1,
+    "topic": "Viết test",
+    "content": "Bạn viết test cho một hàm tính phí ship thế nào? Chọn những trường hợp nào?",
+    "content_en": "How would you test a shipping-fee function? Which cases do you pick?",
+    "key_points": [
+      "Chuẩn bị, gọi hàm, so kết quả mong đợi",
+      "Trường hợp thường, đúng ngưỡng miễn phí, ngay dưới ngưỡng",
+      "Giá trị 0, dữ liệu sai",
+      "Tên test nói luật nghiệp vụ"
+    ],
+    "lesson": "testing"
+  },
+  {
+    "code": "devops-20",
+    "track": "devops",
+    "difficulty": 2,
+    "topic": "Nginx",
+    "content": "Nginx đứng trước ứng dụng để làm gì? Lỗi 502 và 504 khác nhau thế nào?",
+    "content_en": "What does Nginx do in front of an application, and how do 502 and 504 differ?",
+    "key_points": [
+      "Phục vụ file tĩnh, HTTPS, chuyển request tới ứng dụng, chia tải",
+      "502: không kết nối được hoặc ứng dụng trả lời hỏng, thường do ứng dụng sập",
+      "504: ứng dụng trả lời quá lâu",
+      "Biết loại lỗi thì biết xem log ở đâu trước"
+    ],
+    "lesson": "nginx"
+  },
+  {
+    "code": "node-17",
+    "track": "node",
+    "difficulty": 1,
+    "topic": "Bất đồng bộ",
+    "content": "Callback, Promise và async/await khác nhau thế nào?",
+    "content_en": "How do callbacks, promises and async/await differ?",
+    "key_points": [
+      "Callback lồng nhau nhiều thì khó đọc và khó bắt lỗi",
+      "Promise đại diện cho kết quả sẽ có, nối bằng then và catch",
+      "async/await là cách viết Promise trông như code tuần tự, bắt lỗi bằng try catch"
+    ],
+    "lesson": "javascript"
+  },
+  {
+    "code": "node-18",
+    "track": "node",
+    "difficulty": 1,
+    "topic": "Closure",
+    "content": "Closure trong JavaScript là gì? Cho một ví dụ có ích.",
+    "content_en": "What is a closure in JavaScript? Give a useful example.",
+    "key_points": [
+      "Hàm nhớ được các biến ở nơi nó được tạo ra, kể cả khi hàm ngoài đã chạy xong",
+      "Ví dụ bộ đếm riêng tư hoặc hàm debounce",
+      "Giữ biến lớn quá lâu có thể gây rò bộ nhớ"
+    ],
+    "lesson": "javascript"
+  },
+  {
+    "code": "node-19",
+    "track": "node",
+    "difficulty": 2,
+    "topic": "Tham trị và tham chiếu",
+    "content": "const a = {x: 1}; const b = a; b.x = 2. a.x bằng mấy và vì sao? Muốn chép riêng thì làm thế nào?",
+    "content_en": "Given const a = {x: 1}; const b = a; b.x = 2, what is a.x and why? How do you make a separate copy?",
+    "key_points": [
+      "Bằng 2 vì hai biến cùng trỏ tới một object",
+      "Chép một tầng bằng {...a}, chép sâu bằng structuredClone",
+      "const chỉ cấm gán lại biến, không cấm sửa bên trong"
+    ],
+    "lesson": "javascript"
+  },
+  {
+    "code": "node-20",
+    "track": "node",
+    "difficulty": 2,
+    "topic": "Xử lý lỗi",
+    "content": "Bạn xử lý lỗi trong một ứng dụng Express hoặc Node thế nào?",
+    "content_en": "How do you handle errors in an Express or Node application?",
+    "key_points": [
+      "Bắt lỗi của code async, không để promise bị từ chối mà không ai xử lý",
+      "Có middleware xử lý lỗi chung trả về một định dạng",
+      "Phân biệt lỗi do người dùng gửi sai và lỗi của hệ thống",
+      "Ghi log đủ để tìm, không lộ chi tiết cho người dùng"
+    ],
+    "lesson": "nodejs"
+  },
+  {
+    "code": "data-17",
+    "track": "data",
+    "difficulty": 1,
+    "topic": "Cache",
+    "content": "Cache là gì? Vì sao cần đặt thời hạn cho dữ liệu trong cache?",
+    "content_en": "What is a cache, and why should cached data have an expiry?",
+    "key_points": [
+      "Giữ kết quả hay dùng ở nơi đọc nhanh để khỏi tính lại",
+      "Thời hạn giúp dữ liệu cũ tự hết và bộ nhớ không đầy",
+      "Phải nghĩ tới việc xoá khi dữ liệu gốc đổi"
+    ],
+    "lesson": "cache"
+  },
+  {
+    "code": "data-18",
+    "track": "data",
+    "difficulty": 1,
+    "topic": "Kiểu dữ liệu",
+    "content": "Bạn chọn kiểu dữ liệu nào cho tiền, ngày giờ và số điện thoại? Vì sao?",
+    "content_en": "Which data types do you choose for money, timestamps and phone numbers, and why?",
+    "key_points": [
+      "Tiền dùng số nguyên hoặc DECIMAL, không dùng FLOAT vì sai số",
+      "Ngày giờ lưu theo UTC kèm múi giờ rõ ràng",
+      "Số điện thoại là chuỗi vì có số 0 ở đầu và không cần tính toán"
+    ],
+    "lesson": "postgresql"
+  },
+  {
+    "code": "data-19",
+    "track": "data",
+    "difficulty": 2,
+    "topic": "Kiểu dữ liệu Redis",
+    "content": "Kể các kiểu dữ liệu của Redis và một việc hợp với mỗi kiểu.",
+    "content_en": "Name Redis data types and one good use for each.",
+    "key_points": [
+      "String cho cache và bộ đếm",
+      "Hash cho object có nhiều trường như hồ sơ",
+      "List hoặc Stream cho hàng đợi, Set cho tập không trùng",
+      "Sorted set cho bảng xếp hạng"
+    ],
+    "lesson": "redis"
+  },
+  {
+    "code": "data-20",
+    "track": "data",
+    "difficulty": 2,
+    "topic": "Nhúng hay tham chiếu",
+    "content": "Trong MongoDB, khi nào bạn nhúng dữ liệu vào document, khi nào tách ra collection khác?",
+    "content_en": "In MongoDB, when do you embed data in a document and when do you put it in another collection?",
+    "key_points": [
+      "Nhúng khi luôn đọc cùng nhau và số lượng nhỏ, có giới hạn",
+      "Tách khi mảng lớn dần không giới hạn hoặc dùng chung nhiều nơi",
+      "Một document tối đa 16 MB",
+      "Sửa trong một document là trọn vẹn, không cần transaction"
+    ],
+    "lesson": "mongodb"
+  },
+  {
+    "code": "system-17",
+    "track": "system",
+    "difficulty": 1,
+    "topic": "Mở rộng",
+    "content": "Web của bạn ngày càng đông khách và chậm. Nâng máy và thêm máy khác nhau thế nào?",
+    "content_en": "Your site is getting busier and slower. How do scaling up and scaling out differ?",
+    "key_points": [
+      "Nâng máy đơn giản nhưng có giới hạn và vẫn chỉ một máy để hỏng",
+      "Thêm máy cần bộ chia tải và ứng dụng không giữ trạng thái riêng",
+      "Tìm chỗ nghẽn trước, thường là database hoặc truy vấn chậm"
+    ],
+    "lesson": "system-design"
+  },
+  {
+    "code": "system-18",
+    "track": "system",
+    "difficulty": 1,
+    "topic": "Tăng tốc",
+    "content": "Trang chủ gọi database 20 lần cho mỗi lượt xem. Bạn làm gì để nhanh hơn?",
+    "content_en": "The home page hits the database 20 times per view. How do you speed it up?",
+    "key_points": [
+      "Xem có N+1 hoặc truy vấn trùng để gộp lại",
+      "Thêm index cho truy vấn chậm",
+      "Cache phần giống nhau với mọi người trong thời gian ngắn",
+      "Đo trước và sau"
+    ],
+    "lesson": "cache"
+  },
+  {
+    "code": "system-19",
+    "track": "system",
+    "difficulty": 2,
+    "topic": "Điểm chết",
+    "content": "Điểm chết duy nhất là gì? Chỉ ra vài điểm trong một web nhỏ và cách giảm rủi ro.",
+    "content_en": "What is a single point of failure? Point out a few in a small web app and how to reduce the risk.",
+    "key_points": [
+      "Phần mà hỏng là cả hệ thống dừng",
+      "Thường là database, máy chủ duy nhất, dịch vụ ngoài",
+      "Giảm bằng bản sao, nhiều máy, sao lưu, thời gian chờ và phương án dự phòng",
+      "Cân nhắc chi phí so với thiệt hại khi dừng"
+    ],
+    "lesson": "system-design"
+  },
+  {
+    "code": "system-20",
+    "track": "system",
+    "difficulty": 2,
+    "topic": "Việc nền",
+    "content": "Người dùng đăng ký xong phải chờ 6 giây vì gửi mail. Bạn sửa thế nào và lo điều gì?",
+    "content_en": "Users wait six seconds after signing up because of an email. How do you fix it, and what do you watch out for?",
+    "key_points": [
+      "Đưa việc gửi mail vào hàng đợi, trả lời người dùng ngay",
+      "Worker thử lại khi lỗi, quá số lần thì đưa ra xem riêng",
+      "Việc có thể chạy lại nên phải tránh gửi trùng",
+      "Theo dõi độ dài hàng và worker có đang chạy không"
+    ],
+    "lesson": "message-queue"
+  },
+  {
+    "code": "ai-18",
+    "track": "ai",
+    "difficulty": 1,
+    "topic": "Kiểm tra code AI",
+    "content": "AI viết cho bạn một đoạn code chạy được. Bạn kiểm tra những gì trước khi commit?",
+    "content_en": "An AI writes code that runs. What do you check before committing it?",
+    "key_points": [
+      "Đọc và giải thích được từng dòng",
+      "Trường hợp biên, lỗi, quyền truy cập, dữ liệu người dùng nhập",
+      "Hàm và thư viện có thật, đúng phiên bản",
+      "Viết test từ yêu cầu, không từ code"
+    ],
+    "lesson": "ai-coding"
+  },
+  {
+    "code": "ai-19",
+    "track": "ai",
+    "difficulty": 1,
+    "topic": "Python",
+    "content": "list, tuple, dict và set trong Python khác nhau thế nào? Khi nào dùng cái nào?",
+    "content_en": "How do list, tuple, dict and set differ in Python, and when do you use each?",
+    "key_points": [
+      "list có thứ tự và sửa được, tuple không sửa được",
+      "dict tra theo khoá, set không có phần tử trùng",
+      "Tìm trong set và dict trung bình O(1), trong list O(n)"
+    ],
+    "lesson": "python"
+  },
+  {
+    "code": "ai-20",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "Kết quả có cấu trúc",
+    "content": "Bạn cần mô hình trả về JSON đúng dạng để code xử lý. Bạn làm thế nào cho chắc?",
+    "content_en": "You need a model to return JSON your code can rely on. How do you make it dependable?",
+    "key_points": [
+      "Dùng tính năng kết quả có cấu trúc theo schema của API",
+      "Vẫn kiểm tra lại bằng code trước khi dùng",
+      "Sai thì thử lại có giới hạn hoặc dùng phương án dự phòng",
+      "Số tiền, tồn kho lấy từ database chứ không từ mô hình"
+    ],
+    "lesson": "llm-api"
   }
 ]
