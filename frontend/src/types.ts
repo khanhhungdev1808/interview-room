@@ -1,3 +1,5 @@
+import type { DeepLevel } from './levels'
+
 export type Language = 'vi' | 'en'
 
 export interface User { id: number; name: string; email: string; is_admin: boolean }
@@ -86,7 +88,7 @@ export interface Page<T> { data: T[]; meta: { last_page: number; total: number }
 export interface LessonGroup {
   key: string
   label: string
-  lessons: { slug: string; title: string; short: string; priority: 1 | 2 | 3; track: string; what: string; terms: string[]; related: string[]; completed: boolean }[]
+  lessons: { slug: string; title: string; short: string; priority: 1 | 2 | 3; track: string; what: string; terms: string[]; related: string[]; completed: boolean; /** Các mức nâng cao đã xong. */ levels: string[] }[]
 }
 
 export interface LessonTerm {
@@ -123,6 +125,17 @@ export interface Lesson {
   quiz: { question: string; options: string[] }[]
   related: { slug: string; title: string }[]
   before: { slug: string; title: string }[]
+  completed: boolean
+  levels: Partial<Record<DeepLevel, DeepLesson>>
+}
+
+/** Phần học sâu của một bài ở mức Junior hoặc Middle. */
+export interface DeepLesson {
+  goal: string
+  parts: { title: string; text: string; code?: { language: string; text: string } }[]
+  case: { title: string; situation: string; steps: string[] }
+  questions: { question: string; answer: string }[]
+  quiz: { question: string; options: string[] }[]
   completed: boolean
 }
 

@@ -1,0 +1,310 @@
+{
+  "react": {
+    "goal": "Tìm đúng nguyên nhân render thừa, dùng effect đúng chỗ, và quản lý dữ liệu từ server.",
+    "parts": [
+      {
+        "title": "Vì sao component render lại",
+        "text": "Component chạy lại khi state của nó đổi, khi cha nó chạy lại, hoặc khi context nó dùng đổi. Chạy lại không có nghĩa là trang vẽ lại: React so kết quả rồi mới sửa chỗ khác. Chỉ tối ưu khi Profiler cho thấy chậm. Cách rẻ nhất thường là đưa state xuống gần nơi dùng nó, thay vì bọc memo khắp nơi.",
+        "code": {
+          "language": "jsx",
+          "text": "// Gõ vào ô tìm kiếm chỉ làm SearchBox chạy lại, bảng 5.000 dòng thì không\nfunction Page({ rows }) {\n  return (\n    <>\n      <SearchBox />\n      <BigTable rows={rows} />\n    </>\n  )\n}\nfunction SearchBox() {\n  const [text, setText] = useState('')\n  return <input value={text} onChange={(e) => setText(e.target.value)} />\n}"
+        }
+      },
+      {
+        "title": "Phần lớn useEffect là không cần",
+        "text": "Effect để đồng bộ với thứ nằm ngoài React: kết nối, sự kiện trình duyệt, thư viện ngoài. Tính được từ state và props thì tính ngay lúc render, đừng cất vào state khác rồi dùng effect cập nhật. Việc do người dùng bấm thì đặt trong hàm xử lý sự kiện.",
+        "code": {
+          "language": "jsx",
+          "text": "// Thừa: một state và một effect chỉ để tính tổng\n// const [total, setTotal] = useState(0)\n// useEffect(() => setTotal(items.reduce((s, i) => s + i.price, 0)), [items])\n\nconst total = items.reduce((s, i) => s + i.price, 0) // đủ rồi"
+        }
+      },
+      {
+        "title": "Dữ liệu từ server là một loại state riêng",
+        "text": "Danh sách sản phẩm không thuộc về trình duyệt, nó chỉ là bản sao có thể đã cũ. Tự lo thì phải viết: đang tải, lỗi, thử lại, tránh gọi trùng, làm mới. Thư viện như TanStack Query lo sẵn những việc đó. State thật sự của giao diện khi đó còn rất ít."
+      }
+    ],
+    "case": {
+      "title": "Gõ vào form bị giật khi trang có bảng lớn",
+      "situation": "Mỗi phím bấm mất 200 mili giây vì state của ô nhập nằm ở component cha chứa cả bảng.",
+      "steps": [
+        "Mở React Profiler, bấm ghi, gõ vài chữ, xem component nào chạy lại và tốn bao lâu.",
+        "Đưa state của ô nhập xuống component riêng. Thường thế là đủ.",
+        "Bảng vẫn cần chạy lại theo chữ đang gõ thì dùng useDeferredValue để ô nhập được ưu tiên.",
+        "Bảng quá dài thì chỉ vẽ những dòng đang thấy trên màn hình."
+      ]
+    },
+    "questions": [
+      {
+        "question": "useMemo và useCallback dùng khi nào?",
+        "answer": "useMemo khi phép tính thật sự nặng, đã đo thấy. useCallback chỉ có ích khi hàm đó truyền vào component đã bọc memo hoặc nằm trong mảng phụ thuộc. Dùng tràn lan làm code khó đọc mà không nhanh hơn. React Compiler tự làm phần lớn việc này, nên dự án có bật nó thì càng ít phải viết tay."
+      },
+      {
+        "question": "Context có thay được thư viện quản lý state không?",
+        "answer": "Context là cách truyền dữ liệu xuống sâu, không phải công cụ quản lý state. Giá trị đổi thì mọi component dùng nó chạy lại. Nó hợp với thứ ít đổi như giao diện sáng tối, người đang đăng nhập. State đổi liên tục và nhiều nơi dùng từng phần thì mình dùng Zustand hoặc Redux."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tổng tiền giỏ hàng tính được từ danh sách món. Nên lưu thế nào?",
+        "options": [
+          "Một state riêng, cập nhật bằng useEffect",
+          "Tính ngay lúc render từ danh sách món",
+          "Lưu vào localStorage mỗi khi giỏ đổi"
+        ],
+        "answer": 1,
+        "explanation": "Lưu riêng là thêm một chỗ có thể lệch với danh sách."
+      },
+      {
+        "question": "Gõ ô tìm kiếm làm cả bảng 5.000 dòng chạy lại. Nên thử gì trước?",
+        "options": [
+          "Đưa state của ô nhập xuống component riêng",
+          "Bọc useMemo quanh mọi component trong trang",
+          "Đổi toàn bộ state sang dùng Context"
+        ],
+        "answer": 0,
+        "explanation": "State ở gần nơi dùng thì phần còn lại không bị ảnh hưởng."
+      },
+      {
+        "question": "Giá trị trong Context đổi thì chuyện gì xảy ra?",
+        "options": [
+          "Chỉ component cung cấp Context chạy lại",
+          "Không gì cả cho tới lần tải trang sau",
+          "Mọi component đang dùng Context đó chạy lại"
+        ],
+        "answer": 2,
+        "explanation": "Vì vậy đừng để dữ liệu đổi liên tục vào một Context lớn."
+      }
+    ]
+  },
+  "nextjs": {
+    "goal": "Kiểm soát được cache, luồng tải trang và ranh giới giữa server với trình duyệt.",
+    "parts": [
+      {
+        "title": "Cho trang hiện dần",
+        "text": "Trang chờ câu truy vấn chậm nhất rồi mới hiện thì người dùng nhìn màn trắng. Bọc phần chậm trong Suspense, phần khung gửi về ngay, phần chậm tới sau trong cùng một lần tải. File loading.tsx làm việc này cho cả trang.",
+        "code": {
+          "language": "tsx",
+          "text": "import { Suspense } from 'react'\n\nexport default function Page() {\n  return (\n    <main>\n      <h1>Bảng điều khiển</h1>\n      <Suspense fallback={<p>Đang tính doanh thu…</p>}>\n        <Revenue />\n      </Suspense>\n    </main>\n  )\n}\nasync function Revenue() {\n  const total = await getRevenue() // chậm hai giây cũng không chặn tiêu đề\n  return <p>{total.toLocaleString('vi-VN')} đ</p>\n}"
+        }
+      },
+      {
+        "title": "Biết chắc trang của mình được cache thế nào",
+        "text": "Next.js có nhiều lớp nhớ lại, và mặc định đã đổi giữa các phiên bản. Đừng đoán: đọc tài liệu đúng phiên bản đang dùng, xem kết quả next build ghi trang nào tĩnh, trang nào động. Dữ liệu đổi thì chủ động làm mới bằng revalidatePath hoặc revalidateTag sau khi ghi.",
+        "code": {
+          "language": "tsx",
+          "text": "'use server'\nimport { revalidatePath } from 'next/cache'\n\nexport async function renameProduct(id: number, formData: FormData) {\n  const user = await requireUser() // luôn tự kiểm tra quyền ở đây\n  const name = String(formData.get('name') ?? '').trim()\n  if (!name) return { error: 'Tên không được trống' }\n  await updateProduct(user.id, id, name)\n  revalidatePath('/san-pham')\n}"
+        }
+      },
+      {
+        "title": "Server Action là một API công khai",
+        "text": "Hàm có 'use server' được gọi qua mạng, ai cũng gửi được dữ liệu tuỳ ý vào. Phải kiểm tra đăng nhập, quyền và dữ liệu ngay trong hàm, y như một API. Ẩn nút trên giao diện hoặc chặn ở proxy (tên cũ là middleware) là chưa đủ."
+      }
+    ],
+    "case": {
+      "title": "Sửa giá sản phẩm xong, khách vẫn thấy giá cũ",
+      "situation": "Trang quản trị báo đã lưu, database đúng, nhưng trang sản phẩm không đổi.",
+      "steps": [
+        "Xem next build: trang đó đang được dựng tĩnh.",
+        "Gọi revalidatePath hoặc revalidateTag ngay sau khi lưu.",
+        "Vẫn cũ thì kiểm tra CDN phía trước có giữ bản riêng không.",
+        "Giá và tồn kho lúc đặt hàng luôn đọc lại từ database, không tin số trên trang."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Component nào nên để 'use client'?",
+        "answer": "Chỉ những phần cần bấm, gõ, dùng state hoặc API của trình duyệt. Mình đặt nó ở mức nhỏ nhất, ví dụ nút Thích thay vì cả trang, vì mọi thứ được import vào file đó đều bị gửi xuống trình duyệt. Nội dung từ server vẫn truyền vào được qua children."
+      },
+      {
+        "question": "Làm sao để khoá bí mật không lọt xuống trình duyệt?",
+        "answer": "Biến môi trường không có tiền tố NEXT_PUBLIC_ thì không được đưa vào code trình duyệt. Mình thêm import 'server-only' vào file đọc khoá, để ai lỡ import vào component phía trình duyệt là build báo lỗi. Và chỉ truyền xuống những trường cần hiện, không truyền nguyên bản ghi."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Trang chờ một truy vấn chậm hai giây mới hiện. Cách cho người dùng thấy khung trang ngay?",
+        "options": [
+          "Chuyển cả trang thành 'use client'",
+          "Tăng thời gian cache của trang lên một ngày",
+          "Bọc phần chậm trong Suspense"
+        ],
+        "answer": 2,
+        "explanation": "Khung gửi về trước, phần chậm tới sau."
+      },
+      {
+        "question": "Vì sao phải kiểm tra quyền ngay trong Server Action?",
+        "options": [
+          "Vì nó được gọi qua mạng như một API công khai",
+          "Vì proxy không chạy được trên máy chủ thật",
+          "Vì React xoá thông tin đăng nhập sau mỗi lần gọi"
+        ],
+        "answer": 0,
+        "explanation": "Ẩn nút không ngăn được người khác gửi request."
+      },
+      {
+        "question": "Đặt 'use client' ở file gốc của cả trang có hại gì?",
+        "options": [
+          "Trang không gọi được API từ phía máy chủ nữa",
+          "Rất nhiều code bị gửi xuống trình duyệt",
+          "Trang không còn đường dẫn riêng"
+        ],
+        "answer": 1,
+        "explanation": "Mọi thứ file đó import đều trở thành code phía trình duyệt."
+      }
+    ]
+  },
+  "vue": {
+    "goal": "Hiểu Vue theo dõi thay đổi ra sao, tối ưu trang lớn, và viết composable dùng lại được.",
+    "parts": [
+      {
+        "title": "Vue biết cần cập nhật chỗ nào nhờ Proxy",
+        "text": "reactive() bọc object bằng Proxy. Khi template đọc một thuộc tính, Vue ghi lại ai đang đọc. Khi thuộc tính đổi, Vue gọi đúng những nơi đó. Lấy giá trị ra biến thường là cắt đứt sợi dây ấy, đó là lý do destructure làm mất phản ứng. toRefs giữ lại được liên kết.",
+        "code": {
+          "language": "typescript",
+          "text": "import { reactive, toRefs, watchEffect } from 'vue'\n\nconst cart = reactive({ price: 100, quantity: 2 })\nconst { price } = cart // chỉ là số 100, không cập nhật nữa\nconst { quantity } = toRefs(cart) // vẫn nối với cart\n\nwatchEffect(() => console.log(quantity.value)) // chạy lại khi quantity đổi\ncart.quantity = 3"
+        }
+      },
+      {
+        "title": "Danh sách lớn",
+        "text": "Mỗi object lồng sâu đều bị bọc Proxy nên 10.000 dòng rất tốn. Dữ liệu chỉ để hiện thì dùng shallowRef và thay cả mảng khi đổi. v-memo bỏ qua dòng không đổi. Trên vài nghìn dòng thì chỉ vẽ phần đang thấy. computed được nhớ lại, method thì chạy mỗi lần render."
+      },
+      {
+        "title": "Composable viết cho đúng",
+        "text": "Nhận vào cả giá trị thường lẫn ref bằng toValue. Đã gắn sự kiện hay setInterval thì phải tự gỡ khi component bị huỷ. Mỗi lần tham số đổi, huỷ request cũ để kết quả cũ không đè kết quả mới.",
+        "code": {
+          "language": "typescript",
+          "text": "import { ref, toValue, watchEffect, type MaybeRefOrGetter } from 'vue'\n\nexport function useFetch<T>(url: MaybeRefOrGetter<string>) {\n  const data = ref<T | null>(null)\n  const error = ref('')\n  watchEffect(async (onCleanup) => {\n    const stop = new AbortController()\n    onCleanup(() => stop.abort()) // url đổi hoặc rời trang thì huỷ\n    error.value = ''\n    try {\n      const res = await fetch(toValue(url), { signal: stop.signal })\n      if (!res.ok) throw new Error(`Lỗi ${res.status}`)\n      data.value = await res.json()\n    } catch (e) {\n      if (!stop.signal.aborted) error.value = (e as Error).message\n    }\n  })\n  return { data, error }\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Đổi trang chi tiết từ /don/1 sang /don/2 mà nội dung không đổi",
+      "situation": "Đường dẫn trên thanh địa chỉ đã đổi, nhưng trang vẫn hiện đơn số 1.",
+      "steps": [
+        "Vue Router dùng lại cùng một component khi chỉ tham số đổi, nên onMounted không chạy lại.",
+        "Cách gọn: đặt :key theo đường dẫn cho RouterView để tạo component mới.",
+        "Hoặc watch tham số rồi tải lại dữ liệu, giữ được trạng thái đang có của trang.",
+        "Nhớ huỷ request của đơn cũ, không thì nó về sau và đè lên."
+      ]
+    },
+    "questions": [
+      {
+        "question": "watch và watchEffect, chọn cái nào?",
+        "answer": "watchEffect chạy ngay và tự theo dõi mọi thứ nó đọc, gọn khi logic đơn giản. watch chỉ định rõ theo dõi gì, có giá trị cũ và mới, mặc định không chạy lần đầu. Khi cần kiểm soát lúc nào chạy thì mình dùng watch. Lưu ý watchEffect chỉ theo dõi những gì đọc trước await đầu tiên."
+      },
+      {
+        "question": "Khi nào cần Pinia, khi nào chỉ cần composable?",
+        "answer": "State chỉ một trang hoặc một nhóm component dùng thì composable là đủ. Pinia khi nhiều trang cùng dùng, cần xem lịch sử trong DevTools, hoặc có render phía server, vì biến dùng chung ở ngoài component có thể lộ dữ liệu giữa hai người dùng trên máy chủ."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "const { count } = reactive({ count: 0 }) rồi đổi count thì giao diện không cập nhật. Vì sao?",
+        "options": [
+          "Lấy ra biến thường là mất liên kết phản ứng",
+          "reactive chỉ theo dõi object, không theo dõi được số",
+          "Phải gọi thêm nextTick sau mỗi lần đổi"
+        ],
+        "answer": 0,
+        "explanation": "Dùng toRefs, hoặc dùng ref ngay từ đầu."
+      },
+      {
+        "question": "Chuyển từ /don/1 sang /don/2 mà onMounted không chạy lại. Vì sao?",
+        "options": [
+          "onMounted chỉ chạy một lần cho cả ứng dụng",
+          "Vue Router chặn các đường dẫn gần giống nhau",
+          "Component được dùng lại khi chỉ tham số đổi"
+        ],
+        "answer": 2,
+        "explanation": "Theo dõi tham số bằng watch, hoặc đặt key theo đường dẫn."
+      },
+      {
+        "question": "Hiện 8.000 dòng chỉ để đọc thì nên giữ dữ liệu bằng gì?",
+        "options": [
+          "reactive lồng sâu để tiện sửa từng ô",
+          "shallowRef, khi đổi thì thay cả mảng",
+          "Một ref riêng cho từng ô trong bảng"
+        ],
+        "answer": 1,
+        "explanation": "Như vậy Vue không phải bọc Proxy cho từng dòng."
+      }
+    ]
+  },
+  "angular": {
+    "goal": "Dùng signal và RxJS đúng việc, và giữ ứng dụng lớn chạy mượt.",
+    "parts": [
+      {
+        "title": "OnPush và signal",
+        "text": "Mặc định trước đây, mỗi sự kiện làm Angular kiểm tra cả cây component. ChangeDetectionStrategy.OnPush thu hẹp lại: chỉ kiểm tra khi input đổi, có sự kiện bên trong, hoặc signal nó dùng đổi. Signal cho Angular biết chính xác chỗ nào đổi, nên đi cùng OnPush rất hợp. Từ Angular 22, component mới mặc định đã là OnPush.",
+        "code": {
+          "language": "typescript",
+          "text": "import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'\n\n@Component({\n  selector: 'app-cart',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  template: `<p>Tổng: {{ total() }}</p><button (click)=\"add()\">Thêm</button>`,\n})\nexport class Cart {\n  prices = signal([100, 200])\n  total = computed(() => this.prices().reduce((a, b) => a + b, 0))\n  add() {\n    this.prices.update((list) => [...list, 50])\n  }\n}"
+        }
+      },
+      {
+        "title": "Bốn cách nối luồng trong RxJS",
+        "text": "switchMap huỷ việc cũ khi có việc mới, hợp với ô tìm kiếm. concatMap làm lần lượt, hợp với việc lưu theo thứ tự. mergeMap làm song song. exhaustMap bỏ qua cái mới khi đang bận, hợp với nút Đặt hàng để bấm hai lần không thành hai đơn.",
+        "code": {
+          "language": "typescript",
+          "text": "this.results$ = this.search.valueChanges.pipe(\n  debounceTime(300),\n  distinctUntilChanged(),\n  switchMap((text) => this.api.find(text ?? '').pipe(\n    catchError(() => of([])), // bắt lỗi ở trong để luồng ngoài không chết\n  )),\n)"
+        }
+      },
+      {
+        "title": "Tự gỡ đăng ký",
+        "text": "subscribe mà không gỡ thì component đã đóng vẫn nhận dữ liệu và giữ bộ nhớ. Ưu tiên async pipe hoặc toSignal vì chúng tự gỡ. Phải tự subscribe thì thêm takeUntilDestroyed. HttpClient tự kết thúc sau một lần trả lời, nhưng vẫn nên huỷ khi rời trang."
+      }
+    ],
+    "case": {
+      "title": "Ô tìm kiếm ngừng hoạt động sau một lần lỗi mạng",
+      "situation": "Sau khi API lỗi một lần, gõ gì cũng không thấy gọi API nữa.",
+      "steps": [
+        "Lỗi đi ra ngoài làm cả luồng kết thúc, RxJS không tự bắt đầu lại.",
+        "Đặt catchError ở trong switchMap, bắt lỗi của từng lần gọi.",
+        "Trả về giá trị thay thế như mảng rỗng, và ghi lại lỗi để hiện thông báo.",
+        "Viết test: lần đầu lỗi, lần hai vẫn phải có kết quả."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Signal có thay hẳn RxJS không?",
+        "answer": "Không. Signal hợp với trạng thái: luôn có giá trị hiện tại, đọc đồng bộ, dễ hiểu. RxJS hợp với chuỗi sự kiện theo thời gian: chờ ngừng gõ, huỷ request, gộp nhiều nguồn. Mình dùng signal để giữ kết quả cho giao diện, và RxJS cho phần xử lý sự kiện, nối nhau bằng toSignal."
+      },
+      {
+        "question": "Ứng dụng Angular lớn tải lần đầu chậm, bạn làm gì?",
+        "answer": "Xem báo cáo kích thước gói để biết cái gì nặng. Tải lười từng nhóm đường dẫn bằng loadComponent hoặc loadChildren, dùng @defer cho phần chưa thấy ngay trên màn hình. Thay thư viện nặng chỉ dùng một hàm. Đặt giới hạn kích thước trong cấu hình để CI báo khi vượt."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Nút Đặt hàng bị bấm hai lần liền tạo hai đơn. Toán tử nào chặn được?",
+        "options": [
+          "mergeMap, vì nó chạy song song và gộp kết quả",
+          "switchMap, vì nó huỷ lần trước",
+          "exhaustMap, vì nó bỏ qua khi đang bận"
+        ],
+        "answer": 2,
+        "explanation": "switchMap huỷ phía trình duyệt nhưng máy chủ có thể đã tạo đơn đầu."
+      },
+      {
+        "question": "catchError đặt ngoài switchMap, API lỗi một lần thì sao?",
+        "options": [
+          "Cả luồng kết thúc, gõ tiếp không còn gọi API",
+          "Chỉ lần gọi đó bị bỏ qua, luồng vẫn chạy",
+          "Angular tự đăng ký lại sau vài giây"
+        ],
+        "answer": 0,
+        "explanation": "Đặt catchError bên trong để từng lần gọi tự xử lý lỗi của nó."
+      },
+      {
+        "question": "OnPush giúp ứng dụng nhanh hơn bằng cách nào?",
+        "options": [
+          "Chỉ tải template của những component đang hiện",
+          "Bỏ qua việc kiểm tra những component không đổi",
+          "Chuyển việc tính toán sang luồng khác"
+        ],
+        "answer": 1,
+        "explanation": "Angular chỉ kiểm tra khi input, sự kiện hoặc signal liên quan thay đổi."
+      }
+    ]
+  }
+}

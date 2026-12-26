@@ -1,0 +1,391 @@
+{
+  "nodejs": {
+    "goal": "Giữ cho một tiến trình Node phục vụ được nhiều người, tắt êm, và không sập vì lỗi lẻ.",
+    "parts": [
+      {
+        "title": "Đừng để việc nặng chặn vòng lặp",
+        "text": "Mọi request dùng chung một luồng chạy JavaScript. Một phép tính 500 mili giây là tất cả cùng chờ 500 mili giây. Việc nặng nên đưa sang worker thread, sang queue, hoặc chia nhỏ. Đo độ trễ của vòng lặp để biết có đang bị chặn không.",
+        "code": {
+          "language": "javascript",
+          "text": "import { monitorEventLoopDelay } from 'node:perf_hooks'\n\nconst delay = monitorEventLoopDelay({ resolution: 20 })\ndelay.enable()\nsetInterval(() => {\n  const p99 = delay.percentile(99) / 1e6 // đổi từ nano sang mili giây\n  if (p99 > 100) console.warn(`Vòng lặp bị chặn, p99 = ${p99.toFixed(0)} ms`)\n  delay.reset()\n}, 10_000).unref()"
+        }
+      },
+      {
+        "title": "Tắt cho êm",
+        "text": "Khi đưa bản mới lên, hệ thống gửi tín hiệu SIGTERM rồi chờ một lúc trước khi tắt hẳn. Không xử lý thì các request đang dở bị cắt. Đúng cách: ngừng nhận request mới, làm nốt việc dở, đóng kết nối database, rồi thoát. Có hạn chót để không treo mãi.",
+        "code": {
+          "language": "javascript",
+          "text": "import { createServer } from 'node:http'\n\nconst server = createServer((_, res) => res.end('ok')).listen(process.env.PORT ?? 3000)\n\nprocess.on('SIGTERM', () => {\n  const timer = setTimeout(() => process.exit(1), 10_000)\n  timer.unref()\n  server.close(async () => {\n    // await db.end()\n    process.exit(0)\n  })\n})"
+        }
+      },
+      {
+        "title": "Dữ liệu lớn thì cho chảy qua",
+        "text": "Đọc cả file 2 GB vào bộ nhớ rồi gửi đi thì vài người tải là sập. Stream chuyển từng khúc, và tự chậm lại khi bên nhận chưa kịp (backpressure). Dùng pipeline thay cho pipe, vì pipeline dọn dẹp cả hai đầu khi có lỗi.",
+        "code": {
+          "language": "javascript",
+          "text": "import { createReadStream, createWriteStream } from 'node:fs'\nimport { pipeline } from 'node:stream/promises'\nimport { createGzip } from 'node:zlib'\n\nexport const compress = (from, to) => pipeline(createReadStream(from), createGzip(), createWriteStream(to))"
+        }
+      }
+    ],
+    "case": {
+      "title": "Cả API chậm lại mỗi khi có người xuất báo cáo Excel",
+      "situation": "Một người xuất file là mọi người khác chờ vài giây.",
+      "steps": [
+        "Dựng file Excel lớn là việc tính toán, nó chặn vòng lặp.",
+        "Nhận yêu cầu thì tạo việc trong queue và trả lời ngay mã 202.",
+        "Một tiến trình riêng dựng file theo dòng chảy, tải lên kho lưu trữ, rồi báo cho người dùng link tải.",
+        "Theo dõi độ trễ vòng lặp để bắt sớm những đoạn chặn tương tự."
+      ]
+    },
+    "questions": [
+      {
+        "question": "uncaughtException nên xử lý thế nào?",
+        "answer": "Ghi log đầy đủ rồi thoát, để trình quản lý tiến trình khởi động lại. Sau lỗi không lường trước, trạng thái trong bộ nhớ có thể đã sai, chạy tiếp là rủi ro. Lỗi lường trước như mất mạng hay dữ liệu sai thì phải bắt ngay tại chỗ, không để rơi tới đây."
+      },
+      {
+        "question": "Node chỉ có một luồng, làm sao tận dụng máy 8 nhân?",
+        "answer": "Chạy nhiều tiến trình rồi chia tải, bằng nhiều container hoặc cluster. Muốn vậy thì không giữ phiên đăng nhập hay cache riêng trong bộ nhớ, phải để ở Redis. Việc tính toán nặng trong một request thì dùng worker thread. Bản thân Node cũng có vài luồng phụ cho đọc file, mã hoá."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Một request tính toán 800 mili giây trên Node. Người khác bị ảnh hưởng thế nào?",
+        "options": [
+          "Không sao, mỗi request có một luồng riêng",
+          "Mọi request khác phải chờ 800 mili giây",
+          "Chỉ các request tới cùng đường dẫn bị chậm"
+        ],
+        "answer": 1,
+        "explanation": "JavaScript của mọi request chạy chung một luồng."
+      },
+      {
+        "question": "Nhận SIGTERM thì ứng dụng nên làm gì đầu tiên?",
+        "options": [
+          "Ngừng nhận request mới và làm nốt việc dở",
+          "Thoát ngay lập tức cho nhanh khởi động lại",
+          "Bỏ qua tín hiệu và chạy tiếp như thường"
+        ],
+        "answer": 0,
+        "explanation": "Nhờ vậy đưa bản mới lên mà không cắt ngang ai."
+      },
+      {
+        "question": "Vì sao nên dùng pipeline thay cho pipe khi nối stream?",
+        "options": [
+          "pipeline nén dữ liệu tự động",
+          "pipeline đọc cả file một lần nên nhanh hơn",
+          "pipeline đóng các stream lại khi có lỗi"
+        ],
+        "answer": 2,
+        "explanation": "pipe để lại stream còn mở, gây rò file và bộ nhớ."
+      }
+    ]
+  },
+  "spring-boot": {
+    "goal": "Dùng transaction và JPA không tự hại mình, và đưa dịch vụ Spring lên chạy thật.",
+    "parts": [
+      {
+        "title": "Transaction ngắn, không ôm việc chậm",
+        "text": "@Transactional giữ một kết nối database từ đầu tới cuối hàm. Gọi API thanh toán mất 5 giây bên trong là giữ kết nối 5 giây, mười request là hết nhóm kết nối. Tách ra: lưu trạng thái chờ trong transaction, gọi ra ngoài, rồi cập nhật kết quả trong transaction khác. Việc cần làm sau khi lưu chắc chắn thì đặt ở sự kiện AFTER_COMMIT.",
+        "code": {
+          "language": "java",
+          "text": "@Component\nclass OrderMailer {\n    // Chỉ gửi khi đơn đã lưu thật, transaction bị huỷ thì không gửi nhầm\n    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)\n    void onPlaced(OrderPlaced event) {\n        queue.send(new ConfirmationMail(event.orderId()));\n    }\n}"
+        }
+      },
+      {
+        "title": "Chữa N+1 theo từng trường hợp",
+        "text": "Tải kèm một quan hệ thì dùng JOIN FETCH hoặc @EntityGraph. Tải kèm danh sách con mà còn phân trang thì Hibernate kéo hết về bộ nhớ rồi mới cắt trang, nên lấy mã trước, lấy dữ liệu sau. Chỉ để hiển thị thì viết truy vấn trả thẳng ra DTO. Tắt spring.jpa.open-in-view để truy vấn không lén chạy lúc dựng JSON.",
+        "code": {
+          "language": "java",
+          "text": "interface OrderRepository extends JpaRepository<Order, Long> {\n    @EntityGraph(attributePaths = \"customer\")\n    List<Order> findByStatus(OrderStatus status);\n\n    @Query(\"select new com.shop.OrderRow(o.id, c.name, o.total) from Order o join o.customer c\")\n    Page<OrderRow> findRows(Pageable page);\n}"
+        }
+      },
+      {
+        "title": "Hai người cùng sửa một dòng",
+        "text": "Thêm trường @Version thì JPA tự kiểm tra: ai lưu sau trên dữ liệu cũ sẽ nhận lỗi thay vì đè mất. Bắt lỗi đó rồi báo người dùng tải lại, hoặc tự thử lại nếu việc đơn giản. Tranh nhau dữ dội như trừ kho lúc mở bán thì khoá bi quan hoặc một câu UPDATE có điều kiện hợp hơn."
+      }
+    ],
+    "case": {
+      "title": "Dịch vụ báo hết kết nối database lúc cao điểm",
+      "situation": "Log có dòng HikariPool: Connection is not available. Database vẫn rảnh.",
+      "steps": [
+        "Kết nối bị giữ quá lâu, không phải quá ít. Bật leakDetectionThreshold để thấy đoạn nào giữ.",
+        "Tìm @Transactional bọc lời gọi HTTP hoặc xử lý file.",
+        "Tách việc chậm ra ngoài transaction, đặt timeout cho lời gọi ra ngoài.",
+        "Tăng kích thước nhóm chỉ là bước cuối, vì quá nhiều kết nối làm database chậm hơn."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao gọi hàm @Transactional từ trong cùng class lại không có tác dụng?",
+        "answer": "Spring bọc bean bằng một lớp trung gian (proxy) để mở và đóng transaction. Gọi this.save() thì đi thẳng, không qua lớp đó. Mình chuyển hàm sang một bean khác, hoặc dùng TransactionTemplate để mở transaction bằng code. Lỗi này không báo gì nên rất dễ sót."
+      },
+      {
+        "question": "Mặc định transaction có rollback với mọi exception không?",
+        "answer": "Không. Chỉ rollback với RuntimeException và Error. Checked exception thì vẫn commit, trừ khi khai rollbackFor. Mình hay dùng exception nghiệp vụ kế thừa RuntimeException để khỏi nhầm. Và nếu tự bắt lỗi rồi nuốt đi trong hàm thì Spring cũng không biết để rollback."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Gọi API thanh toán 5 giây bên trong hàm @Transactional có hại gì?",
+        "options": [
+          "API thanh toán bị gọi lại hai lần",
+          "Transaction tự chuyển sang chế độ chỉ đọc",
+          "Giữ một kết nối database suốt 5 giây"
+        ],
+        "answer": 2,
+        "explanation": "Vài request như vậy là hết nhóm kết nối."
+      },
+      {
+        "question": "Hai người cùng sửa một sản phẩm, người lưu sau đè mất thay đổi trước. Cách phát hiện nhẹ nhất?",
+        "options": [
+          "Thêm trường @Version vào entity",
+          "Khoá cả bảng mỗi khi mở trang sửa",
+          "Đặt readOnly = true cho transaction"
+        ],
+        "answer": 0,
+        "explanation": "JPA kiểm tra phiên bản khi lưu và báo lỗi nếu dữ liệu đã đổi."
+      },
+      {
+        "question": "Hàm @Transactional ném một checked exception. Mặc định Spring làm gì?",
+        "options": [
+          "Rollback toàn bộ thay đổi",
+          "Vẫn commit những gì đã ghi",
+          "Thử chạy lại hàm thêm một lần"
+        ],
+        "answer": 1,
+        "explanation": "Muốn rollback thì khai rollbackFor hoặc dùng RuntimeException."
+      }
+    ]
+  },
+  "laravel": {
+    "goal": "Giữ ứng dụng Laravel nhanh khi dữ liệu lớn, job chạy lại vẫn đúng, và code không dồn hết vào controller.",
+    "parts": [
+      {
+        "title": "Truy vấn cho bảng lớn",
+        "text": "with() chữa N+1, nhưng còn những chỗ khác: withCount thay cho đếm từng cái, chọn đúng cột cần, chunkById khi xử lý hàng loạt. Bật Model::shouldBeStrict() ở máy phát triển để N+1 báo lỗi ngay. Lưu ý chunk() thường sẽ bỏ sót dòng nếu vừa duyệt vừa sửa cột đang dùng để lọc.",
+        "code": {
+          "language": "php",
+          "text": "$posts = Post::query()\n    ->select('id', 'title', 'user_id', 'created_at')\n    ->with('author:id,name')\n    ->withCount('comments')\n    ->latest('id')\n    ->cursorPaginate(20);\n\nOrder::where('status', 'pending')->chunkById(500, function ($orders) {\n    foreach ($orders as $order) {\n        $order->update(['status' => 'expired']);\n    }\n});"
+        }
+      },
+      {
+        "title": "Job phải chịu được việc chạy hai lần",
+        "text": "Worker có thể tắt ngay sau khi trừ tiền mà chưa kịp báo xong, job sẽ chạy lại. Kiểm tra trạng thái trước khi làm và cập nhật có điều kiện, để lần hai không gây hại. retry_after của queue phải lớn hơn timeout của job, không thì job đang chạy bị worker khác lấy chạy trùng.",
+        "code": {
+          "language": "php",
+          "text": "public function handle(): void\n{\n    // Chỉ một lần chạy đổi được trạng thái, lần sau nhận về 0 dòng\n    $claimed = Payment::whereKey($this->paymentId)\n        ->where('status', 'pending')\n        ->update(['status' => 'processing']);\n\n    if ($claimed === 0) {\n        return;\n    }\n    // gọi cổng thanh toán kèm mã chống trùng, rồi lưu kết quả\n}"
+        }
+      },
+      {
+        "title": "Đẩy job sau khi transaction xong",
+        "text": "Đẩy job ngay trong transaction thì worker có thể chạy trước khi dữ liệu được lưu, và báo không tìm thấy đơn. Gọi dispatch()->afterCommit(), hoặc bật after_commit trong cấu hình queue. Nghiệp vụ nhiều bước nên nằm trong một class service, controller chỉ nhận request rồi gọi nó."
+      }
+    ],
+    "case": {
+      "title": "Job gửi hoá đơn thỉnh thoảng báo \"No query results for model\"",
+      "situation": "Đơn hàng có thật trong database, chạy lại job thì thành công.",
+      "steps": [
+        "Job được đẩy đi bên trong DB::transaction, worker chạy nhanh hơn lúc commit.",
+        "Thêm afterCommit() khi đẩy job.",
+        "Kiểm tra bản sao chỉ đọc: worker đọc từ bản sao chưa kịp cập nhật cũng cho lỗi y hệt.",
+        "Trường hợp đơn bị xoá thật thì đặt deleteWhenMissingModels để job tự bỏ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Service, Action hay Repository trong Laravel, bạn tổ chức thế nào?",
+        "answer": "Mình bắt đầu bằng class service hoặc action cho nghiệp vụ có nhiều bước, để controller, job và lệnh artisan dùng chung. Eloquent đã là lớp truy cập dữ liệu, nên mình không bọc thêm repository nếu chỉ chuyển tiếp lời gọi. Chỉ thêm khi thật sự có hai nguồn dữ liệu."
+      },
+      {
+        "question": "Cache trong Laravel hay gặp sự cố gì?",
+        "answer": "Khi khoá nóng hết hạn, hàng trăm request cùng tính lại một lúc. Mình dùng Cache::flexible để trả bản cũ trong lúc một request tính bản mới, hoặc Cache::lock. Ngoài ra là quên xoá cache khi dữ liệu đổi, và để dữ liệu riêng của người dùng vào khoá dùng chung."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao cần afterCommit khi đẩy job trong transaction?",
+        "options": [
+          "Để worker không chạy trước khi dữ liệu được lưu",
+          "Để job được ưu tiên chạy trước các job khác",
+          "Để job tự xoá nếu transaction chạy quá lâu"
+        ],
+        "answer": 0,
+        "explanation": "Worker là tiến trình khác, chưa thấy dữ liệu chưa commit."
+      },
+      {
+        "question": "Duyệt đơn pending bằng chunk() và đổi trạng thái trong lúc duyệt thì bị gì?",
+        "options": [
+          "Mỗi đơn bị cập nhật hai lần",
+          "Bỏ sót đơn, vì tập kết quả co lại",
+          "Laravel khoá cả bảng tới khi xong"
+        ],
+        "answer": 1,
+        "explanation": "Dùng chunkById để đi tiếp theo mã, không theo vị trí."
+      },
+      {
+        "question": "Job có timeout 120 giây, retry_after của queue là 90 giây. Hậu quả?",
+        "options": [
+          "Job luôn bị huỷ ở giây thứ 90",
+          "Không sao, hai giá trị không liên quan",
+          "Job đang chạy bị worker khác chạy trùng"
+        ],
+        "answer": 2,
+        "explanation": "retry_after phải lớn hơn timeout của job dài nhất."
+      }
+    ]
+  },
+  "aspnet-core": {
+    "goal": "Dùng đúng vòng đời dịch vụ, EF Core và các phần có sẵn để API chạy ổn định.",
+    "parts": [
+      {
+        "title": "Vòng đời sai là lỗi rất khó thấy",
+        "text": "Singleton sống suốt ứng dụng, Scoped sống trong một request. Singleton nhận DbContext vào constructor thì giữ mãi một DbContext cho mọi người, vừa sai dữ liệu vừa lỗi khi hai request dùng cùng lúc. Trong việc nền, tự tạo scope mới cho mỗi lần chạy.",
+        "code": {
+          "language": "csharp",
+          "text": "public class CleanupJob(IServiceScopeFactory scopes) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stop)\n    {\n        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));\n        while (await timer.WaitForNextTickAsync(stop))\n        {\n            await using var scope = scopes.CreateAsyncScope();\n            var db = scope.ServiceProvider.GetRequiredService<ShopDb>();\n            await db.Carts.Where(c => c.ExpiresAt < DateTime.UtcNow).ExecuteDeleteAsync(stop);\n        }\n    }\n}"
+        }
+      },
+      {
+        "title": "EF Core: chỉ theo dõi khi cần sửa",
+        "text": "Mặc định EF nhớ mọi object đã đọc để biết cái gì thay đổi. Trang chỉ hiển thị thì thêm AsNoTracking, hoặc Select ra đúng các cột cần. Sửa hàng loạt thì dùng ExecuteUpdate và ExecuteDelete, chạy thẳng một câu SQL thay vì tải từng dòng về."
+      },
+      {
+        "title": "Bảo vệ API bằng thứ có sẵn",
+        "text": "ProblemDetails cho định dạng lỗi thống nhất. Rate limiting chặn gọi quá nhiều. Health check chia hai loại: còn sống, và đã sẵn sàng nhận request. Gọi dịch vụ ngoài thì dùng IHttpClientFactory kèm timeout, thử lại, và ngắt tạm khi bên kia đang hỏng.",
+        "code": {
+          "language": "csharp",
+          "text": "builder.Services.AddProblemDetails();\nbuilder.Services.AddHealthChecks().AddDbContextCheck<ShopDb>(tags: [\"ready\"]);\nbuilder.Services.AddRateLimiter(o => o.AddFixedWindowLimiter(\"login\", w =>\n{\n    w.PermitLimit = 5;\n    w.Window = TimeSpan.FromMinutes(1);\n}));"
+        }
+      }
+    ],
+    "case": {
+      "title": "Lỗi \"A second operation was started on this context\"",
+      "situation": "Lỗi chỉ xuất hiện khi đông người, chạy trên máy mình không thấy.",
+      "steps": [
+        "DbContext không cho hai việc chạy cùng lúc. Tìm Task.WhenAll dùng chung một DbContext.",
+        "Tìm lời gọi async bị quên await, việc sau chạy khi việc trước chưa xong.",
+        "Kiểm tra có singleton nào đang giữ DbContext không.",
+        "Cần chạy song song thật thì dùng IDbContextFactory để mỗi việc có một DbContext riêng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Thứ tự middleware ảnh hưởng thế nào?",
+        "answer": "Request đi theo thứ tự khai báo, response đi ngược lại. Phần bắt lỗi phải đứng đầu để bắt được mọi lỗi phía sau. UseAuthentication phải trước UseAuthorization. CORS phải trước phần kiểm tra quyền, không thì request kiểm tra trước của trình duyệt bị chặn mất."
+      },
+      {
+        "question": "Minimal API hay controller cho dự án lớn?",
+        "answer": "Cả hai đều được. Minimal API gọn và nhẹ, nhưng phải tự chia file, nhóm bằng MapGroup, nếu không Program.cs sẽ dài vô tận. Controller có sẵn khuôn, hợp với nhóm quen kiểu đó. Mình ưu tiên thống nhất trong một dự án hơn là chọn cái nào."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Singleton nhận DbContext qua constructor thì sao?",
+        "options": [
+          "DbContext được tạo mới cho mỗi lần gọi",
+          "Một DbContext bị dùng chung cho mọi request",
+          "Ứng dụng chạy nhanh hơn vì đỡ mở kết nối"
+        ],
+        "answer": 1,
+        "explanation": "DbContext phải sống theo từng request hoặc từng scope."
+      },
+      {
+        "question": "Trang danh sách chỉ để xem nên thêm gì vào truy vấn EF Core?",
+        "options": [
+          "Include cho mọi quan hệ có thể cần",
+          "SaveChanges ở cuối để giải phóng bộ nhớ",
+          "AsNoTracking, hoặc Select đúng cột cần"
+        ],
+        "answer": 2,
+        "explanation": "EF khỏi phải nhớ từng object để theo dõi thay đổi."
+      },
+      {
+        "question": "Task.WhenAll chạy hai truy vấn trên cùng một DbContext. Kết quả?",
+        "options": [
+          "Báo lỗi vì context không chạy song song được",
+          "Nhanh gấp đôi vì chạy cùng lúc",
+          "Truy vấn sau tự xếp hàng chờ truy vấn trước"
+        ],
+        "answer": 0,
+        "explanation": "Mỗi việc song song cần một DbContext riêng."
+      }
+    ]
+  },
+  "fastapi": {
+    "goal": "Không chặn vòng lặp, quản lý kết nối đúng, và tổ chức dự án FastAPI lớn dần.",
+    "parts": [
+      {
+        "title": "async def mà gọi hàm chặn là hỏng cả máy chủ",
+        "text": "Trong async def, gọi requests.get hay truy vấn database kiểu thường sẽ chặn mọi request khác. Khai def thường thì FastAPI tự chạy hàm ở nhóm thread riêng, an toàn hơn. Quy tắc: có thư viện async thì dùng async def và await, không có thì dùng def.",
+        "code": {
+          "language": "python",
+          "text": "import asyncio\nimport time\n\ndef slow_report() -> str:\n    time.sleep(0.05)  # thư viện chỉ có kiểu chặn\n    return \"xong\"\n\nasync def handler() -> str:\n    # đẩy việc chặn sang thread, vòng lặp vẫn rảnh\n    return await asyncio.to_thread(slow_report)\n\nprint(asyncio.run(handler()))"
+        }
+      },
+      {
+        "title": "Mở một lần, dùng chung",
+        "text": "Tạo kết nối database hay HTTP client cho mỗi request thì rất tốn. Mở nhóm kết nối lúc ứng dụng khởi động và đóng lúc tắt bằng lifespan. Mỗi request mượn một phiên qua Depends có yield, phần sau yield luôn chạy để trả lại.",
+        "code": {
+          "language": "python",
+          "text": "from contextlib import asynccontextmanager\nfrom fastapi import Depends, FastAPI\nimport httpx\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.http = httpx.AsyncClient(timeout=5)\n    yield\n    await app.state.http.aclose()\n\napp = FastAPI(lifespan=lifespan)\n\nasync def get_session():\n    async with SessionLocal() as session:\n        yield session  # xong request thì tự đóng\n\n@app.get(\"/orders/{order_id}\")\nasync def read_order(order_id: int, session=Depends(get_session)):\n    return await find_order(session, order_id)"
+        }
+      },
+      {
+        "title": "Việc nền và số tiến trình",
+        "text": "BackgroundTasks chạy ngay trong tiến trình web sau khi trả lời, máy tắt là mất, nên chỉ hợp với việc nhỏ. Việc quan trọng cần queue thật như Celery hoặc ARQ. Chạy thật thì mở nhiều tiến trình, và nhớ rằng biến toàn cục không dùng chung giữa các tiến trình."
+      }
+    ],
+    "case": {
+      "title": "API trả lời 50 mili giây khi thử một mình, 5 giây khi có 50 người",
+      "situation": "CPU thấp, database cũng rảnh.",
+      "steps": [
+        "Tìm lời gọi chặn trong async def: requests, time.sleep, thư viện database kiểu thường.",
+        "Đổi sang httpx.AsyncClient và driver async, hoặc đổi hàm thành def thường.",
+        "Kiểm tra kích thước nhóm kết nối: 50 người mà chỉ có 5 kết nối thì phần còn lại phải chờ.",
+        "Thử tải lại bằng công cụ như Locust để xác nhận."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao nên có schema riêng cho dữ liệu vào và dữ liệu ra?",
+        "answer": "Dữ liệu vào không được chứa những trường người dùng không có quyền đặt, như is_admin. Dữ liệu ra không được lộ mật khẩu đã băm. Dùng chung một schema thì sớm muộn sẽ lộ một trong hai. Khai response_model để FastAPI lọc bỏ trường thừa."
+      },
+      {
+        "question": "Depends giúp gì cho việc test?",
+        "answer": "Khi test mình thay phụ thuộc bằng app.dependency_overrides: đưa vào phiên database thử, hoặc người dùng giả đã đăng nhập, mà không sửa code chính. Nhờ vậy test được đường dẫn thật, qua đủ kiểm tra dữ liệu và quyền."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Gọi requests.get trong async def gây ra gì?",
+        "options": [
+          "Chỉ request đó chờ, các request khác vẫn chạy",
+          "Mọi request khác đứng lại tới khi nó xong",
+          "FastAPI tự chuyển nó sang thread riêng"
+        ],
+        "answer": 1,
+        "explanation": "Dùng httpx.AsyncClient, hoặc khai hàm bằng def thường."
+      },
+      {
+        "question": "Gửi mail hoá đơn quan trọng mà dùng BackgroundTasks thì rủi ro gì?",
+        "options": [
+          "Máy chủ tắt giữa chừng là mất việc",
+          "Mail được gửi hai lần cho mỗi người",
+          "Người dùng phải chờ gửi xong mới có trả lời"
+        ],
+        "answer": 0,
+        "explanation": "Việc không được mất thì đưa vào queue có lưu lại."
+      },
+      {
+        "question": "response_model khai kiểu trả về để làm gì ngoài tài liệu?",
+        "options": [
+          "Tăng tốc truy vấn database",
+          "Tự dịch thông báo lỗi sang tiếng Việt",
+          "Lọc bỏ các trường không khai trong đó"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ vậy không vô tình trả về mật khẩu đã băm."
+      }
+    ]
+  }
+}

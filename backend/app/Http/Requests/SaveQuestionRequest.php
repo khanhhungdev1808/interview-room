@@ -13,7 +13,7 @@ class SaveQuestionRequest extends FormRequest
     {
         return [
             'track' => ['required', Rule::enum(Track::class)],
-            'difficulty' => ['required', 'integer', 'between:1,3'],
+            'difficulty' => ['required', 'integer', 'between:1,4'],
             'topic' => ['required', 'string', 'max:80'],
             'content' => ['required', 'string', 'max:1000'],
             'content_en' => ['nullable', 'string', 'max:1000'],

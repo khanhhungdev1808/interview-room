@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
 import ActivityCalendar from '@/components/ActivityCalendar.vue'
 import StampAlbum from '@/components/StampAlbum.vue'
 import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
+import { atLevel, levelNames, levels } from '@/levels'
 import { dateTime, day, score } from '@/format'
 import type { InterviewSession, LessonGroup, Stats } from '@/types'
 
@@ -15,6 +16,12 @@ const album = ref<HTMLElement>()
 const stats = ref<Stats | null>(null)
 const sessions = ref<InterviewSession[]>([])
 const groups = ref<LessonGroup[]>([])
+const reached = computed(() =>
+  levelNames.map((name) => {
+    const all = atLevel(groups.value, name).flatMap((g) => g.lessons)
+    return { ...levels[name], done: all.filter((l) => l.completed).length, total: all.length }
+  }),
+)
 const allTopics = ref(false)
 const page = ref(1)
 const lastPage = ref(1)
@@ -111,7 +118,13 @@ onMounted(async () => {
     </div>
   </section>
 
-  <section v-if="stats && groups.length" ref="album" class="band soft"><StampAlbum :groups="groups" /></section>
+  <section v-if="stats && groups.length" ref="album" class="band soft">
+    <div class="levels">
+      <h2>Đã học tới đâu</h2>
+      <p v-for="l in reached" :key="l.label" class="bar"><span>{{ l.label }} <span class="mut">{{ l.aim }}</span></span><strong>{{ l.done }}/{{ l.total }}</strong><i><b :style="{ width: `${(l.done / l.total) * 100}%` }" /></i></p>
+    </div>
+    <StampAlbum :groups="groups" />
+  </section>
 </template>
 
 <style scoped>
@@ -132,5 +145,6 @@ onMounted(async () => {
 .session .big { font-size: 26px; }
 .session a:hover strong { text-decoration: underline; }
 .next { margin-top: 24px; }
+.levels { display: grid; gap: 16px; max-width: 720px; margin-bottom: 40px; }
 .pager { margin-top: 16px; }
 </style>

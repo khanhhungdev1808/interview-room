@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\LessonLibrary;
 use Database\Seeders\QuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -119,6 +120,63 @@ class LessonTest extends TestCase
         $this->postJson('/api/lessons/redis/quiz', ['answers' => $wrong]);
         $this->getJson('/api/lessons/redis')->assertJsonPath('data.completed', true);
         $this->assertDatabaseCount('lesson_progress', 1);
+    }
+
+    /** Bài nào cũng học sâu tiếp được, và đủ phần để không gặp mục trống. */
+    public function test_every_lesson_goes_on_to_junior_and_middle(): void
+    {
+        $library = app(LessonLibrary::class);
+        foreach (array_merge(...array_column($library->groups(), 'lessons')) as $lesson) {
+            $levels = $library->levels($lesson['slug']);
+            $this->assertSame(['junior', 'middle'], array_keys($levels), $lesson['slug']);
+            foreach ($levels as $name => $deep) {
+                $where = "{$lesson['slug']}, {$name}";
+                $this->assertNotEmpty($deep['goal'], $where);
+                $this->assertGreaterThanOrEqual(2, count($deep['parts']), $where);
+                $this->assertNotEmpty($deep['case']['title'] && $deep['case']['situation'], $where);
+                $this->assertGreaterThanOrEqual(3, count($deep['case']['steps']), $where);
+                $this->assertGreaterThanOrEqual(2, count($deep['questions']), $where);
+                $this->assertGreaterThanOrEqual(3, count($deep['quiz']), $where);
+                foreach ($deep['quiz'] as $question) {
+                    $this->assertArrayHasKey($question['answer'], $question['options'], $where);
+                    $this->assertSame($question['options'], array_unique($question['options']), $where);
+                    $this->assertNotEmpty($question['explanation'], $where);
+                }
+            }
+        }
+    }
+
+    public function test_each_level_has_its_own_quiz_and_progress(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $junior = array_column(app(LessonLibrary::class)->levels('kafka')['junior']['quiz'], 'answer');
+
+        $this->getJson('/api/lessons/kafka')->assertOk()
+            ->assertJsonPath('data.levels.junior.completed', false)
+            ->assertJsonMissingPath('data.levels.junior.quiz.0.answer')->assertJsonMissingPath('data.levels.junior.quiz.0.explanation');
+        $this->postJson('/api/lessons/kafka/quiz', ['level' => 'junior', 'answers' => $junior])->assertOk()->assertJsonPath('data.passed', true);
+
+        // Học thẳng mức sau không có nghĩa là đã xong mức cơ bản, và ngược lại.
+        $this->getJson('/api/lessons/kafka')->assertJsonPath('data.completed', false)->assertJsonPath('data.levels.junior.completed', true)->assertJsonPath('data.levels.middle.completed', false);
+        $this->postJson('/api/lessons/kafka/quiz', ['answers' => $this->answers('kafka')])->assertJsonPath('data.passed', true);
+        $this->assertDatabaseCount('lesson_progress', 2);
+
+        $kafka = collect($this->getJson('/api/lessons')->json('data'))->flatMap(fn (array $g) => $g['lessons'])->firstWhere('slug', 'kafka');
+        $this->assertTrue($kafka['completed']);
+        $this->assertSame(['junior'], $kafka['levels']);
+
+        $this->postJson('/api/lessons/kafka/quiz', ['level' => 'senior', 'answers' => $junior])->assertJsonValidationErrorFor('level');
+    }
+
+    public function test_old_progress_counts_as_the_basic_level(): void
+    {
+        $migration = require database_path('migrations/2026_12_27_000001_add_level_to_lesson_progress.php');
+        $migration->down();
+        $user = User::factory()->create();
+        DB::table('lesson_progress')->insert(['user_id' => $user->id, 'lesson_slug' => 'redis', 'best_score' => 5, 'completed_at' => now()]);
+        $migration->up();
+
+        $this->actingAs($user)->getJson('/api/lessons/redis')->assertJsonPath('data.completed', true)->assertJsonPath('data.levels.junior.completed', false);
     }
 
     public function test_progress_is_private_and_answers_are_validated(): void

@@ -2,9 +2,10 @@
 import RichText from './RichText.vue'
 import { computed, nextTick, ref } from 'vue'
 import StationArt from './StationArt.vue'
+import { lessonLink, levels, type LevelName } from '@/levels'
 import { MAP, type Line } from '@/metro'
 
-const props = defineProps<{ lines: Line[]; next?: string }>()
+const props = defineProps<{ lines: Line[]; next?: string; level: LevelName }>()
 const picked = ref('')
 const card = ref<HTMLElement>()
 
@@ -66,8 +67,8 @@ const place = computed(() => {
       <h2>{{ current.lesson.title }}</h2>
       <p><RichText :text="current.lesson.what" :lesson="current.lesson.slug" /></p>
       <p class="row">
-        <RouterLink :to="`/hoc/${current.lesson.slug}`" class="btn go">{{ current.lesson.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
-        <RouterLink :to="{ name: 'practice', query: { mang: current.lesson.track } }" class="btn">Phỏng vấn</RouterLink>
+        <RouterLink :to="lessonLink(current.lesson.slug, level)" class="btn go">{{ current.lesson.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
+        <RouterLink :to="{ name: 'practice', query: { mang: current.lesson.track, cap: levels[level].interview } }" class="btn">Phỏng vấn</RouterLink>
       </p>
       <button type="button" class="quiet x" aria-label="Đóng" @click="close">×</button>
     </div>

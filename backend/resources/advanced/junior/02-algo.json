@@ -1,0 +1,760 @@
+{
+  "array-string": {
+    "goal": "Dùng được tổng tích luỹ và cửa sổ co giãn, hai kỹ thuật mở khoá phần lớn bài mảng mức trung bình.",
+    "parts": [
+      {
+        "title": "Tổng tích luỹ: tính tổng mọi đoạn trong O(1)",
+        "text": "Cần trả lời hàng nghìn câu hỏi \"tổng từ ngày i tới ngày j là bao nhiêu\" thì đừng cộng lại mỗi lần. Tính sẵn mảng tổng tích luỹ (prefix sum), trong đó ô thứ i là tổng i số đầu. Tổng một đoạn chỉ còn là một phép trừ.",
+        "code": {
+          "language": "javascript",
+          "text": "function buildSums(nums) {\n  const sums = [0]\n  for (const n of nums) sums.push(sums[sums.length - 1] + n)\n  return sums\n}\nconst sums = buildSums([5, 2, 7, 1])\nconst rangeSum = (i, j) => sums[j + 1] - sums[i] // tính cả i và j\nconsole.log(rangeSum(1, 2)) // 9"
+        }
+      },
+      {
+        "title": "Cửa sổ co giãn",
+        "text": "Bài hỏi \"đoạn dài nhất thoả điều kiện\" thì kích thước cửa sổ không cố định. Đẩy đầu phải tới, khi vi phạm thì kéo đầu trái lên cho tới lúc hợp lệ. Mỗi phần tử vào và ra tối đa một lần nên vẫn là O(n), dù có hai vòng lặp lồng nhau.",
+        "code": {
+          "language": "javascript",
+          "text": "function longestUnique(s) {\n  const last = new Map()\n  let left = 0\n  let best = 0\n  for (let right = 0; right < s.length; right++) {\n    if (last.has(s[right])) left = Math.max(left, last.get(s[right]) + 1)\n    last.set(s[right], right)\n    best = Math.max(best, right - left + 1)\n  }\n  return best\n}"
+        }
+      },
+      {
+        "title": "Đoạn con có tổng lớn nhất",
+        "text": "Đi từ trái sang, ở mỗi số tự hỏi: nối tiếp đoạn đang có, hay bắt đầu lại từ đây? Đoạn trước có tổng âm thì chỉ kéo mình xuống, bỏ nó đi. Đây là thuật toán Kadane, O(n) và chỉ cần hai biến.",
+        "code": {
+          "language": "javascript",
+          "text": "function maxSubarray(nums) {\n  let here = nums[0]\n  let best = nums[0]\n  for (let i = 1; i < nums.length; i++) {\n    here = Math.max(nums[i], here + nums[i])\n    best = Math.max(best, here)\n  }\n  return best\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Báo cáo doanh thu theo khoảng ngày chạy chậm dần",
+      "situation": "Người dùng kéo thanh trượt chọn khoảng ngày. Mỗi lần kéo, trang cộng lại từ đầu cả nghìn ngày và bị giật.",
+      "steps": [
+        "Nhận ra dữ liệu không đổi, chỉ khoảng hỏi thay đổi. Vậy tính sẵn được.",
+        "Dựng mảng tổng tích luỹ một lần khi tải dữ liệu.",
+        "Mỗi lần kéo chỉ lấy hai ô trừ nhau.",
+        "Nếu số liệu có thể sửa giữa chừng thì phải tính lại từ chỗ sửa, hoặc để database tính."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bài nào thì nghĩ tới cửa sổ trượt, bài nào dùng tổng tích luỹ?",
+        "answer": "Cửa sổ trượt hợp khi mở rộng đoạn làm điều kiện thay đổi theo một chiều, ví dụ tổng các số dương chỉ tăng. Có số âm thì tính chất đó mất, mình chuyển sang tổng tích luỹ kèm hash map. Còn khi có rất nhiều câu hỏi trên cùng một mảng không đổi thì dùng tổng tích luỹ."
+      },
+      {
+        "question": "Nối chuỗi trong vòng lặp có vấn đề gì?",
+        "answer": "Ở nhiều ngôn ngữ như Java, chuỗi không sửa được, nên mỗi lần nối là chép lại cả chuỗi, tổng thành O(n²). Mình gom vào mảng rồi join, hoặc dùng StringBuilder. JavaScript tối ưu sẵn khá nhiều, nhưng gom rồi join vẫn là cách an toàn khi chuỗi rất lớn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hỏi tổng của 10.000 đoạn khác nhau trên cùng một mảng không đổi. Cách nào hợp nhất?",
+        "options": [
+          "Tính sẵn tổng tích luỹ rồi lấy hai ô trừ nhau",
+          "Sắp xếp mảng trước rồi dùng hai con trỏ",
+          "Cộng lại từng đoạn, nhưng nhớ kết quả các đoạn đã hỏi"
+        ],
+        "answer": 0,
+        "explanation": "Tính sẵn O(n) một lần, sau đó mỗi câu hỏi là O(1)."
+      },
+      {
+        "question": "Cửa sổ co giãn có hai vòng lặp lồng nhau, vì sao vẫn O(n)?",
+        "options": [
+          "Vì vòng bên trong luôn chạy đúng một lần với mỗi đầu phải",
+          "Vì JavaScript tự gộp hai vòng lặp thành một",
+          "Vì đầu trái chỉ tiến lên, mỗi phần tử ra tối đa một lần"
+        ],
+        "answer": 2,
+        "explanation": "Tổng số bước của cả hai đầu không quá 2n."
+      },
+      {
+        "question": "Tìm đoạn có tổng đúng bằng k trong mảng có cả số âm. Vì sao cửa sổ trượt không dùng được?",
+        "options": [
+          "Vì số âm không làm khoá trong hash map được",
+          "Vì thêm phần tử có thể làm tổng giảm, không biết nên co hay giãn",
+          "Vì cửa sổ trượt cần mảng đã sắp tăng dần, mà số âm phá thứ tự đó"
+        ],
+        "answer": 1,
+        "explanation": "Dùng tổng tích luỹ kèm hash map đếm các tổng đã gặp."
+      }
+    ]
+  },
+  "hash-table": {
+    "goal": "Hiểu bên trong hash map để biết lúc nào nó chậm, và thiết kế khoá cho đúng.",
+    "parts": [
+      {
+        "title": "Đụng nhau và nới bảng",
+        "text": "Hai khoá khác nhau có thể rơi vào cùng một ô. Ô đó giữ một danh sách ngắn, hoặc tìm ô trống kế bên. Bảng càng đầy càng hay đụng, nên khi đầy tới một mức (trong Java là 75%), nó tạo bảng to hơn và xếp lại mọi khoá. Biết trước có một triệu mục thì đặt sẵn kích thước để tránh xếp lại nhiều lần."
+      },
+      {
+        "title": "Khoá phải đứng yên",
+        "text": "Hash map tìm khoá dựa vào mã băm lúc bỏ vào. Dùng một object làm khoá rồi sửa object đó thì mã băm đổi, và mục vừa cất thành ra không tìm lại được. Trong Java, class làm khoá phải viết cả equals và hashCode, dựa trên các trường không đổi. Trong JavaScript, Map so object theo địa chỉ, nên hai object giống hệt nhau vẫn là hai khoá.",
+        "code": {
+          "language": "javascript",
+          "text": "const seats = new Map()\nseats.set({ row: 1, col: 2 }, 'A')\nconsole.log(seats.get({ row: 1, col: 2 })) // undefined, vì là object khác\n\nconst key = (row, col) => `${row}:${col}`\nconst better = new Map([[key(1, 2), 'A']])\nconsole.log(better.get(key(1, 2))) // 'A'"
+        }
+      },
+      {
+        "title": "Đếm các tổng đã gặp",
+        "text": "Muốn đếm số đoạn con có tổng bằng k, vừa đi vừa nhớ mỗi tổng tích luỹ đã xuất hiện mấy lần. Tổng hiện tại là s thì mỗi lần từng gặp s - k cho ta một đoạn. Cách này đúng cả khi có số âm.",
+        "code": {
+          "language": "javascript",
+          "text": "function countSubarrays(nums, k) {\n  const seen = new Map([[0, 1]])\n  let sum = 0\n  let count = 0\n  for (const n of nums) {\n    sum += n\n    count += seen.get(sum - k) ?? 0\n    seen.set(sum, (seen.get(sum) ?? 0) + 1)\n  }\n  return count\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Bộ nhớ của máy chủ Node tăng đều rồi sập",
+      "situation": "Một Map ở ngoài cùng của file được dùng làm cache theo mã người dùng. Mỗi người mới thêm một mục, không bao giờ xoá.",
+      "steps": [
+        "Xác nhận bằng ảnh chụp bộ nhớ (heap snapshot): Map đó chiếm phần lớn.",
+        "Đặt giới hạn số mục và bỏ mục lâu chưa dùng, tức là LRU.",
+        "Thêm thời hạn cho từng mục, để dữ liệu cũ tự hết giá trị.",
+        "Có nhiều máy chủ thì chuyển sang Redis, vì mỗi máy đang giữ một bản khác nhau."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào hash map không phải lựa chọn tốt?",
+        "answer": "Khi cần duyệt theo thứ tự hoặc tìm theo khoảng, ví dụ các đơn từ ngày này tới ngày kia, vì mã băm làm mất thứ tự. Khi đó mình dùng cây cân bằng hoặc mảng đã sắp. Với vài phần tử thì mảng thường còn nhanh hơn và tốn ít bộ nhớ hơn."
+      },
+      {
+        "question": "Trường hợp xấu nhất O(n) của hash map có đáng lo không?",
+        "answer": "Bình thường thì không, vì hàm băm tốt trải khoá khá đều. Nhưng nếu khoá do người ngoài gửi vào, họ có thể cố tình gửi nhiều khoá đụng nhau để làm chậm máy chủ. Vì vậy nhiều ngôn ngữ trộn thêm một số ngẫu nhiên vào hàm băm, và Java đổi ô quá đông thành cây."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Dùng một object có thể thay đổi làm khoá của hash map trong Java thì rủi ro gì?",
+        "options": [
+          "Map tự chép lại object nên tốn gấp đôi bộ nhớ",
+          "Sửa object xong thì có thể không tìm lại được mục đó",
+          "Map tự băm lại khi object đổi nên chậm đi rất nhiều"
+        ],
+        "answer": 1,
+        "explanation": "Mã băm đổi, nên Map đi tìm ở một ô khác."
+      },
+      {
+        "question": "map.set({a: 1}, 'x') rồi map.get({a: 1}) trong JavaScript trả về gì?",
+        "options": [
+          "undefined",
+          "'x'",
+          "Báo lỗi vì object không làm khoá được"
+        ],
+        "answer": 0,
+        "explanation": "Map so object theo địa chỉ, hai object viết riêng là hai khoá khác nhau."
+      },
+      {
+        "question": "Cần lấy mọi đơn trong một khoảng ngày thật nhanh. Vì sao hash map không hợp?",
+        "options": [
+          "Vì ngày tháng không dùng làm khoá được",
+          "Vì hash map giới hạn số lượng khoá",
+          "Vì mã băm làm mất thứ tự các khoá"
+        ],
+        "answer": 2,
+        "explanation": "Tìm theo khoảng cần dữ liệu có thứ tự, như cây hoặc mảng đã sắp."
+      }
+    ]
+  },
+  "linked-list": {
+    "goal": "Dùng thạo hai con trỏ nhanh chậm, và biết danh sách liên kết đứng sau những công cụ nào.",
+    "parts": [
+      {
+        "title": "Con trỏ nhanh và chậm",
+        "text": "Một con trỏ đi một bước, một con trỏ đi hai bước. Con nhanh tới cuối thì con chậm đang ở giữa. Nếu danh sách bị nối vòng, con nhanh sẽ đuổi kịp con chậm. Cả hai việc đều không cần thêm bộ nhớ.",
+        "code": {
+          "language": "javascript",
+          "text": "function hasCycle(head) {\n  let slow = head\n  let fast = head\n  while (fast && fast.next) {\n    slow = slow.next\n    fast = fast.next.next\n    if (slow === fast) return true\n  }\n  return false\n}"
+        }
+      },
+      {
+        "title": "Nút giả ở đầu",
+        "text": "Nhiều lỗi nằm ở trường hợp phải thêm hoặc xoá nút đầu tiên. Đặt một nút giả (dummy node) đứng trước danh sách thì nút đầu cũng có nút trước nó như mọi nút khác, và các nhánh if đặc biệt biến mất.",
+        "code": {
+          "language": "javascript",
+          "text": "function mergeSorted(a, b) {\n  const dummy = { next: null }\n  let tail = dummy\n  while (a && b) {\n    if (a.value <= b.value) {\n      tail.next = a\n      a = a.next\n    } else {\n      tail.next = b\n      b = b.next\n    }\n    tail = tail.next\n  }\n  tail.next = a ?? b\n  return dummy.next\n}"
+        }
+      },
+      {
+        "title": "Danh sách hai chiều đứng sau cache",
+        "text": "Mỗi nút biết cả nút trước và nút sau, nên khi đã cầm nút trong tay thì gỡ ra và đưa lên đầu chỉ là đổi vài con trỏ, O(1). Cache LRU dùng đúng tính chất này. Nếu là danh sách một chiều, muốn gỡ một nút phải đi từ đầu để tìm nút đứng trước nó."
+      }
+    ],
+    "case": {
+      "title": "Tính năng hoàn tác trong trình soạn thảo ăn quá nhiều bộ nhớ",
+      "situation": "Mỗi thao tác lưu lại cả bản tài liệu vào một mảng. Bỏ thao tác cũ nhất bằng shift() thì giật khi mảng dài.",
+      "steps": [
+        "Chỉ lưu phần thay đổi của mỗi thao tác, không lưu cả tài liệu.",
+        "Giới hạn số bước, ví dụ 200 bước gần nhất.",
+        "Bỏ bước cũ ở đầu và thêm bước mới ở cuối đều phải nhanh: dùng danh sách hai chiều, hoặc mảng vòng có kích thước cố định.",
+        "Làm thao tác mới sau khi đã hoàn tác thì cắt bỏ phần phía sau vị trí hiện tại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Thực tế ít ai tự viết danh sách liên kết, vậy học để làm gì?",
+        "answer": "Vì nó nằm trong các công cụ mình dùng hằng ngày: hàng đợi, cache LRU, chuỗi các khối nhớ trống của hệ điều hành. Nó cũng rèn cách nghĩ về con trỏ và các trường hợp biên, là thứ người phỏng vấn muốn xem. Khi làm việc thật, mình dùng cấu trúc có sẵn của ngôn ngữ."
+      },
+      {
+        "question": "Xoá một nút khi chỉ được đưa chính nút đó, không có nút đầu?",
+        "answer": "Với danh sách một chiều, mình chép giá trị của nút kế tiếp vào nút này rồi bỏ nút kế tiếp. Cách này không làm được nếu đó là nút cuối, và làm sai những nơi đang giữ tham chiếu tới nút kế tiếp. Nói ra hai hạn chế đó quan trọng không kém đoạn code."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Con trỏ nhanh đi hai bước, chậm đi một bước. Khi con nhanh tới cuối thì con chậm ở đâu?",
+        "options": [
+          "Ngay trước nút cuối cùng",
+          "Khoảng giữa danh sách",
+          "Vẫn ở nút đầu tiên"
+        ],
+        "answer": 1,
+        "explanation": "Nó đi được một nửa quãng đường của con nhanh."
+      },
+      {
+        "question": "Nút giả ở đầu danh sách giúp gì?",
+        "options": [
+          "Nút đầu được xử lý giống mọi nút khác",
+          "Tìm một phần tử bất kỳ nhanh hơn",
+          "Danh sách tốn ít bộ nhớ hơn trước"
+        ],
+        "answer": 0,
+        "explanation": "Nhờ vậy khỏi viết riêng nhánh cho trường hợp thêm hoặc xoá nút đầu."
+      },
+      {
+        "question": "Vì sao cache LRU cần danh sách hai chiều chứ không phải một chiều?",
+        "options": [
+          "Vì danh sách một chiều không giữ được thứ tự",
+          "Vì hash map chỉ trỏ được vào nút hai chiều",
+          "Vì cần gỡ một nút ở giữa ra trong O(1)"
+        ],
+        "answer": 2,
+        "explanation": "Muốn gỡ thì phải biết nút đứng trước, danh sách hai chiều có sẵn thông tin đó."
+      }
+    ]
+  },
+  "stack-queue": {
+    "goal": "Nhận ra bài cần stack đơn điệu, và hiểu hàng đợi có giới hạn trong hệ thống thật.",
+    "parts": [
+      {
+        "title": "Stack đơn điệu: tìm số lớn hơn kế tiếp",
+        "text": "Với mỗi ngày, bao lâu nữa trời ấm hơn? Thử mọi cặp là O(n²). Giữ một stack các ngày đang chờ, nhiệt độ giảm dần. Gặp ngày ấm hơn thì mọi ngày lạnh hơn ở đỉnh stack đều có câu trả lời và được lấy ra. Mỗi ngày vào ra một lần nên O(n).",
+        "code": {
+          "language": "javascript",
+          "text": "function daysToWarmer(temps) {\n  const answer = temps.map(() => 0)\n  const waiting = [] // vị trí các ngày chưa có câu trả lời\n  temps.forEach((t, today) => {\n    while (waiting.length && temps[waiting.at(-1)] < t) {\n      const day = waiting.pop()\n      answer[day] = today - day\n    }\n    waiting.push(today)\n  })\n  return answer\n}"
+        }
+      },
+      {
+        "title": "Làm queue từ hai stack",
+        "text": "Một stack để nhận vào, một stack để lấy ra. Chỉ khi stack lấy ra rỗng mới đổ hết từ stack nhận sang, nhờ đó thứ tự được đảo lại thành vào trước ra trước. Mỗi phần tử bị chuyển đúng một lần, nên tính trung bình vẫn O(1)."
+      },
+      {
+        "title": "Hàng đợi thật phải có giới hạn",
+        "text": "Người gửi nhanh hơn người xử lý thì hàng đợi dài mãi, bộ nhớ hết và mọi việc đều trễ. Hệ thống tốt đặt giới hạn, và chọn trước sẽ làm gì khi đầy: bắt bên gửi chờ, từ chối, hoặc bỏ bớt việc cũ. Việc báo ngược cho bên gửi chậm lại gọi là backpressure."
+      }
+    ],
+    "case": {
+      "title": "Đợt khuyến mãi làm việc gửi mail trễ 3 tiếng",
+      "situation": "Hàng đợi nhận cả mail quảng cáo lẫn mail đặt lại mật khẩu. 200.000 mail quảng cáo vào trước, người quên mật khẩu phải chờ sau cùng.",
+      "steps": [
+        "Tách hai hàng đợi: việc gấp và việc nền.",
+        "Cho worker ưu tiên hàng gấp trước, hoặc dành riêng vài worker cho nó.",
+        "Theo dõi tuổi của việc chờ lâu nhất, không chỉ theo dõi số lượng.",
+        "Chia mail quảng cáo thành từng đợt nhỏ, có giới hạn tốc độ gửi."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao dùng shift() của mảng JavaScript làm queue có thể chậm?",
+        "answer": "Lấy phần tử đầu ra thì các phần tử sau phải dồn lên một ô, nên với mảng lớn là O(n) mỗi lần. Mình giữ thêm một biến chỉ vị trí đầu, hoặc dùng cấu trúc hàng đợi riêng. Với vài trăm phần tử thì không đáng lo."
+      },
+      {
+        "question": "Làm sao để stack trả về giá trị nhỏ nhất trong O(1)?",
+        "answer": "Giữ thêm một stack phụ. Mỗi lần thêm, đẩy vào stack phụ giá trị nhỏ nhất tính tới lúc đó. Lấy ra thì lấy ở cả hai. Giá trị nhỏ nhất hiện tại luôn là đỉnh stack phụ, đổi lại tốn thêm O(n) bộ nhớ."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bài \"ngày ấm hơn kế tiếp\" chạy O(n) nhờ đâu?",
+        "options": [
+          "Mỗi ngày vào stack một lần và ra tối đa một lần",
+          "Nhiệt độ đã được sắp xếp từ trước khi chạy",
+          "Stack tự bỏ qua những ngày trùng nhiệt độ"
+        ],
+        "answer": 0,
+        "explanation": "Tổng số lần thêm và lấy không quá 2n, dù có vòng while bên trong."
+      },
+      {
+        "question": "Hàng đợi không đặt giới hạn thì rủi ro lớn nhất là gì?",
+        "options": [
+          "Các việc trong hàng bị đảo lộn thứ tự",
+          "Việc nào cũng bị xử lý hai lần",
+          "Bên gửi nhanh hơn bên xử lý thì hết bộ nhớ"
+        ],
+        "answer": 2,
+        "explanation": "Cần giới hạn và quyết định trước sẽ làm gì khi đầy."
+      },
+      {
+        "question": "Mail đặt lại mật khẩu bị kẹt sau 200.000 mail quảng cáo. Cách sửa gốc rễ?",
+        "options": [
+          "Tăng kích thước tối đa của hàng đợi hiện tại",
+          "Tách hàng đợi riêng cho việc gấp và ưu tiên nó",
+          "Gửi mail quảng cáo trước nửa đêm mỗi ngày"
+        ],
+        "answer": 1,
+        "explanation": "Việc gấp và việc nền không nên xếp chung một hàng."
+      }
+    ]
+  },
+  "recursion": {
+    "goal": "Biết lúc nào đệ quy nguy hiểm, cách đổi sang vòng lặp, và cách cắt bớt nhánh khi quay lui.",
+    "parts": [
+      {
+        "title": "Đệ quy sâu làm tràn stack",
+        "text": "Mỗi lời gọi chiếm một khung trên stack, mà stack chỉ có hạn. Duyệt một danh sách 100.000 phần tử bằng đệ quy thường sẽ báo lỗi tràn. Khi độ sâu phụ thuộc vào dữ liệu người dùng, hãy tự giữ một stack trong mảng và dùng vòng lặp.",
+        "code": {
+          "language": "javascript",
+          "text": "function countNodes(root) {\n  const waiting = [root]\n  let count = 0\n  while (waiting.length) {\n    const node = waiting.pop()\n    if (!node) continue\n    count++\n    waiting.push(...(node.children ?? []))\n  }\n  return count\n}"
+        }
+      },
+      {
+        "title": "Cắt nhánh sớm khi quay lui",
+        "text": "Quay lui (backtracking) thử mọi lựa chọn nên số trường hợp tăng rất nhanh. Phần quyết định tốc độ là bỏ nhánh ngay khi biết chắc không ra kết quả. Sắp tăng dần trước thì gặp một số quá lớn là dừng luôn, khỏi thử các số sau.",
+        "code": {
+          "language": "javascript",
+          "text": "function combinations(coins, target) {\n  const sorted = [...coins].sort((a, b) => a - b)\n  const out = []\n  const pick = (start, left, chosen) => {\n    if (left === 0) return void out.push([...chosen])\n    for (let i = start; i < sorted.length; i++) {\n      if (sorted[i] > left) break // các số sau còn lớn hơn, bỏ cả nhánh\n      chosen.push(sorted[i])\n      pick(i, left - sorted[i], chosen)\n      chosen.pop()\n    }\n  }\n  pick(0, target, [])\n  return out\n}"
+        }
+      },
+      {
+        "title": "Tính độ phức tạp của đệ quy",
+        "text": "Hỏi hai điều: mỗi lần gọi đẻ ra mấy lời gọi, và mỗi lần giảm bài toán đi bao nhiêu. Gọi hai lần, mỗi lần bớt 1 là O(2ⁿ). Gọi hai lần trên nửa dữ liệu, cộng thêm O(n) để gộp là O(n log n), như merge sort. Bộ nhớ thì tính theo độ sâu nhất của chuỗi gọi."
+      }
+    ],
+    "case": {
+      "title": "API trả cây bình luận bị lỗi với một bài viết rất dài",
+      "situation": "Bình luận trả lời lồng nhau. Hàm đệ quy dựng cây gọi database một lần cho mỗi bình luận, và có chuỗi trả lời sâu hàng nghìn tầng.",
+      "steps": [
+        "Lấy mọi bình luận của bài trong một câu truy vấn, không hỏi từng cái.",
+        "Gom theo mã cha bằng hash map, rồi nối con vào cha trong một vòng lặp. Không cần đệ quy.",
+        "Giới hạn độ sâu hiển thị, sâu hơn thì có nút xem tiếp.",
+        "Đặt giới hạn độ sâu ngay khi người dùng gửi trả lời."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Mọi hàm đệ quy có viết lại bằng vòng lặp được không?",
+        "answer": "Được. Mình tự giữ một stack chứa những việc còn dở, đúng như máy vẫn làm. Đệ quy hợp khi dữ liệu có dạng cây và độ sâu có giới hạn, vì đọc dễ hơn. Vòng lặp hợp khi độ sâu có thể rất lớn hoặc cần tạm dừng giữa chừng."
+      },
+      {
+        "question": "Đệ quy đuôi có giúp tránh tràn stack không?",
+        "answer": "Về lý thuyết, nếu lời gọi đệ quy là việc cuối cùng thì trình biên dịch dùng lại được khung cũ. Nhưng phần lớn trình chạy JavaScript, cùng Java và Python, không làm việc đó. Vì vậy trong các ngôn ngữ này mình không trông vào nó mà đổi sang vòng lặp."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hàm đệ quy duyệt danh sách 200.000 phần tử báo lỗi tràn stack. Cách sửa chắc nhất?",
+        "options": [
+          "Bọc lời gọi trong try catch rồi gọi lại",
+          "Đổi sang vòng lặp và tự giữ stack trong mảng",
+          "Thêm điều kiện dừng thứ hai cho hàm"
+        ],
+        "answer": 1,
+        "explanation": "Mảng nằm ở vùng nhớ lớn hơn nhiều so với stack của lời gọi."
+      },
+      {
+        "question": "Hàm gọi lại chính nó hai lần, mỗi lần với n - 1. Độ phức tạp thời gian là gì?",
+        "options": [
+          "O(n log n)",
+          "O(n²)",
+          "O(2ⁿ)"
+        ],
+        "answer": 2,
+        "explanation": "Số lời gọi gấp đôi sau mỗi tầng, và có n tầng."
+      },
+      {
+        "question": "Trong bài quay lui, việc nào thường giúp chạy nhanh hơn nhiều nhất?",
+        "options": [
+          "Bỏ sớm những nhánh chắc chắn không ra kết quả",
+          "Lưu lại mọi kết quả dở dang ra file sau mỗi bước thử",
+          "Đổi tên biến và gộp các hàm nhỏ lại"
+        ],
+        "answer": 0,
+        "explanation": "Cắt một nhánh ở gần gốc là bớt được cả một cây con."
+      }
+    ]
+  },
+  "binary-search": {
+    "goal": "Dùng tìm kiếm nhị phân cho cả những bài không có mảng, bằng cách tìm trên đáp án.",
+    "parts": [
+      {
+        "title": "Tìm vị trí đầu tiên thoả điều kiện",
+        "text": "Phần lớn bài thật không hỏi \"có số 7 không\" mà hỏi \"phần tử đầu tiên từ 7 trở lên nằm ở đâu\". Hãy nghĩ thành dãy sai, sai, sai, đúng, đúng, và tìm chỗ bắt đầu đúng. Viết theo một khuôn cố định thì ít sai lệch một đơn vị.",
+        "code": {
+          "language": "javascript",
+          "text": "function firstTrue(low, high, ok) {\n  // giả sử ok(high) đúng; tìm vị trí nhỏ nhất mà ok đúng\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2)\n    if (ok(mid)) high = mid\n    else low = mid + 1\n  }\n  return low\n}\nconst nums = [1, 3, 7, 7, 9]\nconsole.log(firstTrue(0, nums.length, (i) => i === nums.length || nums[i] >= 7)) // 2"
+        }
+      },
+      {
+        "title": "Tìm trên đáp án",
+        "text": "Cần chở hết hàng trong 5 ngày, xe phải chở được ít nhất bao nhiêu mỗi ngày? Khó tính thẳng, nhưng dễ kiểm tra: xe chở được X thì mất mấy ngày? X càng lớn càng dễ đạt, nên các đáp án xếp thành dãy sai rồi đúng, và nhị phân được.",
+        "code": {
+          "language": "javascript",
+          "text": "function minCapacity(weights, days) {\n  const daysNeeded = (cap) => {\n    let used = 1\n    let load = 0\n    for (const w of weights) {\n      if (load + w > cap) {\n        used++\n        load = 0\n      }\n      load += w\n    }\n    return used\n  }\n  let low = Math.max(...weights)\n  let high = weights.reduce((a, b) => a + b, 0)\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2)\n    if (daysNeeded(mid) <= days) high = mid\n    else low = mid + 1\n  }\n  return low\n}"
+        }
+      },
+      {
+        "title": "Mảng bị xoay",
+        "text": "Mảng [6, 8, 1, 3, 5] là mảng tăng bị cắt và nối lại. Ở mọi điểm giữa, ít nhất một nửa vẫn tăng đều. Xem số cần tìm có nằm trong nửa tăng đó không, có thì tìm ở đó, không thì sang nửa kia. Vẫn O(log n) khi các số khác nhau."
+      }
+    ],
+    "case": {
+      "title": "Tìm bản phát hành gây lỗi trong 300 commit",
+      "situation": "Người dùng báo một tính năng hỏng, ba tuần trước vẫn chạy. Không ai nhớ đã đổi gì.",
+      "steps": [
+        "Nhận ra dãy tốt rồi hỏng: đúng dạng bài nhị phân.",
+        "Dùng git bisect: đánh dấu commit hiện tại là hỏng, commit ba tuần trước là tốt.",
+        "Git đưa ra commit ở giữa, mình thử và báo tốt hay hỏng. 300 commit chỉ cần khoảng 9 lần thử.",
+        "Có test tái hiện được lỗi thì để git bisect run chạy tự động."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm sao biết một bài dùng được nhị phân trên đáp án?",
+        "answer": "Mình kiểm tra hai điều. Một là với một đáp án cho trước có kiểm tra được đạt hay không đạt đủ nhanh không. Hai là tính một chiều: đã đạt ở X thì mọi giá trị lớn hơn cũng đạt. Đủ cả hai thì nhị phân trên khoảng đáp án."
+      },
+      {
+        "question": "Vì sao có người viết low + (high - low) / 2?",
+        "answer": "Trong ngôn ngữ có số nguyên giới hạn như Java, low + high có thể vượt giá trị lớn nhất và thành số âm. Viết cách kia thì không vượt. JavaScript dùng số thực nên với cỡ mảng thông thường không gặp chuyện này."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bài nào hợp với \"tìm nhị phân trên đáp án\"?",
+        "options": [
+          "Đếm số cặp phần tử có tổng bằng k trong mảng chưa sắp",
+          "Tìm tải trọng nhỏ nhất để chở hết hàng trong 5 ngày",
+          "Kiểm tra một chuỗi ngoặc có đóng mở đúng không"
+        ],
+        "answer": 1,
+        "explanation": "Tải trọng càng lớn càng dễ đạt, và với mỗi mức thì kiểm tra được nhanh."
+      },
+      {
+        "question": "1.000 commit, dùng git bisect thì cần thử khoảng mấy lần?",
+        "options": [
+          "500 lần",
+          "100 lần",
+          "10 lần"
+        ],
+        "answer": 2,
+        "explanation": "Mỗi lần bỏ đi một nửa, 2 mũ 10 là 1.024."
+      },
+      {
+        "question": "Điều kiện bắt buộc để nhị phân trên đáp án là gì?",
+        "options": [
+          "Đạt ở một mức thì mọi mức lớn hơn cũng đạt",
+          "Dữ liệu vào phải là mảng đã sắp tăng dần",
+          "Đáp án phải là một số nguyên tố"
+        ],
+        "answer": 0,
+        "explanation": "Tính một chiều cho phép bỏ hẳn một nửa khoảng tìm."
+      }
+    ]
+  },
+  "sorting": {
+    "goal": "Viết hàm so sánh đúng, lấy top K mà không sắp hết, và biết sắp dữ liệu lớn hơn bộ nhớ.",
+    "parts": [
+      {
+        "title": "Hàm so sánh phải nhất quán",
+        "text": "Hàm so sánh trả về số âm, 0 hoặc dương. Trả về true/false là lỗi hay gặp, vì nó không phân biệt được bằng và lớn hơn. Mặc định sort() của JavaScript so như chữ, nên [10, 9, 1] thành [1, 10, 9]. Chữ tiếng Việt thì dùng localeCompare hoặc Intl.Collator để dấu xếp đúng chỗ.",
+        "code": {
+          "language": "javascript",
+          "text": "const people = [\n  { name: 'Ánh', age: 22 },\n  { name: 'An', age: 22 },\n  { name: 'Bình', age: 20 },\n]\nconst byName = new Intl.Collator('vi')\npeople.sort((a, b) => a.age - b.age || byName.compare(a.name, b.name))\nconsole.log(people.map((p) => p.name)) // ['Bình', 'An', 'Ánh']"
+        }
+      },
+      {
+        "title": "Lấy top K không cần sắp hết",
+        "text": "Cần 10 sản phẩm bán chạy trong một triệu thì sắp cả triệu là phí. Giữ một min heap 10 phần tử, gặp số lớn hơn gốc thì thay gốc: O(n log k). Chỉ cần tìm số đứng thứ k thì dùng quickselect, chia như quick sort nhưng chỉ đi vào một bên, trung bình O(n)."
+      },
+      {
+        "title": "Dữ liệu lớn hơn bộ nhớ",
+        "text": "File 50 GB trên máy có 8 GB RAM: đọc từng khúc vừa bộ nhớ, sắp từng khúc rồi ghi ra đĩa, sau đó gộp các khúc bằng một heap, mỗi lần lấy phần tử nhỏ nhất trong các đầu khúc. Đây là sắp xếp ngoài (external merge sort). Database cũng làm vậy khi ORDER BY quá nhiều dòng."
+      }
+    ],
+    "case": {
+      "title": "Phân trang bị lặp và sót sản phẩm",
+      "situation": "Danh sách sắp theo giá. Người dùng sang trang 2 thì thấy lại vài sản phẩm của trang 1.",
+      "steps": [
+        "Nhiều sản phẩm cùng giá, và database không hứa thứ tự giữa các dòng bằng nhau.",
+        "Thêm một cột không trùng vào cuối: ORDER BY price, id.",
+        "Tạo index (price, id) để khỏi phải sắp lại mỗi lần.",
+        "Danh sách dài thì chuyển sang phân trang theo con trỏ: nhớ price và id cuối cùng, lấy tiếp từ đó."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao thư viện chuẩn không dùng quick sort thuần?",
+        "answer": "Vì quick sort có thể rơi về O(n²) và không giữ thứ tự các phần tử bằng nhau. Python, Java với mảng object và JavaScript trong V8 dùng Timsort, một biến thể của merge sort: ổn định, và rất nhanh khi dữ liệu đã sắp sẵn một phần, là điều hay gặp ngoài đời."
+      },
+      {
+        "question": "Có cách sắp nào nhanh hơn O(n log n) không?",
+        "answer": "Có, nếu không dựa vào so sánh từng cặp. Khi giá trị là số nguyên trong khoảng nhỏ, ví dụ điểm từ 0 tới 10, đếm số lần xuất hiện rồi trải ra là O(n + k). Còn chỉ dựa vào so sánh thì O(n log n) là giới hạn dưới."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "[10, 9, 1].sort() trong JavaScript ra gì?",
+        "options": [
+          "[1, 9, 10]",
+          "[1, 10, 9]",
+          "[10, 9, 1]"
+        ],
+        "answer": 1,
+        "explanation": "Mặc định so như chữ, \"10\" đứng trước \"9\"."
+      },
+      {
+        "question": "Danh sách ORDER BY price bị lặp sản phẩm giữa các trang. Sửa thế nào?",
+        "options": [
+          "Thêm id vào cuối điều kiện sắp xếp",
+          "Tăng số sản phẩm trên mỗi trang",
+          "Đổi sang sắp giảm dần theo giá"
+        ],
+        "answer": 0,
+        "explanation": "Các dòng cùng giá cần thêm một cột không trùng để thứ tự luôn cố định."
+      },
+      {
+        "question": "Lấy 10 số lớn nhất trong một triệu số, cách nào tiết kiệm nhất?",
+        "options": [
+          "Sắp giảm dần cả mảng rồi cắt 10 số đầu",
+          "Chạy 10 vòng, mỗi vòng tìm số lớn nhất rồi xoá",
+          "Giữ một min heap có 10 phần tử khi duyệt qua"
+        ],
+        "answer": 2,
+        "explanation": "O(n log 10), và chỉ cần bộ nhớ cho 10 số."
+      }
+    ]
+  },
+  "tree-heap": {
+    "goal": "Hiểu vì sao database dùng B-tree, kiểm tra cây đúng cách, và dùng heap để gộp nhiều nguồn.",
+    "parts": [
+      {
+        "title": "Cây phải cân bằng mới nhanh",
+        "text": "Thêm lần lượt 1, 2, 3, 4 vào cây tìm kiếm thường thì ra một đường thẳng, tìm mất O(n). Cây tự cân bằng như cây đỏ đen xoay lại sau mỗi lần thêm để giữ chiều cao cỡ log n. TreeMap của Java dùng cây này. Database dùng B-tree: mỗi nút chứa hàng trăm khoá, nên một triệu dòng chỉ cần vài lần đọc đĩa."
+      },
+      {
+        "title": "Kiểm tra cây tìm kiếm cho đúng",
+        "text": "Lỗi kinh điển là chỉ so mỗi nút với hai con. Điều kiện thật là mọi nút bên trái đều nhỏ hơn, kể cả cháu chắt. Truyền xuống khoảng cho phép: rẽ trái thì chặn trên, rẽ phải thì chặn dưới.",
+        "code": {
+          "language": "javascript",
+          "text": "function isSearchTree(node, low = -Infinity, high = Infinity) {\n  if (!node) return true\n  if (node.value <= low || node.value >= high) return false\n  return isSearchTree(node.left, low, node.value) && isSearchTree(node.right, node.value, high)\n}"
+        }
+      },
+      {
+        "title": "Heap để gộp nhiều danh sách đã sắp",
+        "text": "Có k danh sách đã sắp, mỗi lần cần số nhỏ nhất trong k đầu danh sách. Dò cả k đầu thì O(nk). Bỏ k đầu vào min heap thì mỗi lần lấy chỉ O(log k), tổng O(n log k). Bảng tin gộp bài của nhiều người bạn theo thời gian là đúng bài này."
+      }
+    ],
+    "case": {
+      "title": "Việc hẹn giờ chạy trễ khi có hàng chục nghìn lịch",
+      "situation": "Mỗi giây, chương trình duyệt cả danh sách xem việc nào tới giờ. Danh sách lớn lên thì một vòng duyệt mất hơn một giây.",
+      "steps": [
+        "Chỉ cần biết việc gần nhất, không cần xem hết: đó là min heap theo thời điểm chạy.",
+        "Nhìn gốc heap, ngủ đúng tới lúc đó, lấy ra chạy, rồi nhìn gốc mới.",
+        "Có việc mới sớm hơn thì đánh thức vòng lặp dậy tính lại.",
+        "Muốn không mất lịch khi khởi động lại thì lưu vào database, có index theo thời điểm chạy."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao index của database là B-tree mà không phải cây nhị phân?",
+        "answer": "Vì đọc đĩa rất chậm và luôn đọc cả trang. B-tree nhét hàng trăm khoá vào một trang nên cây rất thấp, chỉ vài lần đọc là tới. Các lá của B+tree còn nối với nhau, nên tìm theo khoảng và sắp thứ tự chỉ việc đi ngang."
+      },
+      {
+        "question": "Heap và cây tìm kiếm khác nhau chỗ nào khi chọn dùng?",
+        "answer": "Heap chỉ hứa gốc là nhỏ nhất, nên hợp khi chỉ cần lấy phần tử nhỏ nhất liên tục. Nó gọn vì nằm trong mảng. Cây tìm kiếm giữ thứ tự toàn bộ, nên hợp khi cần tìm một giá trị bất kỳ, duyệt theo thứ tự, hoặc tìm theo khoảng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Thêm 1 tới 1.000 theo thứ tự vào cây tìm kiếm không tự cân bằng. Chiều cao cây khoảng bao nhiêu?",
+        "options": [
+          "10",
+          "100",
+          "1.000"
+        ],
+        "answer": 2,
+        "explanation": "Mỗi số mới đều rẽ phải, cây thành một đường thẳng."
+      },
+      {
+        "question": "Hàm chỉ so mỗi nút với con trái và con phải thì bỏ sót lỗi nào?",
+        "options": [
+          "Một nút cháu nằm sai phía so với gốc",
+          "Cây có hai nút con cùng giá trị nhau",
+          "Một nút lá không có con nào cả"
+        ],
+        "answer": 0,
+        "explanation": "Phải truyền khoảng cho phép xuống từng tầng mới bắt được."
+      },
+      {
+        "question": "Vì sao B-tree hợp với dữ liệu nằm trên đĩa?",
+        "options": [
+          "Vì nó không cần sắp thứ tự các khoá",
+          "Vì mỗi nút chứa nhiều khoá, ít lần đọc đĩa",
+          "Vì nó chỉ lưu khoá, không lưu vị trí dòng"
+        ],
+        "answer": 1,
+        "explanation": "Cây thấp nên chỉ cần vài lần đọc cho hàng triệu dòng."
+      }
+    ]
+  },
+  "graph": {
+    "goal": "Giải được ba bài đồ thị hay gặp nhất khi đi làm: thứ tự phụ thuộc, đường rẻ nhất, và gom nhóm.",
+    "parts": [
+      {
+        "title": "Sắp theo thứ tự phụ thuộc",
+        "text": "Cài gói nào trước, chạy migration nào trước, học môn nào trước đều là một bài: sắp xếp topo (topological sort). Đếm số việc phải xong trước của mỗi việc. Việc nào còn 0 thì làm được ngay, làm xong thì trừ đi cho các việc phụ thuộc nó. Còn việc mà không việc nào về 0 nghĩa là có vòng phụ thuộc.",
+        "code": {
+          "language": "javascript",
+          "text": "function order(tasks, needs) { // needs: [việc, việc phải xong trước]\n  const waiting = new Map(tasks.map((t) => [t, 0]))\n  const unlocks = new Map(tasks.map((t) => [t, []]))\n  for (const [task, before] of needs) {\n    waiting.set(task, waiting.get(task) + 1)\n    unlocks.get(before).push(task)\n  }\n  const ready = tasks.filter((t) => waiting.get(t) === 0)\n  for (const done of ready) // ready dài thêm trong lúc duyệt\n    for (const next of unlocks.get(done)) {\n      waiting.set(next, waiting.get(next) - 1)\n      if (waiting.get(next) === 0) ready.push(next)\n    }\n  if (ready.length < tasks.length) throw new Error('Có vòng phụ thuộc')\n  return ready\n}"
+        }
+      },
+      {
+        "title": "Đường đi có trọng số",
+        "text": "BFS chỉ đúng khi mọi cạnh tốn như nhau. Đường có dài ngắn khác nhau thì dùng Dijkstra: luôn đi tiếp từ điểm có tổng chi phí nhỏ nhất, lấy điểm đó bằng min heap. Dijkstra sai khi có cạnh âm, lúc đó dùng Bellman-Ford. Bản đồ thật còn thêm ước lượng khoảng cách tới đích để đi đúng hướng, gọi là A*."
+      },
+      {
+        "title": "Gom nhóm bằng Union-Find",
+        "text": "Hai tài khoản có chung số điện thoại thì cùng một người. Dữ liệu tới dần dần, cần biết ngay hai tài khoản có cùng nhóm không. Mỗi nhóm có một đại diện, gộp nhóm là trỏ đại diện này sang đại diện kia. Có rút gọn đường đi và gộp nhóm nhỏ vào nhóm lớn thì mỗi thao tác gần như O(1).",
+        "code": {
+          "language": "javascript",
+          "text": "class Groups {\n  parent = new Map()\n  find(x) {\n    if (!this.parent.has(x)) this.parent.set(x, x)\n    const p = this.parent.get(x)\n    if (p === x) return x\n    const root = this.find(p)\n    this.parent.set(x, root) // lần sau đi thẳng tới đại diện\n    return root\n  }\n  join(a, b) {\n    this.parent.set(this.find(a), this.find(b))\n  }\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Ứng dụng khởi động bị treo vì các dịch vụ chờ nhau",
+      "situation": "Dịch vụ đơn hàng chờ dịch vụ kho, kho chờ dịch vụ giá, giá lại chờ đơn hàng.",
+      "steps": [
+        "Vẽ các quan hệ phụ thuộc thành đồ thị có hướng.",
+        "Chạy sắp xếp topo: không ra đủ thứ tự nghĩa là có vòng, và các việc còn sót nằm trong vòng hoặc chờ vòng đó.",
+        "Cắt vòng: phần chung tách thành dịch vụ riêng, hoặc đổi một lời gọi thẳng thành phát sự kiện.",
+        "Đưa bước kiểm tra vòng vào CI để không ai vô tình tạo lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "BFS và DFS, bạn chọn thế nào?",
+        "answer": "Cần đường ngắn nhất khi mọi cạnh như nhau thì BFS, vì nó lan theo từng lớp. Cần đi hết một nhánh, tìm vòng hoặc sắp topo thì DFS tiện hơn. Về bộ nhớ, BFS giữ cả một lớp nên tốn khi đồ thị rất rộng, DFS giữ một đường nên tốn khi rất sâu."
+      },
+      {
+        "question": "Vì sao Dijkstra không dùng được khi có cạnh âm?",
+        "answer": "Vì nó coi một điểm là xong khi lấy ra khỏi heap với chi phí nhỏ nhất. Nếu còn cạnh âm, một đường vòng tưởng đắt hơn có thể rẻ lại về sau, nên kết luận sớm bị sai. Khi đó mình dùng Bellman-Ford, chậm hơn nhưng đúng, và còn phát hiện được vòng âm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Sắp xếp topo mà còn sót việc không xếp được. Điều đó nói lên gì?",
+        "options": [
+          "Có việc không phụ thuộc vào việc nào",
+          "Các việc phụ thuộc nhau thành vòng",
+          "Đồ thị có quá nhiều cạnh để xử lý"
+        ],
+        "answer": 1,
+        "explanation": "Trong vòng, việc nào cũng chờ việc khác nên không việc nào về 0."
+      },
+      {
+        "question": "Tìm đường rẻ nhất khi mỗi chặng có giá khác nhau và không âm. Dùng gì?",
+        "options": [
+          "BFS thường, dừng khi chạm đích lần đầu",
+          "DFS, lấy đường đầu tiên tìm được",
+          "Dijkstra với một min heap"
+        ],
+        "answer": 2,
+        "explanation": "BFS chỉ đúng khi mọi chặng tốn như nhau."
+      },
+      {
+        "question": "Dữ liệu tới dần, cần biết ngay hai tài khoản có cùng nhóm không. Cấu trúc nào hợp?",
+        "options": [
+          "Union-Find",
+          "Hai con trỏ",
+          "Stack đơn điệu"
+        ],
+        "answer": 0,
+        "explanation": "Gộp nhóm và hỏi cùng nhóm đều gần như O(1)."
+      }
+    ]
+  },
+  "dynamic-programming": {
+    "goal": "Tự đặt được trạng thái cho bài lạ, thay vì học thuộc từng bài.",
+    "parts": [
+      {
+        "title": "Bốn câu hỏi để dựng lời giải",
+        "text": "Một, trạng thái là gì: cần biết những con số nào để tính tiếp. Hai, từ trạng thái nhỏ sang trạng thái lớn bằng lựa chọn nào. Ba, trường hợp nhỏ nhất bằng bao nhiêu. Bốn, đáp án nằm ở ô nào. Viết đệ quy trước cho đúng, thêm bộ nhớ, rồi mới đổi sang bảng nếu cần."
+      },
+      {
+        "title": "Hai chuỗi thì dùng bảng hai chiều",
+        "text": "Đoạn chung dài nhất của hai chuỗi, số bước sửa để từ này thành từ kia, so hai phiên bản file đều cùng dạng. Ô (i, j) là đáp án cho i ký tự đầu của chuỗi này và j ký tự đầu của chuỗi kia. Mỗi ô chỉ nhìn ba ô bên cạnh.",
+        "code": {
+          "language": "javascript",
+          "text": "function editDistance(a, b) {\n  let previous = Array.from({ length: b.length + 1 }, (_, j) => j)\n  for (let i = 1; i <= a.length; i++) {\n    const row = [i]\n    for (let j = 1; j <= b.length; j++) {\n      const same = previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)\n      row[j] = Math.min(same, previous[j] + 1, row[j - 1] + 1)\n    }\n    previous = row // chỉ cần giữ hàng ngay trước\n  }\n  return previous[b.length]\n}\nconsole.log(editDistance('kafka', 'kafak')) // 2"
+        }
+      },
+      {
+        "title": "Bớt bộ nhớ",
+        "text": "Nếu mỗi hàng chỉ dùng hàng ngay trước thì giữ hai hàng là đủ, từ O(nm) xuống O(m) như đoạn code trên. Đổi lại, không lần ngược để biết đã chọn những gì được nữa. Bài cái túi với mỗi món dùng một lần thì duyệt sức chứa từ lớn xuống nhỏ, để không dùng cùng một món hai lần."
+      }
+    ],
+    "case": {
+      "title": "Gợi ý \"Có phải bạn muốn tìm\" cho ô tìm kiếm",
+      "situation": "Người dùng gõ \"lavarel\". Cần tìm từ gần giống nhất trong 20.000 từ khoá.",
+      "steps": [
+        "Đo độ gần bằng số bước sửa giữa hai từ.",
+        "Không so với cả 20.000 từ: chỉ xét từ có độ dài chênh tối đa 2, và dừng sớm khi vượt ngưỡng.",
+        "Lọc trước bằng các mẩu ba chữ cái (trigram) để còn vài chục ứng viên.",
+        "Dữ liệu lớn hơn nữa thì dùng phần tìm gần đúng có sẵn trong PostgreSQL hoặc Elasticsearch."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Phân biệt quy hoạch động với tham lam?",
+        "answer": "Tham lam chọn cái tốt nhất trước mắt và không xem lại. Quy hoạch động xét mọi lựa chọn nhưng nhớ kết quả các bài nhỏ. Đổi tiền với các đồng 1, 3, 4 cho số tiền 6: tham lam lấy 4, 1, 1 là ba đồng, quy hoạch động ra 3, 3 là hai đồng. Tham lam chỉ dùng khi chứng minh được nó luôn đúng."
+      },
+      {
+        "question": "Từ trên xuống có nhớ, hay từ dưới lên bằng bảng?",
+        "answer": "Từ trên xuống dễ viết từ công thức, và chỉ tính những ô thật sự cần, nhưng có thể tràn stack. Từ dưới lên không lo stack, dễ bớt bộ nhớ, nhưng phải nghĩ đúng thứ tự điền. Khi phỏng vấn, mình viết cách đầu cho đúng rồi mới nói tới cách sau."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bước đầu tiên khi gặp một bài quy hoạch động lạ là gì?",
+        "options": [
+          "Tạo bảng hai chiều rồi điền thử vài ô để đoán công thức",
+          "Sắp xếp dữ liệu vào theo thứ tự tăng",
+          "Xác định trạng thái: cần biết gì để tính tiếp"
+        ],
+        "answer": 2,
+        "explanation": "Có trạng thái đúng thì công thức và bảng mới có nghĩa."
+      },
+      {
+        "question": "Đổi 6 đồng bằng các đồng 1, 3, 4 sao cho ít đồng nhất. Cách tham lam ra mấy đồng?",
+        "options": [
+          "3 đồng, trong khi tốt nhất là 2",
+          "2 đồng, đúng bằng cách tốt nhất",
+          "6 đồng, vì chỉ lấy đồng nhỏ nhất"
+        ],
+        "answer": 0,
+        "explanation": "Nó lấy 4 trước rồi còn 1 và 1, bỏ lỡ cách 3 cộng 3."
+      },
+      {
+        "question": "Bảng hai chiều mà mỗi hàng chỉ nhìn hàng ngay trước thì tối ưu được gì?",
+        "options": [
+          "Bỏ được một trong hai vòng lặp",
+          "Chỉ giữ hai hàng thay vì cả bảng",
+          "Bỏ qua được trường hợp nhỏ nhất"
+        ],
+        "answer": 1,
+        "explanation": "Bộ nhớ từ O(nm) còn O(m), thời gian giữ nguyên."
+      }
+    ]
+  }
+}

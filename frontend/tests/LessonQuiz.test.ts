@@ -16,7 +16,7 @@ it('chỉ chấm khi đã trả lời hết, và báo xong khi đúng hết', as
   await w.findAll('input')[3]!.setValue()
   await w.find('form').trigger('submit')
   await flushPromises()
-  expect(quiz).toHaveBeenCalledWith('kafka', [0, 1])
+  expect(quiz).toHaveBeenCalledWith('kafka', [0, 1], 'basic')
   expect(w.emitted('passed')).toHaveLength(1)
   expect(w.text()).toContain('đáp án đúng')
 })
@@ -31,4 +31,17 @@ it('trả lời sai thì giữ câu đã đúng, chỉ làm lại câu sai', asy
   expect(w.emitted('passed')).toBeUndefined()
   await w.findAll('button').find((b) => b.text() === 'Làm lại')!.trigger('click')
   expect(w.findAll('input').map((i) => (i.element as HTMLInputElement).checked)).toEqual([false, false, true, false])
+})
+
+it('ở mức Junior thì hỏi và chấm đúng bộ câu của mức đó', async () => {
+  const quiz = vi.spyOn(api, 'quiz').mockResolvedValue({ passed: true, score: 1, results: [{ correct: true, answer: 1, explanation: '' }] })
+  const deep = { ...lesson, levels: { junior: { quiz: [{ question: 'Sâu hơn?', options: ['m', 'n'] }] } } } as unknown as Lesson
+  const w = mount(LessonQuiz, { props: { lesson: deep, level: 'junior' } })
+  expect(w.text()).toContain('Sâu hơn?')
+  expect(w.text()).not.toContain('A?')
+  await w.findAll('input')[1]!.setValue()
+  await w.find('form').trigger('submit')
+  await flushPromises()
+  expect(quiz).toHaveBeenCalledWith('kafka', [1], 'junior')
+  expect(w.text()).toContain('xong mức Junior')
 })

@@ -469,7 +469,7 @@
         "tags": [
           "Học"
         ],
-        "summary": "Nội dung một bài, câu kiểm tra chưa kèm đáp án",
+        "summary": "Nội dung một bài kèm hai mức học sâu, câu kiểm tra chưa kèm đáp án",
         "parameters": [
           {
             "name": "slug",
@@ -520,6 +520,16 @@
                       "type": "integer"
                     },
                     "description": "Vị trí phương án chọn cho từng câu, bắt đầu từ 0"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "junior",
+                      "middle"
+                    ],
+                    "default": "basic",
+                    "description": "Mức của bài kiểm tra"
                   }
                 },
                 "required": [
@@ -531,7 +541,7 @@
         },
         "responses": {
           "200": {
-            "description": "Kết quả. Đúng hết thì bài được đánh dấu đã xong"
+            "description": "Kết quả. Đúng hết thì mức đó được đánh dấu đã xong"
           },
           "404": {
             "description": "Không có bài này"
@@ -872,7 +882,8 @@
                     "enum": [
                       1,
                       2,
-                      3
+                      3,
+                      4
                     ]
                   },
                   "question_count": {

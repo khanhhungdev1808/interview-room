@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LessonLevel;
 use App\Http\Requests\SavePracticeRequest;
 use App\Http\Requests\SubmitQuizRequest;
 use App\Models\LessonProgress;
@@ -30,7 +31,9 @@ class LessonController extends Controller
                 ...Arr::only($lesson, ['slug', 'title', 'short', 'priority', 'track', 'what', 'related']),
                 // Kèm tên gốc để gõ "foreign key" cũng tìm ra bài.
                 'terms' => array_map(fn (array $t) => trim($t['term'].' '.($t['en'] ?? '')), $lesson['terms']),
-                'completed' => in_array($lesson['slug'], $done, true),
+                'completed' => in_array('basic', $done[$lesson['slug']] ?? [], true),
+                // Những mức nâng cao đã xong.
+                'levels' => array_values(array_diff($done[$lesson['slug']] ?? [], ['basic'])),
             ], $group['lessons']),
         ], $this->library->groups())]);
     }
@@ -43,28 +46,36 @@ class LessonController extends Controller
     public function show(Request $request, string $slug): JsonResponse
     {
         $lesson = $this->library->find($slug) ?? abort(404);
+        $done = $this->completed($request->user('sanctum'))[$slug] ?? [];
 
         return response()->json(['data' => [
             ...$lesson,
             // Đáp án chỉ trả về sau khi nộp bài.
-            'quiz' => array_map(fn (array $q) => Arr::only($q, ['question', 'options']), $lesson['quiz']),
+            'quiz' => $this->withoutAnswers($lesson['quiz']),
+            'levels' => Arr::map($this->library->levels($slug), fn (array $deep, string $level) => [
+                ...$deep,
+                'quiz' => $this->withoutAnswers($deep['quiz']),
+                'completed' => in_array($level, $done, true),
+            ]),
             ...$this->practices($lesson, $request->user('sanctum')),
             'related' => $this->titles($lesson['related']),
             'before' => $this->titles($lesson['before']),
-            'completed' => in_array($slug, $this->completed($request->user('sanctum')), true),
+            'completed' => in_array('basic', $done, true),
         ]]);
     }
 
     public function quiz(SubmitQuizRequest $request, string $slug): JsonResponse
     {
         $lesson = $this->library->find($slug) ?? abort(404);
+        $level = $request->enum('level', LessonLevel::class) ?? LessonLevel::Basic;
+        $quiz = $level === LessonLevel::Basic ? $lesson['quiz'] : $this->library->levels($slug)[$level->value]['quiz'] ?? abort(404);
         $answers = $request->validated('answers');
-        if (count($answers) !== count($lesson['quiz'])) {
+        if (count($answers) !== count($quiz)) {
             throw ValidationException::withMessages(['answers' => 'Hãy trả lời hết các câu.']);
         }
 
         $results = [];
-        foreach ($lesson['quiz'] as $i => $question) {
+        foreach ($quiz as $i => $question) {
             $results[] = [
                 'correct' => (int) $answers[$i] === $question['answer'],
                 'answer' => $question['answer'],
@@ -75,7 +86,7 @@ class LessonController extends Controller
         $passed = $score === count($results);
 
         if ($user = $request->user('sanctum')) {
-            $this->save($user, $slug, $score, $passed);
+            $this->save($user, $slug, $level, $score, $passed);
         }
 
         return response()->json(['data' => ['passed' => $passed, 'score' => $score, 'results' => $results]]);
@@ -117,9 +128,9 @@ class LessonController extends Controller
         }, $list), Arr::only($lesson, ['tasks', 'drills']));
     }
 
-    private function save(User $user, string $slug, int $score, bool $passed): void
+    private function save(User $user, string $slug, LessonLevel $level, int $score, bool $passed): void
     {
-        $progress = $user->lessonProgress()->firstOrCreate(['lesson_slug' => $slug], ['best_score' => 0]);
+        $progress = $user->lessonProgress()->firstOrCreate(['lesson_slug' => $slug, 'level' => $level], ['best_score' => 0]);
 
         // Làm lại mà sai cũng không mất dấu đã học xong.
         $progress->update([
@@ -137,11 +148,28 @@ class LessonController extends Controller
         return array_map(fn (string $slug) => ['slug' => $slug, 'title' => $this->library->find($slug)['title'] ?? $slug], $slugs);
     }
 
-    /** @return list<string> */
+    /**
+     * Các mức đã xong của từng bài.
+     *
+     * @return array<string, list<string>>
+     */
     private function completed(?User $user): array
     {
-        return $user === null ? [] : array_values(
-            $user->lessonProgress()->whereNotNull('completed_at')->get()->map(fn (LessonProgress $p) => $p->lesson_slug)->all(),
-        );
+        $done = [];
+        foreach ($user?->lessonProgress()->whereNotNull('completed_at')->get() ?? [] as $progress) {
+            /** @var LessonProgress $progress */
+            $done[$progress->lesson_slug][] = $progress->level->value;
+        }
+
+        return $done;
+    }
+
+    /**
+     * @param  list<array{question: string, options: list<string>, answer: int, explanation: string}>  $quiz
+     * @return list<array{question: string, options: list<string>}>
+     */
+    private function withoutAnswers(array $quiz): array
+    {
+        return array_map(fn (array $q) => ['question' => $q['question'], 'options' => $q['options']], $quiz);
     }
 }

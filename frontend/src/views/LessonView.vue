@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '@/api'
+import LessonDeep from '@/components/LessonDeep.vue'
 import LessonQuiz from '@/components/LessonQuiz.vue'
 import CodePractice from '@/components/CodePractice.vue'
 import GitPractice from '@/components/GitPractice.vue'
@@ -15,6 +17,7 @@ import StationStamp from '@/components/StationStamp.vue'
 import { useAction } from '@/composables/useAction'
 import { glossary, loadGlossary, split, type Entry } from '@/glossary'
 import { askTutor, help } from '@/help'
+import { levelAfter, levelNames, levels, lessonLink, atLevel, toLevel } from '@/levels'
 import { priorities } from '@/priorities'
 import { useAuth } from '@/stores/auth'
 import { buildLines } from '@/metro'
@@ -24,8 +27,15 @@ const props = defineProps<{ slug: string }>()
 const auth = useAuth()
 const { error, act } = useAction()
 const lesson = ref<Lesson | null>(null)
+const route = useRoute()
+/** Mức đang học nằm trên địa chỉ, nên tải lại trang hay bấm Quay lại đều đúng chỗ. */
+const level = computed(() => toLevel(route.query.muc))
+const deep = computed(() => (level.value === 'basic' ? undefined : lesson.value?.levels[level.value]))
+const after = computed(() => levelAfter(level.value))
+const passedLevel = (name: string) => Boolean(name === 'basic' ? lesson.value?.completed : lesson.value?.levels[name as 'junior']?.completed)
 
-const groups = ref<LessonGroup[]>([])
+const raw = ref<LessonGroup[]>([])
+const groups = computed(() => atLevel(raw.value, level.value))
 /** Tuyến của bài này, để biết đang ở ga thứ mấy và đi tiếp ga nào. */
 const line = computed(() => buildLines(groups.value).find((l) => l.stations.some((s) => s.lesson.slug === props.slug)))
 const at = computed(() => line.value?.stations.findIndex((s) => s.lesson.slug === props.slug) ?? -1)
@@ -39,10 +49,11 @@ const load = () =>
 onMounted(() => {
   load()
   // Thiếu danh sách này thì chỉ mất phần dẫn đường, bài học vẫn đọc được.
-  api.lessons().then((g) => (groups.value = g), () => {})
+  api.lessons().then((g) => (raw.value = g), () => {})
 })
 
 const fresh = ref(false)
+watch(level, () => (fresh.value = false))
 const collected = computed(() => groups.value.flatMap((g) => g.lessons).filter((l) => l.completed).length)
 
 /** Cắt cả bài một lượt để mỗi thuật ngữ chỉ gạch chân ở lần gặp đầu tiên. */
@@ -86,9 +97,15 @@ onUnmounted(() => {
 
 function passed() {
   fresh.value = true
-  const mine = groups.value.flatMap((g) => g.lessons).find((l) => l.slug === props.slug)
-  if (auth.user && mine) mine.completed = true
-  if (auth.user && lesson.value) lesson.value.completed = true
+  if (!auth.user || !lesson.value) return
+  const mine = raw.value.flatMap((g) => g.lessons).find((l) => l.slug === props.slug)
+  if (deep.value) {
+    deep.value.completed = true
+    if (mine && !mine.levels.includes(level.value)) mine.levels.push(level.value)
+  } else {
+    lesson.value.completed = true
+    if (mine) mine.completed = true
+  }
 }
 </script>
 
@@ -105,19 +122,26 @@ function passed() {
       <div class="intro">
       <div class="stack">
         <p v-if="help.from"><RouterLink :to="help.from" class="btn go">Quay lại câu đang xem</RouterLink></p>
-        <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ lesson.completed ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
+        <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ passedLevel(level) ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
         <h1 class="hero">{{ lesson.title }}</h1>
-        <p class="lead"><RichText :parts="rich.what" :lesson="slug" /></p>
-        <p v-if="lesson.before.length" class="row before">Nên biết trước: <RouterLink v-for="b in lesson.before" :key="b.slug" :to="`/hoc/${b.slug}`">{{ b.title }}{{ isDone(b.slug) ? ' (đã qua)' : '' }}</RouterLink></p>
+        <p v-if="deep" class="lead">{{ deep.goal }}</p>
+        <p v-else class="lead"><RichText :parts="rich.what" :lesson="slug" /></p>
+        <nav class="levels" aria-label="Mức học">
+          <RouterLink v-for="n in levelNames" :key="n" :to="lessonLink(slug, n)" :class="{ on: n === level }" :aria-current="n === level ? 'page' : undefined">{{ levels[n].label }}<template v-if="passedLevel(n)"> (đã xong)</template></RouterLink>
+        </nav>
+        <p v-if="deep && !lesson.completed" class="mut">Phần này đi tiếp từ mức Cơ bản. Chưa học bài này bao giờ thì nên bắt đầu từ đó.</p>
+        <p v-if="!deep && lesson.before.length" class="row before">Nên biết trước: <RouterLink v-for="b in lesson.before" :key="b.slug" :to="`/hoc/${b.slug}`">{{ b.title }}{{ isDone(b.slug) ? ' (đã qua)' : '' }}</RouterLink></p>
       </div>
         <StationArt v-if="line" :slug="slug" :line="line.key" live />
       </div>
       <nav v-if="line" class="rail" :aria-label="`Các ga trên tuyến ${line.name}`" :style="{ '--n': line.stations.length }">
-        <RouterLink v-for="s in line.stations" :key="s.lesson.slug" :to="`/hoc/${s.lesson.slug}`" :class="{ done: s.lesson.completed }"><i />{{ s.lesson.short }}</RouterLink>
+        <RouterLink v-for="s in line.stations" :key="s.lesson.slug" :to="lessonLink(s.lesson.slug, level)" :class="{ done: s.lesson.completed }"><i />{{ s.lesson.short }}</RouterLink>
       </nav>
     </section>
 
-    <section class="band">
+    <section v-if="deep" class="band"><div ref="article"><LessonDeep :deep="deep" :lesson="slug" /></div></section>
+
+    <section v-else class="band">
       <div class="layout">
         <div ref="article" class="stack main">
           <div class="simple">
@@ -161,21 +185,22 @@ function passed() {
       </div>
     </section>
 
-    <section v-if="lesson.tasks || lesson.drills" class="band practice">
+    <section v-if="!deep && (lesson.tasks || lesson.drills)" class="band practice">
       <CodePractice v-if="lesson.tasks" :lesson="lesson" />
       <GitPractice v-if="lesson.drills" :lesson="lesson" />
     </section>
 
     <section class="band soft"><div class="stack">
-      <LessonQuiz :lesson="lesson" class="quiz" @passed="passed" />
+      <LessonQuiz :key="level" :lesson="lesson" :level="level" class="quiz" @passed="passed" />
       <div v-if="fresh && line" class="won" role="status">
         <StationStamp :slug="slug" :line="line.key" :name="line.stations[at]!.lesson.short" done fresh />
         <div class="stack">
-          <h2>{{ !auth.user ? 'Bạn vừa qua ga này' : line.stations.every((s) => s.lesson.completed) ? `Đã thông tuyến ${line.name}` : 'Đã đóng tem ga này' }}</h2>
-          <p v-if="auth.user">Sổ tem của bạn có {{ collected }} trên {{ groups.flatMap((g) => g.lessons).length }} con. <RouterLink to="/tien-bo?xem=tem">Xem sổ tem</RouterLink></p>
-          <p v-else>Đăng nhập rồi làm lại câu kiểm tra để giữ con tem này.</p>
+          <h2>{{ deep ? `Bạn đã xong mức ${levels[level].label} của bài này` : !auth.user ? 'Bạn vừa qua ga này' : line.stations.every((s) => s.lesson.completed) ? `Đã thông tuyến ${line.name}` : 'Đã đóng tem ga này' }}</h2>
+          <p v-if="auth.user && deep">Đã qua {{ collected }} trên {{ groups.flatMap((g) => g.lessons).length }} ga ở mức này.</p>
+          <p v-else-if="auth.user">Sổ tem của bạn có {{ collected }} trên {{ groups.flatMap((g) => g.lessons).length }} con. <RouterLink to="/tien-bo?xem=tem">Xem sổ tem</RouterLink></p>
+          <p v-else>Đăng nhập rồi làm lại câu kiểm tra để lưu tiến độ.</p>
           <p class="row">
-            <RouterLink v-if="next" :to="`/hoc/${next.slug}`" class="btn go">Đi tiếp tới {{ next.title }}</RouterLink>
+            <RouterLink v-if="next" :to="lessonLink(next.slug, level)" class="btn go">Đi tiếp tới {{ next.title }}</RouterLink>
             <RouterLink v-else to="/" class="btn go">Chọn tuyến khác</RouterLink>
           </p>
         </div>
@@ -184,15 +209,22 @@ function passed() {
 
     <section class="band">
       <div class="stack">
+        <div v-if="after && lesson.levels[after]" class="deeper">
+          <div>
+            <h2>Muốn hiểu sâu hơn?</h2>
+            <p>{{ lesson.levels[after]!.goal }}</p>
+          </div>
+          <RouterLink :to="lessonLink(slug, after)" class="btn go">Học sâu hơn, mức {{ levels[after].label }}</RouterLink>
+        </div>
         <h2>Tiếp theo</h2>
         <p class="row">
-          <RouterLink :to="{ name: 'practice', query: { mang: lesson.track } }" class="btn go">Luyện phỏng vấn phần này</RouterLink>
-          <RouterLink v-if="next" :to="`/hoc/${next.slug}`" class="btn">Ga tiếp theo: {{ next.title }}</RouterLink>
+          <RouterLink :to="{ name: 'practice', query: { mang: lesson.track, cap: levels[level].interview } }" class="btn go">Luyện phỏng vấn phần này</RouterLink>
+          <RouterLink v-if="next" :to="lessonLink(next.slug, level)" class="btn">Ga tiếp theo: {{ next.title }}</RouterLink>
           <RouterLink v-else to="/" class="btn">Hết tuyến, về bản đồ</RouterLink>
         </p>
         <h3>Bài liên quan</h3>
         <p class="row">
-          <RouterLink v-for="r in lesson.related.filter((x) => x.slug !== next?.slug)" :key="r.slug" :to="`/hoc/${r.slug}`" class="btn">{{ r.title }}</RouterLink>
+          <RouterLink v-for="r in lesson.related.filter((x) => x.slug !== next?.slug)" :key="r.slug" :to="lessonLink(r.slug, level)" class="btn">{{ r.title }}</RouterLink>
         </p>
       </div>
     </section>
@@ -211,6 +243,13 @@ h2 { font-size: 22px; margin-bottom: 10px; display: flex; align-items: center; g
 .head { padding-bottom: 20px; }
 .won { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: center; background: var(--tint); border-radius: 20px; padding: 22px 28px; animation: up 0.4s ease-out; }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels a { display: flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 23px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; font-weight: 500; }
+.levels a:hover { border-color: currentColor; }
+.levels .on { background: var(--fill); border-color: var(--fill); color: light-dark(#fff, #06231f); font-weight: 600; }
+.deeper { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; background: var(--tint); border-radius: 18px; padding: 20px 24px; margin-bottom: 12px; }
+.deeper > div { flex: 1 1 320px; }
+.deeper p { max-width: 62ch; }
 aside { position: sticky; top: 24px; align-self: start; }
 .before { gap: 6px 14px; font-weight: 500; }
 .before a { text-underline-offset: 4px; }

@@ -1,0 +1,634 @@
+{
+  "javascript": {
+    "goal": "Đoán đúng thứ tự chạy của code bất đồng bộ, tránh rò bộ nhớ, và xử lý nhiều việc cùng lúc có kiểm soát.",
+    "parts": [
+      {
+        "title": "Thứ tự chạy: việc nhỏ trước, việc lớn sau",
+        "text": "Code thường chạy hết trước. Sau đó tới hàng các việc nhỏ (microtask) như phần sau await và .then, phải cạn hẳn mới tới một việc lớn (macrotask) như setTimeout hay sự kiện bấm chuột. Vì vậy setTimeout 0 không có nghĩa là chạy ngay, và một chuỗi promise nối mãi có thể làm trang đứng.",
+        "code": {
+          "language": "javascript",
+          "text": "console.log('1')\nsetTimeout(() => console.log('4'), 0)\nPromise.resolve().then(() => console.log('3'))\nconsole.log('2')\n// in ra 1 2 3 4"
+        }
+      },
+      {
+        "title": "Chạy nhiều việc nhưng có giới hạn",
+        "text": "Promise.all với 5.000 ảnh sẽ mở 5.000 kết nối một lúc. Để vài \"người làm\" cùng lấy việc từ một danh sách chung thì luôn có đúng chừng đó việc chạy song song. Muốn một việc lỗi không kéo sập cả nhóm thì dùng Promise.allSettled.",
+        "code": {
+          "language": "javascript",
+          "text": "async function runLimited(items, limit, work) {\n  const results = new Array(items.length)\n  let next = 0\n  const worker = async () => {\n    while (next < items.length) {\n      const i = next++\n      results[i] = await work(items[i])\n    }\n  }\n  await Promise.all(Array.from({ length: limit }, worker))\n  return results\n}"
+        }
+      },
+      {
+        "title": "Closure giữ dữ liệu sống lâu hơn bạn nghĩ",
+        "text": "Hàm bên trong nhớ các biến bên ngoài nó dùng tới. Gắn một hàm vào window rồi quên gỡ thì mọi thứ hàm đó nhớ không được dọn, kể cả cả một trang đã đóng. Gỡ sự kiện, dừng setInterval và huỷ request khi rời trang. AbortController huỷ được cả fetch lẫn sự kiện.",
+        "code": {
+          "language": "javascript",
+          "text": "const stop = new AbortController()\nwindow.addEventListener('resize', () => {}, { signal: stop.signal })\nfetch('/api/don-hang', { signal: stop.signal }).catch(() => {})\nstop.abort() // gỡ sự kiện và huỷ request cùng lúc"
+        }
+      }
+    ],
+    "case": {
+      "title": "Ô tìm kiếm hiện kết quả của chữ gõ trước đó",
+      "situation": "Gõ \"vue\" thật nhanh, nhưng danh sách lại là kết quả của \"v\". Request đầu chậm hơn nên về sau cùng và đè lên.",
+      "steps": [
+        "Chờ người dùng ngừng gõ khoảng 300 mili giây rồi mới gọi (debounce), để bớt request.",
+        "Huỷ request cũ bằng AbortController mỗi khi gửi request mới.",
+        "Hoặc đánh số thứ tự, kết quả về mà không phải số mới nhất thì bỏ qua.",
+        "Debounce không thay được bước huỷ: hai request vẫn có thể về ngược thứ tự."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Debounce và throttle khác nhau thế nào?",
+        "answer": "Debounce chờ tới khi ngừng hẳn một lúc rồi mới chạy một lần, hợp với ô tìm kiếm. Throttle thì trong lúc đang diễn ra vẫn chạy, nhưng tối đa một lần mỗi khoảng thời gian, hợp với cuộn trang hay kéo thả. Chọn theo câu hỏi: có cần phản hồi trong lúc đang làm không."
+      },
+      {
+        "question": "Trang chậm dần sau nửa tiếng dùng. Bạn tìm thế nào?",
+        "answer": "Mình mở phần Memory của DevTools, chụp bộ nhớ, làm vài thao tác rồi chụp lần nữa và so sánh. Thứ tăng đều là nghi phạm: phần tử đã gỡ khỏi trang nhưng còn bị giữ, sự kiện gắn mà không gỡ, setInterval còn chạy, hoặc mảng cache không có giới hạn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đoạn code có setTimeout 0, một Promise.then và một console.log thường. Thứ tự chạy là gì?",
+        "options": [
+          "setTimeout, rồi then, rồi console.log",
+          "console.log, rồi then, rồi setTimeout",
+          "then, rồi console.log, rồi setTimeout"
+        ],
+        "answer": 1,
+        "explanation": "Code thường chạy trước, tới microtask, cuối cùng mới tới setTimeout."
+      },
+      {
+        "question": "Cần tải 3.000 file mà không mở 3.000 kết nối cùng lúc. Cách hợp lý?",
+        "options": [
+          "Promise.all trên cả 3.000 file",
+          "Dùng forEach kèm await ở bên trong để chạy lần lượt",
+          "Vài worker cùng lấy việc từ một danh sách"
+        ],
+        "answer": 2,
+        "explanation": "Như vậy luôn chỉ có một số kết nối cố định chạy song song."
+      },
+      {
+        "question": "Kết quả tìm kiếm cũ đè lên kết quả mới. Cách sửa đúng?",
+        "options": [
+          "Huỷ request trước khi gửi request mới",
+          "Tăng thời gian chờ của debounce lên 2 giây",
+          "Sắp lại kết quả theo bảng chữ cái"
+        ],
+        "answer": 0,
+        "explanation": "Debounce chỉ làm lỗi hiếm hơn, huỷ request mới chặn hẳn."
+      }
+    ]
+  },
+  "typescript": {
+    "goal": "Để kiểu dữ liệu bắt lỗi nghiệp vụ thay bạn, và kiểm tra dữ liệu ở biên của ứng dụng.",
+    "parts": [
+      {
+        "title": "Làm cho trạng thái sai không viết ra được",
+        "text": "Để loading, error, data là ba trường tuỳ chọn thì có thể vừa đang tải vừa có lỗi. Dùng union thì mỗi trạng thái chỉ mang đúng dữ liệu của nó. Thêm nhánh never ở cuối: sau này ai thêm trạng thái mới mà quên xử lý thì trình biên dịch báo ngay.",
+        "code": {
+          "language": "typescript",
+          "text": "type Load<T> =\n  | { state: 'loading' }\n  | { state: 'failed'; message: string }\n  | { state: 'done'; data: T }\n\nfunction show(load: Load<string[]>): string {\n  switch (load.state) {\n    case 'loading': return 'Đang tải…'\n    case 'failed': return load.message\n    case 'done': return load.data.join(', ')\n    default: {\n      const missing: never = load // thiếu nhánh nào là lỗi ngay lúc biên dịch\n      return missing\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "Kiểu biến mất khi chạy",
+        "text": "TypeScript chỉ kiểm tra lúc biên dịch. Viết await res.json() as User thì API trả gì cũng được coi là User. Ở biên của ứng dụng, tức là API, form, localStorage, phải kiểm tra bằng code thật: tự viết hàm kiểm tra kiểu, hoặc dùng thư viện như Zod để có cả kiểu lẫn bước kiểm tra.",
+        "code": {
+          "language": "typescript",
+          "text": "interface User { id: number; name: string }\n\nfunction isUser(x: unknown): x is User {\n  return typeof x === 'object' && x !== null\n    && 'id' in x && typeof x.id === 'number'\n    && 'name' in x && typeof x.name === 'string'\n}"
+        }
+      },
+      {
+        "title": "Generic có ràng buộc",
+        "text": "Generic không phải để cho mọi kiểu lọt qua, mà để giữ mối liên hệ giữa đầu vào và đầu ra. K extends keyof T nói rằng khoá phải có thật trong object, và kiểu trả về đúng là kiểu của khoá đó.",
+        "code": {
+          "language": "typescript",
+          "text": "function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((item) => item[key])\n}\nconst names = pluck([{ id: 1, name: 'An' }], 'name') // string[]\n// pluck([{ id: 1 }], 'email') là lỗi biên dịch"
+        }
+      }
+    ],
+    "case": {
+      "title": "Backend đổi tên trường, giao diện hỏng mà build vẫn xanh",
+      "situation": "API đổi full_name thành fullName. TypeScript không báo gì vì kiểu ở giao diện là do người gõ tay.",
+      "steps": [
+        "Sinh kiểu tự động từ file mô tả API (OpenAPI), để đổi API là kiểu đổi theo.",
+        "Chạy bước sinh kiểu trong CI, thấy khác với bản đã commit thì báo đỏ.",
+        "Kiểm tra dữ liệu lúc chạy ở lớp gọi API, sai thì ghi log rõ thiếu trường nào.",
+        "Phía backend giữ tên cũ thêm một thời gian thay vì đổi ngang."
+      ]
+    },
+    "questions": [
+      {
+        "question": "unknown khác any chỗ nào?",
+        "answer": "Cả hai nhận mọi giá trị. any tắt hẳn việc kiểm tra, dùng sai cũng không báo và còn lây sang biến khác. unknown bắt mình kiểm tra trước khi dùng. Dữ liệu từ bên ngoài thì mình để unknown rồi thu hẹp dần bằng typeof hoặc hàm kiểm tra."
+      },
+      {
+        "question": "Dự án JavaScript lớn, bạn chuyển sang TypeScript thế nào?",
+        "answer": "Từng phần. Bật allowJs để hai loại file sống chung, đổi các file dùng chung nhất trước như kiểu dữ liệu và lớp gọi API. Bật strict cho file mới ngay từ đầu. Chỗ nào chưa làm kịp thì đánh dấu rõ để đếm được, và đặt mục tiêu số đó chỉ giảm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "const user = (await res.json()) as User có bảo đảm dữ liệu đúng kiểu User không?",
+        "options": [
+          "Có, TypeScript sẽ báo lỗi khi API trả sai",
+          "Không, chỉ là lời khẳng định lúc biên dịch",
+          "Có, nếu đã bật chế độ strict"
+        ],
+        "answer": 1,
+        "explanation": "Kiểu biến mất khi chạy, phải kiểm tra bằng code thật ở biên."
+      },
+      {
+        "question": "Gán biến còn lại cho kiểu never ở nhánh default để làm gì?",
+        "options": [
+          "Báo lỗi biên dịch khi có trạng thái chưa xử lý",
+          "Giúp switch chạy nhanh hơn khi có nhiều nhánh",
+          "Cho phép hàm trả về mọi kiểu dữ liệu"
+        ],
+        "answer": 0,
+        "explanation": "Đã xử lý hết thì không còn gì lọt tới nhánh này."
+      },
+      {
+        "question": "Vì sao nên sinh kiểu từ file OpenAPI thay vì gõ tay?",
+        "options": [
+          "Để file JavaScript sau khi build nhỏ hơn",
+          "Để không cần gọi API thật khi chạy",
+          "Để API đổi thì giao diện báo lỗi biên dịch"
+        ],
+        "answer": 2,
+        "explanation": "Kiểu gõ tay vẫn y nguyên khi API đã khác."
+      }
+    ]
+  },
+  "python": {
+    "goal": "Chọn đúng cách chạy song song, xử lý dữ liệu lớn không hết bộ nhớ, và tổ chức dự án gọn gàng.",
+    "parts": [
+      {
+        "title": "GIL và cách chọn",
+        "text": "Bản Python thông dụng chỉ cho một luồng chạy mã Python tại một thời điểm (GIL). Việc chủ yếu là chờ mạng thì thread hoặc asyncio vẫn nhanh lên nhiều, vì lúc chờ nó nhường khoá. Việc tính toán nặng thì phải dùng nhiều tiến trình, hoặc thư viện như NumPy làm phần nặng bên ngoài Python. Có bản Python không GIL, nhưng chưa phải bản mặc định.",
+        "code": {
+          "language": "python",
+          "text": "import asyncio\n\nasync def fetch(i: int) -> int:\n    await asyncio.sleep(0.01)  # thay cho gọi mạng\n    return i * 2\n\nasync def main() -> list[int]:\n    limit = asyncio.Semaphore(10)  # tối đa 10 việc cùng lúc\n\n    async def one(i: int) -> int:\n        async with limit:\n            return await fetch(i)\n\n    return await asyncio.gather(*(one(i) for i in range(50)))\n\nprint(len(asyncio.run(main())))  # 50"
+        }
+      },
+      {
+        "title": "Đọc file lớn theo dòng chảy",
+        "text": "read() kéo cả file 10 GB vào RAM. Generator đưa ra từng dòng, bước sau xử lý xong mới lấy dòng kế tiếp. Nối nhiều generator thành một dây chuyền: đọc, lọc, gộp. Bộ nhớ gần như không đổi dù file lớn cỡ nào.",
+        "code": {
+          "language": "python",
+          "text": "from collections import Counter\nfrom collections.abc import Iterable, Iterator\n\ndef errors(lines: Iterable[str]) -> Iterator[str]:\n    for line in lines:\n        if \" ERROR \" in line:\n            yield line.split(\" ERROR \", 1)[1].strip()\n\nlog = [\"10:00 INFO ok\", \"10:01 ERROR timeout\", \"10:02 ERROR timeout\"]\nprint(Counter(errors(log)).most_common(1))  # [('timeout', 2)]"
+        }
+      },
+      {
+        "title": "Kiểu dữ liệu và công cụ",
+        "text": "Khai kiểu không làm Python chạy khác đi, nhưng mypy hoặc pyright đọc chúng để bắt lỗi trước khi chạy. dataclass cho object dữ liệu gọn gàng, thêm frozen=True để không ai sửa được. Ruff lo cả định dạng lẫn lỗi hay gặp. Khoá phiên bản thư viện bằng uv hoặc Poetry."
+      }
+    ],
+    "case": {
+      "title": "Script tổng hợp đơn hàng bị máy chủ tắt giữa chừng",
+      "situation": "Script đọc cả bảng 8 triệu dòng vào một list rồi mới tính, dùng hết RAM.",
+      "steps": [
+        "Để database tính tổng bằng GROUP BY nếu được, đó là cách rẻ nhất.",
+        "Phải xử lý ở Python thì đọc theo từng đợt bằng con trỏ phía máy chủ, mỗi đợt vài nghìn dòng.",
+        "Ghi kết quả dần và lưu lại đã làm tới mã nào, để hỏng thì chạy tiếp từ đó.",
+        "Theo dõi bộ nhớ khi chạy thử với dữ liệu thật, không chỉ với 100 dòng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "asyncio, thread hay process, bạn chọn thế nào?",
+        "answer": "Mình hỏi việc đó chờ hay tính. Chờ mạng rất nhiều kết nối, thư viện có hỗ trợ async thì asyncio. Chờ nhưng thư viện chỉ có kiểu thường thì thread. Tính toán nặng bằng Python thuần thì process. Và không được gọi hàm chặn trong asyncio, vì nó làm mọi việc khác đứng lại."
+      },
+      {
+        "question": "Decorator dùng để làm gì trong dự án thật?",
+        "answer": "Để bọc thêm việc chung quanh một hàm mà không sửa hàm đó: đo thời gian, thử lại khi lỗi, kiểm tra quyền, lưu cache. FastAPI và Flask dùng nó để khai báo đường dẫn. Khi tự viết mình nhớ thêm functools.wraps để hàm giữ tên và tài liệu gốc."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Xử lý ảnh bằng Python thuần rất tốn CPU. Muốn dùng hết 8 nhân thì chọn gì?",
+        "options": [
+          "threading với 8 luồng, mỗi nhân một luồng",
+          "multiprocessing với 8 tiến trình",
+          "asyncio với 8 tác vụ"
+        ],
+        "answer": 1,
+        "explanation": "GIL chỉ cho một luồng chạy mã Python tại một thời điểm."
+      },
+      {
+        "question": "Đếm lỗi trong file log 20 GB trên máy có 4 GB RAM, cách nào chạy được?",
+        "options": [
+          "Duyệt từng dòng của file bằng vòng for",
+          "Đọc bằng read() rồi tách bằng split()",
+          "Đọc bằng readlines() rồi lọc danh sách"
+        ],
+        "answer": 0,
+        "explanation": "Duyệt từng dòng chỉ giữ một dòng trong bộ nhớ tại một lúc."
+      },
+      {
+        "question": "Gọi time.sleep(5) bên trong một hàm async gây ra gì?",
+        "options": [
+          "Chỉ hàm đó dừng, các việc khác vẫn chạy",
+          "Python báo lỗi ngay khi chạy tới dòng đó",
+          "Mọi việc khác trên cùng vòng lặp cũng đứng lại"
+        ],
+        "answer": 2,
+        "explanation": "Phải dùng await asyncio.sleep, hoặc đẩy việc chặn sang thread."
+      }
+    ]
+  },
+  "java": {
+    "goal": "Viết code nhiều luồng đúng, hiểu bộ dọn rác vừa đủ để chẩn đoán, và dùng các tính năng Java mới.",
+    "parts": [
+      {
+        "title": "Khi hai luồng cùng sửa một biến",
+        "text": "count++ là ba bước: đọc, cộng, ghi. Hai luồng chen nhau thì mất lượt cộng. Từ khoá volatile chỉ giúp luồng khác thấy giá trị mới, không gộp ba bước thành một. Dùng AtomicLong cho bộ đếm, ConcurrentHashMap cho map dùng chung, và synchronized khi phải đổi nhiều thứ cùng lúc. Tốt nhất là đừng chia sẻ dữ liệu sửa được.",
+        "code": {
+          "language": "java",
+          "text": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.AtomicLong;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        AtomicLong safe = new AtomicLong();\n        try (ExecutorService pool = Executors.newFixedThreadPool(4)) {\n            for (int i = 0; i < 10_000; i++) pool.submit(safe::incrementAndGet);\n        }\n        System.out.println(safe.get()); // luôn là 10000\n    }\n}"
+        }
+      },
+      {
+        "title": "Luồng ảo cho việc chờ nhiều",
+        "text": "Mỗi luồng thường tốn khoảng một megabyte và là luồng thật của hệ điều hành, vài nghìn là nặng. Từ Java 21 có luồng ảo (virtual thread), nhẹ tới mức mở được hàng trăm nghìn. Khi luồng ảo chờ mạng, nó nhường luồng thật cho việc khác. Nó không giúp gì cho việc tính toán nặng, và vẫn phải giới hạn số kết nối database."
+      },
+      {
+        "title": "Record, sealed và switch theo kiểu",
+        "text": "record là class dữ liệu bất biến, có sẵn equals và hashCode. sealed giới hạn ai được kế thừa, nên trình biên dịch biết đủ mọi trường hợp. Ghép với switch thì thiếu một trường hợp là không biên dịch được.",
+        "code": {
+          "language": "java",
+          "text": "sealed interface Payment permits Cash, Card {}\nrecord Cash(long amount) implements Payment {}\nrecord Card(long amount, String lastFour) implements Payment {}\n\nclass Receipt {\n    static String print(Payment p) {\n        return switch (p) {\n            case Cash c -> \"Tiền mặt \" + c.amount();\n            case Card c -> \"Thẻ *\" + c.lastFour() + \" \" + c.amount();\n        };\n    }\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Máy chủ thỉnh thoảng đứng hình hai giây",
+      "situation": "CPU không cao, database bình thường, nhưng mỗi vài phút mọi request cùng chậm.",
+      "steps": [
+        "Nghi bộ dọn rác: bật log GC, xem có lần dừng dài nào trùng thời điểm không.",
+        "Bộ nhớ sau mỗi lần dọn mà vẫn tăng dần thì là rò bộ nhớ. Chụp heap dump, mở bằng Eclipse MAT xem cái gì giữ nhiều nhất.",
+        "Bộ nhớ ổn định nhưng dọn quá thường xuyên thì tìm chỗ tạo quá nhiều object tạm.",
+        "Chỉ chỉnh tham số JVM sau khi đã biết nguyên nhân."
+      ]
+    },
+    "questions": [
+      {
+        "question": "synchronized, ReentrantLock và biến atomic, chọn thế nào?",
+        "answer": "Một biến đếm hoặc một tham chiếu thì atomic là đủ và nhẹ. Cần đổi nhiều trường cùng lúc thì synchronized, đơn giản và tự nhả khoá. ReentrantLock khi cần thêm: chờ có thời hạn, hoặc thử lấy khoá không được thì làm việc khác. Dùng nó phải nhớ mở khoá trong finally."
+      },
+      {
+        "question": "Deadlock xảy ra khi nào và tránh ra sao?",
+        "answer": "Khi luồng A giữ khoá 1 chờ khoá 2, còn luồng B giữ khoá 2 chờ khoá 1. Cách tránh chính là mọi nơi lấy khoá theo cùng một thứ tự. Thêm nữa là giữ khoá thật ngắn, không gọi mạng khi đang giữ khoá, và lấy khoá có thời hạn. Khi nghi ngờ thì chụp thread dump, JVM chỉ ra luôn các luồng đang khoá nhau."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Biến đếm khai báo volatile, hai luồng cùng gọi count++. Kết quả có luôn đúng không?",
+        "options": [
+          "Có, volatile làm phép cộng thành một bước",
+          "Không, đọc cộng ghi vẫn có thể chen nhau",
+          "Có, miễn là biến có kiểu long"
+        ],
+        "answer": 1,
+        "explanation": "volatile chỉ bảo đảm thấy giá trị mới, bộ đếm nên dùng AtomicLong."
+      },
+      {
+        "question": "Luồng ảo có lợi nhất với loại việc nào?",
+        "options": [
+          "Nén video và tính toán ma trận lớn",
+          "Sắp xếp một mảng nằm trong bộ nhớ",
+          "Hàng nghìn request phải chờ mạng"
+        ],
+        "answer": 2,
+        "explanation": "Lúc chờ, luồng ảo nhường luồng thật cho việc khác."
+      },
+      {
+        "question": "Hai luồng khoá nhau vì lấy hai khoá theo thứ tự ngược nhau. Cách tránh chính?",
+        "options": [
+          "Mọi nơi lấy khoá theo cùng một thứ tự",
+          "Thêm luồng để có luồng rảnh giải vây",
+          "Đổi cả hai khoá thành biến volatile"
+        ],
+        "answer": 0,
+        "explanation": "Cùng thứ tự thì không thể có vòng chờ."
+      }
+    ]
+  },
+  "csharp": {
+    "goal": "Dùng async không gây nghẽn, truy vấn hiệu quả, và quản lý tài nguyên đúng cách.",
+    "parts": [
+      {
+        "title": "Đừng chặn luồng để chờ async",
+        "text": "Gọi .Result hay .Wait() trên một Task giữ nguyên luồng để chờ. Khi đông người dùng, máy chủ hết luồng trong nhóm và đứng, dù CPU rất thấp. Đã async thì async từ trên xuống dưới. Truyền CancellationToken để người dùng đóng trang thì việc phía sau cũng dừng.",
+        "code": {
+          "language": "csharp",
+          "text": "public async Task<Order?> FindAsync(int id, CancellationToken stop)\n{\n    // Kết nối đóng lại kể cả khi có lỗi giữa chừng\n    await using var db = await factory.CreateDbContextAsync(stop);\n    return await db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id, stop);\n}"
+        }
+      },
+      {
+        "title": "IQueryable và IEnumerable",
+        "text": "Trên IQueryable, Where được dịch thành SQL và lọc ở database. Chuyển sang IEnumerable quá sớm, ví dụ gọi ToList() trước Where, thì kéo cả bảng về rồi lọc trong bộ nhớ. Nhìn giống nhau nhưng một bên trả 10 dòng, một bên tải một triệu dòng.",
+        "code": {
+          "language": "csharp",
+          "text": "// Lọc ở database, chỉ tải về những dòng cần\nvar recent = await db.Orders\n    .Where(o => o.CustomerId == id)\n    .OrderByDescending(o => o.CreatedAt)\n    .Take(10)\n    .Select(o => new { o.Id, o.Total })\n    .ToListAsync(stop);"
+        }
+      },
+      {
+        "title": "Bớt cấp phát bộ nhớ ở đoạn chạy nhiều",
+        "text": "Bộ dọn rác của .NET chia object theo tuổi, object chết sớm được dọn rẻ. Object lớn từ 85.000 byte nằm ở vùng riêng, dọn tốn hơn. Ở đoạn chạy hàng nghìn lần mỗi giây, dùng lại mảng bằng ArrayPool và cắt chuỗi bằng Span để khỏi tạo bản sao. Chỉ làm khi đã đo thấy cần."
+      }
+    ],
+    "case": {
+      "title": "API đứng khi có 200 người dùng, CPU chỉ 10%",
+      "situation": "Mọi request chậm dần rồi hết thời gian chờ. Khởi động lại thì chạy được một lúc.",
+      "steps": [
+        "CPU thấp mà đứng thì nghĩ tới hết luồng. Dùng dotnet-counters xem số luồng và độ dài hàng chờ của ThreadPool.",
+        "Tìm .Result, .Wait() và các lời gọi database không async trong đường đi chính.",
+        "Đổi sang await toàn tuyến.",
+        "Kiểm tra HttpClient: tạo mới mỗi request làm cạn cổng mạng, hãy dùng IHttpClientFactory."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao không nên viết async void?",
+        "answer": "Vì nơi gọi không chờ được và không bắt được lỗi, một exception trong đó có thể làm sập cả ứng dụng. Mình luôn trả về Task. Ngoại lệ là hàm xử lý sự kiện của giao diện, vì chữ ký bắt buộc là void, và khi đó mình bọc try catch bên trong."
+      },
+      {
+        "question": "IDisposable và using dùng khi nào?",
+        "answer": "Khi object giữ thứ mà bộ dọn rác không tự trả kịp thời: file, kết nối database, socket. using bảo đảm Dispose được gọi kể cả khi có lỗi. Object do bộ tiêm phụ thuộc tạo ra thì để nó tự dọn, mình không gọi Dispose tay."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Gọi task.Result trong API đông người dùng gây ra vấn đề gì?",
+        "options": [
+          "Luồng bị giữ lại chờ, dần dần hết luồng",
+          "Kết quả trả về luôn là giá trị null",
+          "Task bị chạy lại một lần nữa từ đầu"
+        ],
+        "answer": 0,
+        "explanation": "Hãy dùng await để trả luồng lại trong lúc chờ."
+      },
+      {
+        "question": "db.Orders.ToList().Where(o => o.Total > 100) sai ở đâu?",
+        "options": [
+          "Where không dùng được với số tiền",
+          "Kết quả không giữ đúng thứ tự trong bảng",
+          "Tải cả bảng về rồi mới lọc trong bộ nhớ"
+        ],
+        "answer": 2,
+        "explanation": "Đặt Where trước ToList để database lọc."
+      },
+      {
+        "question": "API đứng trong khi CPU chỉ 10%. Nên nghi ngờ gì trước?",
+        "options": [
+          "Thuật toán sắp xếp quá chậm",
+          "Luồng bị chặn vì chờ đồng bộ",
+          "Máy chủ cần thêm nhân CPU"
+        ],
+        "answer": 1,
+        "explanation": "CPU rảnh mà request vẫn chờ nghĩa là đang nghẽn ở chỗ chờ."
+      }
+    ]
+  },
+  "php": {
+    "goal": "Hiểu cách PHP phục vụ request để chỉnh cho nhanh, và viết PHP hiện đại, chặt chẽ.",
+    "parts": [
+      {
+        "title": "Mỗi request bắt đầu lại từ đầu",
+        "text": "PHP-FPM giữ sẵn một nhóm tiến trình, mỗi tiến trình làm một request rồi dọn sạch bộ nhớ. Vì vậy ít lo rò bộ nhớ, nhưng số request làm cùng lúc bằng đúng số tiến trình. Hết tiến trình thì người sau phải chờ. Số tiến trình tối đa ước bằng RAM dành cho PHP chia cho RAM mỗi tiến trình.",
+        "code": {
+          "language": "ini",
+          "text": "; Máy còn 2 GB cho PHP, mỗi tiến trình khoảng 60 MB\npm = dynamic\npm.max_children = 32\npm.start_servers = 8\npm.min_spare_servers = 4\npm.max_spare_servers = 12"
+        }
+      },
+      {
+        "title": "OPcache",
+        "text": "Không có OPcache, mỗi request PHP lại đọc và dịch mọi file. OPcache giữ bản đã dịch trong bộ nhớ, thường nhanh hơn vài lần. Trên máy chủ thật có thể tắt việc kiểm tra file thay đổi, nhưng khi đó phải khởi động lại PHP-FPM sau mỗi lần đưa code mới lên, không thì vẫn chạy code cũ."
+      },
+      {
+        "title": "PHP hiện đại",
+        "text": "Khai strict_types để PHP không tự đổi \"5\" thành 5. enum thay cho hằng số rời rạc. readonly cho dữ liệu không đổi. match so sánh chặt và báo lỗi khi thiếu nhánh. Thêm PHPStan hoặc Larastan để bắt lỗi kiểu mà không cần chạy.",
+        "code": {
+          "language": "php",
+          "text": "<?php\ndeclare(strict_types=1);\n\nenum OrderStatus: string {\n    case Pending = 'pending';\n    case Paid = 'paid';\n    case Cancelled = 'cancelled';\n\n    public function canCancel(): bool {\n        return match ($this) {\n            self::Pending => true,\n            self::Paid, self::Cancelled => false,\n        };\n    }\n}\n\nfinal readonly class Order {\n    public function __construct(public int $id, public OrderStatus $status) {}\n}\n\nvar_dump((new Order(1, OrderStatus::from('paid')))->status->canCancel()); // false"
+        }
+      }
+    ],
+    "case": {
+      "title": "Web PHP báo lỗi 502 và 504 mỗi khi đông khách",
+      "situation": "Bình thường rất nhanh. Giờ cao điểm thì Nginx báo lỗi, database không quá tải.",
+      "steps": [
+        "Xem log PHP-FPM: có dòng báo đã chạm pm.max_children không.",
+        "Có thì tìm vì sao tiến trình bị giữ lâu: thường là gọi API bên ngoài mà không đặt thời gian chờ tối đa.",
+        "Đặt timeout cho mọi lời gọi ra ngoài, chuyển việc chậm sang queue.",
+        "Sau đó mới tăng số tiến trình, trong giới hạn RAM, và bật slow log để thấy request nào lâu."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Generator trong PHP giúp gì?",
+        "answer": "Xuất file 500.000 dòng mà nạp hết vào mảng thì hết bộ nhớ. Generator dùng yield đưa ra từng dòng, dòng trước dùng xong mới lấy dòng sau. Trong Laravel, cursor() và lazy() làm việc tương tự với database."
+      },
+      {
+        "question": "Chạy PHP kiểu thường trú như Octane có gì phải cẩn thận?",
+        "answer": "Ứng dụng nạp một lần rồi phục vụ nhiều request, nên nhanh hơn, nhưng không còn được dọn sạch sau mỗi request. Biến static, singleton giữ thông tin người dùng có thể lộ sang request của người khác, và mảng tích dần thành rò bộ nhớ. Phải kiểm tra những chỗ đó trước khi chuyển."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "PHP-FPM có 20 tiến trình, cả 20 đang chờ một API bên ngoài. Request thứ 21 thì sao?",
+        "options": [
+          "PHP tự tạo thêm tiến trình không giới hạn",
+          "Phải chờ tới khi có tiến trình rảnh",
+          "Dùng chung tiến trình với request trước"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi tiến trình chỉ làm một request tại một thời điểm."
+      },
+      {
+        "question": "Vừa đưa code mới lên mà web vẫn chạy code cũ. Nguyên nhân hay gặp?",
+        "options": [
+          "Nginx còn giữ tiến trình PHP cũ nên không đọc file mới",
+          "Composer chưa cài lại các thư viện",
+          "OPcache tắt kiểm tra file và chưa khởi động lại"
+        ],
+        "answer": 2,
+        "explanation": "Khởi động lại PHP-FPM để OPcache nạp bản mới."
+      },
+      {
+        "question": "match khác switch ở điểm nào có lợi nhất?",
+        "options": [
+          "So sánh chặt và báo lỗi khi không khớp nhánh nào",
+          "Mỗi nhánh viết được nhiều câu lệnh hơn so với switch",
+          "Chỉ nhận số nguyên nên chạy nhanh hơn hẳn"
+        ],
+        "answer": 0,
+        "explanation": "Thiếu nhánh thì match ném lỗi thay vì lặng lẽ bỏ qua."
+      }
+    ]
+  },
+  "sql": {
+    "goal": "Viết được báo cáo khó bằng một câu, và đọc được vì sao câu đó chậm.",
+    "parts": [
+      {
+        "title": "Window function: tính trên nhóm mà không mất dòng",
+        "text": "GROUP BY gộp nhiều dòng thành một. Window function tính trên cả nhóm nhưng vẫn giữ từng dòng: xếp hạng trong từng nhóm, cộng dồn, so với dòng trước. Lấy 2 đơn lớn nhất của mỗi khách là bài phỏng vấn kinh điển.",
+        "code": {
+          "language": "sql",
+          "text": "WITH ranked AS (\n  SELECT customer_id, id, total,\n         ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC, id) AS rn\n  FROM orders\n)\nSELECT customer_id, id, total\nFROM ranked\nWHERE rn <= 2;"
+        }
+      },
+      {
+        "title": "So sánh với kỳ trước và cộng dồn",
+        "text": "LAG lấy giá trị của dòng trước, rất hợp để tính tăng giảm theo tháng. SUM kèm ORDER BY trong OVER cho số cộng dồn. Nhớ xử lý tháng đầu tiên không có kỳ trước, và chia cho 0.",
+        "code": {
+          "language": "sql",
+          "text": "SELECT month,\n       revenue,\n       revenue - LAG(revenue) OVER (ORDER BY month) AS diff,\n       SUM(revenue) OVER (ORDER BY month) AS running_total\nFROM monthly_revenue\nORDER BY month;"
+        }
+      },
+      {
+        "title": "CTE đệ quy cho dữ liệu dạng cây",
+        "text": "Danh mục cha con nhiều tầng, sơ đồ nhân sự, bình luận lồng nhau: CTE đệ quy bắt đầu từ gốc rồi lặp lại bước tìm con cho tới khi hết. Thêm cột độ sâu để sắp thứ tự và chặn trường hợp dữ liệu bị nối vòng.",
+        "code": {
+          "language": "sql",
+          "text": "WITH RECURSIVE tree AS (\n  SELECT id, name, parent_id, 1 AS depth\n  FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, c.parent_id, t.depth + 1\n  FROM categories c\n  JOIN tree t ON c.parent_id = t.id\n  WHERE t.depth < 10\n)\nSELECT id, name, depth FROM tree ORDER BY depth, name;"
+        }
+      }
+    ],
+    "case": {
+      "title": "Báo cáo doanh thu cho ra số tiền gấp ba thực tế",
+      "situation": "Câu truy vấn JOIN đơn hàng với dòng hàng và với các lần thanh toán, rồi SUM tổng tiền đơn.",
+      "steps": [
+        "Nhận ra JOIN hai bảng nhiều dòng làm mỗi đơn bị nhân lên: 3 dòng hàng nhân 1 thanh toán thành 3 dòng.",
+        "Kiểm tra bằng cách bỏ SUM và nhìn dòng thật của một đơn.",
+        "Gộp từng bảng con trước trong CTE để mỗi đơn còn một dòng, rồi mới JOIN.",
+        "Đừng vá bằng SUM(DISTINCT total): hai đơn khác nhau có cùng số tiền sẽ bị bỏ mất một."
+      ]
+    },
+    "questions": [
+      {
+        "question": "ROW_NUMBER, RANK và DENSE_RANK khác nhau thế nào?",
+        "answer": "Khi có hai dòng bằng nhau: ROW_NUMBER vẫn đánh 1, 2, 3 không trùng. RANK cho 1, 1, 3, tức là bỏ số. DENSE_RANK cho 1, 1, 2. Cần đúng một dòng mỗi nhóm thì ROW_NUMBER, cần xếp hạng công bằng khi bằng điểm thì RANK hoặc DENSE_RANK."
+      },
+      {
+        "question": "NOT IN với truy vấn con có gì nguy hiểm?",
+        "answer": "Nếu truy vấn con trả về dù chỉ một NULL thì NOT IN không trả dòng nào, vì so với NULL ra không xác định. Mình dùng NOT EXISTS, vừa đúng khi có NULL vừa thường chạy tốt. Hoặc lọc bỏ NULL trong truy vấn con."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Muốn lấy đơn mới nhất của mỗi khách kèm đủ các cột. Dùng gì gọn nhất?",
+        "options": [
+          "GROUP BY customer_id rồi SELECT * để lấy đủ các cột",
+          "ORDER BY created_at DESC LIMIT 1",
+          "ROW_NUMBER() theo từng khách rồi lọc rn = 1"
+        ],
+        "answer": 2,
+        "explanation": "GROUP BY không cho lấy các cột khác một cách đúng đắn, LIMIT 1 chỉ ra một đơn."
+      },
+      {
+        "question": "SUM(total) ra gấp nhiều lần thực tế sau khi JOIN thêm bảng. Vì sao?",
+        "options": [
+          "Mỗi đơn bị lặp theo số dòng của bảng con",
+          "SUM tính cả các dòng đã bị điều kiện JOIN loại ra",
+          "SUM không bỏ qua các giá trị NULL"
+        ],
+        "answer": 0,
+        "explanation": "Gộp bảng con về một dòng mỗi đơn trước khi JOIN."
+      },
+      {
+        "question": "WHERE id NOT IN (SELECT customer_id FROM orders) không trả dòng nào dù có khách chưa mua. Vì sao?",
+        "options": [
+          "NOT IN chỉ dùng được với danh sách số viết sẵn",
+          "Có đơn mà customer_id là NULL",
+          "Bảng orders thiếu index trên customer_id"
+        ],
+        "answer": 1,
+        "explanation": "Đổi sang NOT EXISTS để không bị NULL ảnh hưởng."
+      }
+    ]
+  },
+  "go-rust": {
+    "goal": "Viết chương trình Go chạy đồng thời có kiểm soát, và hiểu mượn dữ liệu trong Rust đủ để đọc code.",
+    "parts": [
+      {
+        "title": "Goroutine phải có đường thoát",
+        "text": "Mở goroutine rất rẻ, nhưng goroutine chờ mãi một channel không ai gửi thì không bao giờ được dọn, đó là rò goroutine. Truyền context xuống mọi hàm có thể chờ, và mỗi goroutine phải biết lúc nào nó dừng. Chạy test với cờ -race để bắt lỗi hai bên cùng sửa một dữ liệu.",
+        "code": {
+          "language": "go",
+          "text": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), time.Second)\n\tdefer cancel()\n\n\tjobs := make(chan int)\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tsum := 0\n\tfor w := 0; w < 3; w++ { // ba worker cùng lấy việc\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor n := range jobs {\n\t\t\t\tmu.Lock()\n\t\t\t\tsum += n\n\t\t\t\tmu.Unlock()\n\t\t\t}\n\t\t}()\n\t}\nsend:\n\tfor n := 1; n <= 100; n++ {\n\t\tselect {\n\t\tcase jobs <- n:\n\t\tcase <-ctx.Done():\n\t\t\tbreak send // hết giờ thì thôi giao việc\n\t\t}\n\t}\n\tclose(jobs) // báo hết việc, các worker tự thoát\n\twg.Wait()\n\tfmt.Println(sum) // 5050\n}"
+        }
+      },
+      {
+        "title": "Bọc lỗi để biết nó đi qua đâu",
+        "text": "Trả thẳng err lên trên thì log chỉ có \"not found\", không biết ở đâu. fmt.Errorf với %w thêm ngữ cảnh mà vẫn giữ lỗi gốc, nơi trên dùng errors.Is để nhận ra. Xử lý lỗi một lần: hoặc ghi log, hoặc trả lên, đừng làm cả hai ở mọi tầng.",
+        "code": {
+          "language": "go",
+          "text": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"không tìm thấy\")\n\nfunc load(id int) error {\n\treturn fmt.Errorf(\"đọc đơn %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {\n\terr := load(7)\n\tfmt.Println(err, errors.Is(err, ErrNotFound)) // đọc đơn 7: không tìm thấy true\n}"
+        }
+      },
+      {
+        "title": "Mượn dữ liệu trong Rust",
+        "text": "Tại một thời điểm, một dữ liệu có hoặc nhiều người mượn để đọc, hoặc đúng một người mượn để sửa. Nhờ luật đó, trình biên dịch loại bỏ lỗi hai luồng cùng sửa trước khi chương trình chạy. Lỗi hay gặp khi mới học là vừa duyệt danh sách vừa sửa nó; cách sửa thường là gom việc cần làm rồi sửa sau vòng lặp.",
+        "code": {
+          "language": "rust",
+          "text": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    // 'a nói: kết quả chỉ dùng được khi cả hai chuỗi còn sống\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    let mut prices = vec![10, 20, 30];\n    for p in prices.iter_mut() {\n        *p += 1; // một người mượn duy nhất, được sửa\n    }\n    println!(\"{:?} {}\", prices, longest(\"kafka\", \"go\"));\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Dịch vụ Go tăng bộ nhớ đều đặn, vài ngày phải khởi động lại",
+      "situation": "Lượng request không đổi mà RAM vẫn tăng.",
+      "steps": [
+        "Bật pprof, xem số goroutine. Tăng đều theo thời gian là rò goroutine.",
+        "Xem goroutine đang đứng ở dòng nào: thường là chờ gửi vào channel mà bên nhận đã bỏ đi.",
+        "Truyền context và thêm nhánh ctx.Done() vào select, hoặc cho channel có bộ đệm.",
+        "Kiểm tra cả Body của http response đã đóng chưa."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào chọn Go, khi nào chọn Rust?",
+        "answer": "Go khi cần viết nhanh dịch vụ mạng, nhóm đông, ưu tiên đơn giản, chấp nhận có bộ dọn rác. Rust khi cần kiểm soát bộ nhớ và độ trễ thật ổn định, hoặc an toàn cao mà không có bộ dọn rác, đổi lại học lâu và viết chậm hơn. Với API thường gặp thì Go là đủ."
+      },
+      {
+        "question": "Channel hay mutex?",
+        "answer": "Channel khi chuyển dữ liệu hoặc việc từ goroutine này sang goroutine khác. Mutex khi nhiều goroutine cùng đọc và sửa một dữ liệu chung như bộ đếm hay cache. Dùng channel để giả làm khoá thường rối hơn một cái mutex ba dòng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Goroutine gửi vào một channel mà bên nhận đã thoát thì sao?",
+        "options": [
+          "Go tự huỷ goroutine đó sau một phút",
+          "Nó đứng chờ mãi và không được dọn",
+          "Giá trị bị bỏ qua và chạy tiếp"
+        ],
+        "answer": 1,
+        "explanation": "Cần context hoặc nhánh thoát trong select."
+      },
+      {
+        "question": "Trong Go, %w trong fmt.Errorf dùng để làm gì?",
+        "options": [
+          "Thêm ngữ cảnh mà vẫn nhận ra được lỗi gốc",
+          "In lỗi ra màn hình rồi dừng chương trình",
+          "Chuyển lỗi thành một cảnh báo bỏ qua được"
+        ],
+        "answer": 0,
+        "explanation": "Nơi trên dùng errors.Is để kiểm tra lỗi gốc."
+      },
+      {
+        "question": "Luật mượn của Rust cho phép điều gì tại một thời điểm?",
+        "options": [
+          "Nhiều người mượn để sửa cùng lúc",
+          "Một người sửa cùng với nhiều người đọc",
+          "Nhiều người đọc, hoặc đúng một người sửa"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ vậy không thể có hai bên cùng sửa một dữ liệu."
+      }
+    ]
+  }
+}

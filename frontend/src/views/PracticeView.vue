@@ -32,9 +32,11 @@ watch(() => choice.track, () => (preview.value = 0))
 const load = () =>
   act(async () => {
     catalog.value = await api.catalog()
-    // Từ một bài học bấm sang thì chọn sẵn mảng của bài đó.
+    // Từ một bài học bấm sang thì chọn sẵn mảng và cấp độ của bài đó.
     const wanted = catalog.value.tracks.find((t) => t.value === route.query.mang)
     if (wanted) choice.track = wanted.value
+    const asked = catalog.value.levels.find((l) => l.value === Number(route.query.cap))
+    if (asked) choice.level = asked.value
   })
 onMounted(load)
 

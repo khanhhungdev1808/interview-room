@@ -1,0 +1,517 @@
+{
+  "git": {
+    "goal": "Hiểu Git lưu gì bên trong để tự tin xử lý mọi tình huống, và dọn lịch sử trước khi đưa cho người khác xem.",
+    "parts": [
+      {
+        "title": "Commit là ảnh chụp, nhánh chỉ là cái nhãn",
+        "text": "Mỗi commit giữ ảnh chụp cả dự án tại lúc đó và trỏ về commit cha. File không đổi thì dùng lại bản cũ nên không tốn chỗ. Nhánh chỉ là một file nhỏ ghi mã của một commit. Vì vậy tạo nhánh gần như tức thì, và xoá nhánh không xoá commit ngay.",
+        "code": {
+          "language": "bash",
+          "text": "git cat-file -p HEAD        # commit: tree, cha, tác giả, lời mô tả\ngit cat-file -p HEAD^{tree} # danh sách file và mã của từng file\ncat .git/refs/heads/main    # nhánh chỉ là một dòng mã commit"
+        }
+      },
+      {
+        "title": "Dọn commit trước khi mở pull request",
+        "text": "Mười commit \"sửa\", \"sửa tiếp\", \"quên file\" làm người review mệt. git rebase -i cho gộp, đổi lời mô tả, đổi thứ tự. Quen dùng git commit --fixup cho các lần sửa nhỏ thì cuối cùng gộp tự động được. Chỉ làm trên nhánh của riêng mình, vì mã commit sẽ đổi.",
+        "code": {
+          "language": "bash",
+          "text": "git commit --fixup=a1b2c3d            # đánh dấu: sửa cho commit a1b2c3d\ngit rebase -i --autosquash main       # tự xếp và gộp các bản fixup"
+        }
+      },
+      {
+        "title": "Chia nhỏ thay đổi trong một file",
+        "text": "Sửa một lỗi rồi tiện tay đổi cả định dạng trong cùng file. git add -p hỏi từng mẩu thay đổi có đưa vào commit không. Nhờ đó một file ra được hai commit rõ ràng, sau này cần hoàn tác thì chỉ hoàn tác đúng một việc."
+      }
+    ],
+    "case": {
+      "title": "Tính năng hỏng từ tuần trước mà không ai biết vì sao",
+      "situation": "Có 200 commit trong tuần. Đọc từng cái thì hết ngày.",
+      "steps": [
+        "Viết một test hoặc một lệnh cho biết tốt hay hỏng.",
+        "git bisect start, rồi git bisect bad, rồi git bisect good kèm mã commit tuần trước.",
+        "git bisect run npm test để Git tự tìm trong khoảng 8 lần chạy.",
+        "Tìm ra commit thì dùng git show xem đã đổi gì, xong chạy git bisect reset."
+      ]
+    },
+    "questions": [
+      {
+        "question": "git merge --squash khác rebase thế nào?",
+        "answer": "Squash gom mọi thay đổi của nhánh thành một commit duy nhất trên main, lịch sử main rất gọn nhưng mất chi tiết từng bước. Rebase giữ từng commit, chỉ xếp lại lên đầu main. Nhánh nhỏ, commit lộn xộn thì mình squash. Nhánh có các commit đã sạch và mỗi cái có nghĩa riêng thì rebase."
+      },
+      {
+        "question": "Kho code ngày càng nặng, clone rất lâu. Bạn làm gì?",
+        "answer": "Đầu tiên tìm xem có file lớn nào từng được commit, vì xoá đi rồi nó vẫn nằm trong lịch sử. File lớn thật sự cần thì chuyển sang Git LFS. CI thì chỉ lấy lịch sử gần bằng git clone --depth 1. Viết lại lịch sử để bỏ file là cách cuối, vì mọi người phải clone lại."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Xoá một nhánh đã gộp thì các commit của nó ra sao?",
+        "options": [
+          "Bị xoá hẳn khỏi máy cùng lúc với nhánh",
+          "Chuyển sang nhánh main dưới dạng một commit mới",
+          "Vẫn còn, vì nhánh chỉ là cái nhãn trỏ vào commit"
+        ],
+        "answer": 2,
+        "explanation": "Commit còn được main trỏ tới nên không mất gì."
+      },
+      {
+        "question": "Khi nào không nên dùng git rebase -i?",
+        "options": [
+          "Khi nhánh đã có người khác lấy về làm tiếp",
+          "Khi nhánh có nhiều hơn năm commit",
+          "Khi các commit trong nhánh đều sửa cùng một file"
+        ],
+        "answer": 0,
+        "explanation": "Rebase đổi mã commit, làm lịch sử của người khác lệch với mình."
+      },
+      {
+        "question": "Trong một file có cả phần sửa lỗi lẫn phần đổi định dạng. Tách thành hai commit bằng gì?",
+        "options": [
+          "git stash rồi git stash pop hai lần",
+          "git add -p để chọn từng mẩu thay đổi",
+          "git commit --amend sau lần commit đầu"
+        ],
+        "answer": 1,
+        "explanation": "Lệnh này hỏi từng mẩu có đưa vào vùng chuẩn bị không."
+      }
+    ]
+  },
+  "github-repo": {
+    "goal": "Quản lý một repo dùng chung an toàn: khoá truy cập, file lớn, và xử lý khi lỡ lộ mật khẩu.",
+    "parts": [
+      {
+        "title": "SSH, token và quyền vừa đủ",
+        "text": "GitHub không nhận mật khẩu tài khoản khi push nữa. Trên máy cá nhân thì dùng khoá SSH. Cho chương trình thì dùng token giới hạn theo từng repo, từng quyền và có ngày hết hạn (fine-grained token). Token toàn quyền không hạn mà lộ ra thì mọi repo của bạn đều nguy hiểm."
+      },
+      {
+        "title": ".gitignore không cứu được file đã commit",
+        "text": ".gitignore chỉ có tác dụng với file Git chưa theo dõi. File .env đã lỡ commit thì phải bảo Git thôi theo dõi, nhưng bản cũ vẫn nằm trong lịch sử. Muốn chắc thì coi khoá trong đó đã lộ.",
+        "code": {
+          "language": "bash",
+          "text": "git rm --cached .env\necho \".env\" >> .gitignore\ngit commit -m \"Thôi theo dõi .env\"\ngit log --all --oneline -- .env   # những commit còn chứa file này"
+        }
+      },
+      {
+        "title": "Repo người khác dùng được ngay",
+        "text": "README trả lời ba câu: nó làm gì, chạy thế nào, test thế nào. Kèm file .env.example liệt kê các biến cần có mà không có giá trị thật. Khoá phiên bản thư viện bằng file lock và commit nó, để máy nào cài cũng ra cùng một bộ."
+      }
+    ],
+    "case": {
+      "title": "Lỡ đẩy khoá AWS lên repo công khai",
+      "situation": "Bạn phát hiện sau 10 phút. Có các chương trình quét GitHub liên tục để tìm đúng loại khoá này.",
+      "steps": [
+        "Việc đầu tiên: vô hiệu hoá khoá đó trên AWS và tạo khoá mới. Xoá file không giúp gì.",
+        "Xem nhật ký xem khoá đã bị dùng chưa, có máy lạ nào được tạo không.",
+        "Báo cho người phụ trách ngay, đừng giấu.",
+        "Sau đó mới dọn lịch sử, và bật tính năng chặn đẩy khi thấy khoá (push protection)."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao xoá file chứa mật khẩu rồi commit là chưa đủ?",
+        "answer": "Vì commit cũ vẫn giữ nguyên nội dung file, ai có repo cũng xem lại được. Các bản fork và bản clone cũng còn. Viết lại lịch sử chỉ giảm bớt, không thu hồi được. Cách xử lý thật sự là đổi mật khẩu hoặc khoá đó."
+      },
+      {
+        "question": "Nên để nhiều dự án chung một repo hay tách ra?",
+        "answer": "Chung một repo (monorepo) thì sửa giao diện và API trong cùng một pull request, dùng chung cấu hình, nhưng CI phải biết chỉ chạy phần bị đổi. Tách ra thì phân quyền và phát hành riêng dễ hơn, nhưng thay đổi liên quan phải mở nhiều pull request. Nhóm nhỏ, các phần đổi cùng nhau thì mình để chung."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vừa phát hiện đã đẩy khoá API lên repo công khai. Việc đầu tiên là gì?",
+        "options": [
+          "Xoá file rồi đẩy một commit mới lên",
+          "Vô hiệu hoá khoá đó và tạo khoá khác",
+          "Chuyển repo sang chế độ riêng tư"
+        ],
+        "answer": 1,
+        "explanation": "Khoá có thể đã bị quét mất, chỉ có đổi khoá mới an toàn."
+      },
+      {
+        "question": "Đã thêm .env vào .gitignore mà Git vẫn báo file này thay đổi. Vì sao?",
+        "options": [
+          ".gitignore phải đẩy lên GitHub mới có tác dụng",
+          "Tên file bắt đầu bằng dấu chấm thì không bỏ qua được",
+          "File đã được theo dõi từ trước nên không bị bỏ qua"
+        ],
+        "answer": 2,
+        "explanation": "Chạy git rm --cached .env để Git thôi theo dõi."
+      },
+      {
+        "question": "Vì sao nên commit package-lock.json?",
+        "options": [
+          "Để mọi máy cài đúng cùng một bộ phiên bản",
+          "Để npm install không cần kết nối mạng",
+          "Để giấu danh sách thư viện đang dùng"
+        ],
+        "answer": 0,
+        "explanation": "Không có nó, mỗi máy có thể nhận bản vá khác nhau."
+      }
+    ]
+  },
+  "git-branch": {
+    "goal": "Chọn được cách làm việc với nhánh cho cả nhóm, và đẩy đè một cách an toàn.",
+    "parts": [
+      {
+        "title": "Nhánh sống ngắn hay sống dài",
+        "text": "Làm trên nhánh hai tuần rồi mới gộp thì conflict lớn và khó review. Cách nhiều nhóm chọn là nhánh sống một hai ngày, gộp thường xuyên vào main (trunk-based). Tính năng chưa xong vẫn gộp được, giấu sau một công tắc bật tắt (feature flag). Phần mềm phải bảo trì nhiều phiên bản cùng lúc thì mới cần nhánh phát hành riêng."
+      },
+      {
+        "title": "Đẩy đè an toàn",
+        "text": "Sau khi rebase, push thường bị từ chối vì lịch sử đã đổi. git push --force sẽ đè luôn commit mà đồng đội vừa đẩy lên nhánh đó. --force-with-lease chỉ cho đè khi nhánh trên GitHub vẫn đúng như lần cuối bạn thấy, có người đẩy thêm thì nó từ chối.",
+        "code": {
+          "language": "bash",
+          "text": "git fetch origin\ngit rebase origin/main\ngit push --force-with-lease"
+        }
+      },
+      {
+        "title": "Merge commit có ích gì",
+        "text": "Nhìn vào merge commit biết ngay cả nhánh vào lúc nào, và hoàn tác cả tính năng bằng một lệnh revert. Lịch sử thẳng thì dễ đọc và dễ bisect. Nhiều nhóm dung hoà: rebase nhánh cho gọn, rồi gộp bằng merge --no-ff để giữ dấu vết."
+      }
+    ],
+    "case": {
+      "title": "Cần vá gấp bản đang chạy trong khi main có tính năng dở",
+      "situation": "Khách không thanh toán được. Main đang có ba tính năng chưa kiểm tra xong.",
+      "steps": [
+        "Tạo nhánh từ đúng tag đang chạy: git switch -c hotfix/thanh-toan v2.3.1.",
+        "Sửa, viết test tái hiện lỗi, đưa lên và gắn tag v2.3.2.",
+        "Đưa bản vá về main ngay bằng merge hoặc cherry-pick, không thì lần phát hành sau lỗi quay lại.",
+        "Về sau giấu tính năng dở sau công tắc, để main lúc nào cũng phát hành được."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Nhóm bạn nên dùng merge, squash hay rebase?",
+        "answer": "Mình hỏi nhóm cần gì ở lịch sử. Muốn mỗi pull request là một dòng dễ hoàn tác thì squash. Muốn giữ từng bước và biết nhánh gộp lúc nào thì merge commit. Rebase để cập nhật nhánh của mình cho thẳng. Quan trọng là cả nhóm thống nhất một cách và bật nó trong cài đặt repo."
+      },
+      {
+        "question": "Vì sao không được rebase nhánh dùng chung?",
+        "answer": "Rebase tạo ra commit mới với mã khác. Người đã lấy bản cũ về sẽ có cả hai bộ commit cùng nội dung, và khi gộp lại thì lộn xộn hoặc conflict với chính mình. Nhánh đã chia sẻ thì chỉ nên thêm commit mới."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "--force-with-lease an toàn hơn --force ở chỗ nào?",
+        "options": [
+          "Nó tự tạo một nhánh sao lưu trên GitHub trước khi đè",
+          "Nó từ chối nếu trên GitHub có commit bạn chưa thấy",
+          "Nó chỉ đẩy những file thật sự thay đổi"
+        ],
+        "answer": 1,
+        "explanation": "Nhờ vậy không vô tình xoá việc của đồng đội."
+      },
+      {
+        "question": "Tính năng làm ba tuần mới xong nhưng nhóm muốn gộp nhánh mỗi ngày. Làm sao?",
+        "options": [
+          "Gộp cả code hỏng, sửa sau khi có người báo",
+          "Đợi đủ ba tuần rồi gộp một lần cho gọn",
+          "Gộp từng phần, giấu tính năng sau công tắc"
+        ],
+        "answer": 2,
+        "explanation": "Main vẫn chạy tốt, và conflict luôn nhỏ."
+      },
+      {
+        "question": "Vá xong bản đang chạy trên nhánh hotfix, việc nào hay bị quên nhất?",
+        "options": [
+          "Đưa bản vá về lại nhánh main",
+          "Đổi tên nhánh hotfix cho ngắn hơn",
+          "Xoá tag của phiên bản trước đó"
+        ],
+        "answer": 0,
+        "explanation": "Quên thì lần phát hành kế tiếp lỗi cũ xuất hiện lại."
+      }
+    ]
+  },
+  "git-conflict": {
+    "goal": "Giảm số conflict từ gốc, và xử lý đúng những loại conflict khó chịu.",
+    "parts": [
+      {
+        "title": "Conflict mà Git không báo",
+        "text": "Bạn đổi tên hàm getUser thành findUser, đồng đội thêm một chỗ gọi getUser ở file khác. Hai thay đổi không đụng dòng nào nên Git gộp êm, nhưng code hỏng. Vì vậy sau khi gộp phải build và chạy test. GitHub có hàng đợi gộp (merge queue) để chạy test trên đúng kết quả sẽ gộp."
+      },
+      {
+        "title": "Xem đủ ba bản",
+        "text": "Mặc định Git chỉ cho thấy bản của bạn và bản bên kia. Thiếu bản gốc thì khó biết ai đã đổi gì. Bật kiểu hiển thị zdiff3 để thấy thêm bản gốc ở giữa.",
+        "code": {
+          "language": "bash",
+          "text": "git config --global merge.conflictStyle zdiff3\ngit log --merge --oneline        # các commit hai bên cùng đụng vào file đang conflict\ngit checkout --ours config.yml   # lấy hẳn bản của nhánh đang đứng\ngit config --global rerere.enabled true  # nhớ cách đã gỡ, lần sau tự áp dụng"
+        }
+      },
+      {
+        "title": "File sinh ra bằng máy thì đừng sửa tay",
+        "text": "Conflict trong package-lock.json hay composer.lock có hàng trăm dòng, gỡ tay gần như chắc chắn sai. Lấy một bản, gỡ conflict trong package.json, rồi chạy lại npm install để nó tự tạo file lock mới. Với migration trùng số thứ tự thì đổi tên file của mình cho chạy sau."
+      }
+    ],
+    "case": {
+      "title": "Hai nhánh cùng sửa một file cấu hình 2.000 dòng, tuần nào cũng conflict",
+      "situation": "Ai thêm tính năng cũng chèn vào cuối cùng một danh sách.",
+      "steps": [
+        "Tách file theo tính năng, mỗi nhóm một file.",
+        "Danh sách phẳng thì xếp theo bảng chữ cái, để mọi người chèn ở những chỗ khác nhau.",
+        "Thống nhất công cụ định dạng và chạy tự động, để không conflict chỉ vì dấu cách.",
+        "Gộp main vào nhánh mỗi ngày, conflict nhỏ thì gỡ trong một phút."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi rebase, \"ours\" và \"theirs\" bị ngược là sao?",
+        "answer": "Rebase đứng trên nhánh đích rồi đặt lại từng commit của mình lên. Lúc đó \"ours\" là nhánh đích, còn \"theirs\" là commit của mình. Ngược với merge. Mình luôn xem nội dung trước khi chọn --ours hay --theirs khi rebase."
+      },
+      {
+        "question": "Gỡ conflict mà không chắc ý của đồng đội thì làm gì?",
+        "answer": "Mình xem commit và pull request của phần bên kia để hiểu mục đích. Vẫn không chắc thì hỏi thẳng người viết, năm phút hỏi rẻ hơn làm mất tính năng của họ. Gỡ xong mình chạy test và nhờ họ xem lại đoạn đó."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Git gộp xong không báo conflict, có chắc code chạy đúng không?",
+        "options": [
+          "Chắc, vì Git đã kiểm tra cú pháp hai bên",
+          "Chắc, miễn là hai nhánh sửa hai file khác nhau",
+          "Không, vẫn phải build và chạy test"
+        ],
+        "answer": 2,
+        "explanation": "Ví dụ một bên đổi tên hàm, bên kia thêm chỗ gọi tên cũ."
+      },
+      {
+        "question": "Conflict trong package-lock.json nên gỡ thế nào?",
+        "options": [
+          "Gỡ package.json trước rồi chạy lại npm install",
+          "Giữ lại cả hai phần nằm giữa các dấu conflict",
+          "Xoá file lock và thêm nó vào .gitignore"
+        ],
+        "answer": 0,
+        "explanation": "File này do npm sinh ra, để npm tạo lại là chắc nhất."
+      },
+      {
+        "question": "Khi đang rebase nhánh của mình lên main, --ours là bản nào?",
+        "options": [
+          "Bản của nhánh mình",
+          "Bản của main",
+          "Bản gốc chung của hai nhánh"
+        ],
+        "answer": 1,
+        "explanation": "Rebase đứng trên main rồi đặt từng commit của mình lên."
+      }
+    ]
+  },
+  "git-undo": {
+    "goal": "Cứu được gần như mọi thứ, và biết cách hoàn tác nào an toàn cho nhánh dùng chung.",
+    "parts": [
+      {
+        "title": "Reflog là lưới an toàn",
+        "text": "Git ghi lại mọi lần HEAD di chuyển trên máy bạn, mặc định giữ 90 ngày với commit còn được trỏ tới và 30 ngày với commit đã bị bỏ. Lỡ reset --hard hay xoá nhánh thì commit vẫn còn, chỉ là không còn nhãn. Tìm mã trong reflog rồi đặt nhãn lại. Thứ không cứu được là thay đổi chưa từng add hay commit.",
+        "code": {
+          "language": "bash",
+          "text": "git reflog                       # tìm dòng ngay trước lúc lỡ tay\ngit switch -c cuu-lai HEAD@{3}   # đặt một nhánh vào đúng chỗ đó\ngit fsck --lost-found            # tìm cả nội dung từng git add mà chưa commit"
+        }
+      },
+      {
+        "title": "Hoàn tác một lần gộp",
+        "text": "git revert một merge commit cần -m 1 để nói giữ phía nhánh chính. Chỗ dễ vấp: sau này gộp lại nhánh đó, Git coi các commit ấy đã có rồi nên không đưa vào nữa. Muốn lấy lại tính năng thì phải revert chính commit revert."
+      },
+      {
+        "title": "Bỏ hẳn một file khỏi lịch sử",
+        "text": "Dùng công cụ git filter-repo, không làm bằng tay. Mọi mã commit từ chỗ đó về sau đều đổi, nên phải báo trước, cả nhóm clone lại, và các pull request đang mở bị ảnh hưởng. Chỉ làm khi thật cần, ví dụ file quá lớn hoặc dữ liệu cá nhân."
+      }
+    ],
+    "case": {
+      "title": "Vừa git push xong thì phát hiện commit làm sập web",
+      "situation": "Nhánh main dùng chung, đã có hai người lấy về.",
+      "steps": [
+        "Không reset rồi đẩy đè, vì người khác đã có commit đó.",
+        "git revert mã-commit, đẩy lên, web quay về trạng thái cũ trong vài phút.",
+        "Có hệ thống phát hành thì quay về phiên bản trước còn nhanh hơn, rồi mới revert.",
+        "Sửa lỗi trên nhánh riêng, kèm test tái hiện, sau đó đưa vào lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "reset, revert, restore khác nhau thế nào?",
+        "answer": "restore lấy lại nội dung file, không đụng tới lịch sử. reset dời nhánh về commit khác, dùng cho commit chưa chia sẻ. revert tạo commit mới làm ngược lại commit cũ, an toàn cho nhánh dùng chung. Mình chọn theo câu hỏi: đã đẩy lên cho người khác chưa."
+      },
+      {
+        "question": "Lỡ commit vào main thay vì nhánh mới, chưa push. Sửa thế nào?",
+        "answer": "Tạo nhánh mới ngay tại chỗ để giữ commit, rồi đưa main lùi lại: git branch tinh-nang, git reset --hard origin/main, git switch tinh-nang. Trước khi reset --hard mình kiểm tra không còn thay đổi chưa commit, vì lệnh đó xoá chúng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Lỡ git reset --hard làm mất hai commit. Tìm lại ở đâu?",
+        "options": [
+          "git reflog",
+          "git stash list",
+          "git log origin/main"
+        ],
+        "answer": 0,
+        "explanation": "Reflog ghi mọi vị trí HEAD từng đứng, kể cả commit không còn nhánh nào trỏ tới."
+      },
+      {
+        "question": "Thứ gì gần như không cứu lại được?",
+        "options": [
+          "Commit nằm trên một nhánh vừa bị xoá",
+          "Commit cũ vừa bị thay bằng git commit --amend trên nhánh riêng",
+          "File đang sửa, chưa từng git add, bị reset --hard"
+        ],
+        "answer": 2,
+        "explanation": "Git chưa hề lưu nội dung đó ở đâu cả."
+      },
+      {
+        "question": "Đã revert một lần gộp nhánh. Gộp lại nhánh đó mà không thấy code đâu, vì sao?",
+        "options": [
+          "Revert đã xoá các commit gốc khỏi nhánh tính năng",
+          "Git coi các commit ấy đã có trong lịch sử rồi",
+          "Revert làm hỏng nội dung các commit gốc"
+        ],
+        "answer": 1,
+        "explanation": "Phải revert chính commit revert để lấy thay đổi trở lại."
+      }
+    ]
+  },
+  "pull-request": {
+    "goal": "Mở pull request dễ duyệt, và nhận xét theo cách giúp cả nhóm khá lên.",
+    "parts": [
+      {
+        "title": "Pull request nhỏ được duyệt nhanh và kỹ hơn",
+        "text": "Người ta đọc kỹ 200 dòng, còn 2.000 dòng thì lướt rồi bấm đồng ý. Tách theo việc: đổi tên và di chuyển file một cái, sửa logic một cái. Tính năng lớn thì chia tầng: bảng dữ liệu, rồi API, rồi giao diện, cái sau dựa trên cái trước."
+      },
+      {
+        "title": "Phân loại nhận xét",
+        "text": "Ghi rõ cái nào phải sửa mới gộp được, cái nào chỉ là gợi ý, cái nào là câu hỏi. Không có nhãn thì người nhận coi mọi thứ đều bắt buộc. Nhận xét về code, kèm lý do và cách sửa, không nhận xét về người viết.",
+        "code": {
+          "language": "markdown",
+          "text": "[phải sửa] Câu này nối thẳng chuỗi người dùng nhập vào SQL, có thể bị chèn lệnh.\nDùng tham số: DB::select('... where email = ?', [$email])\n\n[gợi ý] Tách phần tính phí ship ra hàm riêng sẽ dễ test hơn.\n\n[hỏi] Trường hợp giỏ hàng rỗng thì chỗ này trả về gì?"
+        }
+      },
+      {
+        "title": "Để máy lo việc của máy",
+        "text": "Định dạng, lỗi cú pháp, kiểu dữ liệu để công cụ kiểm tra tự động. Người chỉ nhìn những thứ máy không thấy: có đúng yêu cầu không, thiếu trường hợp nào, đặt tên có dễ hiểu không. Bật quy tắc bảo vệ nhánh main: phải có người duyệt và CI phải xanh."
+      }
+    ],
+    "case": {
+      "title": "Pull request treo năm ngày không ai duyệt",
+      "situation": "Bạn đang chờ, còn nhánh thì mỗi ngày một lệch xa main.",
+      "steps": [
+        "Xem lại chính mình trước: có quá lớn không, mô tả có nói rõ đổi gì, vì sao và thử thế nào không.",
+        "Nhắn thẳng một người cụ thể, kèm phần cần xem kỹ, thay vì gửi chung cả nhóm.",
+        "Đề nghị ngồi xem cùng 15 phút nếu phần đó khó.",
+        "Bàn với nhóm một thoả thuận chung, ví dụ có phản hồi đầu tiên trong một ngày làm việc."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Người review yêu cầu sửa điều bạn không đồng ý thì sao?",
+        "answer": "Mình hỏi lý do trước, có thể mình chưa thấy hết. Sau đó đưa căn cứ: số đo, tài liệu, hoặc ví dụ cụ thể. Chuyện sở thích thì theo quy ước của nhóm. Vẫn chưa thống nhất thì gọi nhanh hoặc nhờ người thứ ba, không tranh cãi dài trong comment."
+      },
+      {
+        "question": "Bạn xem gì trước tiên khi review?",
+        "answer": "Mình đọc mô tả để biết mục đích, rồi xem hướng giải quyết có hợp lý không trước khi vào chi tiết. Tiếp theo là những chỗ rủi ro: phân quyền, dữ liệu người dùng nhập, thay đổi database, trường hợp lỗi. Sau đó xem test có thật sự kiểm tra điều đã đổi không."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tính năng cần đổi 1.800 dòng. Mở pull request thế nào cho dễ duyệt?",
+        "options": [
+          "Gửi một lần đủ cả, để người duyệt thấy toàn cảnh",
+          "Chia thành vài cái nhỏ, mỗi cái làm trọn một việc",
+          "Chia theo loại file: một cái PHP, một cái Vue"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi phần nhỏ và có nghĩa riêng thì được đọc kỹ hơn."
+      },
+      {
+        "question": "Việc nào nên để công cụ làm thay cho người review?",
+        "options": [
+          "Xem code có đúng yêu cầu của khách không",
+          "Hỏi về những trường hợp chưa được xử lý",
+          "Kiểm tra định dạng và kiểu dữ liệu"
+        ],
+        "answer": 2,
+        "explanation": "Máy làm việc đó nhanh và không sót, người dành sức cho phần cần suy nghĩ."
+      },
+      {
+        "question": "Vì sao nên ghi rõ nhận xét nào bắt buộc, nhận xét nào chỉ là gợi ý?",
+        "options": [
+          "Để người nhận biết cái gì chặn việc gộp",
+          "Để giảm số lượng comment trên GitHub",
+          "Để CI tự động sửa các gợi ý nhỏ"
+        ],
+        "answer": 0,
+        "explanation": "Không phân loại thì mọi góp ý đều bị coi là phải sửa."
+      }
+    ]
+  },
+  "github-actions": {
+    "goal": "Viết quy trình chạy nhanh, ít tốn, và không để lộ khoá.",
+    "parts": [
+      {
+        "title": "Làm cho nhanh",
+        "text": "Nhớ lại thư viện đã tải giữa các lần chạy (cache), chạy song song những việc không chờ nhau, và huỷ lần chạy cũ khi có commit mới. Chỉ chạy phần bị ảnh hưởng: sửa tài liệu thì không cần build lại cả ứng dụng.",
+        "code": {
+          "language": "yaml",
+          "text": "name: CI\non:\n  pull_request:\n    paths-ignore: ['docs/**', '*.md']\nconcurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: true\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: { node: [20, 22] }\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: '${{ matrix.node }}', cache: npm }\n      - run: npm ci\n      - run: npm test"
+        }
+      },
+      {
+        "title": "Quyền vừa đủ cho từng việc",
+        "text": "Mỗi lần chạy được cấp một token tạm. Đặt permissions chỉ đọc, việc nào cần ghi thì mở riêng cho việc đó. Action của người khác chạy bằng quyền của bạn, nên ghim theo mã commit thay vì tên phiên bản, vì tên phiên bản có thể bị trỏ sang code khác."
+      },
+      {
+        "title": "Đưa lên cloud không cần cất khoá",
+        "text": "Cất khoá AWS lâu dài trong phần secret là một rủi ro. Cách tốt hơn là OIDC: GitHub chứng minh \"đây là repo này, nhánh này\", AWS tin và cấp quyền tạm trong khoảng một giờ. Không có khoá nào để lộ hay phải đổi định kỳ."
+      }
+    ],
+    "case": {
+      "title": "CI mất 25 phút, cả nhóm ngại đẩy code",
+      "situation": "Mọi việc chạy nối đuôi nhau, lần nào cũng tải lại thư viện.",
+      "steps": [
+        "Đo trước: xem từng bước mất bao lâu trong trang Actions.",
+        "Cache thư viện, tách lint, test và build thành các việc song song.",
+        "Việc nhanh chạy trước, để lỗi cú pháp báo ngay trong một phút.",
+        "Test trên trình duyệt chia cho nhiều máy, hoặc chỉ chạy đủ bộ khi gộp vào main."
+      ]
+    },
+    "questions": [
+      {
+        "question": "pull_request và pull_request_target khác gì, vì sao phải cẩn thận?",
+        "answer": "pull_request chạy code của người gửi, với bản fork thì không có secret và token chỉ đọc. pull_request_target chạy theo quy trình của nhánh đích và có secret. Nếu trong đó lại lấy code của người lạ về chạy thì họ đọc được secret. Mình chỉ dùng nó cho việc không chạy code của họ, như gắn nhãn."
+      },
+      {
+        "question": "Test lúc đạt lúc không trên CI thì xử lý thế nào?",
+        "answer": "Không tập thói quen bấm chạy lại. Mình tìm nguyên nhân: chờ theo số giây cố định, phụ thuộc giờ hệ thống, thứ tự chạy, hoặc dữ liệu dùng chung. Trong lúc chưa sửa thì tách riêng nó, ghi việc cần sửa và có người nhận, để màu đỏ của CI vẫn còn ý nghĩa."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đẩy ba commit liên tiếp, CI chạy cả ba. Muốn chỉ chạy cho commit mới nhất thì dùng gì?",
+        "options": [
+          "matrix với một giá trị duy nhất",
+          "concurrency kèm cancel-in-progress",
+          "paths-ignore cho các file đã chạy"
+        ],
+        "answer": 1,
+        "explanation": "Lần chạy cũ cùng nhóm bị huỷ khi có lần mới."
+      },
+      {
+        "question": "Vì sao nên ghim action bên ngoài theo mã commit?",
+        "options": [
+          "Tên phiên bản có thể bị trỏ sang code khác",
+          "Mã commit làm action tải nhanh hơn",
+          "GitHub không cho dùng tên phiên bản nữa"
+        ],
+        "answer": 0,
+        "explanation": "Mã commit cố định nội dung, không ai đổi được mà bạn không biết."
+      },
+      {
+        "question": "OIDC giúp gì khi đưa ứng dụng lên AWS?",
+        "options": [
+          "Mã hoá khoá AWS trước khi cất vào secret của repo",
+          "Cho phép đưa lên mà không cần tài khoản AWS",
+          "Dùng quyền tạm thời, không phải cất khoá lâu dài"
+        ],
+        "answer": 2,
+        "explanation": "Không có khoá nằm sẵn thì không có gì để lộ."
+      }
+    ]
+  }
+}

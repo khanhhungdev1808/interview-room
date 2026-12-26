@@ -4,20 +4,22 @@ import { api } from '@/api'
 import RichText from './RichText.vue'
 import { askTutor } from '@/help'
 import { useAction } from '@/composables/useAction'
+import { levels, type LevelName } from '@/levels'
 import type { Lesson, QuizResult } from '@/types'
 
-const props = defineProps<{ lesson: Lesson }>()
+const props = withDefaults(defineProps<{ lesson: Lesson; level?: LevelName }>(), { level: 'basic' })
 const emit = defineEmits<{ passed: [] }>()
 const { busy, error, act } = useAction()
 
-const blank = () => props.lesson.quiz.map(() => -1)
+const quiz = computed(() => (props.level === 'basic' ? props.lesson.quiz : (props.lesson.levels[props.level]?.quiz ?? [])))
+const blank = () => quiz.value.map(() => -1)
 const answers = ref(blank())
 const result = ref<QuizResult | null>(null)
 const ready = computed(() => answers.value.every((a) => a >= 0))
 
 const submit = () =>
   act(async () => {
-    result.value = await api.quiz(props.lesson.slug, answers.value)
+    result.value = await api.quiz(props.lesson.slug, answers.value, props.level)
     if (result.value.passed) emit('passed')
   })
 function retry() {
@@ -26,7 +28,7 @@ function retry() {
   result.value = null
 }
 const why = (i: number) => {
-  const q = props.lesson.quiz[i]!
+  const q = quiz.value[i]!
   const r = result.value!.results[i]!
   askTutor({ lesson: props.lesson.slug, about: 'Câu kiểm tra', passage: `${q.question}\nMình chọn: ${q.options[answers.value[i]!]}\nĐáp án đúng: ${q.options[r.answer]}\n${r.explanation}` })
 }
@@ -40,9 +42,9 @@ const mark = (q: number, o: number) => {
 
 <template>
   <form class="stack" @submit.prevent="submit">
-    <h2>Kiểm tra nhanh</h2>
+    <h2>Kiểm tra {{ level === 'basic' ? 'nhanh' : `mức ${levels[level].label}` }}</h2>
     <div class="questions">
-    <fieldset v-for="(q, i) in lesson.quiz" :key="i">
+    <fieldset v-for="(q, i) in quiz" :key="i">
       <legend>{{ i + 1 }}. <RichText :text="q.question" :lesson="lesson.slug" /></legend>
       <label v-for="(option, o) in q.options" :key="o" :class="mark(i, o)">
         <input v-model="answers[i]" type="radio" :name="`q${i}`" :value="o" :disabled="Boolean(result)" />
@@ -53,11 +55,11 @@ const mark = (q: number, o: number) => {
     </fieldset>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-if="result" role="status"><strong>{{ result.passed ? 'Đúng hết, bài này đã xong.' : `Đúng ${result.score} trên ${lesson.quiz.length}. Đọc phần giải thích rồi làm lại nhé.` }}</strong></p>
+    <p v-if="result" role="status"><strong>{{ result.passed ? level === 'basic' ? 'Đúng hết, bài này đã xong.' : `Đúng hết, bạn đã xong mức ${levels[level].label}.` : `Đúng ${result.score} trên ${quiz.length}. Đọc phần giải thích rồi làm lại nhé.` }}</strong></p>
     <p class="row">
       <button v-if="!result" class="go" :disabled="busy || !ready">Chấm bài</button>
       <button v-else type="button" @click="retry">Làm lại</button>
-      <span v-if="!result && !ready" class="mut">Chọn đáp án cho cả {{ lesson.quiz.length }} câu.</span>
+      <span v-if="!result && !ready" class="mut">Chọn đáp án cho cả {{ quiz.length }} câu.</span>
     </p>
   </form>
 </template>

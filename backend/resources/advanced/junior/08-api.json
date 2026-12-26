@@ -1,0 +1,456 @@
+{
+  "http": {
+    "goal": "Dùng cache của HTTP đúng cách, hiểu kết nối, và lần ra lỗi mạng từ những dấu hiệu nhỏ.",
+    "parts": [
+      {
+        "title": "Để trình duyệt khỏi tải lại",
+        "text": "Cache-Control quyết định giữ bao lâu. File có mã băm trong tên thì giữ một năm, vì nội dung đổi là tên đổi. index.html thì no-cache, nghĩa là được giữ nhưng phải hỏi lại trước khi dùng. Dữ liệu riêng của người dùng thì private hoặc no-store. ETag giúp máy chủ trả lời 304 thay vì gửi lại cả nội dung.",
+        "code": {
+          "language": "http",
+          "text": "GET /assets/app.8f3c2a.js\nCache-Control: public, max-age=31536000, immutable\n\nGET /index.html\nCache-Control: no-cache\nETag: \"a1b2c3\"\n\nGET /api/me\nCache-Control: private, no-store"
+        }
+      },
+      {
+        "title": "HTTP/1.1, HTTP/2 và HTTP/3",
+        "text": "HTTP/1.1 mỗi kết nối làm một request một lúc, nên trình duyệt mở khoảng sáu kết nối mỗi tên miền. HTTP/2 cho nhiều request đi chung một kết nối. HTTP/3 chạy trên QUIC thay cho TCP, nên mất một gói tin không làm các request khác phải chờ, có lợi trên mạng di động."
+      },
+      {
+        "title": "Kết nối cũng phải trả giá",
+        "text": "Trước byte đầu tiên là hỏi DNS, bắt tay TCP, rồi bắt tay TLS, mỗi bước ít nhất một vòng đi về. Vì vậy máy chủ gọi nhau nên giữ kết nối để dùng lại. Đặt riêng hai thời gian chờ: chờ kết nối thì ngắn, chờ trả lời thì dài hơn. Không đặt thì một dịch vụ treo sẽ kéo theo bạn.",
+        "code": {
+          "language": "bash",
+          "text": "curl -s -o /dev/null -w 'dns %{time_namelookup}\\nket noi %{time_connect}\\ntls %{time_appconnect}\\nbyte dau %{time_starttransfer}\\ntong %{time_total}\\n' https://example.com"
+        }
+      }
+    ],
+    "case": {
+      "title": "Vừa phát hành bản mới, một số khách thấy trang trắng",
+      "situation": "Console báo không tải được app.4d1e.js, lỗi 404.",
+      "steps": [
+        "Trình duyệt giữ index.html cũ, trỏ tới file đã bị xoá khi phát hành.",
+        "Đặt no-cache cho index.html, để lần nào cũng hỏi lại.",
+        "Giữ các file cũ có mã băm thêm vài ngày thay vì xoá ngay.",
+        "Trong ứng dụng, tải một phần bị lỗi thì tự tải lại trang một lần."
+      ]
+    },
+    "questions": [
+      {
+        "question": "401 và 403, 502 và 504 khác nhau thế nào?",
+        "answer": "401 là chưa biết bạn là ai, cần đăng nhập. 403 là biết rồi nhưng không cho. 502 là máy đứng trước nhận được câu trả lời hỏng hoặc không kết nối được máy phía sau, thường do ứng dụng sập. 504 là kết nối được nhưng chờ quá lâu. Nhìn mã là biết nên xem log ở đâu."
+      },
+      {
+        "question": "no-cache và no-store khác gì nhau?",
+        "answer": "no-cache vẫn được lưu, nhưng phải hỏi lại máy chủ trước khi dùng, chưa đổi thì nhận 304 rất nhẹ. no-store là không được lưu ở đâu cả, dùng cho dữ liệu nhạy cảm như thông tin tài khoản. Nhiều người dùng no-cache tưởng là cấm lưu, đó là nhầm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "index.html của ứng dụng Vue nên đặt Cache-Control thế nào?",
+        "options": [
+          "no-cache, để luôn hỏi lại máy chủ trước khi dùng",
+          "max-age một năm, vì tên các file JS bên trong đã có mã băm",
+          "immutable, vì tên file không bao giờ đổi"
+        ],
+        "answer": 0,
+        "explanation": "File này trỏ tới các file có mã băm, giữ bản cũ là trang trắng."
+      },
+      {
+        "question": "Nginx trả 504 nghĩa là gì?",
+        "options": [
+          "Ứng dụng phía sau đã sập hẳn",
+          "Người dùng chưa đăng nhập",
+          "Ứng dụng phía sau trả lời quá lâu"
+        ],
+        "answer": 2,
+        "explanation": "Sập hoặc trả lời hỏng thường là 502."
+      },
+      {
+        "question": "HTTP/2 hơn HTTP/1.1 ở điểm chính nào?",
+        "options": [
+          "Dữ liệu luôn được mã hoá đầu cuối",
+          "Nhiều request đi chung một kết nối",
+          "Không cần hỏi DNS trước khi kết nối"
+        ],
+        "answer": 1,
+        "explanation": "Nhờ vậy khỏi xếp hàng chờ trong giới hạn sáu kết nối."
+      }
+    ]
+  },
+  "rest": {
+    "goal": "Thiết kế API chịu được gọi lại, nhiều loại người dùng, và thay đổi trong nhiều năm.",
+    "parts": [
+      {
+        "title": "Cho phép gọi lại an toàn",
+        "text": "Mạng đứt sau khi máy chủ đã tạo đơn thì app không biết đã xong chưa, và sẽ gửi lại. Với POST, nhận một mã chống trùng từ người gọi: lần đầu thì xử lý và lưu kết quả, gửi lại cùng mã thì trả kết quả cũ. Cùng mã mà nội dung khác thì báo lỗi.",
+        "code": {
+          "language": "http",
+          "text": "POST /orders\nIdempotency-Key: 6f1c2b7e-9a44-4c1b-8a55-0d5f6b2f9e11\nContent-Type: application/json\n\n{ \"items\": [{ \"productId\": 10, \"quantity\": 2 }] }"
+        }
+      },
+      {
+        "title": "Kiểm tra quyền trên từng bản ghi",
+        "text": "Lỗ hổng API đứng đầu danh sách OWASP là đổi số trong đường dẫn từ /orders/15 thành /orders/16 và xem được đơn của người khác. Đăng nhập rồi chưa đủ, phải kiểm tra đơn đó có thuộc người này không. Cách chắc là truy vấn luôn từ người dùng: tìm trong các đơn của họ, không có thì 404.",
+        "code": {
+          "language": "php",
+          "text": "// Tìm trong đơn của chính người này, của người khác thì ra 404\n$order = $request->user()->orders()->findOrFail($id);"
+        }
+      },
+      {
+        "title": "Việc lâu thì đừng bắt chờ",
+        "text": "Xuất báo cáo mất hai phút thì trả ngay 202 kèm địa chỉ để hỏi tình trạng. App hỏi lại sau mỗi vài giây, hoặc nhận webhook khi xong. Nếu bạn gửi webhook cho người khác thì phải ký nội dung, gửi lại khi lỗi, và báo trước rằng có thể gửi trùng."
+      }
+    ],
+    "case": {
+      "title": "Cần đổi trường name thành firstName và lastName mà app cũ đang dùng",
+      "situation": "Có người chưa cập nhật app suốt nửa năm.",
+      "steps": [
+        "Thêm hai trường mới, vẫn trả name như cũ. Thêm thì không làm hỏng ai.",
+        "Khi nhận dữ liệu, chấp nhận cả hai cách trong thời gian chuyển.",
+        "Ghi lại phiên bản app đang gọi, để biết còn bao nhiêu người dùng trường cũ.",
+        "Báo ngày ngừng hỗ trợ, tới khi gần như không còn ai mới bỏ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "PUT và PATCH khác nhau thế nào khi hai người cùng sửa?",
+        "answer": "PUT thay cả bản ghi, nên dễ xoá mất thay đổi của người khác. PATCH chỉ gửi trường cần đổi, bớt đụng nhau hơn nhưng vẫn có thể đè cùng một trường. Muốn chắc thì trả về ETag, lúc sửa người gọi gửi If-Match, bản đã khác thì trả 412 để họ tải lại."
+      },
+      {
+        "question": "Danh sách có 20 bộ lọc, thiết kế API thế nào?",
+        "answer": "Mình dùng tham số trên đường dẫn với tên rõ ràng, chỉ cho lọc và sắp xếp theo danh sách trường được phép, để không ai ép database quét cả bảng. Giới hạn số dòng mỗi trang. Tổ hợp lọc quá phức tạp thì làm một đường dẫn tìm kiếm riêng, và phần tìm kiếm thật giao cho công cụ phù hợp."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đăng nhập rồi, đổi /orders/15 thành /orders/16 xem được đơn người khác. Thiếu gì?",
+        "options": [
+          "Đổi số đơn hàng thành chuỗi khó đoán trên đường dẫn",
+          "Kiểm tra đơn có thuộc người đang gọi không",
+          "Giới hạn số lần gọi trong một phút"
+        ],
+        "answer": 1,
+        "explanation": "Giấu hoặc mã hoá số chỉ làm khó đoán hơn, không phải kiểm tra quyền."
+      },
+      {
+        "question": "App gửi POST tạo đơn thì mất mạng, rồi gửi lại. Tránh hai đơn bằng gì?",
+        "options": [
+          "Đổi POST thành GET cho an toàn",
+          "Trả mã 200 thay vì 201",
+          "Mã chống trùng gửi kèm request"
+        ],
+        "answer": 2,
+        "explanation": "Gặp lại cùng mã thì trả kết quả của lần đầu."
+      },
+      {
+        "question": "Xuất báo cáo mất hai phút. API nên trả lời thế nào?",
+        "options": [
+          "202 ngay lập tức, kèm chỗ để hỏi tình trạng",
+          "200 kèm nội dung rỗng, xong thì gửi báo cáo qua mail",
+          "503 để người dùng thử lại vào lúc khác"
+        ],
+        "answer": 0,
+        "explanation": "Giữ kết nối lâu dễ bị các máy trung gian cắt."
+      }
+    ]
+  },
+  "auth": {
+    "goal": "Thiết kế được đăng nhập an toàn từ đầu tới cuối: phiên, làm mới, thu hồi, và phân quyền.",
+    "parts": [
+      {
+        "title": "Token ngắn hạn và token làm mới",
+        "text": "JWT đã phát ra thì khó thu hồi, nên cho sống ngắn, khoảng 15 phút. Token làm mới sống lâu hơn, lưu trong database để thu hồi được, và mỗi lần dùng là đổi cái mới. Thấy một token làm mới cũ bị dùng lại thì có thể đã bị lấy cắp: huỷ cả chuỗi của phiên đó.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE TABLE refresh_tokens (\n  id          BIGINT AUTO_INCREMENT PRIMARY KEY,\n  user_id     BIGINT   NOT NULL,\n  family_id   CHAR(36) NOT NULL,         -- cùng một lần đăng nhập\n  token_hash  CHAR(64) NOT NULL UNIQUE,  -- chỉ lưu bản băm\n  used_at     DATETIME NULL,             -- dùng lại lần hai là dấu hiệu bị lộ\n  expires_at  DATETIME NOT NULL,\n  INDEX (family_id)\n);"
+        }
+      },
+      {
+        "title": "Cất token ở đâu trong trình duyệt",
+        "text": "localStorage thì mọi đoạn JavaScript trên trang đều đọc được, dính XSS là mất. Cookie HttpOnly thì JavaScript không đọc được, thêm Secure và SameSite để giảm CSRF. Web của chính mình thì cookie phiên là lựa chọn đơn giản và an toàn nhất, không nhất thiết phải dùng JWT."
+      },
+      {
+        "title": "Phân quyền theo vai trò chưa đủ",
+        "text": "Vai trò trả lời \"nhân viên có được sửa đơn không\". Nhưng luật thật là \"nhân viên được sửa đơn của chi nhánh mình, khi đơn chưa giao\". Đặt luật đó ở một chỗ, như Policy của Laravel, và gọi ở mọi đường vào: API, việc nền, trang quản trị. Mặc định là từ chối."
+      }
+    ],
+    "case": {
+      "title": "Người dùng đổi mật khẩu nhưng kẻ lạ vẫn vào được",
+      "situation": "Tài khoản bị lộ mật khẩu, chủ đã đổi, mà máy lạ vẫn còn đăng nhập.",
+      "steps": [
+        "Đổi mật khẩu phải huỷ mọi phiên và mọi token làm mới khác của người đó.",
+        "Còn token ngắn hạn thì chờ tối đa 15 phút, hoặc so thời điểm phát với thời điểm đổi mật khẩu.",
+        "Gửi mail báo có thay đổi, kèm danh sách thiết bị đang đăng nhập.",
+        "Chặn thử mật khẩu hàng loạt theo cả tài khoản lẫn địa chỉ IP."
+      ]
+    },
+    "questions": [
+      {
+        "question": "JWT hay session, bạn chọn thế nào?",
+        "answer": "Web một tên miền thì mình chọn session cookie: thu hồi ngay được, code ít, ít chỗ sai. JWT khi nhiều dịch vụ cần tự kiểm tra người gọi mà không hỏi về một nơi, hoặc có bên thứ ba. Lý do \"JWT không cần lưu gì\" mất dần khi mình cần đăng xuất hay khoá tài khoản tức thì."
+      },
+      {
+        "question": "Luồng đăng nhập bằng Google nên kiểm tra những gì?",
+        "answer": "Dùng authorization code kèm PKCE. Tham số state để chắc request quay về là do mình bắt đầu. Kiểm tra chữ ký, nơi phát, người nhận và hạn của ID token. Nhận diện người dùng bằng mã sub, không bằng email, và chỉ nối vào tài khoản có sẵn khi email đã được xác minh."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Token làm mới đã dùng rồi lại được gửi lên lần nữa. Nên hiểu và làm gì?",
+        "options": [
+          "Bình thường, cấp cho họ một token mới",
+          "Có thể bị lộ, huỷ cả chuỗi token của phiên",
+          "Lỗi mạng làm gửi trùng, trả lại đúng token mới vừa cấp"
+        ],
+        "answer": 1,
+        "explanation": "Token làm mới chỉ dùng một lần, dùng lại là dấu hiệu có hai người giữ."
+      },
+      {
+        "question": "Vì sao cookie HttpOnly an toàn hơn localStorage để giữ phiên?",
+        "options": [
+          "JavaScript trên trang không đọc được nó",
+          "Nó được mã hoá bằng mật khẩu người dùng",
+          "Nó không bao giờ được gửi qua mạng"
+        ],
+        "answer": 0,
+        "explanation": "Dính XSS thì kẻ xấu không lấy thẳng được mã phiên."
+      },
+      {
+        "question": "Đổi mật khẩu xong thì phải làm thêm gì?",
+        "options": [
+          "Buộc người dùng đổi luôn địa chỉ email",
+          "Xoá lịch sử đơn hàng trên các máy khác",
+          "Huỷ mọi phiên đăng nhập khác của họ"
+        ],
+        "answer": 2,
+        "explanation": "Không huỷ thì kẻ đã vào được vẫn còn ở trong."
+      }
+    ]
+  },
+  "websocket": {
+    "goal": "Giữ hàng chục nghìn kết nối ổn định và không để mất tin khi mạng chập chờn.",
+    "parts": [
+      {
+        "title": "Tự lo việc không mất tin",
+        "text": "WebSocket bảo đảm thứ tự trong một kết nối, nhưng đứt là mất những gì đang gửi. Đánh số tăng dần cho mỗi tin. Khi nối lại, trình duyệt báo số cuối đã nhận, máy chủ gửi bù. Tin quan trọng phải lưu vào database trước rồi mới phát đi.",
+        "code": {
+          "language": "javascript",
+          "text": "let lastId = Number(sessionStorage.getItem('lastId') ?? 0)\nlet tries = 0\n\nfunction connect() {\n  const ws = new WebSocket(`wss://chat.example.com/ws?after=${lastId}`)\n  ws.onopen = () => { tries = 0 }\n  ws.onmessage = (event) => {\n    const msg = JSON.parse(event.data)\n    if (msg.id <= lastId) return // tin gửi bù bị trùng\n    lastId = msg.id\n    sessionStorage.setItem('lastId', String(lastId))\n    show(msg)\n  }\n  ws.onclose = () => {\n    const wait = Math.min(30_000, 1000 * 2 ** tries++) * (0.5 + Math.random() / 2)\n    setTimeout(connect, wait) // chờ lâu dần và lệch nhau\n  }\n}"
+        }
+      },
+      {
+        "title": "Người nhận chậm",
+        "text": "Một người mạng yếu nhận không kịp, tin dồn lại trong bộ nhớ máy chủ. Theo dõi lượng đang chờ gửi, vượt mức thì bỏ bớt tin không quan trọng như trạng thái đang gõ, hoặc ngắt kết nối để họ nối lại và nhận bù. Không có giới hạn này, vài người mạng chậm làm sập cả máy."
+      },
+      {
+        "title": "Khởi động lại mà không dội bom chính mình",
+        "text": "Tắt một máy đang giữ 50.000 kết nối thì cả 50.000 người nối lại cùng lúc. Cho máy cũ ngừng nhận kết nối mới, rồi đóng dần từng nhóm. Phía trình duyệt chờ một khoảng ngẫu nhiên trước khi nối lại."
+      }
+    ],
+    "case": {
+      "title": "Người dùng chat bảo thỉnh thoảng thiếu tin nhắn",
+      "situation": "Nhất là khi chuyển từ wifi sang 4G.",
+      "steps": [
+        "Đứt mạng di động thường không báo ngay, hai bên vẫn tưởng còn nối. Thêm ping định kỳ để phát hiện sớm.",
+        "Gửi kèm số tin cuối khi nối lại, máy chủ gửi bù từ database.",
+        "Tin mình gửi phải có mã tạm, chưa nhận được xác nhận thì gửi lại, máy chủ bỏ qua mã đã có.",
+        "Hiện rõ trạng thái đang gửi, đã gửi, để người dùng không gõ lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Chạy nhiều máy chủ WebSocket thì chuyển tin giữa chúng thế nào?",
+        "answer": "Người A ở máy 1, người B ở máy 2. Mỗi máy đăng ký nhận từ một kênh chung như Redis Pub/Sub, NATS hoặc Kafka, có tin thì máy nào giữ B sẽ gửi cho B. Pub/Sub có thể rơi tin, nên tin thật phải nằm trong database, và nối lại thì đọc bù từ đó."
+      },
+      {
+        "question": "Khi nào bạn chọn SSE thay cho WebSocket?",
+        "answer": "Khi chỉ máy chủ gửi xuống: thông báo, tiến độ, câu trả lời của AI hiện dần. SSE là HTTP thường, tự nối lại, tự gửi mã tin cuối, dễ đi qua các máy trung gian. Cần gửi hai chiều liên tục như chat nhóm, game, vẽ chung thì mới dùng WebSocket."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Nối lại sau khi rớt mạng, làm sao không mất tin?",
+        "options": [
+          "Gửi số tin cuối đã nhận để máy chủ gửi bù",
+          "Tăng thời gian chờ của kết nối lên một giờ",
+          "Gửi lại mọi tin từ đầu cuộc trò chuyện"
+        ],
+        "answer": 0,
+        "explanation": "Tin phải có số tăng dần và được lưu ở máy chủ."
+      },
+      {
+        "question": "Vì sao phải chờ một khoảng ngẫu nhiên trước khi nối lại?",
+        "options": [
+          "Để máy chủ kịp nhận ra kết nối cũ đã đóng hẳn",
+          "Để mọi người không cùng nối lại một lúc",
+          "Để máy chủ đổi sang cổng khác"
+        ],
+        "answer": 1,
+        "explanation": "Hàng chục nghìn người nối cùng lúc sẽ làm máy vừa lên lại sập."
+      },
+      {
+        "question": "Một người nhận quá chậm, tin dồn trong bộ nhớ máy chủ. Nên làm gì?",
+        "options": [
+          "Cứ giữ lại hết, sớm muộn họ cũng nhận kịp",
+          "Dừng gửi cho mọi người tới khi họ nhận xong",
+          "Đặt giới hạn, vượt thì bỏ bớt hoặc ngắt kết nối"
+        ],
+        "answer": 2,
+        "explanation": "Họ nối lại và nhận bù, máy chủ không bị hết bộ nhớ."
+      }
+    ]
+  },
+  "graphql": {
+    "goal": "Đưa GraphQL lên chạy thật: chặn truy vấn đắt, phân quyền đúng chỗ, và thay đổi schema an toàn.",
+    "parts": [
+      {
+        "title": "Phân quyền ở từng trường",
+        "text": "Một truy vấn đi được nhiều đường tới cùng dữ liệu: user trực tiếp, hay order rồi tới customer. Chỉ chặn ở cửa vào thì sẽ lọt đường khác. Đặt luật ở tầng nghiệp vụ, nơi mọi đường đều phải qua, để resolver chỉ việc gọi.",
+        "code": {
+          "language": "javascript",
+          "text": "const resolvers = {\n  Order: {\n    customer: (order, _args, ctx) => ctx.users.visibleTo(ctx.viewer, order.customerId),\n  },\n}"
+        }
+      },
+      {
+        "title": "Chặn truy vấn quá đắt",
+        "text": "Khách có thể hỏi bạn của bạn của bạn, mỗi tầng 100 người, thành một triệu bản ghi. Giới hạn độ sâu, tính điểm chi phí trước khi chạy, bắt buộc phân trang. Nếu chỉ app của mình dùng thì chỉ cho chạy các truy vấn đã đăng ký trước (persisted query), an toàn hơn hẳn."
+      },
+      {
+        "title": "Schema đổi dần, không đánh số phiên bản",
+        "text": "Thêm trường thì không ai hỏng. Bỏ trường thì đánh dấu @deprecated, theo dõi còn ai hỏi trường đó không, hết mới xoá. Cho phép null cũng cần nghĩ kỹ: một trường không được null mà bị lỗi thì cả object cha thành null.",
+        "code": {
+          "language": "graphql",
+          "text": "type User {\n  id: ID!\n  fullName: String!\n  name: String @deprecated(reason: \"Dùng fullName\")\n  avatar: String\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Một truy vấn làm database chạy 2.000 câu SQL",
+      "situation": "Trang chỉ hiện 50 đơn, mỗi đơn có khách và 10 món.",
+      "steps": [
+        "Bật log SQL theo từng request để thấy số câu, đừng chỉ nhìn thời gian.",
+        "Dùng DataLoader cho khách và món: gom mã trong một lượt, hỏi một câu.",
+        "Tạo DataLoader mới cho mỗi request, dùng chung giữa các request sẽ lộ dữ liệu của người khác.",
+        "Thêm test đếm số câu SQL để không tái phát."
+      ]
+    },
+    "questions": [
+      {
+        "question": "GraphQL cache khó hơn REST ở đâu, và bạn làm gì?",
+        "answer": "REST có đường dẫn riêng cho từng thứ nên trình duyệt và CDN nhớ được. GraphQL thường là POST tới một địa chỉ, nội dung mỗi lần một khác. Phía app thì Apollo hoặc Relay nhớ theo từng object. Phía máy chủ thì dùng persisted query qua GET để CDN nhớ được, và cache ở tầng dữ liệu."
+      },
+      {
+        "question": "Nhóm bạn nên dùng GraphQL hay REST?",
+        "answer": "Mình hỏi có bao nhiêu loại giao diện, và chúng cần dữ liệu khác nhau tới đâu. Nhiều app, nhiều màn hình ghép dữ liệu từ nhiều nguồn thì GraphQL đáng công. Một web và một backend cùng nhóm viết thì REST ít thứ phải lo hơn: phân quyền, giới hạn, cache, theo dõi đều đơn giản hơn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao DataLoader phải tạo mới cho mỗi request?",
+        "options": [
+          "Vì nó chỉ gom được các mã trong một lượt rồi đóng lại",
+          "Vì nó nhớ dữ liệu, dùng chung sẽ lộ cho người khác",
+          "Vì GraphQL không cho dùng biến toàn cục"
+        ],
+        "answer": 1,
+        "explanation": "Bộ nhớ của nó chỉ nên sống trong một request của một người."
+      },
+      {
+        "question": "API GraphQL chỉ phục vụ app của mình. Cách chặn truy vấn lạ chắc nhất?",
+        "options": [
+          "Ẩn địa chỉ API trong code của app",
+          "Tắt tài liệu tự động của schema để không ai biết tên trường",
+          "Chỉ cho chạy những truy vấn đã đăng ký trước"
+        ],
+        "answer": 2,
+        "explanation": "Người ngoài không gửi được truy vấn tự viết."
+      },
+      {
+        "question": "Trường khai String! bị lỗi khi lấy dữ liệu thì sao?",
+        "options": [
+          "Object cha bị trả về null",
+          "Chỉ trường đó thành chuỗi rỗng",
+          "Cả request bị trả mã 500"
+        ],
+        "answer": 0,
+        "explanation": "Vì trường đó không được phép null nên lỗi lan lên trên."
+      }
+    ]
+  },
+  "grpc": {
+    "goal": "Vận hành gRPC giữa các dịch vụ: chia tải, thử lại, đổi hợp đồng, và biết khi nào không nên dùng.",
+    "parts": [
+      {
+        "title": "Chia tải khác với HTTP thường",
+        "text": "gRPC giữ một kết nối HTTP/2 rất lâu và gửi mọi lời gọi qua đó. Bộ chia tải ở tầng kết nối sẽ dồn hết vào một máy, thêm máy mới cũng không ai gọi tới. Cần chia theo từng lời gọi: để phía gọi tự chia (round_robin), hoặc dùng proxy hiểu HTTP/2 như Envoy."
+      },
+      {
+        "title": "Hạn chót đi theo cả chuỗi",
+        "text": "Người dùng chờ tối đa 2 giây. A gọi B mất 1,5 giây, thì B gọi C chỉ còn nửa giây. gRPC gửi kèm hạn chót, nhưng ở nhiều ngôn ngữ phải tự truyền tiếp context. Không đặt hạn thì lời gọi có thể chờ mãi mãi.",
+        "code": {
+          "language": "go",
+          "text": "ctx, cancel := context.WithTimeout(ctx, 800*time.Millisecond)\ndefer cancel()\n\nres, err := stock.Reserve(ctx, &pb.ReserveRequest{ProductId: 10, Quantity: 2})\nswitch status.Code(err) {\ncase codes.OK:\n\treturn res, nil\ncase codes.DeadlineExceeded, codes.Unavailable:\n\treturn nil, errTryLater // chưa chắc bên kia đã làm hay chưa\ndefault:\n\treturn nil, err\n}"
+        }
+      },
+      {
+        "title": "Đổi file .proto mà không hỏng ai",
+        "text": "Trên đường truyền chỉ có số thứ tự của trường, không có tên. Đổi tên thì được, đổi số hoặc đổi kiểu là hỏng. Bỏ trường thì giữ chỗ số đó bằng reserved, để không ai lỡ dùng lại. Cho công cụ như buf kiểm tra trong CI.",
+        "code": {
+          "language": "protobuf",
+          "text": "message Product {\n  reserved 3;\n  reserved \"old_price\";\n  int64 id = 1;\n  string name = 2;\n  int64 price = 4;\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Thêm ba máy mà một máy vẫn chịu hết tải",
+      "situation": "Dịch vụ kho có bốn bản chạy trên Kubernetes, CPU một bản 95%, ba bản còn lại gần 0.",
+      "steps": [
+        "Service thường của Kubernetes chia theo kết nối, mà gRPC chỉ mở một kết nối.",
+        "Dùng headless service và bật round_robin phía gọi, hoặc đặt service mesh.",
+        "Đặt tuổi thọ tối đa cho kết nối (MaxConnectionAge) để phía gọi định kỳ nối lại và thấy máy mới.",
+        "Kiểm tra lại bằng số lời gọi trên từng bản."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào không nên dùng gRPC?",
+        "answer": "Khi người gọi là trình duyệt, vì phải thêm gRPC-Web và proxy. Khi API mở cho bên ngoài, vì họ quen REST và JSON. Khi nhóm nhỏ, ít dịch vụ, mà cần xem và thử bằng tay cho nhanh. gRPC đáng giá khi nhiều dịch vụ nội bộ gọi nhau dày đặc bằng nhiều ngôn ngữ."
+      },
+      {
+        "question": "Thử lại tự động trong gRPC cần chú ý gì?",
+        "answer": "Chỉ thử lại với lỗi tạm thời như UNAVAILABLE, và với việc làm hai lần không hại. Chờ lâu dần, có ngẫu nhiên, giới hạn tổng tỷ lệ thử lại để không dồn thêm tải lên máy đang yếu. DEADLINE_EXCEEDED thì có thể bên kia đã làm xong, nên cần mã chống trùng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "gRPC trên Kubernetes dồn hết tải vào một bản chạy. Vì sao?",
+        "options": [
+          "Các bản mới chưa được đăng ký vào Service của cụm",
+          "Mọi lời gọi đi chung một kết nối giữ rất lâu",
+          "Kubernetes chỉ chia tải cho cổng 80"
+        ],
+        "answer": 1,
+        "explanation": "Cần chia theo từng lời gọi, không phải theo kết nối."
+      },
+      {
+        "question": "Bỏ một trường khỏi file .proto thì nên làm gì với số của nó?",
+        "options": [
+          "Đánh dấu reserved để không ai dùng lại",
+          "Dồn số của các trường sau lên cho liền",
+          "Dùng ngay số đó cho trường mới"
+        ],
+        "answer": 0,
+        "explanation": "Dùng lại số với kiểu khác làm bên cũ đọc sai dữ liệu."
+      },
+      {
+        "question": "Lời gọi bị DEADLINE_EXCEEDED. Kết luận nào đúng?",
+        "options": [
+          "Bên kia chắc chắn chưa làm gì",
+          "Bên kia đã làm xong và lưu kết quả",
+          "Không biết bên kia đã làm hay chưa"
+        ],
+        "answer": 2,
+        "explanation": "Vì vậy thử lại phải kèm mã chống trùng."
+      }
+    ]
+  }
+}

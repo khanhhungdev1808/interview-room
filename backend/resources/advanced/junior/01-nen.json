@@ -1,0 +1,152 @@
+{
+  "oop": {
+    "goal": "Biết tổ chức class để thêm tính năng mà ít phải sửa code cũ, và nói được vì sao chọn cách đó.",
+    "parts": [
+      {
+        "title": "Thay chuỗi if bằng đa hình",
+        "text": "Mỗi lần thêm một cổng thanh toán lại chen thêm một nhánh if là dấu hiệu nên tách. Mỗi cách làm thành một class có cùng interface, nơi gọi chỉ biết interface đó. Cách này có tên là Strategy. Thêm cổng mới thì thêm một class, các class đang chạy tốt không bị đụng tới.",
+        "code": {
+          "language": "java",
+          "text": "interface PaymentGateway { String pay(long amount); }\n\nclass MomoGateway implements PaymentGateway {\n    public String pay(long amount) { return \"momo:\" + amount; }\n}\nclass CodGateway implements PaymentGateway {\n    public String pay(long amount) { return \"cod:\" + amount; }\n}\n\nclass Checkout {\n    private final Map<String, PaymentGateway> gateways;\n    Checkout(Map<String, PaymentGateway> gateways) { this.gateways = gateways; }\n\n    String pay(String method, long amount) {\n        PaymentGateway g = gateways.get(method);\n        if (g == null) throw new IllegalArgumentException(\"Chưa hỗ trợ \" + method);\n        return g.pay(amount);\n    }\n}"
+        }
+      },
+      {
+        "title": "Object luôn đúng ngay từ lúc sinh ra",
+        "text": "Nếu ai cũng gọi được setter thì đơn hàng có thể mang số tiền âm, và mọi nơi dùng nó phải kiểm tra lại. Cách chắc hơn: kiểm tra trong constructor, không mở setter, muốn đổi thì gọi hàm mang tên nghiệp vụ như cancel() hay addItem(). Những giá trị nhỏ như tiền, email nên làm thành kiểu bất biến (immutable), tạo xong là không sửa được nữa.",
+        "code": {
+          "language": "java",
+          "text": "record Money(long amount) {\n    Money {\n        if (amount < 0) throw new IllegalArgumentException(\"Số tiền không được âm\");\n    }\n    Money plus(Money other) { return new Money(amount + other.amount); }\n}"
+        }
+      },
+      {
+        "title": "Phụ thuộc vào interface để dễ test",
+        "text": "Class tự new một MailSender bên trong thì test nào cũng gửi mail thật. Nhận MailSender qua constructor thì khi test đưa vào một bản giả. Đây là ý chữ D trong SOLID, và cũng là lý do Spring, Laravel có sẵn phần tiêm phụ thuộc. Đừng tạo interface cho mọi class: chỉ cần khi có nhiều bản cài đặt, hoặc khi phía sau là mạng, database, thời gian."
+      }
+    ],
+    "case": {
+      "title": "Class OrderService dài 1.200 dòng, sửa chỗ này hỏng chỗ kia",
+      "situation": "Class này vừa tính giá, vừa trừ kho, vừa gọi thanh toán, vừa gửi mail. Hai người cùng sửa là conflict, và không ai dám đụng vào.",
+      "steps": [
+        "Viết vài test cho các luồng chính trước, để biết lúc nào mình làm hỏng.",
+        "Tìm các nhóm hàm hay đổi cùng nhau, ví dụ tính giá, rồi tách nhóm đó thành một class riêng.",
+        "OrderService giữ lại vai trò điều phối, nhận các class con qua constructor.",
+        "Mỗi lần chỉ tách một nhóm, chạy test, commit, rồi mới tách tiếp. Đừng viết lại cả class một lượt."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Hình vuông kế thừa hình chữ nhật thì có vấn đề gì?",
+        "answer": "Hình chữ nhật cho đổi rộng và cao riêng nhau. Hình vuông phải đổi cả hai cùng lúc, nên code đang đúng với hình chữ nhật sẽ sai khi nhận vào hình vuông. Đó là vi phạm chữ L trong SOLID (Liskov substitution): class con phải thay được class cha mà không làm nơi gọi bất ngờ. Nên để hai hình cùng theo một interface có hàm area(), hoặc làm chúng bất biến."
+      },
+      {
+        "question": "Khi nào bạn chọn abstract class thay vì interface?",
+        "answer": "Khi các class con thật sự chung một khung xử lý và chung dữ liệu, chỉ khác vài bước. Class cha viết sẵn khung, class con điền phần khác. Nếu chỉ cần chung lời hứa \"có hàm này\" thì interface đủ, vì một class theo được nhiều interface nhưng chỉ kế thừa một class. Khi phân vân, mình bắt đầu bằng interface."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Thêm cổng thanh toán thứ năm mà phải sửa hàm pay() có sẵn bốn nhánh if. Nên làm gì?",
+        "options": [
+          "Tách mỗi cổng thành một class có chung interface",
+          "Chuyển chuỗi if thành switch rồi tách ra một file riêng",
+          "Chép hàm pay() ra thành năm hàm khác nhau"
+        ],
+        "answer": 0,
+        "explanation": "Khi đó thêm cổng là thêm class, không phải sửa code đang chạy."
+      },
+      {
+        "question": "Vì sao kiểm tra dữ liệu ngay trong constructor?",
+        "options": [
+          "Để object tạo ra nhanh hơn và tốn ít bộ nhớ hơn",
+          "Để không bao giờ tồn tại một object sai trong hệ thống",
+          "Để lỗi dữ liệu được ghi thẳng vào log của hệ thống"
+        ],
+        "answer": 1,
+        "explanation": "Đã tạo được thì chắc chắn hợp lệ, nơi dùng không phải kiểm tra lại."
+      },
+      {
+        "question": "Chỗ nào đáng tạo interface nhất?",
+        "options": [
+          "Class chỉ có vài hàm tính toán thuần tuý, không gọi ra ngoài",
+          "Mọi class trong dự án, để sau này dễ thay",
+          "Phần gửi mail, vì khi test cần thay bằng bản giả"
+        ],
+        "answer": 2,
+        "explanation": "Interface có ích ở ranh giới với mạng, database, thời gian, hoặc khi có nhiều bản cài đặt."
+      }
+    ]
+  },
+  "data-structures": {
+    "goal": "Giải thích được vì sao cùng một Big O mà chạy nhanh chậm khác nhau, và chọn cấu trúc theo cách dùng thật.",
+    "parts": [
+      {
+        "title": "Vì sao thêm vào cuối mảng vẫn tính là O(1)",
+        "text": "Mảng co giãn có sẵn chỗ trống. Khi đầy, nó xin vùng nhớ lớn hơn, thường gấp rưỡi tới gấp đôi, rồi chép hết sang. Lần đó tốn O(n), nhưng rất hiếm. Chia đều cho mọi lần thêm thì mỗi lần vẫn là hằng số, gọi là chi phí trung bình dồn (amortized). Biết trước số phần tử thì khai báo sẵn kích thước để khỏi chép nhiều lần."
+      },
+      {
+        "title": "Bộ nhớ đệm của CPU làm mảng nhanh hơn dự đoán",
+        "text": "CPU đọc bộ nhớ theo từng khối nhỏ. Các ô mảng nằm liền nhau nên đọc một ô là có sẵn vài ô kế tiếp. Các nút của danh sách liên kết nằm rải rác, mỗi nút có thể là một lần chờ bộ nhớ. Vì vậy, cùng duyệt O(n) mà mảng thường nhanh hơn nhiều lần."
+      },
+      {
+        "title": "Ghép hai cấu trúc để được cả hai điểm mạnh",
+        "text": "Cache chỉ giữ 100 mục dùng gần nhất cần hai việc đều nhanh: tìm theo khoá, và biết mục nào lâu chưa dùng nhất. Hash map lo việc đầu, danh sách liên kết hai chiều lo việc sau. Trong JavaScript, Map giữ thứ tự thêm vào nên viết rất gọn.",
+        "code": {
+          "language": "javascript",
+          "text": "class LruCache {\n  constructor(limit) {\n    this.limit = limit\n    this.map = new Map()\n  }\n  get(key) {\n    if (!this.map.has(key)) return undefined\n    const value = this.map.get(key)\n    this.map.delete(key) // bỏ ra rồi thêm lại để nó thành mới nhất\n    this.map.set(key, value)\n    return value\n  }\n  set(key, value) {\n    this.map.delete(key)\n    this.map.set(key, value)\n    if (this.map.size > this.limit) this.map.delete(this.map.keys().next().value)\n  }\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Trang gộp dữ liệu chạy 40 giây khi có 50.000 đơn",
+      "situation": "Code lọc các đơn có khách nằm trong danh sách VIP: orders.filter(o => vip.includes(o.customerId)). Danh sách VIP có 20.000 người.",
+      "steps": [
+        "Nhận ra vòng lặp ẩn: includes() phải dò mảng, nên tổng cộng tới một tỷ phép so.",
+        "Đổi vip thành Set một lần ở ngoài: const vipIds = new Set(vip).",
+        "Trong filter gọi vipIds.has(o.customerId). Mỗi lần tra trung bình O(1), cả đoạn còn O(n + m).",
+        "Đo lại bằng dữ liệu thật, rồi nghĩ xem việc lọc có nên làm bằng JOIN trong database không."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Hai cách cùng O(n log n), bạn chọn thế nào?",
+        "answer": "Mình xem hằng số và cách dùng thật. Dữ liệu có gần như sắp sẵn không, có vừa bộ nhớ không, có cần giữ thứ tự các phần tử bằng nhau không. Rồi đo với dữ liệu giống thật. Big O chỉ nói tốc độ tăng khi dữ liệu lớn dần, không nói cách nào nhanh hơn ở cỡ hiện tại."
+      },
+      {
+        "question": "Khi nào O(n²) lại chấp nhận được?",
+        "answer": "Khi n chắc chắn nhỏ và có giới hạn, ví dụ 20 mục trong một giỏ hàng. Code đơn giản dễ đọc và có khi còn nhanh hơn. Nhưng phải chắc là n không tăng theo số người dùng, và nên ghi lại giả định đó."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao thêm vào cuối mảng co giãn được coi là O(1)?",
+        "options": [
+          "Vì mảng không bao giờ phải chép dữ liệu sang chỗ khác",
+          "Vì lần chép tốn kém rất hiếm, chia đều ra thì không đáng kể",
+          "Vì máy tính hiện nay chép vùng nhớ lớn gần như tức thì"
+        ],
+        "answer": 1,
+        "explanation": "Đó là chi phí trung bình dồn: thỉnh thoảng một lần đắt, còn lại đều rẻ."
+      },
+      {
+        "question": "arr.filter(x => list.includes(x)) với hai mảng 10.000 phần tử chậm vì đâu?",
+        "options": [
+          "includes dò cả mảng ở mỗi vòng, thành O(n²)",
+          "filter luôn tạo ra một bản sao của cả hai mảng",
+          "Mảng trên 1.000 phần tử không còn truy cập O(1)"
+        ],
+        "answer": 0,
+        "explanation": "Đổi list thành Set thì mỗi lần tra trung bình O(1)."
+      },
+      {
+        "question": "Cache LRU cần những cấu trúc nào để đọc và ghi đều nhanh?",
+        "options": [
+          "Một mảng luôn được sắp theo thời gian dùng",
+          "Hai stack, một cho mục mới và một cho mục cũ",
+          "Hash map và danh sách liên kết hai chiều"
+        ],
+        "answer": 2,
+        "explanation": "Map để tìm theo khoá, danh sách để biết mục nào lâu chưa dùng nhất."
+      }
+    ]
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "cache": {
+    "goal": "Thiết kế khoá, thời hạn và cách xoá cho một hệ thống thật, và đo được cache có đáng không.",
+    "parts": [
+      {
+        "title": "Đọc và ghi đan nhau vẫn để lại dữ liệu cũ",
+        "text": "Cache trống. Request A đọc database được giá cũ. Request B sửa giá và xoá cache. Rồi A mới ghi giá cũ vào cache. Từ đó giá cũ nằm mãi tới khi hết hạn. Hiếm nhưng có thật. Giảm bằng cách luôn đặt thời hạn, kèm số phiên bản để không ghi đè bản mới, hoặc xoá cache từ luồng thay đổi của database."
+      },
+      {
+        "title": "Chống dồn khi khoá nóng hết hạn",
+        "text": "Trả bản cũ thêm một lúc trong khi một request đi tính bản mới (stale-while-revalidate) là cách ít làm người dùng chờ nhất. Cộng thêm vài giây ngẫu nhiên vào thời hạn, để hàng nghìn khoá không hết hạn cùng một giây.",
+        "code": {
+          "language": "javascript",
+          "text": "const running = new Map()\n\n// Nhiều nơi cùng hỏi một khoá thì chỉ tính một lần\nexport function once(key, compute) {\n  if (!running.has(key)) {\n    running.set(key, compute().finally(() => running.delete(key)))\n  }\n  return running.get(key)\n}\n\nexport const withJitter = (seconds) => Math.round(seconds * (0.9 + Math.random() * 0.2))"
+        }
+      },
+      {
+        "title": "Đo trước khi khen",
+        "text": "Tỷ lệ trúng 95% nghe hay, nhưng nếu tăng lên 97,5% thì database chỉ còn chịu một nửa số lượt trượt. Theo dõi tỷ lệ trúng, thời gian khi trúng và khi trượt, số khoá bị bỏ vì hết chỗ. Tỷ lệ trúng thấp thì xem lại khoá: có đưa thứ thay đổi liên tục như thời gian vào khoá không."
+      }
+    ],
+    "case": {
+      "title": "Người dùng A mở trang và thấy thông tin của người dùng B",
+      "situation": "Vừa bật cache cho trang hồ sơ ở CDN.",
+      "steps": [
+        "Tắt cache trang đó và xoá sạch CDN ngay, đây là sự cố lộ dữ liệu.",
+        "Nguyên nhân: khoá cache chỉ có đường dẫn /me, giống nhau với mọi người.",
+        "Dữ liệu riêng phải có Cache-Control: private, và khoá trong Redis phải có mã người dùng.",
+        "Đổi mặc định thành không cache, trang nào cần mới bật."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Cache nhiều tầng thì xoá thế nào cho đủ?",
+        "answer": "Mình liệt kê các tầng: trình duyệt, CDN, bộ nhớ của từng máy, Redis. Trình duyệt thì không xoá từ xa được, nên dùng tên file có mã băm hoặc thời hạn ngắn. Bộ nhớ từng máy thì thời hạn vài giây, hoặc phát tin xoá cho mọi máy. Càng nhiều tầng càng khó, nên mình chỉ thêm khi có số đo."
+      },
+      {
+        "question": "Bạn có cache cả kết quả \"không tìm thấy\" không?",
+        "answer": "Có, với thời hạn ngắn. Không thì mỗi lần hỏi mã không tồn tại đều xuống database, và kẻ xấu có thể lợi dụng. Khi bản ghi được tạo thì nhớ xoá khoá đó. Số mã lạ quá nhiều thì dùng thêm bộ lọc Bloom để chặn sớm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Khoá cache là \"/me\" cho trang hồ sơ. Lỗi gì xảy ra?",
+        "options": [
+          "Cache gần như không bao giờ trúng vì khoá quá chung",
+          "Người này thấy dữ liệu của người khác",
+          "Trang luôn hiện dữ liệu mới nhất"
+        ],
+        "answer": 1,
+        "explanation": "Dữ liệu riêng thì khoá phải có mã người dùng, hoặc không cache ở nơi chung."
+      },
+      {
+        "question": "Vì sao thêm vài giây ngẫu nhiên vào thời hạn?",
+        "options": [
+          "Để các khoá không hết hạn cùng lúc",
+          "Để kẻ xấu không đoán được khoá",
+          "Để Redis tốn ít bộ nhớ hơn"
+        ],
+        "answer": 0,
+        "explanation": "Hết hạn cùng lúc là database nhận tất cả một lần."
+      },
+      {
+        "question": "Tỷ lệ trúng tăng từ 95% lên 97,5% thì lượt đọc tới database thế nào?",
+        "options": [
+          "Giảm 2,5%",
+          "Gần như không đổi",
+          "Giảm một nửa"
+        ],
+        "answer": 2,
+        "explanation": "Lượt trượt từ 5% còn 2,5%."
+      }
+    ]
+  },
+  "message-queue": {
+    "goal": "Thiết kế hàng đợi chịu lỗi: không mất, không hại khi trùng, và biết nó đang ổn hay không.",
+    "parts": [
+      {
+        "title": "Tin độc và hàng chờ riêng cho tin hỏng",
+        "text": "Một tin sai định dạng làm worker lỗi, được trả lại hàng, rồi lại lỗi, chạy vòng mãi và chặn các tin khác. Đặt số lần thử tối đa, vượt thì chuyển sang hàng tin hỏng (dead letter queue). Phải có người nhận cảnh báo và có cách xem, sửa, gửi lại, nếu không nó chỉ là thùng rác."
+      },
+      {
+        "title": "Ghi database và gửi tin không cùng lúc được",
+        "text": "Lưu đơn xong thì ứng dụng tắt, tin không được gửi. Gửi trước rồi lưu lỗi thì có tin cho một đơn không tồn tại. Cách chắc: ghi tin vào một bảng trong cùng transaction với đơn (outbox), một tiến trình khác đọc bảng đó và gửi đi. Tin có thể gửi trùng, nên bên nhận phải bỏ được tin đã xử lý.",
+        "code": {
+          "language": "sql",
+          "text": "-- Bên nhận: ghi mã tin trong cùng transaction với việc cần làm\nSTART TRANSACTION;\nINSERT INTO processed_messages (message_id) VALUES ('ord-15-paid'); -- trùng thì lỗi\nUPDATE wallets SET points = points + 10 WHERE user_id = 7;\nCOMMIT;"
+        }
+      },
+      {
+        "title": "Thứ tự chỉ có khi bạn giữ nó",
+        "text": "Nhiều worker cùng lấy tin thì tin sau có thể xong trước. Cần thứ tự cho từng đơn hàng, không phải cho tất cả: đưa mọi tin của một đơn vào cùng một nhánh. Hoặc gắn số phiên bản vào tin và bỏ qua tin cũ hơn trạng thái hiện có."
+      }
+    ],
+    "case": {
+      "title": "Hàng đợi có 400.000 tin tồn và tăng dần",
+      "situation": "Bình thường luôn dưới 100.",
+      "steps": [
+        "So tốc độ vào với tốc độ xử lý: vào nhiều hơn, hay xử lý chậm đi?",
+        "Chậm đi thì xem worker chờ gì, thường là một API ngoài hoặc một truy vấn mất index.",
+        "Tăng worker chỉ khi phía sau còn chịu được, không thì đẩy sự cố sang database.",
+        "Ước lượng thời gian giải quyết hết, tin nào quá hạn không còn giá trị thì bỏ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "\"Đúng một lần\" có thật không?",
+        "answer": "Khi gửi qua mạng tới một hệ thống khác thì không thể bảo đảm: mất xác nhận là không biết đã nhận hay chưa. Cái làm được là gửi ít nhất một lần, cộng với bên nhận xử lý trùng không gây hại. Kafka có exactly-once, nhưng chỉ trong phạm vi đọc từ Kafka, xử lý rồi ghi lại Kafka."
+      },
+      {
+        "question": "Nội dung tin nên có gì?",
+        "answer": "Mã tin duy nhất, loại sự kiện, thời điểm, phiên bản của cấu trúc, và mã của đối tượng. Mình thường kèm đủ dữ liệu bên nhận cần để họ khỏi hỏi ngược lại, nhưng không nhét file lớn, chỉ gửi địa chỉ file. Không để mật khẩu hay số thẻ trong tin, vì tin được lưu và xem ở nhiều nơi."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Một tin sai định dạng cứ lỗi rồi quay lại hàng. Cần gì?",
+        "options": [
+          "Tăng số worker để tin hỏng được xử lý nhanh hơn",
+          "Tăng thời gian chờ của mỗi tin",
+          "Giới hạn số lần thử rồi đưa sang hàng tin hỏng"
+        ],
+        "answer": 2,
+        "explanation": "Tin độc thử bao nhiêu lần cũng hỏng, phải tách nó ra."
+      },
+      {
+        "question": "Bảng outbox giải quyết việc gì?",
+        "options": [
+          "Đơn đã lưu thì tin chắc chắn được gửi",
+          "Mỗi tin chỉ được gửi đúng một lần",
+          "Tin được gửi nhanh hơn gửi thẳng"
+        ],
+        "answer": 0,
+        "explanation": "Tin nằm cùng transaction với đơn, nhưng vẫn có thể gửi trùng."
+      },
+      {
+        "question": "Hàng tồn tăng, worker đang chờ database rất chậm. Tăng gấp đôi worker thì sao?",
+        "options": [
+          "Tồn giảm một nửa ngay lập tức",
+          "Database còn chậm hơn nữa",
+          "Không có gì thay đổi cả"
+        ],
+        "answer": 1,
+        "explanation": "Phải sửa chỗ nghẽn thật trước rồi mới thêm worker."
+      }
+    ]
+  },
+  "kafka": {
+    "goal": "Chọn khoá, số partition và cách xử lý lỗi cho luồng dữ liệu thật.",
+    "parts": [
+      {
+        "title": "Khoá quyết định thứ tự và độ lệch",
+        "text": "Tin cùng khoá vào cùng partition nên giữ được thứ tự. Chọn mã đơn hàng thì tải đều. Chọn mã cửa hàng thì một cửa hàng quá lớn làm một partition nghẽn trong khi các partition khác rảnh. Tăng số partition về sau làm khoá rơi sang chỗ khác, thứ tự bị đứt, nên tính dư từ đầu.",
+        "code": {
+          "language": "java",
+          "text": "Properties p = new Properties();\np.put(\"bootstrap.servers\", \"kafka:9092\");\np.put(\"acks\", \"all\");                    // đủ bản sao mới báo xong\np.put(\"enable.idempotence\", \"true\");     // gửi lại không tạo bản trùng\np.put(\"compression.type\", \"zstd\");\np.put(\"linger.ms\", \"10\");                // chờ 10 ms để gom thành lô\n\nproducer.send(new ProducerRecord<>(\"orders\", order.id(), json), (meta, error) -> {\n    if (error != null) log.error(\"Không gửi được đơn {}\", order.id(), error);\n});"
+        }
+      },
+      {
+        "title": "Chia lại việc trong nhóm",
+        "text": "Thêm bớt consumer thì Kafka chia lại partition, trong lúc đó có thể ngừng xử lý. Consumer làm một lô lâu hơn max.poll.interval.ms sẽ bị coi là chết và bị loại, dẫn tới chia lại liên tục. Giảm số tin mỗi lần lấy, và dùng cách chia cộng dồn (cooperative-sticky) để không dừng cả nhóm."
+      },
+      {
+        "title": "Lỗi giữa dòng",
+        "text": "Kafka không bỏ riêng một tin ra khỏi hàng được. Gặp tin hỏng có ba cách: dừng lại chờ, bỏ qua sang topic tin hỏng, hoặc đưa sang topic thử lại rồi đi tiếp. Cách cuối làm mất thứ tự, nên cần thứ tự thì phải giữ luôn các tin sau cùng khoá."
+      }
+    ],
+    "case": {
+      "title": "Nhóm consumer cứ 5 phút lại bị chia lại một lần",
+      "situation": "Độ trễ tăng, log đầy dòng rebalance.",
+      "steps": [
+        "So thời gian xử lý một lô với max.poll.interval.ms, mặc định 5 phút.",
+        "Giảm max.poll.records, hoặc đưa phần gọi API chậm ra khỏi vòng lấy tin.",
+        "Kiểm tra ứng dụng có bị khởi động lại vì hết bộ nhớ không.",
+        "Đặt group.instance.id để khởi động lại nhanh không gây chia lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Chọn bao nhiêu partition?",
+        "answer": "Mình lấy lưu lượng cần chia cho lưu lượng một consumer xử lý được, rồi nhân thêm phần dự phòng. Ví dụ cần 50 MB mỗi giây, mỗi consumer được 5 MB, thì ít nhất 10, mình lấy 20 hoặc 24. Quá nhiều cũng không tốt: tốn file, bầu lại leader lâu hơn, và tin gom lô kém hiệu quả."
+      },
+      {
+        "question": "Cam kết đã đọc (commit offset) trước hay sau khi xử lý?",
+        "answer": "Commit trước thì sập giữa chừng là mất tin. Commit sau thì sập là xử lý lại. Mình commit sau và làm cho việc xử lý lặp lại không gây hại. Khi kết quả ghi vào cùng một database, có thể lưu luôn offset trong transaction đó để hai thứ luôn khớp."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Chọn mã cửa hàng làm khoá, một cửa hàng chiếm 60% đơn. Hậu quả?",
+        "options": [
+          "Tin của cửa hàng đó bị mất thứ tự",
+          "Một partition nghẽn, các partition khác rảnh",
+          "Kafka tự tách cửa hàng đó ra nhiều partition"
+        ],
+        "answer": 1,
+        "explanation": "Chọn khoá vừa giữ được thứ tự cần thiết, vừa chia đều tải."
+      },
+      {
+        "question": "Consumer xử lý một lô mất 7 phút, max.poll.interval.ms là 5 phút. Điều gì xảy ra?",
+        "options": [
+          "Kafka xoá những tin chưa xử lý xong",
+          "Consumer được gia hạn và vẫn giữ các partition",
+          "Nó bị loại khỏi nhóm và partition bị chia lại"
+        ],
+        "answer": 2,
+        "explanation": "Giảm số tin mỗi lô hoặc tách phần chậm ra ngoài."
+      },
+      {
+        "question": "Vì sao không nên tuỳ tiện tăng số partition của topic đang chạy?",
+        "options": [
+          "Cùng khoá có thể rơi sang partition khác, mất thứ tự",
+          "Mọi nhóm consumer phải đọc lại topic từ đầu một lần",
+          "Mọi producer phải khai lại acks"
+        ],
+        "answer": 0,
+        "explanation": "Tin cũ và tin mới của một khoá nằm ở hai partition khác nhau."
+      }
+    ]
+  },
+  "microservices": {
+    "goal": "Biết tách ở đâu, giữ dữ liệu khớp thế nào, và nói được khi nào không nên tách.",
+    "parts": [
+      {
+        "title": "Ranh giới theo nghiệp vụ, không theo bảng",
+        "text": "Dịch vụ \"người dùng\", dịch vụ \"sản phẩm\" chia theo bảng thì việc nào cũng phải gọi vài nơi. Chia theo việc trọn vẹn: đặt hàng, kho, thanh toán, mỗi bên tự giữ dữ liệu mình cần. Dấu hiệu chia sai: hai dịch vụ lúc nào cũng phải sửa và phát hành cùng nhau."
+      },
+      {
+        "title": "Chuỗi gọi dài kéo tỷ lệ sống xuống",
+        "text": "Một request đi qua năm dịch vụ, mỗi cái sống 99,9%, thì cả chuỗi còn khoảng 99,5%. Và chỉ cần một cái chậm là cả chuỗi chờ. Cái gì không cần ngay thì gửi sự kiện. Cái gì cần đọc thường xuyên thì giữ một bản sao ở phía mình.",
+        "code": {
+          "language": "javascript",
+          "text": "// Ngắt mạch: hỏng liên tiếp thì thôi gọi một lúc, trả phương án dự phòng\nexport function breaker(call, { limit = 5, restMs = 10_000 } = {}) {\n  let failures = 0\n  let openUntil = 0\n  return async (...args) => {\n    if (Date.now() < openUntil) throw new Error('Tạm ngừng gọi')\n    try {\n      const result = await call(...args)\n      failures = 0\n      return result\n    } catch (error) {\n      if (++failures >= limit) openUntil = Date.now() + restMs\n      throw error\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "Tách dần từ khối có sẵn",
+        "text": "Đừng viết lại tất cả. Đặt một cửa vào phía trước, chuyển từng đường dẫn sang dịch vụ mới, phần còn lại vẫn chạy ở khối cũ (strangler fig). Chọn phần ít phụ thuộc và có lý do rõ ràng để tách trước. Có thể dừng ở bất kỳ bước nào mà hệ thống vẫn chạy."
+      }
+    ],
+    "case": {
+      "title": "Đặt hàng thành công nhưng kho không trừ",
+      "situation": "Dịch vụ đơn hàng lưu đơn, gọi sang kho thì mạng lỗi, và không ai biết.",
+      "steps": [
+        "Ghi sự kiện \"đã đặt\" vào bảng outbox cùng transaction với đơn, để chắc chắn được gửi.",
+        "Kho nhận sự kiện, trừ kho, bỏ qua sự kiện đã xử lý.",
+        "Hết hàng thì kho phát sự kiện ngược lại, đơn chuyển sang trạng thái huỷ và hoàn tiền.",
+        "Mỗi giờ chạy đối chiếu đơn với kho, lệch thì báo."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào bạn khuyên giữ một khối (monolith)?",
+        "answer": "Khi nhóm nhỏ, nghiệp vụ còn đổi nhiều, chưa rõ ranh giới. Một khối chia module rõ ràng cho phép đổi ranh giới bằng cách sửa code, còn tách rồi thì phải đổi cả API và chuyển dữ liệu. Mình tách khi có lý do cụ thể: một phần cần co giãn khác hẳn, hoặc các nhóm chặn nhau khi phát hành."
+      },
+      {
+        "question": "Hai dịch vụ dùng chung database thì có gì sai?",
+        "answer": "Đổi một cột là hỏng dịch vụ kia mà không ai báo. Không biết ai đang đọc bảng nào nên không dám sửa. Và khoá, tải của bên này ảnh hưởng bên kia. Tức là vẫn dính chặt vào nhau, mà còn thêm phức tạp của mạng. Nếu chưa tách được dữ liệu thì chưa nên tách dịch vụ."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Dấu hiệu nào cho thấy ranh giới dịch vụ bị chia sai?",
+        "options": [
+          "Mỗi dịch vụ viết bằng một ngôn ngữ khác nhau",
+          "Hai dịch vụ luôn phải sửa và phát hành cùng nhau",
+          "Một dịch vụ có nhiều hơn mười API"
+        ],
+        "answer": 1,
+        "explanation": "Chúng thật ra là một, chỉ bị mạng ngăn ở giữa."
+      },
+      {
+        "question": "Request đi qua 5 dịch vụ, mỗi cái sống 99,9%. Cả chuỗi khoảng bao nhiêu?",
+        "options": [
+          "99,9%",
+          "99,98%",
+          "99,5%"
+        ],
+        "answer": 2,
+        "explanation": "Xác suất nhân với nhau, càng nhiều chặng càng thấp."
+      },
+      {
+        "question": "Bộ ngắt mạch (circuit breaker) giúp gì?",
+        "options": [
+          "Ngừng gọi tạm thời khi bên kia hỏng liên tiếp",
+          "Tự khởi động lại dịch vụ đang hỏng ở bên kia",
+          "Mã hoá lời gọi giữa hai dịch vụ"
+        ],
+        "answer": 0,
+        "explanation": "Nhờ vậy không chờ vô ích và bên kia có thời gian hồi phục."
+      }
+    ]
+  },
+  "nginx": {
+    "goal": "Chỉnh Nginx cho tải thật, giới hạn đúng người, và đưa bản mới lên không rớt request.",
+    "parts": [
+      {
+        "title": "Giữ kết nối tới ứng dụng",
+        "text": "Mặc định của nhiều bản Nginx là mỗi request mở một kết nối mới tới ứng dụng phía sau. Khai keepalive trong upstream để dùng lại. Các thời gian chờ phải xếp hợp lý: ứng dụng tự bỏ cuộc trước, rồi mới tới Nginx, để người dùng nhận được lỗi có nghĩa thay vì 504.",
+        "code": {
+          "language": "nginx",
+          "text": "upstream app {\n    server app1:8080 max_fails=3 fail_timeout=10s;\n    server app2:8080 max_fails=3 fail_timeout=10s;\n    keepalive 32;\n}\nserver {\n    listen 80;\n    location /api/ {\n        proxy_pass http://app;\n        proxy_http_version 1.1;\n        proxy_set_header Connection \"\";\n        proxy_connect_timeout 2s;\n        proxy_read_timeout 30s;\n        proxy_next_upstream error timeout;\n    }\n}"
+        }
+      },
+      {
+        "title": "Giới hạn theo người dùng thật",
+        "text": "Đứng sau CDN thì mọi request có vẻ đến từ vài địa chỉ của CDN, giới hạn theo IP sẽ chặn nhầm tất cả. Dùng real_ip_header và chỉ tin X-Forwarded-For khi nó đến từ địa chỉ của CDN, vì ai cũng tự viết được header này.",
+        "code": {
+          "language": "nginx",
+          "text": "set_real_ip_from 10.0.0.0/8;\nreal_ip_header X-Forwarded-For;\nreal_ip_recursive on;\n\nlimit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;\nserver {\n    listen 80;\n    location = /api/login {\n        limit_req zone=login burst=5 nodelay;\n        limit_req_status 429;\n        proxy_pass http://app;\n    }\n}"
+        }
+      },
+      {
+        "title": "Cache ở Nginx",
+        "text": "Trang công khai ít đổi thì để Nginx giữ vài giây cũng đỡ được phần lớn tải. proxy_cache_lock cho một request đi hỏi, các request khác chờ. proxy_cache_use_stale trả bản cũ khi ứng dụng lỗi. Đừng cache câu trả lời có Set-Cookie."
+      }
+    ],
+    "case": {
+      "title": "Vài phần trăm request bị 502 mỗi khi đưa bản mới lên",
+      "situation": "Ứng dụng khởi động lại mất 3 giây.",
+      "steps": [
+        "Chạy ít nhất hai bản, thay từng bản một.",
+        "Bản cũ ngừng nhận request mới, làm nốt request dở rồi mới tắt.",
+        "Bản mới chỉ nhận request khi kiểm tra sẵn sàng đã đạt.",
+        "proxy_next_upstream thử máy khác, nhưng chỉ với request làm hai lần không hại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "nginx -s reload khác restart thế nào?",
+        "answer": "reload đọc cấu hình mới, mở các tiến trình mới, còn tiến trình cũ làm nốt việc rồi mới tắt, nên không rớt ai. restart tắt hẳn rồi mở lại, có khoảng trống. Trước khi reload mình luôn chạy nginx -t để kiểm tra cú pháp."
+      },
+      {
+        "question": "Nginx báo \"worker_connections are not enough\" thì xử lý sao?",
+        "answer": "Mỗi người dùng qua proxy tốn hai kết nối, một phía khách một phía ứng dụng. Mình tăng worker_connections và giới hạn số file được mở của hệ thống. Nhưng trước đó xem vì sao kết nối bị giữ lâu: ứng dụng chậm, keepalive quá dài, hay đang bị tấn công kiểu gửi thật chậm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đứng sau CDN, giới hạn theo $remote_addr mặc định gây ra gì?",
+        "options": [
+          "Không giới hạn được ai, vì mỗi request có một IP khác",
+          "Chặn nhầm nhiều người dùng chung IP của CDN",
+          "Nginx từ chối khởi động"
+        ],
+        "answer": 1,
+        "explanation": "Cần lấy địa chỉ thật từ header do CDN gửi, và chỉ tin CDN."
+      },
+      {
+        "question": "Vì sao không được tin X-Forwarded-For từ bất kỳ ai?",
+        "options": [
+          "Người gửi tự viết được header này",
+          "Header này chỉ có trong HTTP/3",
+          "Nginx xoá nó trước khi ghi log"
+        ],
+        "answer": 0,
+        "explanation": "Chỉ tin khi request đến từ địa chỉ của proxy mình biết."
+      },
+      {
+        "question": "Áp dụng cấu hình Nginx mới mà không rớt request bằng lệnh nào?",
+        "options": [
+          "Tắt hẳn rồi chạy lại tiến trình nginx",
+          "Xoá cache rồi khởi động lại máy chủ",
+          "nginx -t rồi nginx -s reload"
+        ],
+        "answer": 2,
+        "explanation": "reload để tiến trình cũ làm nốt việc trước khi tắt."
+      }
+    ]
+  }
+}

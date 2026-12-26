@@ -1,0 +1,517 @@
+{
+  "docker": {
+    "goal": "Dựng image nhỏ, an toàn, build nhanh, và hiểu container thật ra là gì.",
+    "parts": [
+      {
+        "title": "Container là một tiến trình bị cô lập",
+        "text": "Không có máy ảo nào cả. Namespace làm tiến trình chỉ thấy file, mạng, tiến trình của riêng nó. Cgroup giới hạn CPU và RAM. Nhân hệ điều hành thì dùng chung với máy chủ, vì vậy container khởi động nhanh nhưng cô lập kém máy ảo. Trên Windows và Mac, Docker chạy một máy ảo Linux bên dưới."
+      },
+      {
+        "title": "Build nhanh và image nhỏ",
+        "text": "Lớp nào đổi thì mọi lớp sau phải làm lại, nên chép file khai báo thư viện và cài trước, chép code sau. Build nhiều giai đoạn để image cuối không có công cụ build. Bí mật lúc build thì dùng --mount=type=secret, vì ARG và file đã xoá ở lớp sau vẫn đọc lại được.",
+        "code": {
+          "language": "dockerfile",
+          "text": "# syntax=docker/dockerfile:1\nFROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN --mount=type=cache,target=/root/.npm npm ci\nCOPY . .\nRUN npm run build && npm prune --omit=dev\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build --chown=node:node /app/node_modules ./node_modules\nCOPY --from=build --chown=node:node /app/dist ./dist\nUSER node\nCMD [\"node\", \"dist/server.js\"]"
+        }
+      },
+      {
+        "title": "Tiến trình số 1 và tín hiệu tắt",
+        "text": "docker stop gửi SIGTERM cho tiến trình số 1, chờ 10 giây rồi ép tắt. Viết CMD npm start dạng chuỗi thì số 1 là shell, tín hiệu thường không tới ứng dụng, lần nào tắt cũng mất đủ 10 giây và cắt ngang request. Dùng dạng mảng, hoặc thêm --init để có tiến trình dọn dẹp."
+      }
+    ],
+    "case": {
+      "title": "Image 1,8 GB, mỗi lần build mất 9 phút",
+      "situation": "Chỉ sửa một dòng code cũng phải cài lại mọi thứ.",
+      "steps": [
+        "Xem docker history để biết lớp nào nặng.",
+        "Đưa bước cài thư viện lên trước bước chép code, thêm .dockerignore cho node_modules và .git.",
+        "Tách giai đoạn build và giai đoạn chạy, đổi sang image nền nhỏ hơn.",
+        "Trên CI, lưu lại cache giữa các lần build."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Alpine nhỏ hơn, có phải lúc nào cũng nên dùng?",
+        "answer": "Không. Alpine dùng musl thay cho glibc, vài thư viện có phần viết bằng C phải tự biên dịch lại hoặc chạy khác đi, nhất là với Python. Mình thử bản slim của Debian trước. Muốn nhỏ và ít thứ để tấn công thì dùng image distroless, đổi lại không có shell để vào xem."
+      },
+      {
+        "question": "Vì sao không nên chạy container bằng root?",
+        "answer": "Kẻ xấu chiếm được ứng dụng thì có quyền root bên trong, và nếu có lỗ hổng thoát ra hoặc có thư mục máy chủ được gắn vào thì thiệt hại lớn hơn nhiều. Mình thêm USER, để hệ thống file chỉ đọc, bỏ bớt các quyền đặc biệt, và không gắn docker.sock vào container."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "ARG chứa mật khẩu lúc build, sau đó không dùng nữa. Có an toàn không?",
+        "options": [
+          "An toàn, ARG biến mất sau khi build xong",
+          "Không, vẫn xem lại được trong lịch sử image",
+          "An toàn, nếu image nằm trong kho riêng"
+        ],
+        "answer": 1,
+        "explanation": "Dùng --mount=type=secret để bí mật không vào lớp nào cả."
+      },
+      {
+        "question": "docker stop lần nào cũng mất đúng 10 giây. Nguyên nhân hay gặp?",
+        "options": [
+          "Docker luôn chờ 10 giây để ghi log",
+          "Volume phải được chép lại trước khi tắt",
+          "Ứng dụng không nhận được SIGTERM"
+        ],
+        "answer": 2,
+        "explanation": "Thường vì CMD dạng chuỗi nên tiến trình số 1 là shell."
+      },
+      {
+        "question": "Vì sao chép package.json và cài thư viện trước khi chép code?",
+        "options": [
+          "Sửa code thì không phải cài lại thư viện",
+          "Docker chỉ cho chép file JSON ở đầu",
+          "Để thư viện nằm ngoài image cuối cùng"
+        ],
+        "answer": 0,
+        "explanation": "Lớp cài thư viện được dùng lại khi package.json không đổi."
+      }
+    ]
+  },
+  "cicd": {
+    "goal": "Xây quy trình phát hành mà nhóm dám bấm nút vào chiều thứ sáu.",
+    "parts": [
+      {
+        "title": "Build một lần, dùng cho mọi nơi",
+        "text": "Build riêng cho từng môi trường thì thứ bạn thử không phải thứ khách chạy. Build một image, gắn mã commit, đưa đúng image đó qua thử nghiệm rồi lên chạy thật. Chỉ cấu hình là khác, truyền vào lúc chạy. Quay về bản trước là chạy lại image trước."
+      },
+      {
+        "title": "Tách đưa lên và mở cho khách",
+        "text": "Đưa code lên không có nghĩa là bật tính năng. Dùng công tắc: bật cho nội bộ, rồi 5% khách, rồi tất cả. Có lỗi thì tắt trong vài giây mà không phải phát hành lại. Nhớ dọn công tắc cũ, vì mỗi cái là hai nhánh code phải kiểm tra.",
+        "code": {
+          "language": "yaml",
+          "text": "deploy:\n  needs: [test, build]\n  runs-on: ubuntu-latest\n  environment: production   # cần người duyệt, có bí mật riêng\n  concurrency: production   # không bao giờ đưa lên hai bản cùng lúc\n  steps:\n    - uses: actions/checkout@v4\n    - run: ./deploy.sh \"$IMAGE:$GITHUB_SHA\"\n    - run: ./smoke-test.sh https://example.com\n    - if: failure()\n      run: ./rollback.sh"
+        }
+      },
+      {
+        "title": "Đo việc phát hành",
+        "text": "Bốn số thường dùng (DORA): bao lâu phát hành một lần, từ lúc commit tới lúc chạy thật mất bao lâu, bao nhiêu phần trăm lần phát hành gây sự cố, và mất bao lâu để hồi phục. Phát hành nhỏ và thường xuyên giúp cả bốn cùng tốt lên, vì lỗi nằm trong vài chục dòng thay vì vài nghìn."
+      }
+    ],
+    "case": {
+      "title": "Phát hành xong 10 phút thì tỷ lệ lỗi tăng gấp 5",
+      "situation": "Không ai chắc có phải do bản mới không.",
+      "steps": [
+        "Quay về bản trước ngay, tìm hiểu sau. Khách không quan tâm lỗi do đâu.",
+        "Kiểm tra bản mới có đổi database theo kiểu không quay lại được không. Vì vậy mới cần thay đổi hai bước.",
+        "So log hai bản, tìm loại lỗi mới xuất hiện.",
+        "Lần sau đưa lên 5% trước, tự so tỷ lệ lỗi rồi mới mở tiếp."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Blue-green và canary, bạn chọn thế nào?",
+        "answer": "Blue-green giữ hai môi trường đủ cả, chuyển một lần, quay lại rất nhanh, nhưng tốn gấp đôi và lỗi thì mọi người cùng gặp. Canary mở dần cho một phần nhỏ, giới hạn thiệt hại, nhưng cần số đo tốt để biết bản mới có ổn không. Hệ thống ít người dùng thì canary khó thấy khác biệt."
+      },
+      {
+        "question": "Test tự động đủ tới mức nào thì dám phát hành tự động?",
+        "answer": "Mình không nhìn phần trăm dòng được chạy qua. Mình hỏi: các luồng kiếm tiền có test từ đầu tới cuối chưa, khi hỏng có biết trong vài phút không, và có quay lại được nhanh không. Có đủ phát hiện sớm và quay lại nhanh thì phát hành tự động ít rủi ro hơn làm tay."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao nên dùng đúng một image cho cả môi trường thử và chạy thật?",
+        "options": [
+          "Để thứ đã kiểm tra chính là thứ khách dùng",
+          "Để kho image chỉ phải lưu một bản cho mỗi phiên bản",
+          "Để không cần khai biến môi trường"
+        ],
+        "answer": 0,
+        "explanation": "Build lại có thể ra thư viện hoặc kết quả khác."
+      },
+      {
+        "question": "Sau khi phát hành, tỷ lệ lỗi tăng vọt. Làm gì trước?",
+        "options": [
+          "Tìm ra dòng code lỗi rồi vá nóng ngay trên máy chủ",
+          "Quay về bản trước rồi mới tìm nguyên nhân",
+          "Chờ thêm một giờ để có đủ số liệu"
+        ],
+        "answer": 1,
+        "explanation": "Giảm thiệt hại cho khách trước, điều tra sau."
+      },
+      {
+        "question": "Canary cần điều gì nhất để có ích?",
+        "options": [
+          "Hai môi trường giống hệt nhau và to bằng nhau",
+          "Phát hành đúng một lần mỗi tháng",
+          "Số đo để so bản mới với bản cũ"
+        ],
+        "answer": 2,
+        "explanation": "Không đo thì mở 5% hay 100% cũng không biết khác gì."
+      }
+    ]
+  },
+  "aws": {
+    "goal": "Thiết kế một hệ thống web vừa phải trên AWS: chịu được hỏng một phần, quyền chặt, và không bất ngờ vì hoá đơn.",
+    "parts": [
+      {
+        "title": "Đặt ở hai vùng sẵn sàng",
+        "text": "Một AZ có thể mất điện. Đặt máy chạy ứng dụng ở ít nhất hai AZ sau bộ chia tải, database bật Multi-AZ để tự chuyển. Ứng dụng không giữ gì trong máy: phiên ở Redis, file ở S3. Khi đó mất một máy hay một AZ chỉ là chậm đi một lúc."
+      },
+      {
+        "title": "Quyền gắn vào vai trò, không dùng khoá",
+        "text": "Máy EC2, Lambda, container đều nhận được vai trò IAM và tự có quyền tạm. Không cần để khoá trong file .env. Chỉ cho đúng việc trên đúng tài nguyên. Bắt đầu hẹp, thiếu thì thêm, đừng mở \"*\" rồi hẹn sẽ siết lại.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n    \"Resource\": \"arn:aws:s3:::shop-uploads/avatars/*\"\n  }]\n}"
+        }
+      },
+      {
+        "title": "Những khoản tiền hay quên",
+        "text": "Tiền truyền dữ liệu ra internet và giữa các AZ. NAT Gateway tính theo giờ và theo dung lượng, máy trong mạng riêng tải S3 qua nó rất tốn, dùng VPC endpoint cho S3 thì miễn phí. Ổ đĩa và IP không gắn vào đâu vẫn tính tiền. Log giữ mãi mãi. Đặt cảnh báo ngân sách ngay ngày đầu."
+      }
+    ],
+    "case": {
+      "title": "Hoá đơn tháng này gấp ba tháng trước",
+      "situation": "Lượng khách không đổi.",
+      "steps": [
+        "Mở Cost Explorer, nhóm theo dịch vụ rồi theo loại sử dụng để thấy khoản nào tăng.",
+        "Thấy NAT Gateway: tìm dịch vụ mới nào đang tải nhiều từ S3 hoặc kho image, thêm VPC endpoint.",
+        "Thấy log: đặt thời hạn giữ log, giảm mức log chi tiết.",
+        "Gắn nhãn cho mọi tài nguyên theo dự án, bật phát hiện bất thường chi phí."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Lambda, container hay máy ảo, bạn chọn thế nào?",
+        "answer": "Việc rời rạc, lúc có lúc không, chạy ngắn thì Lambda, không chạy không tốn. API chạy đều cả ngày thì container trên ECS Fargate dễ dự đoán chi phí hơn. Máy ảo khi cần kiểm soát hệ điều hành hoặc phần cứng riêng. Lambda nối database quan hệ thì phải lo quá nhiều kết nối, thường cần RDS Proxy."
+      },
+      {
+        "question": "Database để ở mạng riêng thì lập trình viên truy cập thế nào?",
+        "answer": "Không mở cổng ra internet. Mình dùng Session Manager để tạo đường hầm qua một máy bên trong, đăng nhập bằng tài khoản cá nhân có xác thực hai lớp, và có nhật ký ai vào lúc nào. Tài khoản đọc dữ liệu thật thì chỉ đọc, và cấp có thời hạn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Ứng dụng trên EC2 cần đọc S3. Cấp quyền thế nào là đúng?",
+        "options": [
+          "Tạo khoá truy cập rồi để vào file .env",
+          "Gắn vai trò IAM vào máy EC2",
+          "Mở bucket cho mọi người đọc"
+        ],
+        "answer": 1,
+        "explanation": "Vai trò cho quyền tạm thời, không có khoá nào để lộ."
+      },
+      {
+        "question": "Máy trong mạng riêng tải hàng TB từ S3 qua NAT Gateway. Giảm tiền bằng cách nào?",
+        "options": [
+          "Chuyển máy sang mạng công khai",
+          "Nén file trước khi tải lên S3",
+          "Dùng VPC endpoint cho S3"
+        ],
+        "answer": 2,
+        "explanation": "Đường này đi thẳng tới S3, không tính phí NAT."
+      },
+      {
+        "question": "Muốn mất một AZ mà web vẫn chạy thì ứng dụng phải thế nào?",
+        "options": [
+          "Chạy ở nhiều AZ và không giữ dữ liệu trong máy",
+          "Chạy một máy thật lớn và chụp ảnh ổ đĩa mỗi giờ",
+          "Sao lưu database mỗi đêm sang vùng khác"
+        ],
+        "answer": 0,
+        "explanation": "Sao lưu giúp khôi phục, nhưng không giúp web tiếp tục chạy ngay."
+      }
+    ]
+  },
+  "kubernetes": {
+    "goal": "Cấu hình để ứng dụng thật sự chịu được lỗi, và tìm nguyên nhân khi nó không chạy.",
+    "parts": [
+      {
+        "title": "Ba loại kiểm tra và cái bẫy",
+        "text": "Readiness trả lời có nhận request được chưa, hỏng thì tạm rút khỏi danh sách. Liveness trả lời có cần khởi động lại không. Đừng để liveness kiểm tra database: database chậm một phút là mọi pod bị khởi động lại cùng lúc và sự cố nặng thêm. Ứng dụng khởi động lâu thì thêm startupProbe.",
+        "code": {
+          "language": "yaml",
+          "text": "spec:\n  replicas: 3\n  template:\n    spec:\n      terminationGracePeriodSeconds: 40\n      containers:\n        - name: app\n          image: registry.example.com/shop:1.8.2\n          resources:\n            requests: { cpu: 200m, memory: 256Mi }\n            limits: { memory: 512Mi }\n          readinessProbe: { httpGet: { path: /ready, port: 8080 } }\n          livenessProbe: { httpGet: { path: /live, port: 8080 }, periodSeconds: 20 }\n          lifecycle:\n            preStop: { exec: { command: [sleep, '5'] } }"
+        }
+      },
+      {
+        "title": "Request và limit",
+        "text": "request để xếp chỗ, limit để chặn. Dùng quá limit bộ nhớ thì bị tắt ngay (OOMKilled). Quá limit CPU thì bị bóp chậm lại, sinh ra độ trễ khó hiểu dù CPU máy vẫn còn, nên nhiều nhóm chỉ đặt request cho CPU. Không đặt request thì pod bị đuổi đầu tiên khi máy đầy."
+      },
+      {
+        "title": "Không rớt request khi thay bản",
+        "text": "Pod bị tắt và việc gỡ nó khỏi danh sách nhận request diễn ra song song, nên vài request vẫn tới pod đang tắt. Chờ vài giây ở preStop, rồi ứng dụng xử lý SIGTERM cho êm. PodDisruptionBudget giữ lại số bản tối thiểu khi bảo trì máy."
+      }
+    ],
+    "case": {
+      "title": "Pod báo CrashLoopBackOff sau khi đưa bản mới lên",
+      "situation": "Bản cũ vẫn chạy vì quá trình thay bản dừng lại.",
+      "steps": [
+        "kubectl describe pod xem phần sự kiện và mã thoát. 137 thường là bị ép tắt, hay gặp nhất là hết bộ nhớ.",
+        "kubectl logs --previous để xem log của lần chạy vừa chết.",
+        "Nguyên nhân hay gặp: thiếu biến môi trường, sai khoá, migration chưa chạy, liveness quá gắt.",
+        "kubectl rollout undo để quay lại trong lúc tìm."
+      ]
+    },
+    "questions": [
+      {
+        "question": "HPA tăng số pod mà hệ thống vẫn chậm, vì sao?",
+        "answer": "Thêm pod chỉ có ích khi pod là chỗ nghẽn. Nếu nghẽn ở database thì thêm pod còn mở thêm kết nối và làm nặng hơn. Hoặc pod mới khởi động quá lâu, không kịp đợt tăng. Mình xem chỗ nghẽn trước, rồi chọn số đo để co giãn cho hợp, ví dụ độ dài hàng đợi thay vì CPU."
+      },
+      {
+        "question": "Khi nào chưa cần Kubernetes?",
+        "answer": "Khi chỉ có vài dịch vụ và một nhóm nhỏ. Docker Compose trên một máy, hoặc dịch vụ chạy container có sẵn như ECS hay Cloud Run, đã lo việc khởi động lại, chia tải và co giãn. Kubernetes đáng khi nhiều nhóm, nhiều dịch vụ, và có người chuyên lo nền tảng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao liveness không nên kiểm tra kết nối database?",
+        "options": [
+          "Database chậm thì mọi pod bị khởi động lại cùng lúc",
+          "Kubernetes không cho pod gọi ra ngoài khi kiểm tra",
+          "Database sẽ bị đầy kết nối ngay lập tức"
+        ],
+        "answer": 0,
+        "explanation": "Khởi động lại ứng dụng không chữa được database."
+      },
+      {
+        "question": "Pod vượt limit bộ nhớ thì chuyện gì xảy ra?",
+        "options": [
+          "Bị chậm lại cho tới khi bộ nhớ giảm",
+          "Được mượn thêm bộ nhớ của pod khác",
+          "Bị tắt với lý do OOMKilled"
+        ],
+        "answer": 2,
+        "explanation": "Khác với CPU, bộ nhớ không bóp lại được."
+      },
+      {
+        "question": "Xem log của container vừa chết bằng lệnh nào?",
+        "options": [
+          "kubectl get logs --all",
+          "kubectl logs --previous",
+          "kubectl describe --logs"
+        ],
+        "answer": 1,
+        "explanation": "Không có cờ này thì chỉ thấy log của lần chạy hiện tại."
+      }
+    ]
+  },
+  "terraform": {
+    "goal": "Làm Terraform chung một nhóm mà không giẫm chân nhau, và sửa hạ tầng thật không đứt dịch vụ.",
+    "parts": [
+      {
+        "title": "File trạng thái là thứ quý và nguy hiểm",
+        "text": "State ghi tài nguyên nào ứng với dòng khai báo nào, và chứa cả mật khẩu ở dạng đọc được. Để ở nơi lưu chung có mã hoá, có khoá và có lịch sử phiên bản, không bao giờ commit. Chia nhỏ state theo phần (mạng, database, ứng dụng), để một lần sai không ảnh hưởng tất cả.",
+        "code": {
+          "language": "hcl",
+          "text": "terraform {\n  backend \"s3\" {\n    bucket       = \"cong-ty-tfstate\"\n    key          = \"shop/app.tfstate\"\n    region       = \"ap-southeast-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}"
+        }
+      },
+      {
+        "title": "Dòng nguy hiểm trong plan",
+        "text": "\"must be replaced\" nghĩa là xoá rồi tạo lại. Với database là mất dữ liệu. Đổi tên một tài nguyên trong code cũng bị hiểu là xoá cái cũ, tạo cái mới, hãy dùng khối moved để nói đó là cùng một thứ. Đặt prevent_destroy cho những thứ không được mất.",
+        "code": {
+          "language": "hcl",
+          "text": "moved {\n  from = aws_db_instance.db\n  to   = aws_db_instance.orders\n}\nresource \"aws_db_instance\" \"orders\" {\n  identifier = \"orders\"\n  # ...\n  lifecycle {\n    prevent_destroy = true\n  }\n}"
+        }
+      },
+      {
+        "title": "for_each thay cho count",
+        "text": "count đánh số thứ tự. Xoá phần tử ở giữa thì mọi phần tử sau bị dồn số, và Terraform sửa hoặc tạo lại chúng. for_each dùng tên làm khoá, xoá cái nào chỉ ảnh hưởng cái đó."
+      }
+    ],
+    "case": {
+      "title": "Plan báo sẽ đổi những thứ không ai sửa",
+      "situation": "Có người đã sửa tay trên trang AWS lúc xử lý sự cố.",
+      "steps": [
+        "Đọc kỹ từng khác biệt, đừng apply ngay vì sẽ xoá mất phần sửa đó.",
+        "Phần sửa tay là đúng thì đưa vào code, tới khi plan không còn thay đổi.",
+        "Tài nguyên tạo tay thì đưa vào quản lý bằng khối import.",
+        "Chạy plan tự động mỗi ngày để phát hiện lệch, và giới hạn quyền sửa tay."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Tổ chức nhiều môi trường thế nào?",
+        "answer": "Mình viết module dùng chung, mỗi môi trường một thư mục riêng với giá trị riêng và state riêng. Nhờ vậy sửa ở môi trường thử không thể đụng vào môi trường thật. Workspace thì gọn hơn nhưng dễ nhầm đang đứng ở đâu, nên mình không dùng để ngăn môi trường thật."
+      },
+      {
+        "question": "Terraform apply bị ngắt giữa chừng thì sao?",
+        "answer": "Những gì đã tạo xong thường đã được ghi vào state, chạy plan lại sẽ thấy phần còn thiếu. Nếu khoá còn kẹt thì kiểm tra chắc chắn không ai đang chạy rồi mới force-unlock. Tài nguyên tạo rồi mà chưa ghi vào state thì import lại hoặc xoá tay."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đổi tên tài nguyên trong code, plan báo xoá rồi tạo lại database. Làm gì?",
+        "options": [
+          "Apply luôn, dữ liệu được tự chép sang",
+          "Thêm khối moved để giữ nguyên tài nguyên",
+          "Xoá file state rồi chạy lại từ đầu"
+        ],
+        "answer": 1,
+        "explanation": "Khối moved nói cho Terraform biết đó là cùng một thứ."
+      },
+      {
+        "question": "Vì sao không được commit file state?",
+        "options": [
+          "Nó có thể chứa mật khẩu ở dạng đọc được",
+          "Nó quá lớn so với giới hạn của Git",
+          "Terraform tự xoá state khi thấy Git"
+        ],
+        "answer": 0,
+        "explanation": "Ngoài ra hai người cùng sửa sẽ làm state lệch nhau."
+      },
+      {
+        "question": "count khác for_each ở điểm nào hay gây sự cố?",
+        "options": [
+          "count không cho đặt tên riêng cho từng tài nguyên được tạo ra",
+          "for_each chỉ dùng được với máy ảo",
+          "Xoá phần tử giữa của count làm các phần tử sau bị đổi"
+        ],
+        "answer": 2,
+        "explanation": "count dựa vào số thứ tự, for_each dựa vào tên."
+      }
+    ]
+  },
+  "monitoring": {
+    "goal": "Biết hệ thống có ổn với người dùng không, cảnh báo ít mà đúng, và lần ra nguyên nhân nhanh.",
+    "parts": [
+      {
+        "title": "Đặt mục tiêu theo trải nghiệm người dùng",
+        "text": "CPU 90% chưa chắc là vấn đề, nhưng 2% đơn hàng thất bại thì chắc chắn. Chọn một số đo gần người dùng, ví dụ tỷ lệ request thành công dưới 500 mili giây, và đặt mục tiêu 99,9% trong 30 ngày (SLO). Phần được phép hỏng, khoảng 43 phút một tháng, là ngân sách lỗi: còn nhiều thì mạnh dạn phát hành, sắp hết thì ưu tiên sửa."
+      },
+      {
+        "title": "Trung bình che mất người khổ nhất",
+        "text": "99 request mất 50 mili giây và 1 request mất 10 giây thì trung bình khoảng 150 mili giây, nghe rất ổn. Dùng phân vị: p95, p99. Một trang gọi 20 API thì gần một phần năm số lượt mở trang gặp ít nhất một lần chậm hơn p99. Và không được lấy trung bình của các p99, phải cộng histogram rồi mới tính.",
+        "code": {
+          "language": "text",
+          "text": "# Tỷ lệ lỗi trong 5 phút\nsum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))\n\n# p99 của toàn hệ thống: cộng các ô trước, tính phân vị sau\nhistogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))"
+        }
+      },
+      {
+        "title": "Nối log, số đo và dấu vết",
+        "text": "Số đo cho biết có chuyện, dấu vết (trace) chỉ ra chậm ở chặng nào, log nói chính xác chuyện gì. Muốn nối được thì mỗi request có một mã, truyền qua mọi dịch vụ, cả qua hàng đợi, và in trong mọi dòng log. OpenTelemetry là chuẩn chung cho việc này."
+      }
+    ],
+    "case": {
+      "title": "Điện thoại báo động 40 lần một đêm, nhóm bắt đầu tắt tiếng",
+      "situation": "Phần lớn là \"CPU trên 80%\" rồi tự hết.",
+      "steps": [
+        "Xem lại từng cảnh báo: lần gần nhất có ai phải làm gì không. Không thì bỏ hoặc chuyển thành báo cáo ngày.",
+        "Chỉ đánh thức người khi người dùng đang bị ảnh hưởng hoặc sắp bị.",
+        "Cảnh báo theo tốc độ tiêu ngân sách lỗi: hỏng nặng thì báo ngay, hỏng nhẹ kéo dài thì tạo việc cần làm.",
+        "Mỗi cảnh báo kèm link hướng dẫn xử lý."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Hệ thống chậm, bạn bắt đầu từ đâu?",
+        "answer": "Mình hỏi chậm với ai, từ lúc nào, có trùng với lần phát hành hay thay đổi nào không. Xem độ trễ theo từng đường dẫn để khoanh vùng. Mở vài trace chậm xem thời gian nằm ở chặng nào. Tới đó mới vào log hoặc truy vấn cụ thể. Mỗi bước loại bớt một nửa khả năng."
+      },
+      {
+        "question": "Vì sao không nên đưa mã người dùng vào nhãn của metric?",
+        "answer": "Mỗi tổ hợp nhãn là một dãy số riêng phải lưu. Một triệu người dùng là một triệu dãy, hệ thống theo dõi tốn bộ nhớ rồi sập. Nhãn chỉ nên có ít giá trị như đường dẫn mẫu, mã trạng thái. Thông tin theo từng người thì để trong log hoặc trace."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "99 request mất 50 ms, 1 request mất 10 giây. Số nào cho thấy vấn đề?",
+        "options": [
+          "Trung bình cộng của cả 100 request trong phút đó",
+          "Giá trị lớn nhất và các phân vị cao",
+          "Trung vị (p50)"
+        ],
+        "answer": 1,
+        "explanation": "Trung bình khoảng 150 ms, trung vị 50 ms, cả hai đều che mất người chậm nhất."
+      },
+      {
+        "question": "Cảnh báo nào đáng đánh thức người trực lúc 3 giờ sáng?",
+        "options": [
+          "CPU một máy lên 85% trong 2 phút",
+          "Ổ đĩa đã dùng 60%",
+          "5% lượt thanh toán đang thất bại"
+        ],
+        "answer": 2,
+        "explanation": "Người dùng đang bị ảnh hưởng và phải có người xử lý ngay."
+      },
+      {
+        "question": "Đưa mã người dùng vào nhãn của metric gây ra gì?",
+        "options": [
+          "Số dãy dữ liệu tăng vọt, tốn bộ nhớ",
+          "Metric chỉ cập nhật được một lần mỗi ngày",
+          "Mỗi người dùng bị giới hạn lượt gọi"
+        ],
+        "answer": 0,
+        "explanation": "Thông tin chi tiết từng người nên để trong log hoặc trace."
+      }
+    ]
+  },
+  "vscode": {
+    "goal": "Tìm lỗi khó bằng công cụ thật: gắn vào tiến trình đang chạy, đo chỗ chậm, và tự động hoá việc lặp.",
+    "parts": [
+      {
+        "title": "Gắn debugger vào chương trình trong Docker",
+        "text": "Không cần chạy ở máy mới dừng từng dòng được. Mở cổng debug của tiến trình trong container, khai pathMappings để đường dẫn trong container khớp với file trên máy. Chỉ mở cổng này cho máy mình, vì ai nối được vào là chạy được code tuỳ ý.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    {\n      \"name\": \"PHP trong Docker\",\n      \"type\": \"php\",\n      \"request\": \"launch\",\n      \"port\": 9003,\n      \"pathMappings\": { \"/var/www/html\": \"${workspaceFolder}/backend\" }\n    },\n    {\n      \"name\": \"Node trong Docker\",\n      \"type\": \"node\",\n      \"request\": \"attach\",\n      \"port\": 9229,\n      \"remoteRoot\": \"/app\",\n      \"localRoot\": \"${workspaceFolder}\"\n    }\n  ]\n}"
+        }
+      },
+      {
+        "title": "Đo thay vì đoán",
+        "text": "Chương trình chậm thì dùng công cụ ghi lại (profiler) để xem thời gian nằm ở hàm nào. Biểu đồ ngọn lửa (flame graph): càng rộng càng tốn thời gian, không phải càng cao càng tệ. Với trang web thì dùng phần Performance của DevTools và tìm các việc dài hơn 50 mili giây."
+      },
+      {
+        "title": "Lỗi chỉ thỉnh thoảng mới có",
+        "text": "Đừng đặt breakpoint thường, vì dừng lại làm mất điều kiện gây lỗi. Dùng logpoint để in ra mà không dừng, breakpoint có điều kiện để chỉ dừng khi id đúng bằng cái đang lỗi. Ghi lại giờ, dữ liệu vào, thứ tự sự kiện, rồi tìm điểm chung giữa các lần lỗi."
+      }
+    ],
+    "case": {
+      "title": "Lỗi chỉ xảy ra trên máy chủ, máy mình chạy tốt",
+      "situation": "Không được gắn debugger vào máy chủ thật.",
+      "steps": [
+        "Liệt kê chỗ khác nhau: phiên bản, múi giờ, dữ liệu, số tiến trình, biến môi trường, chữ hoa chữ thường của tên file.",
+        "Thêm log ở hai đầu đoạn nghi ngờ, kèm mã request, rồi thu hẹp dần.",
+        "Chạy đúng image của máy chủ ở máy mình, với bản sao dữ liệu đã che thông tin cá nhân.",
+        "Tái hiện được rồi thì viết test trước khi sửa."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn tiếp cận một code lạ rất lớn thế nào để sửa lỗi?",
+        "answer": "Bắt đầu từ một dấu vết có thật: thông báo lỗi, đường dẫn API, chữ trên màn hình, rồi tìm trong code. Đặt breakpoint ở đó và đi ngược chuỗi gọi. Xem git blame để biết vì sao dòng đó tồn tại. Mình không cố hiểu hết, chỉ vẽ đường đi của đúng một request."
+      },
+      {
+        "question": "Làm sao biết đã sửa đúng gốc chứ không phải che triệu chứng?",
+        "answer": "Mình phải giải thích được vì sao lỗi xảy ra và vì sao trước đây có lúc không xảy ra. Có test hỏng khi chưa sửa và đạt sau khi sửa. Rồi tìm chỗ khác có cùng kiểu sai. Nếu chỉ thêm một câu if kiểm tra null mà không biết vì sao null, thì chưa xong."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Lỗi chỉ xảy ra với đơn có id 90412 trong 10.000 vòng lặp. Dừng đúng chỗ bằng gì?",
+        "options": [
+          "Breakpoint thường rồi bấm tiếp tục nhiều lần",
+          "Breakpoint có điều kiện id == 90412",
+          "Thêm lệnh chờ 5 giây vào mỗi vòng lặp"
+        ],
+        "answer": 1,
+        "explanation": "Debugger chỉ dừng khi điều kiện đúng."
+      },
+      {
+        "question": "Trong biểu đồ ngọn lửa, hàm nào đáng xem nhất?",
+        "options": [
+          "Hàm nằm ở tầng cao nhất",
+          "Hàm có tên dài nhất",
+          "Hàm có thanh rộng nhất"
+        ],
+        "answer": 2,
+        "explanation": "Độ rộng là phần thời gian, chiều cao chỉ là độ sâu lời gọi."
+      },
+      {
+        "question": "Đã sửa lỗi, bằng chứng nào chắc nhất?",
+        "options": [
+          "Test hỏng trước khi sửa, đạt sau khi sửa",
+          "Chạy lại đúng các bước cũ một lần không thấy lỗi nữa",
+          "Người review đã bấm đồng ý"
+        ],
+        "answer": 0,
+        "explanation": "Lỗi thỉnh thoảng mới có thì một lần chạy tốt không nói lên gì."
+      }
+    ]
+  }
+}

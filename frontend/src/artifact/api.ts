@@ -1,5 +1,6 @@
 import type { api as serverApi, NewSession } from '../api'
-import type { Explanation, GlossaryData, InterviewSession, Lesson, LessonGroup, SessionQuestion, Stats } from '../types'
+import { levelNames, type DeepLevel, type LevelName } from '../levels'
+import type { DeepLesson, Explanation, GlossaryData, InterviewSession, Lesson, LessonGroup, SessionQuestion, Stats } from '../types'
 import * as interviewer from './interviewer'
 import { asks, learned, loaded, practiced, remove, save, saveAsk, saveLesson, savePractice, sessions, type StoredItem, type StoredSession } from './store'
 
@@ -14,10 +15,15 @@ export class ApiError extends Error {
 export const whenSessionExpires = (_callback: () => void) => {}
 
 interface Question { code: string; track: string; difficulty: number; topic: string; content: string; content_en: string; key_points: string[]; lesson: string | null }
-interface RawLesson extends Omit<Lesson, 'related' | 'before' | 'completed' | 'quiz'> { short: string; related: string[]; before: string[]; quiz: { question: string; options: string[]; answer: number; explanation: string }[] }
+interface RawLesson extends Omit<Lesson, 'related' | 'before' | 'completed' | 'levels' | 'quiz'> { short: string; related: string[]; before: string[]; quiz: { question: string; options: string[]; answer: number; explanation: string }[] }
 const [bank] = Object.values(import.meta.glob<Question[]>('../../../backend/database/data/questions.json', { eager: true, import: 'default' })) as [Question[]]
 const files = import.meta.glob<{ key: string; label: string; lessons: RawLesson[] }>('../../../backend/resources/lessons/*.json', { eager: true, import: 'default' })
 const [words] = Object.values(import.meta.glob<Omit<GlossaryData, 'lessons'>>('../../../backend/resources/glossary.json', { eager: true, import: 'default' })) as [Omit<GlossaryData, 'lessons'>]
+const deep = Object.entries(import.meta.glob<Record<string, Omit<DeepLesson, 'quiz' | 'completed'> & Pick<RawLesson, 'quiz'>>>('../../../backend/resources/advanced/*/*.json', { eager: true, import: 'default' }))
+/** Phần học sâu của một bài, theo từng mức. */
+const deepOf = (slug: string) => deep.flatMap(([path, all]) => (all[slug] ? [[path.split('/').at(-2) as DeepLevel, all[slug]] as const] : []))
+/** Mức cơ bản giữ khoá cũ là tên bài, nên tiến độ đã lưu từ trước vẫn đọc được. */
+const doneKey = (slug: string, level: LevelName) => (level === 'basic' ? slug : `${slug}.${level}`)
 const groups = Object.keys(files).sort().map((name) => files[name]!)
 const lessons = groups.flatMap((g) => g.lessons)
 
@@ -25,7 +31,7 @@ const tracks: Record<string, string> = {
   vue: 'Vue', react: 'React', laravel: 'Laravel', spring: 'Spring Boot', sql: 'SQL và database', web: 'Nền tảng web', oop: 'OOP và Java', dsa: 'Cấu trúc dữ liệu và giải thuật',
   git: 'Git và GitHub', devops: 'DevOps', node: 'TypeScript và Node.js', data: 'PostgreSQL và Redis', system: 'Kafka và hệ thống phân tán', ai: 'AI cho lập trình viên', hr: 'Hành vi và HR',
 }
-const levels: Record<number, string> = { 1: 'Thực tập', 2: 'Fresher', 3: 'Junior' }
+const levels: Record<number, string> = { 1: 'Thực tập', 2: 'Fresher', 3: 'Junior', 4: 'Middle' }
 
 const fail = (message: string, status = 422): never => {
   throw new ApiError(message, status)
@@ -203,20 +209,21 @@ export const api: typeof serverApi = {
   }),
   lessons: async () => {
     await loaded()
-    return groups.map((g) => ({ ...g, lessons: g.lessons.map((l) => ({ ...l, terms: l.terms.map((t) => `${t.term} ${t.en ?? ''}`.trim()), completed: learned.has(l.slug) })) })) as LessonGroup[]
+    return groups.map((g) => ({ ...g, lessons: g.lessons.map((l) => ({ ...l, terms: l.terms.map((t) => `${t.term} ${t.en ?? ''}`.trim()), completed: learned.has(l.slug), levels: levelNames.slice(1).filter((n) => learned.has(doneKey(l.slug, n))) })) })) as LessonGroup[]
   },
   lesson: async (slug) => {
     await loaded()
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
     const titles = (slugs: string[]) => slugs.map((r) => ({ slug: r, title: lessons.find((x) => x.slug === r)?.title ?? r }))
     const mine = <T extends { id: string }>(list?: T[]) => list?.map((x) => ({ ...x, code: practiced.get(`${slug}.${x.id}`)?.code ?? null, solved: Boolean(practiced.get(`${slug}.${x.id}`)?.solved) }))
-    return { ...l, ...(l.tasks && { tasks: mine(l.tasks) }), ...(l.drills && { drills: mine(l.drills) }), related: titles(l.related), before: titles(l.before), completed: learned.has(slug) }
+    return { ...l, ...(l.tasks && { tasks: mine(l.tasks) }), ...(l.drills && { drills: mine(l.drills) }), related: titles(l.related), before: titles(l.before), completed: learned.has(slug), levels: Object.fromEntries(deepOf(slug).map(([level, d]) => [level, { ...d, completed: learned.has(doneKey(slug, level)) }])) }
   },
-  quiz: async (slug, answers) => {
+  quiz: async (slug, answers, level = 'basic') => {
     const l = lessons.find((x) => x.slug === slug) ?? fail('Không có bài này.', 404)
-    const results = l.quiz.map((q, i) => ({ correct: answers[i] === q.answer, answer: q.answer, explanation: q.explanation }))
+    const quiz = level === 'basic' ? l.quiz : (deepOf(slug).find(([name]) => name === level)?.[1].quiz ?? fail('Không có bài này.', 404))
+    const results = quiz.map((q, i) => ({ correct: answers[i] === q.answer, answer: q.answer, explanation: q.explanation }))
     const score = results.filter((r) => r.correct).length
-    if (score === results.length) saveLesson(slug)
+    if (score === results.length) saveLesson(doneKey(slug, level))
     return { passed: score === results.length, score, results }
   },
 

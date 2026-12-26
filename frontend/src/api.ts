@@ -1,3 +1,4 @@
+import type { LevelName } from './levels'
 import type { BankQuestion, Catalog, Explanation, GlossaryData, InterviewSession, Language, Lesson, LessonGroup, Page, QuizResult, SessionQuestion, Stats, User } from './types'
 
 export class ApiError extends Error {
@@ -91,7 +92,7 @@ export const api = {
   catalog: () => data<Catalog>(request('GET', '/api/catalog')),
   lessons: () => data<LessonGroup[]>(request('GET', '/api/lessons')),
   lesson: (slug: string) => data<Lesson>(request('GET', `/api/lessons/${encodeURIComponent(slug)}`)),
-  quiz: (slug: string, answers: number[]) => data<QuizResult>(request('POST', `/api/lessons/${encodeURIComponent(slug)}/quiz`, { answers })),
+  quiz: (slug: string, answers: number[], level: LevelName = 'basic') => data<QuizResult>(request('POST', `/api/lessons/${encodeURIComponent(slug)}/quiz`, { level, answers })),
   practice: (slug: string, id: string, body: { code?: string; solved: boolean }) => request<void>('PUT', `/api/lessons/${encodeURIComponent(slug)}/practice/${encodeURIComponent(id)}`, body),
   glossary: () => data<GlossaryData>(request('GET', '/api/glossary')),
   explanations: (lesson?: string) => data<Explanation[]>(request('GET', `/api/explanations${lesson ? `?lesson=${encodeURIComponent(lesson)}` : ''}`)),

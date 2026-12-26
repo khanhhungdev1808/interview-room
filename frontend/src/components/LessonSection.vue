@@ -2,13 +2,13 @@
 import SectionIcon from './SectionIcon.vue'
 import { askTutor } from '@/help'
 
-defineProps<{ icon: InstanceType<typeof SectionIcon>['$props']['name']; title: string; lesson: string; passage: string }>()
+defineProps<{ icon?: InstanceType<typeof SectionIcon>['$props']['name']; title: string; lesson: string; passage: string }>()
 </script>
 
 <template>
   <section>
     <div class="head">
-      <h2><SectionIcon :name="icon" />{{ title }}</h2>
+      <h2><SectionIcon v-if="icon" :name="icon" />{{ title }}</h2>
       <button type="button" class="quiet" :aria-label="`Chưa hiểu phần ${title}`" @click="askTutor({ lesson, passage, about: title, kind: icon === 'code' ? 'code' : undefined })">Chưa hiểu?</button>
     </div>
     <slot />

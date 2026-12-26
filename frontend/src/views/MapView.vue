@@ -17,6 +17,7 @@ import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
 import { buildLines, lineColor, nextLesson } from '@/metro'
 import { platform } from '@/platform'
+import { atLevel, lessonLink, levelOptions, levels, toLevel } from '@/levels'
 import { priorities } from '@/priorities'
 import { matches } from '@/search'
 import { useAuth } from '@/stores/auth'
@@ -25,9 +26,12 @@ import type { InterviewSession, LessonGroup, Stats } from '@/types'
 const auth = useAuth()
 const router = useRouter()
 const { busy, error, act } = useAction()
-const { level } = useChoice()
+const choice = useChoice()
+/** Mức đang học: đổi mức thì bản đồ, ga tiếp theo và số ga đã qua đều tính theo mức đó. */
+const learn = computed({ get: () => toLevel(choice.learn), set: (v) => (choice.learn = v) })
 const last = visit.last?.user === auth.user?.id ? visit.last : undefined
-const groups = ref<LessonGroup[]>(last?.groups ?? [])
+const raw = ref<LessonGroup[]>(last?.groups ?? [])
+const groups = computed(() => atLevel(raw.value, learn.value))
 const stats = ref<Stats | null>(last?.stats ?? null)
 const unfinished = ref<InterviewSession | null>(null)
 /** Trên điện thoại, danh sách ga rất dài nên mỗi tuyến gập lại, chỉ mở sẵn tuyến đang học. */
@@ -38,13 +42,13 @@ const priority = ref<0 | 1 | 2 | 3>(0)
 const load = () =>
   act(async () => {
     const [g, s, list] = await Promise.all([api.lessons(), auth.user ? api.stats().catch(() => null) : null, auth.user ? api.sessions().catch(() => null) : null])
-    groups.value = g
+    raw.value = g
     stats.value = s
     unfinished.value = list?.data.find((x) => x.status === 'in_progress') ?? null
     if (!opened.value.length && line.value) opened.value = [line.value.key]
   })
 onMounted(load)
-onUnmounted(() => (visit.last = groups.value.length ? { user: auth.user?.id, groups: groups.value, stats: stats.value, open: opened.value } : undefined))
+onUnmounted(() => (visit.last = raw.value.length ? { user: auth.user?.id, groups: raw.value, stats: stats.value, open: opened.value } : undefined))
 const toggle = (key: string) => (opened.value = opened.value.includes(key) ? opened.value.filter((k) => k !== key) : [...opened.value, key])
 const filtering = computed(() => Boolean(search.value.trim() || priority.value))
 
@@ -62,7 +66,7 @@ const shown = computed(() =>
 
 const review = () =>
   act(async () => {
-    const session = await api.createSession({ source: 'review', level, question_count: 5 })
+    const session = await api.createSession({ source: 'review', level: choice.level, question_count: 5 })
     await router.push({ name: 'session', params: { id: session.id } })
   })
 </script>
@@ -79,16 +83,20 @@ const review = () =>
     <section class="band wash top">
       <div class="split">
         <div class="stack station">
+          <div class="learn">
+            <ChoiceGroup v-model="learn" legend="Bạn đang học mức" :options="levelOptions" />
+            <p class="mut">{{ levels[learn].aim }}</p>
+          </div>
           <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
           <h1>{{ current.title }}</h1>
           <p class="what"><RichText :text="current.what" :lesson="current.slug" /></p>
           <p class="row">
-            <RouterLink :to="`/hoc/${current.slug}`" class="btn go">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
-            <RouterLink :to="{ name: 'practice', query: { mang: current.track } }" class="btn ghost">Phỏng vấn phần này</RouterLink>
+            <RouterLink :to="lessonLink(current.slug, learn)" class="btn go">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
+            <RouterLink :to="{ name: 'practice', query: { mang: current.track, cap: levels[learn].interview } }" class="btn ghost">Phỏng vấn phần này</RouterLink>
           </p>
         </div>
 
-        <RouterLink :to="`/hoc/${current.slug}`" class="poster" tabindex="-1" aria-hidden="true"><StationArt :key="current.slug" :slug="current.slug" :line="line!.key" live /></RouterLink>
+        <RouterLink :to="lessonLink(current.slug, learn)" class="poster" tabindex="-1" aria-hidden="true"><StationArt :key="current.slug" :slug="current.slug" :line="line!.key" live /></RouterLink>
 
         <aside class="ticket">
           <template v-if="stats">
@@ -108,7 +116,7 @@ const review = () =>
     </section>
 
     <section class="map">
-      <MetroMap :lines="lines" :next="next?.slug" />
+      <MetroMap :lines="lines" :next="next?.slug" :level="learn" />
       <p class="mut">Bấm một ga để xem nó là gì và nối với bài nào. Ga tô đặc là đã qua, ga vàng là ga tiếp theo.</p>
     </section>
 
@@ -127,7 +135,7 @@ const review = () =>
             </h2>
             <ul :class="{ folded: !filtering && !opened.includes(g.key) }">
               <li v-for="l in g.lessons" :key="l.slug" :class="{ done: l.completed }">
-                <RouterLink :to="`/hoc/${l.slug}`"><StationArt mini class="thumb" :slug="l.slug" :line="g.key" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
+                <RouterLink :to="lessonLink(l.slug, learn)"><StationArt mini class="thumb" :slug="l.slug" :line="g.key" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
               </li>
             </ul>
           </section>
@@ -145,6 +153,8 @@ const review = () =>
 .poster:hover { transform: rotate(-1.5deg) scale(1.02); }
 .thumb { width: 48px; aspect-ratio: 1.15; border-radius: 11px; flex: none; }
 .station { gap: 12px; }
+.learn { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 6px; }
+.learn p { padding-bottom: 10px; font-size: 16px; }
 .station h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.98; letter-spacing: -0.025em; }
 .where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
 .where i { width: 18px; height: 18px; border-radius: 6px; }
