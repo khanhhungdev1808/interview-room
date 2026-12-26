@@ -72,12 +72,18 @@ export function workerSource(task: Task, code: string): string {
 }
 
 const LIMIT = 3000
+const BLOCKED = 'Trình duyệt này không chạy được code ngay trên trang.'
 
 /** Chạy trong Web Worker: vòng lặp vô hạn không làm treo trang, quá giờ thì tắt hẳn worker. */
 export function runTask(task: Task, code: string): Promise<Outcome> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(new Blob([workerSource(task, code)], { type: 'text/javascript' }))
-    const worker = new Worker(url)
+    let worker: Worker
+    try {
+      worker = new Worker(url)
+    } catch {
+      return resolve({ results: [], broken: { message: BLOCKED } })
+    }
     const results: TestResult[] = task.tests.map(() => ({ state: 'skipped' }))
     let running = -1
     let timer = setTimeout(() => finish({ message: 'Code chạy quá 3 giây trước khi tới test đầu tiên. Có vòng lặp nào không dừng không?' }), LIMIT + 2000)
@@ -101,7 +107,7 @@ export function runTask(task: Task, code: string): Promise<Outcome> {
     worker.onerror = (e) => {
       e.preventDefault()
       const line = e.lineno && e.lineno <= code.split('\n').length ? e.lineno : undefined
-      finish({ message: e.message ? e.message.replace(/^Uncaught /, '') : 'Trình duyệt này không chạy được code ngay trên trang.', line })
+      finish({ message: e.message ? e.message.replace(/^Uncaught /, '') : BLOCKED, line })
     }
   })
 }

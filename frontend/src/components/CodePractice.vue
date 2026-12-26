@@ -4,6 +4,7 @@ import { api } from '@/api'
 import CodeEditor from './CodeEditor.vue'
 import RichText from './RichText.vue'
 import { runTask, type Outcome } from '@/code/run'
+import { clearDraft, readDraft, writeDraft } from '@/composables/useDraft'
 import { askTutor } from '@/help'
 import { useAuth } from '@/stores/auth'
 import type { Lesson, Task } from '@/types'
@@ -14,14 +15,21 @@ const tasks = computed(() => props.lesson.tasks ?? [])
 const at = ref(0)
 const task = computed(() => tasks.value[at.value]!)
 
-interface Work { code: string; solved: boolean; hints: number; shown: boolean; outcome: Outcome | null }
+/** Code viết dở nằm trong trình duyệt tới khi máy chủ lưu xong. */
+const draftOf = (id: string) => `draft:code:${props.lesson.slug}.${id}`
+interface Work { code: string; saved: string; solved: boolean; hints: number; shown: boolean; outcome: Outcome | null }
 const work = reactive<Record<string, Work>>({})
 watch(() => props.lesson, () => {
   at.value = 0
   Object.keys(work).forEach((k) => delete work[k])
-  tasks.value.forEach((t) => (work[t.id] = { code: t.code ?? t.starter, solved: Boolean(t.solved), hints: 0, shown: false, outcome: null }))
+  tasks.value.forEach((t) => (work[t.id] = { code: readDraft(draftOf(t.id)) ?? t.code ?? t.starter, saved: t.code ?? t.starter, solved: Boolean(t.solved), hints: 0, shown: false, outcome: null }))
 }, { immediate: true })
 const now = computed(() => work[task.value.id]!)
+watch(() => work[task.value.id]?.code, (code) => {
+  if (code === undefined) return
+  if (code === now.value.saved) clearDraft(draftOf(task.value.id))
+  else writeDraft(draftOf(task.value.id), code)
+}, { flush: 'sync' })
 const running = ref(false)
 const unsaved = ref(false)
 const passed = computed(() => now.value.outcome && !now.value.outcome.broken && now.value.outcome.results.every((r) => r.state === 'pass'))
@@ -36,7 +44,16 @@ async function run() {
   running.value = false
   if (!w.outcome.broken && w.outcome.results.every((r) => r.state === 'pass')) w.solved = true
   // Lưu hỏng thì vẫn làm bài tiếp được, chỉ báo cho biết.
-  if (auth.user) await api.practice(props.lesson.slug, t.id, { code: w.code, solved: w.solved }).then(() => (unsaved.value = false), () => (unsaved.value = true))
+  if (!auth.user) return
+  const code = w.code
+  try {
+    await api.practice(props.lesson.slug, t.id, { code, solved: w.solved })
+    unsaved.value = false
+    w.saved = code
+    if (w.code === code) clearDraft(draftOf(t.id))
+  } catch {
+    unsaved.value = true
+  }
 }
 const input = (t: Task, i: number) => {
   const test = t.tests[i]!
@@ -56,7 +73,7 @@ const stuck = () => {
   <div class="stack">
     <div>
       <h2>Viết code</h2>
-      <p class="mut">Đã giải {{ solved }} trên {{ tasks.length }} bài. {{ auth.user ? 'Bài làm được lưu mỗi lần bấm Chạy.' : 'Đăng nhập nếu muốn giữ lại bài làm.' }}</p>
+      <p class="mut">Đã giải {{ solved }} trên {{ tasks.length }} bài. {{ auth.user ? 'Bài làm được lưu mỗi lần bấm Chạy.' : 'Code được giữ trên trình duyệt này. Đăng nhập để mở lại được ở máy khác.' }}</p>
     </div>
     <div v-if="tasks.length > 1" class="tabs" role="group" aria-label="Chọn bài">
       <button v-for="(t, i) in tasks" :key="t.id" type="button" :aria-pressed="i === at" @click="at = i">{{ t.title }}<span v-if="work[t.id]!.solved">, đã giải</span></button>
@@ -99,7 +116,7 @@ const stuck = () => {
               </li>
             </ul>
           </template>
-          <p v-if="unsaved" class="error">Chưa lưu được bài làm. Bấm Chạy lại khi có mạng.</p>
+          <p v-if="unsaved" class="error">Chưa lưu được lên máy chủ, code vẫn còn trên trình duyệt này. Bấm Chạy lại khi có mạng.</p>
         </div>
       </div>
     </div>
