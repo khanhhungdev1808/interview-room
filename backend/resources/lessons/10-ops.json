@@ -3,6 +3,195 @@
   "label": "Công cụ và DevOps",
   "lessons": [
     {
+      "slug": "linux",
+      "title": "Linux và dòng lệnh",
+      "short": "Linux",
+      "priority": 1,
+      "track": "devops",
+      "what": "Linux là hệ điều hành mà phần lớn máy chủ web chạy. Dòng lệnh là cách điều khiển nó bằng chữ, làm được từ xa và tự động hoá được.",
+      "simple": "Dùng chuột giống như vào nhà hàng chỉ tay vào thực đơn có hình. Dòng lệnh giống như nói thẳng với bếp: phải nhớ tên món, nhưng gọi được món không có trong thực đơn, và ghi ra giấy là lần sau người khác làm y như vậy.",
+      "does": "Xem file và log, tìm chuỗi trong hàng nghìn file, kiểm tra tiến trình nào đang chạy, ai chiếm cổng, còn bao nhiêu đĩa, và chạy lại những việc đó bằng một script.",
+      "role": "Docker, CI, máy chủ trên cloud, WSL trên Windows đều là Linux. Web hỏng lúc nửa đêm thì thứ bạn có là một màn hình dòng lệnh.",
+      "say": {
+        "vi": "Em SSH vào server, xem log bằng tail -f, check port bằng ss, thấy process treo thì kill rồi restart service bằng systemctl.",
+        "en": "I SSH into the server, follow the logs with tail, check which process owns the port, and restart the service with systemctl."
+      },
+      "steps": [
+        "Bạn gõ một dòng: tên lệnh, các tuỳ chọn, rồi tham số.",
+        "Shell (thường là bash) tìm chương trình đó trong các thư mục của biến PATH.",
+        "Chương trình chạy, đọc dữ liệu vào, in kết quả ra và in lỗi ra một đường riêng.",
+        "Nó kết thúc kèm một mã: 0 là ổn, khác 0 là lỗi. Script dựa vào mã này để đi tiếp hay dừng."
+      ],
+      "code": {
+        "language": "bash",
+        "text": "cd /var/log/nginx\ntail -f access.log\ngrep \" 500 \" access.log | wc -l\nss -ltnp | grep 8080\ndf -h\nchmod 600 ~/.ssh/id_ed25519",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Đổi thư mục đang đứng. pwd cho biết đang ở đâu, ls -la liệt kê cả file ẩn."
+          },
+          {
+            "line": 2,
+            "text": "Xem các dòng mới của log ngay khi chúng được ghi. Ctrl C để thoát."
+          },
+          {
+            "line": 3,
+            "text": "Tìm dòng có mã 500, dấu | chuyển kết quả sang lệnh đếm số dòng."
+          },
+          {
+            "line": 4,
+            "text": "Ai đang nghe cổng 8080. Hữu ích khi báo cổng đã bị dùng."
+          },
+          {
+            "line": 5,
+            "text": "Ổ đĩa còn trống bao nhiêu, hiện theo GB cho dễ đọc."
+          },
+          {
+            "line": 6,
+            "text": "Chỉ chủ file được đọc và ghi. SSH từ chối khoá mà người khác cũng đọc được."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Nối lệnh với nhau",
+          "text": "Mỗi lệnh làm tốt một việc nhỏ. Dấu | đưa kết quả của lệnh trước cho lệnh sau. Dấu > ghi ra file và đè lên, >> thì ghi thêm. 2>&1 gộp cả lỗi vào kết quả. Ví dụ dưới tìm 5 địa chỉ gọi nhiều nhất.",
+          "code": {
+            "language": "bash",
+            "text": "awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5"
+          }
+        },
+        {
+          "title": "Quyền của file",
+          "text": "Mỗi file có ba nhóm: chủ, nhóm, người khác. Mỗi nhóm có đọc (4), ghi (2), chạy (1). 755 là chủ làm được hết, người khác đọc và chạy. 644 cho file thường. Gặp Permission denied thì xem ls -l trước, đừng chmod 777, vì như vậy ai cũng sửa được.",
+          "code": {
+            "language": "bash",
+            "text": "ls -l deploy.sh      # -rw-r--r-- 1 hung www-data ...\nchmod +x deploy.sh   # cho phép chạy\nsudo chown -R www-data:www-data storage"
+          }
+        },
+        {
+          "title": "Tiến trình và dịch vụ",
+          "text": "ps aux liệt kê, top xem ai tốn CPU và RAM. kill gửi tín hiệu xin dừng, kill -9 ép dừng ngay và không kịp dọn dẹp, để cuối cùng. Dịch vụ chạy lâu dài thì giao cho systemd quản lý: tự chạy khi bật máy, tự khởi động lại khi hỏng.",
+          "code": {
+            "language": "bash",
+            "text": "systemctl status nginx\nsudo systemctl restart nginx\njournalctl -u nginx --since '10 minutes ago'"
+          }
+        },
+        {
+          "title": "Tìm nhanh",
+          "text": "find tìm file theo tên, ngày, cỡ. grep -r tìm chữ bên trong file. Ctrl R tìm lại lệnh đã gõ. man hoặc --help để xem cách dùng, không cần nhớ hết.",
+          "code": {
+            "language": "bash",
+            "text": "find . -name '*.log' -size +100M\ngrep -rn 'DB_HOST' --include='*.php' ."
+          }
+        },
+        {
+          "title": "Vào máy từ xa bằng SSH",
+          "text": "Tạo cặp khoá, đưa khoá công khai lên máy chủ, giữ khoá riêng ở máy mình. Tắt đăng nhập bằng mật khẩu để khỏi bị dò. scp hoặc rsync để chép file.",
+          "code": {
+            "language": "bash",
+            "text": "ssh-keygen -t ed25519\nssh-copy-id hung@203.0.113.10\nssh hung@203.0.113.10\nrsync -av ./dist/ hung@203.0.113.10:/var/www/app/"
+          }
+        },
+        {
+          "title": "Biến môi trường và script",
+          "text": "export đặt biến cho phiên hiện tại. Script nên bắt đầu bằng set -euo pipefail: lệnh nào lỗi thì dừng, biến chưa đặt thì báo, lỗi giữa chuỗi | cũng bị bắt. Bao biến trong dấu nháy kép để tên có dấu cách không bị tách.",
+          "code": {
+            "language": "bash",
+            "text": "#!/usr/bin/env bash\nset -euo pipefail\nbackup=\"backup-$(date +%F).sql\"\nmysqldump shop > \"$backup\"\ngzip \"$backup\""
+          }
+        }
+      ],
+      "terms": [
+        {
+          "term": "Shell",
+          "meaning": "Chương trình nhận lệnh bạn gõ và chạy chúng",
+          "example": "bash và zsh là hai shell hay gặp. Cửa sổ WSL của bạn đang chạy một shell."
+        },
+        {
+          "term": "Pipe",
+          "en": "ống nối lệnh",
+          "meaning": "Dấu | chuyển kết quả lệnh này sang lệnh kia",
+          "example": "grep lỗi trong log rồi đưa sang wc -l để đếm."
+        },
+        {
+          "term": "sudo",
+          "meaning": "Chạy một lệnh với quyền quản trị",
+          "example": "Cài phần mềm cần sudo, xem file của mình thì không."
+        },
+        {
+          "term": "systemd",
+          "meaning": "Bộ quản lý dịch vụ của phần lớn bản Linux",
+          "example": "systemctl restart nginx là nhờ systemd khởi động lại Nginx."
+        },
+        {
+          "term": "SSH",
+          "meaning": "Cách đăng nhập vào máy khác qua mạng một cách an toàn",
+          "example": "Ngồi ở Đà Nẵng gõ lệnh trên máy chủ ở Singapore."
+        }
+      ],
+      "caution": "rm -rf không có thùng rác, xoá là mất. Đọc lại đường dẫn trước khi Enter, nhất là khi có biến bên trong. Đừng dán lệnh trên mạng có sudo mà chưa hiểu. Đừng dùng chmod 777 để chữa lỗi quyền.",
+      "exercise": "Trong WSL, tạo một thư mục, tải một file log mẫu hoặc tự tạo 100 dòng, rồi chỉ dùng grep, sort, uniq, wc để đếm mỗi loại lỗi có bao nhiêu dòng.",
+      "quiz": [
+        {
+          "question": "Ứng dụng báo cổng 8080 đã bị dùng. Lệnh nào cho biết ai đang dùng?",
+          "options": [
+            "df -h",
+            "ss -ltnp",
+            "chmod 8080"
+          ],
+          "answer": 1,
+          "explanation": "ss liệt kê các cổng đang nghe kèm tiến trình."
+        },
+        {
+          "question": "Quyền 644 nghĩa là gì?",
+          "options": [
+            "Ai cũng đọc và ghi được",
+            "Chỉ chủ file chạy được",
+            "Chủ đọc ghi, người khác chỉ đọc"
+          ],
+          "answer": 2,
+          "explanation": "6 là đọc cộng ghi, 4 là đọc."
+        },
+        {
+          "question": "Lệnh nào nên thử trước khi muốn dừng một tiến trình?",
+          "options": [
+            "kill với mã tiến trình",
+            "kill -9 với mã tiến trình",
+            "Khởi động lại cả máy"
+          ],
+          "answer": 0,
+          "explanation": "kill thường cho chương trình cơ hội dọn dẹp, -9 thì không."
+        },
+        {
+          "question": "grep \"ERROR\" app.log | wc -l làm gì?",
+          "options": [
+            "Xoá các dòng có chữ ERROR",
+            "Đếm số dòng có chữ ERROR",
+            "Ghi các dòng lỗi vào file wc"
+          ],
+          "answer": 1,
+          "explanation": "Dấu | đưa các dòng tìm được sang lệnh đếm dòng."
+        },
+        {
+          "question": "Vì sao script nên có set -e ở đầu?",
+          "options": [
+            "Để script chạy nhanh hơn",
+            "Để script chạy với quyền quản trị",
+            "Để dừng ngay khi có lệnh bị lỗi"
+          ],
+          "answer": 2,
+          "explanation": "Không có nó, lệnh sau vẫn chạy trên kết quả hỏng của lệnh trước."
+        }
+      ],
+      "related": [
+        "nginx",
+        "cicd",
+        "monitoring"
+      ],
+      "before": []
+    },
+    {
       "slug": "docker",
       "title": "Docker",
       "short": "Docker",
@@ -171,6 +360,175 @@
         "kubernetes",
         "nginx"
       ],
+      "before": [
+        "linux"
+      ]
+    },
+    {
+      "slug": "testing",
+      "title": "Kiểm thử tự động",
+      "short": "Testing",
+      "priority": 1,
+      "track": "devops",
+      "what": "Kiểm thử tự động là viết code để kiểm tra code: chạy một lệnh là biết phần mềm còn làm đúng những điều đã hứa hay không.",
+      "simple": "Trước khi ra khỏi nhà bạn sờ túi: ví, chìa khoá, điện thoại. Làm mỗi ngày, vài giây, và cứu bạn khỏi những hôm quên chìa. Test tự động là cái sờ túi đó cho phần mềm, làm lại sau mỗi lần sửa.",
+      "does": "Phát hiện chỗ vừa bị làm hỏng, ghi lại hành vi mong muốn bằng ví dụ chạy được, và cho bạn dám sửa code cũ.",
+      "role": "Chạy trên máy bạn khi viết code và trên CI mỗi khi có pull request. Test đỏ thì không được gộp. Đây là thứ phân biệt dự án làm thật với bài tập lớn.",
+      "say": {
+        "vi": "Business logic em viết unit test, API thì feature test với database thật, còn luồng chính như thanh toán có một ít E2E bằng Playwright.",
+        "en": "I cover business logic with unit tests, APIs with feature tests against a real database, and keep a few end-to-end tests for critical flows like checkout."
+      },
+      "steps": [
+        "Chuẩn bị dữ liệu và object cần thử (arrange).",
+        "Gọi đúng một hành động (act).",
+        "So kết quả với điều mong đợi (assert).",
+        "Chạy cả bộ sau mỗi lần sửa. Đỏ thì biết ngay vừa làm hỏng gì.",
+        "Đẩy lên GitHub, CI chạy lại trên máy sạch."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "import { expect, it } from 'vitest'\nimport { shippingFee } from './shipping'\n\nit('miễn phí ship cho đơn từ 500 nghìn', () => {\n  const order = { total: 500_000, city: 'Đà Nẵng' }\n  const fee = shippingFee(order)\n  expect(fee).toBe(0)\n})",
+        "notes": [
+          {
+            "line": 4,
+            "text": "Tên test nói luật nghiệp vụ, đọc lên là hiểu. Test hỏng thì tên này hiện ra đầu tiên."
+          },
+          {
+            "line": 5,
+            "text": "Chuẩn bị: chọn đúng giá trị ở ranh giới, vì lỗi hay nằm ở \"từ 500\" hay \"trên 500\"."
+          },
+          {
+            "line": 6,
+            "text": "Hành động: gọi đúng một thứ cần thử."
+          },
+          {
+            "line": 7,
+            "text": "Khẳng định: kết quả phải là 0. Khác thì test đỏ và cho biết nhận được gì."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Ba tầng test",
+          "text": "Unit test thử một hàm, một class, chạy vài mili giây, viết nhiều. Integration hay feature test thử nhiều phần cùng nhau, như gọi API và kiểm tra database. E2E mở trình duyệt thật và bấm như người dùng, chậm và dễ vỡ nên viết ít, chỉ cho luồng quan trọng nhất. Nhiều ở dưới, ít ở trên, gọi là tháp kiểm thử."
+        },
+        {
+          "title": "Thử API trong Laravel",
+          "text": "RefreshDatabase đưa database về trạng thái sạch cho mỗi test. actingAs giả vờ đã đăng nhập. Luôn thử cả đường hỏng: chưa đăng nhập, không có quyền, dữ liệu sai.",
+          "code": {
+            "language": "php",
+            "text": "public function test_khong_xem_duoc_don_cua_nguoi_khac(): void\n{\n    $order = Order::factory()->create();\n\n    $this->actingAs(User::factory()->create())\n        ->getJson(\"/api/orders/{$order->id}\")\n        ->assertNotFound();\n}"
+          }
+        },
+        {
+          "title": "Mock và stub",
+          "text": "Không gọi cổng thanh toán thật khi test. Thay nó bằng bản giả. Stub trả về câu trả lời định sẵn. Mock còn kiểm tra nó có được gọi đúng không. Chỉ giả những thứ ở ranh giới: mạng, thời gian, ngẫu nhiên. Giả cả code của mình thì test chỉ còn kiểm tra chính nó.",
+          "code": {
+            "language": "php",
+            "text": "Mail::fake();\n\n$this->postJson('/api/orders', $data)->assertCreated();\n\nMail::assertQueued(OrderConfirmed::class);"
+          }
+        },
+        {
+          "title": "Chọn trường hợp nào để thử",
+          "text": "Một trường hợp bình thường, rồi các ranh giới: rỗng, 0, đúng bằng ngưỡng, hơn kém một đơn vị, rất dài, có dấu tiếng Việt. Rồi đường lỗi. Sửa được một lỗi thì viết test tái hiện nó trước, để lỗi đó không quay lại."
+        },
+        {
+          "title": "Viết test trước (TDD)",
+          "text": "Viết một test đỏ, viết code vừa đủ cho xanh, rồi dọn code. Hợp khi luật rõ ràng như tính tiền. Không bắt buộc cho mọi thứ, nhưng tập vài lần sẽ thấy code dễ test cũng là code dễ dùng."
+        },
+        {
+          "title": "Phần trăm phủ (coverage) nói lên gì",
+          "text": "Coverage cho biết dòng nào được chạy khi test, không cho biết kết quả có được kiểm tra không. 100% mà không có expect thì vô nghĩa. Dùng nó để tìm chỗ chưa ai thử, đừng chạy theo con số."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Unit test",
+          "meaning": "Thử một phần nhỏ, tách riêng",
+          "example": "Thử hàm tính phí ship với năm giá trị khác nhau."
+        },
+        {
+          "term": "E2E test",
+          "en": "end-to-end",
+          "meaning": "Thử cả hệ thống như người dùng thật",
+          "example": "Playwright mở Chrome, đăng nhập, thêm hàng và thanh toán."
+        },
+        {
+          "term": "Mock",
+          "meaning": "Bản giả của một thứ bên ngoài, có ghi lại đã được gọi thế nào",
+          "example": "Thay cổng thanh toán bằng bản luôn trả về thành công."
+        },
+        {
+          "term": "Assertion",
+          "meaning": "Câu khẳng định kết quả phải như thế nào",
+          "example": "expect(fee).toBe(0) là một assertion."
+        },
+        {
+          "term": "Flaky test",
+          "en": "test chập chờn",
+          "meaning": "Test lúc đạt lúc hỏng dù code không đổi",
+          "example": "Test chờ cố định 1 giây, máy CI chậm hơn là hỏng."
+        }
+      ],
+      "caution": "Đừng thử chi tiết bên trong, hãy thử kết quả, không thì đổi tên biến là test đỏ. Đừng để test này phụ thuộc test kia. Đừng xoá hay bỏ qua test chỉ để CI xanh.",
+      "exercise": "Chọn một hàm tính toán trong dự án của bạn, viết năm test: bình thường, 0, đúng ngưỡng, dưới ngưỡng một đơn vị, dữ liệu sai. Rồi cố tình sửa hỏng hàm xem test nào bắt được.",
+      "quiz": [
+        {
+          "question": "Hàm tính giảm giá có nhiều nhánh. Loại test nào nên viết nhiều nhất?",
+          "options": [
+            "E2E qua trình duyệt",
+            "Thử bằng tay mỗi lần phát hành",
+            "Unit test cho hàm đó"
+          ],
+          "answer": 2,
+          "explanation": "Unit test nhanh nên thử được mọi nhánh và mọi ngưỡng."
+        },
+        {
+          "question": "Test tạo đơn hàng có gửi mail. Xử lý phần mail thế nào?",
+          "options": [
+            "Thay bằng bản giả rồi kiểm tra đã xếp hàng gửi",
+            "Gửi mail thật tới hộp thư của mình",
+            "Bỏ phần gửi mail ra khỏi code"
+          ],
+          "answer": 0,
+          "explanation": "Không gọi ra ngoài thật, nhưng vẫn biết code có định gửi hay không."
+        },
+        {
+          "question": "Coverage 95% cho biết điều gì chắc chắn?",
+          "options": [
+            "95% chức năng chạy đúng",
+            "95% dòng code được chạy khi test",
+            "Phần mềm chỉ còn 5% lỗi"
+          ],
+          "answer": 1,
+          "explanation": "Được chạy không có nghĩa là kết quả được kiểm tra."
+        },
+        {
+          "question": "Khách báo một lỗi. Bước tốt nhất trước khi sửa?",
+          "options": [
+            "Viết lại cả module cho sạch",
+            "Tăng thời gian chờ của mọi test",
+            "Viết một test tái hiện lỗi đó"
+          ],
+          "answer": 2,
+          "explanation": "Test đỏ chứng minh đã hiểu lỗi, xanh chứng minh đã sửa, và nó canh cho lỗi không quay lại."
+        },
+        {
+          "question": "Test chỉ hỏng khi chạy cùng cả bộ, chạy riêng thì đạt. Nghi ngờ gì trước?",
+          "options": [
+            "Các test dùng chung dữ liệu",
+            "Máy hết dung lượng đĩa",
+            "Tên test bị viết sai quy ước"
+          ],
+          "answer": 0,
+          "explanation": "Test trước để lại dữ liệu làm test sau sai. Mỗi test phải tự chuẩn bị."
+        }
+      ],
+      "related": [
+        "laravel",
+        "javascript",
+        "pull-request"
+      ],
       "before": []
     },
     {
@@ -328,6 +686,7 @@
         "docker"
       ],
       "before": [
+        "testing",
         "git"
       ]
     },

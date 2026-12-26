@@ -8,9 +8,9 @@ Mục lục: [Tính năng](#tính-năng) · [Kiến trúc](#kiến-trúc) · [C�
 
 ## Tính năng
 
-- **Bản đồ kiến thức:** 64 bài học là 64 ga trên 11 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
+- **Bản đồ kiến thức:** 70 bài học là 70 ga trên 11 tuyến metro. Bấm một ga để xem nó nối với phần nào, học xong thì ga được tô kín. Trên điện thoại, bản đồ chuyển thành danh sách gập mở theo tuyến.
 - **Hình minh hoạ và sổ tem:** mỗi bài có hình minh hoạ 2D và logo công nghệ riêng. Làm đúng hết câu kiểm tra thì được đóng tem vào sổ ở trang Tiến bộ.
-- **Học trước, phỏng vấn sau:** 64 bài về giải thuật, Git và GitHub, ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, những phần phỏng vấn hay hỏi sâu, khi nào không nên dùng, bài tập và 5 câu kiểm tra. Từ chuyên ngành có kèm thuật ngữ gốc trong ngoặc, ví dụ "nền tảng truyền sự kiện (event streaming platform)", và mục "Nói với người trong ngành" cho sẵn câu mẫu tiếng Việt lẫn tiếng Anh. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
+- **Học trước, phỏng vấn sau:** 70 bài về nền tảng, giải thuật, Git và GitHub, HTML và CSS, ngôn ngữ, framework, dữ liệu, API, Kafka, Docker, AI... Mỗi bài mở đầu bằng một ví dụ đời thường, rồi tới nó làm gì, vai trò trong hệ thống, diễn ra từng bước, code giải thích từng dòng, những phần phỏng vấn hay hỏi sâu, khi nào không nên dùng, bài tập và 5 câu kiểm tra. Từ chuyên ngành có kèm thuật ngữ gốc trong ngoặc, ví dụ "nền tảng truyền sự kiện (event streaming platform)", và mục "Nói với người trong ngành" cho sẵn câu mẫu tiếng Việt lẫn tiếng Anh. Học xong bấm sang luyện phỏng vấn đúng mảng đó.
 - **Giải thuật có hình chạy từng bước và chỗ viết code:** 10 bài từ hai con trỏ tới quy hoạch động. Bấm tiến, lùi hoặc cho tự chạy, đổi được dữ liệu vào. Mỗi bài có hai đề viết bằng JavaScript, chấm bằng test ngay trong trình duyệt, vòng lặp vô hạn cũng không treo trang. Code viết dở tự lưu trên trình duyệt.
 - **Gõ lệnh Git ngay trong trang:** 12 tình huống như gộp nhánh, gỡ conflict, lấy lại commit đã mất. Hình lịch sử commit đổi theo từng lệnh, làm đúng thì được báo.
 - **Bấm vào từ nào không hiểu cũng có giải thích:** hơn 480 thuật ngữ, kèm ví dụ hoặc vai trò trong hệ thống. Phần này viết sẵn nên không cần AI.
@@ -92,7 +92,7 @@ backend/app/
   Services/Ai          Chấm bằng Claude, Gemini hoặc bằng từ khoá
   Jobs                 Việc chạy ở queue
   Policies             Ai được xem buổi nào
-backend/resources/lessons/     64 bài học, chia theo nhóm
+backend/resources/lessons/     70 bài học, chia theo nhóm
 backend/resources/glossary.json        Thuật ngữ nền và các tên gọi của từng bài
 backend/database/data/questions.json   Ngân hàng câu hỏi gốc
 frontend/e2e/          Test trên trình duyệt thật

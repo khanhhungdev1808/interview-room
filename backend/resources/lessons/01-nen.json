@@ -217,6 +217,178 @@
       "before": []
     },
     {
+      "slug": "design-pattern",
+      "title": "Design pattern",
+      "short": "Pattern",
+      "priority": 2,
+      "track": "oop",
+      "what": "Design pattern là những cách tổ chức code đã được đặt tên, dùng lại nhiều lần cho cùng một kiểu vấn đề.",
+      "simple": "Nấu ăn có những cách làm ai cũng biết tên: kho, hấp, xào. Nói \"kho cá\" là người khác hiểu ngay các bước chính, dù mỗi nhà nêm khác nhau. Pattern cũng vậy: nói \"chỗ này dùng Observer\" là cả nhóm hình dung được cách code chạy.",
+      "does": "Cho sẵn hướng giải cho các vấn đề hay gặp: tạo object phức tạp, đổi cách làm lúc chạy, báo cho nhiều nơi khi có thay đổi. Và cho cả nhóm một bộ từ chung.",
+      "role": "Framework dùng pattern khắp nơi: Spring và Laravel có Dependency Injection, Vue dùng Observer, middleware là Chain of Responsibility, Eloquent là Active Record. Biết pattern thì đọc framework nhanh hơn.",
+      "say": {
+        "vi": "Chỗ tính phí ship em dùng Strategy, mỗi hãng một class cùng interface, chọn class theo cấu hình. Thêm hãng mới thì không phải sửa code cũ.",
+        "en": "For shipping fees I used the Strategy pattern: one class per carrier behind a shared interface, so adding a carrier does not touch existing code."
+      },
+      "steps": [
+        "Nhận ra chỗ code khó chịu: if else dài, sửa một chỗ hỏng nhiều nơi, khó test.",
+        "Tìm phần hay thay đổi và phần đứng yên.",
+        "Tách phần hay thay đổi ra sau một interface.",
+        "Đặt tên theo pattern nếu khớp, để người khác đọc là hiểu.",
+        "Xem lại: có dễ sửa hơn thật không. Không thì bỏ đi."
+      ],
+      "code": {
+        "language": "php",
+        "text": "interface ShippingFee { public function for(Order $order): int; }\n\nclass FlatFee implements ShippingFee {\n    public function for(Order $order): int { return 30_000; }\n}\nclass FreeOver500k implements ShippingFee {\n    public function for(Order $order): int { return $order->total >= 500_000 ? 0 : 30_000; }\n}\n\nclass Checkout {\n    public function __construct(private ShippingFee $fee) {}\n    public function total(Order $order): int { return $order->total + $this->fee->for($order); }\n}",
+        "notes": [
+          {
+            "line": 1,
+            "text": "Lời hứa chung: đưa đơn vào, trả ra phí ship. Đây là phần đứng yên."
+          },
+          {
+            "line": 3,
+            "text": "Một cách tính. Mỗi cách nằm trong một class riêng, test riêng được."
+          },
+          {
+            "line": 11,
+            "text": "Checkout nhận cách tính từ bên ngoài, không tự chọn."
+          },
+          {
+            "line": 12,
+            "text": "Nó không biết đang dùng cách nào, nên đổi cách tính không phải sửa ở đây."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Ba nhóm pattern",
+          "text": "Nhóm tạo object: Factory, Builder, Singleton. Nhóm ghép nối: Adapter, Decorator, Facade, Proxy. Nhóm phân chia hành vi: Strategy, Observer, Command, State. Không cần thuộc hết 23 cái, nắm chắc khoảng tám cái hay gặp là đủ cho công việc đầu tiên."
+        },
+        {
+          "title": "Factory: giấu việc chọn class nào",
+          "text": "Nơi gọi chỉ nói cần gửi qua kênh nào, không cần biết class cụ thể. Việc chọn nằm một chỗ, thêm kênh mới chỉ sửa ở đó.",
+          "code": {
+            "language": "php",
+            "text": "class NotifierFactory {\n    public static function make(string $channel): Notifier {\n        return match ($channel) {\n            'mail' => new MailNotifier(),\n            'sms' => new SmsNotifier(),\n            default => throw new InvalidArgumentException(\"Kênh lạ: $channel\"),\n        };\n    }\n}"
+          }
+        },
+        {
+          "title": "Observer: một việc xảy ra, nhiều nơi được báo",
+          "text": "Đơn hàng thanh toán xong thì gửi mail, cộng điểm, báo kho. Viết hết trong một hàm thì hàm đó biết quá nhiều. Observer cho đơn hàng phát tin, ai quan tâm thì đăng ký nghe. Sự kiện của Laravel, addEventListener, và cơ chế cập nhật của Vue đều cùng ý này.",
+          "code": {
+            "language": "javascript",
+            "text": "class Emitter {\n  handlers = new Set()\n  on(fn) {\n    this.handlers.add(fn)\n    return () => this.handlers.delete(fn) // gọi để thôi nghe\n  }\n  emit(data) {\n    for (const fn of this.handlers) fn(data)\n  }\n}"
+          }
+        },
+        {
+          "title": "Adapter và Decorator",
+          "text": "Adapter đổi hình dạng: thư viện mới có hàm sendMessage, code của bạn cần send, viết một lớp ở giữa. Decorator giữ nguyên hình dạng và thêm việc: bọc phần lấy dữ liệu bằng một lớp có cache, nơi gọi không hề biết.",
+          "code": {
+            "language": "php",
+            "text": "class CachedProducts implements ProductList {\n    public function __construct(private ProductList $inner) {}\n    public function all(): array {\n        return Cache::remember('products', 60, fn () => $this->inner->all());\n    }\n}"
+          }
+        },
+        {
+          "title": "Singleton và Dependency Injection",
+          "text": "Singleton bảo đảm chỉ có một object. Tự viết kiểu getInstance() thì mọi nơi lén phụ thuộc vào nó, rất khó test. Cách tốt hơn: khai một bản duy nhất trong container của framework rồi nhận qua constructor. Vẫn một bản, nhưng thấy rõ ai cần nó."
+        },
+        {
+          "title": "MVC, Repository",
+          "text": "MVC tách dữ liệu, giao diện và phần điều phối. Laravel và Spring MVC theo hướng này. Repository gom việc lấy dữ liệu sau một lớp nói theo ngôn ngữ nghiệp vụ, như findUnpaid(). Có ích khi truy vấn phức tạp hoặc cần thay nguồn, thừa khi chỉ gọi lại đúng hàm của ORM."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Strategy",
+          "meaning": "Nhiều cách làm cùng một việc, thay nhau được",
+          "example": "Tính phí ship theo hãng, theo cân nặng, hay miễn phí, đổi bằng cấu hình."
+        },
+        {
+          "term": "Factory",
+          "meaning": "Nơi quyết định tạo object loại nào",
+          "example": "Truyền vào \"sms\" thì nhận về bộ gửi tin nhắn."
+        },
+        {
+          "term": "Observer",
+          "meaning": "Báo cho nhiều nơi đăng ký khi có việc xảy ra",
+          "example": "Đơn được thanh toán: phần mail, phần điểm và phần kho cùng được báo."
+        },
+        {
+          "term": "Decorator",
+          "meaning": "Bọc thêm việc quanh object mà không đổi cách gọi",
+          "example": "Bọc cache quanh phần lấy sản phẩm."
+        },
+        {
+          "term": "Dependency Injection",
+          "en": "tiêm phụ thuộc",
+          "meaning": "Nhận thứ mình cần từ bên ngoài thay vì tự tạo",
+          "example": "Checkout nhận ShippingFee qua constructor, test thì đưa bản giả."
+        }
+      ],
+      "caution": "Dùng pattern khi có vấn đề thật, không phải để khoe. Ba lớp interface cho một cách làm duy nhất chỉ làm code khó đọc. Trong JavaScript hay Python, nhiều pattern chỉ cần một hàm: Strategy là truyền hàm vào.",
+      "exercise": "Mở một dự án cũ của bạn, tìm một chuỗi if else dài hơn bốn nhánh. Viết lại bằng Strategy, rồi so hai bản xem bản nào bạn thích sửa hơn.",
+      "quiz": [
+        {
+          "question": "Mỗi hãng vận chuyển một công thức phí, sắp có thêm hãng mới. Pattern nào hợp?",
+          "options": [
+            "Singleton",
+            "Strategy",
+            "Observer"
+          ],
+          "answer": 1,
+          "explanation": "Mỗi công thức là một class cùng interface, thêm hãng là thêm class."
+        },
+        {
+          "question": "Thư viện mới có hàm tên khác với interface đang dùng. Cần gì ở giữa?",
+          "options": [
+            "Adapter",
+            "Factory",
+            "Observer"
+          ],
+          "answer": 0,
+          "explanation": "Adapter đổi hình dạng của bên này cho khớp với bên kia."
+        },
+        {
+          "question": "Muốn thêm cache cho phần lấy sản phẩm mà nơi gọi không phải sửa. Dùng gì?",
+          "options": [
+            "Builder",
+            "Singleton",
+            "Decorator"
+          ],
+          "answer": 2,
+          "explanation": "Lớp bọc có cùng interface, thêm cache rồi gọi lớp bên trong."
+        },
+        {
+          "question": "Singleton tự viết bằng getInstance() bị chê vì sao?",
+          "options": [
+            "Vì tạo object chậm hơn new",
+            "Vì phụ thuộc bị giấu đi và khó thay khi test",
+            "Vì không chạy được với nhiều class"
+          ],
+          "answer": 1,
+          "explanation": "Nhìn constructor không biết class cần nó, mà test cũng không đưa bản giả vào được."
+        },
+        {
+          "question": "Khi nào không nên áp dụng pattern?",
+          "options": [
+            "Khi dự án dùng framework có sẵn",
+            "Khi code có nhiều hơn hai class",
+            "Khi chỉ có một cách làm và chưa thấy sẽ đổi"
+          ],
+          "answer": 2,
+          "explanation": "Thêm lớp trung gian mà không giải quyết gì thì chỉ khó đọc hơn."
+        }
+      ],
+      "related": [
+        "laravel",
+        "spring-boot",
+        "testing"
+      ],
+      "before": [
+        "oop"
+      ]
+    },
+    {
       "slug": "data-structures",
       "title": "Cấu trúc dữ liệu và Big O",
       "short": "Big O",

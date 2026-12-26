@@ -25,7 +25,7 @@ test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) =
   await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-dai')
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
 
-  await expect(page.getByText('0 trên 64 ga đã qua')).toBeVisible()
+  await expect(page.getByText('0 trên 70 ga đã qua')).toBeVisible()
   await page.getByRole('link', { name: 'Luyện tập' }).click()
   await page.getByRole('radio', { name: '3', exact: true }).check()
   await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
@@ -107,7 +107,7 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
   await page.goto('/hoc')
-  await expect(page.getByText(/^[1-9]\d* trên 64 ga đã qua/)).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* trên 70 ga đã qua/)).toBeVisible()
 })
 
 test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {

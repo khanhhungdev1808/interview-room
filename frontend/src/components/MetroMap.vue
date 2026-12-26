@@ -13,6 +13,9 @@ const stations = computed(() => props.lines.flatMap((l) => l.stations))
 const current = computed(() => stations.value.find((s) => s.lesson.slug === (picked.value || props.next)))
 const related = computed(() => stations.value.filter((s) => picked.value && current.value?.lesson.related.includes(s.lesson.slug)))
 
+/** Tuyến chạy từ phải sang trái thì tên cũng nằm về bên trái, kẻo đè lên tên tuyến kế bên. */
+const goesLeft = (l: Line) => (l.stations[1]?.x ?? Infinity) < l.stations[0]!.x
+
 async function pick(slug: string) {
   picked.value = slug
   await nextTick()
@@ -40,7 +43,7 @@ const place = computed(() => {
       <line v-for="s in related" :key="s.lesson.slug" :x1="current.x" :y1="current.y" :x2="s.x" :y2="s.y" />
     </g>
 
-    <text v-for="l in lines" :key="l.key" class="name" :x="l.stations[0]!.x - 14" :y="l.stations[0]!.y - 26" :style="{ fill: l.color }">
+    <text v-for="l in lines" :key="l.key" class="name" :x="l.stations[0]!.x + (goesLeft(l) ? 14 : -14)" :y="l.stations[0]!.y - 26" :text-anchor="goesLeft(l) ? 'end' : 'start'" :style="{ fill: l.color }">
       {{ l.name }}<tspan v-if="l.done === l.stations.length">, đã thông tuyến</tspan>
     </text>
 

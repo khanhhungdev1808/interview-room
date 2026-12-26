@@ -478,6 +478,171 @@
       ]
     },
     {
+      "slug": "web-security",
+      "title": "Bảo mật web",
+      "short": "Bảo mật",
+      "priority": 1,
+      "track": "web",
+      "what": "Bảo mật web là việc giữ cho dữ liệu và chức năng chỉ tới tay người được phép, kể cả khi có người cố tình gửi dữ liệu xấu vào hệ thống.",
+      "simple": "Nhà có khoá cửa chính nhưng để cửa sổ mở thì trộm vào cửa sổ. Người bán hàng tin bất kỳ ai tự xưng là nhân viên giao hàng thì mất hàng. Bảo mật là đi quanh nhà xem còn chỗ nào mở, và không tin lời ai chỉ vì họ nói vậy.",
+      "does": "Chặn những kiểu tấn công hay gặp: chèn lệnh vào SQL, chèn script vào trang, mượn phiên đăng nhập, xem dữ liệu của người khác, dò mật khẩu.",
+      "role": "Có mặt ở mọi tầng: trình duyệt, Nginx, code backend, database, cách cất khoá. Không phải một thư viện cài vào là xong, mà là thói quen khi viết từng API.",
+      "say": {
+        "vi": "Em validate mọi input ở backend, query bằng prepared statement, check quyền trên từng record chứ không chỉ check login, và escape output để chống XSS.",
+        "en": "I validate every input on the server, use prepared statements, check permissions on each record rather than just login, and escape output to prevent XSS."
+      },
+      "steps": [
+        "Dữ liệu từ bên ngoài đi vào: form, đường dẫn, header, file.",
+        "Máy chủ kiểm tra hình dạng: đúng kiểu, đúng độ dài, trong danh sách cho phép.",
+        "Kiểm tra người gọi là ai và có được làm việc này trên đúng bản ghi này không.",
+        "Đưa vào database bằng tham số, không ghép chuỗi.",
+        "Khi hiện ra thì escape theo chỗ hiện: HTML, thuộc tính, JavaScript.",
+        "Ghi lại việc quan trọng để sau này tra được."
+      ],
+      "code": {
+        "language": "php",
+        "text": "// SAI: ghép chuỗi người dùng nhập vào câu SQL\nDB::select(\"SELECT * FROM users WHERE email = '$email'\");\n\n// ĐÚNG: dữ liệu đi riêng, không bao giờ thành lệnh\nDB::select('SELECT * FROM users WHERE email = ?', [$email]);\n\n// Kiểm tra quyền trên đúng bản ghi, không chỉ kiểm tra đã đăng nhập\npublic function show(Request $request, int $id)\n{\n    return $request->user()->orders()->findOrFail($id);\n}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Nhập ' OR '1'='1 vào ô email là câu lệnh thành đúng với mọi người, lộ cả bảng."
+          },
+          {
+            "line": 5,
+            "text": "Dấu hỏi là chỗ để dữ liệu. Database biết đó là giá trị nên có dấu nháy cũng vô hại."
+          },
+          {
+            "line": 10,
+            "text": "Chỉ tìm trong đơn của chính người này. Đơn của người khác thì trả 404."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "SQL injection",
+          "text": "Xảy ra khi dữ liệu người dùng bị ghép thẳng vào câu lệnh. Dùng tham số là hết. ORM như Eloquent, JPA đã dùng tham số, nhưng whereRaw, orderByRaw hay câu tự viết thì vẫn dính. Tên cột để sắp xếp không truyền bằng tham số được, nên phải so với một danh sách cho phép.",
+          "code": {
+            "language": "php",
+            "text": "$allowed = ['price', 'created_at'];\n$column = in_array($request->query('sort'), $allowed, true) ? $request->query('sort') : 'created_at';\nProduct::orderBy($column)->get();"
+          }
+        },
+        {
+          "title": "XSS: chèn script vào trang",
+          "text": "Người xấu đặt tên là một đoạn script, trang hiện tên đó ra thì script chạy trên máy người xem và làm được mọi thứ họ làm được. Vue, React, Blade tự escape khi dùng cách hiện bình thường. Nguy hiểm nằm ở v-html, dangerouslySetInnerHTML, {!! !!}, và đường dẫn bắt đầu bằng javascript:.",
+          "code": {
+            "language": "html",
+            "text": "<!-- An toàn: hiện ra đúng chữ -->\n<p>{{ comment }}</p>\n<!-- Nguy hiểm: chạy cả script nằm trong comment -->\n<p v-html=\"comment\"></p>"
+          }
+        },
+        {
+          "title": "CSRF: mượn phiên đăng nhập",
+          "text": "Bạn đang đăng nhập ngân hàng, mở một trang lạ, trang đó âm thầm gửi form sang ngân hàng và trình duyệt tự kèm cookie. Chặn bằng token bí mật trong form mà trang lạ không biết, và cookie đặt SameSite. Laravel, Spring Security có sẵn, đừng tắt cho tiện."
+        },
+        {
+          "title": "Xem dữ liệu của người khác",
+          "text": "Đây là lỗi phổ biến nhất trong danh sách của OWASP (broken access control): đã đăng nhập, đổi số trên đường dẫn và xem được đơn của người khác. Kiểm tra ở backend, trên từng bản ghi, cho cả đọc, sửa, xoá, tải file. Giấu nút trên giao diện không phải là bảo vệ."
+        },
+        {
+          "title": "Tải file lên",
+          "text": "Đừng tin tên file và phần đuôi do người dùng gửi. Kiểm tra nội dung thật, giới hạn dung lượng, tự đặt tên mới, cất ngoài thư mục chạy code hoặc trên S3. Không cẩn thận thì ai đó tải lên một file PHP và chạy được lệnh trên máy chủ của bạn."
+        },
+        {
+          "title": "Giữ bí mật và cập nhật",
+          "text": "Khoá, mật khẩu để ở biến môi trường, không commit. Lỡ lộ thì đổi khoá, xoá file không đủ. Thư viện cũ có lỗ hổng công khai là đường vào dễ nhất, nên chạy npm audit, composer audit định kỳ. Thông báo lỗi cho người dùng thì chung chung, chi tiết chỉ ghi vào log."
+        }
+      ],
+      "terms": [
+        {
+          "term": "SQL injection",
+          "meaning": "Chèn lệnh SQL qua dữ liệu nhập",
+          "example": "Gõ ' OR '1'='1 vào ô đăng nhập và vào được không cần mật khẩu."
+        },
+        {
+          "term": "XSS",
+          "meaning": "Chèn script chạy trên trình duyệt người khác",
+          "example": "Bình luận chứa thẻ script, ai mở trang cũng bị chạy."
+        },
+        {
+          "term": "CSRF",
+          "meaning": "Lợi dụng cookie của người đã đăng nhập để gửi request thay họ",
+          "example": "Bấm vào một trang lạ và email tài khoản bị đổi."
+        },
+        {
+          "term": "Escape",
+          "meaning": "Đổi ký tự đặc biệt thành chữ vô hại trước khi hiện",
+          "example": "Dấu < thành &lt; nên trình duyệt hiện ra chữ thay vì chạy thẻ."
+        },
+        {
+          "term": "OWASP Top 10",
+          "meaning": "Danh sách mười nhóm lỗi bảo mật web hay gặp nhất",
+          "example": "Phỏng vấn hay hỏi bạn biết những lỗi nào trong danh sách này."
+        }
+      ],
+      "caution": "Kiểm tra ở giao diện chỉ để tiện cho người dùng, kẻ xấu gọi thẳng API. Đừng tự chế thuật toán mã hoá. Đừng thử tấn công trang web của người khác, chỉ thử trên máy mình hoặc trang luyện tập được phép.",
+      "exercise": "Mở dự án của bạn, đăng nhập bằng hai tài khoản. Lấy đường dẫn chi tiết của tài khoản A dán vào trình duyệt của B. Nếu B xem được, bạn vừa tìm ra lỗi thật.",
+      "quiz": [
+        {
+          "question": "Cách chống SQL injection chắc nhất?",
+          "options": [
+            "Truyền dữ liệu bằng tham số",
+            "Xoá mọi dấu nháy trong dữ liệu",
+            "Kiểm tra độ dài ở giao diện"
+          ],
+          "answer": 0,
+          "explanation": "Với tham số, dữ liệu không bao giờ được hiểu là lệnh. Lọc ký tự thì luôn sót."
+        },
+        {
+          "question": "Đã đăng nhập, đổi /hoa-don/15 thành /hoa-don/16 và xem được của người khác. Lỗi gì?",
+          "options": [
+            "XSS",
+            "CSRF",
+            "Thiếu kiểm tra quyền trên bản ghi"
+          ],
+          "answer": 2,
+          "explanation": "Biết người gọi là ai rồi, nhưng chưa hỏi hoá đơn này có phải của họ không."
+        },
+        {
+          "question": "Chỗ nào trong Vue dễ dính XSS nhất?",
+          "options": [
+            "Hiện chữ bằng hai dấu ngoặc nhọn",
+            "v-html với dữ liệu người dùng",
+            "v-if với biến do người dùng nhập"
+          ],
+          "answer": 1,
+          "explanation": "v-html đưa thẳng chuỗi vào trang như HTML thật."
+        },
+        {
+          "question": "Form đã kiểm tra kỹ bằng JavaScript. Backend còn cần kiểm tra không?",
+          "options": [
+            "Có, vì ai cũng gọi thẳng API được",
+            "Không, trừ khi JavaScript bị tắt",
+            "Không, nếu trang chạy HTTPS"
+          ],
+          "answer": 0,
+          "explanation": "Kiểm tra ở trình duyệt không ngăn được người gửi request bằng công cụ khác."
+        },
+        {
+          "question": "Thuộc tính SameSite của cookie giúp giảm loại tấn công nào?",
+          "options": [
+            "SQL injection",
+            "Dò mật khẩu",
+            "CSRF"
+          ],
+          "answer": 2,
+          "explanation": "Trình duyệt không kèm cookie khi request đến từ trang khác."
+        }
+      ],
+      "related": [
+        "auth",
+        "rest",
+        "http"
+      ],
+      "before": [
+        "http",
+        "auth"
+      ]
+    },
+    {
       "slug": "websocket",
       "title": "WebSocket",
       "short": "WebSocket",

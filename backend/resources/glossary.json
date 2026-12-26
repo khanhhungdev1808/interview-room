@@ -128,7 +128,8 @@
    "what": "Ngôn ngữ mô tả nội dung trang web: đây là tiêu đề, kia là nút bấm.",
    "does": "Cho trình duyệt biết trang có những gì.",
    "role": "Là bộ xương của trang. CSS lo vẻ ngoài, JavaScript lo hành vi.",
-   "plain": true
+   "plain": true,
+   "more": "html-css"
   },
   {
    "term": "CSS",
@@ -136,7 +137,8 @@
    "what": "Ngôn ngữ mô tả vẻ ngoài: màu, cỡ chữ, vị trí, khoảng cách.",
    "does": "Biến nội dung thô thành giao diện dễ nhìn.",
    "role": "Đi cùng HTML ở frontend, và quyết định trang có hiển thị tốt trên điện thoại hay không.",
-   "plain": true
+   "plain": true,
+   "more": "html-css"
   },
   {
    "term": "DOM",
@@ -145,7 +147,7 @@
    "what": "Bản sao của trang web trong bộ nhớ trình duyệt, có dạng cây.",
    "does": "Cho JavaScript đọc và sửa trang đang hiển thị.",
    "role": "React và Vue sinh ra để bạn khỏi phải sửa DOM bằng tay.",
-   "more": "react"
+   "more": "html-css"
   },
   {
    "term": "component",
@@ -398,7 +400,7 @@
    "what": "Đoạn code tự kiểm tra một phần nhỏ của chương trình.",
    "does": "Báo ngay khi bạn sửa chỗ này làm hỏng chỗ kia.",
    "role": "Chạy nhanh nên chạy mỗi lần đẩy code, thường trong CI.",
-   "more": "cicd"
+   "more": "testing"
   },
   {
    "term": "mock",
@@ -406,7 +408,7 @@
    "what": "Bản giả của một phần phụ thuộc, dùng khi test.",
    "does": "Cho bạn test phần của mình mà không gọi thật tới ngân hàng hay gửi mail thật.",
    "role": "Dễ dùng khi code nhận phụ thuộc từ ngoài vào.",
-   "more": "cicd"
+   "more": "testing"
   },
   {
    "term": "DNS",
@@ -480,7 +482,7 @@
    "what": "Lỗ hổng cho phép kẻ xấu chèn script chạy trên trang của bạn.",
    "does": "Script đó có thể đánh cắp dữ liệu hoặc thao tác thay người dùng.",
    "role": "Phòng bằng cách luôn hiển thị dữ liệu người dùng như chữ thường, không chèn thẳng vào HTML.",
-   "more": "auth"
+   "more": "web-security"
   },
   {
    "term": "CSRF",
@@ -489,7 +491,7 @@
    "what": "Kiểu tấn công lợi dụng việc bạn đang đăng nhập để gửi yêu cầu mà bạn không hay biết.",
    "does": "Trang xấu khiến trình duyệt của bạn gửi request kèm cookie thật.",
    "role": "Phòng bằng token CSRF và cookie SameSite.",
-   "more": "auth"
+   "more": "web-security"
   },
   {
    "term": "SQL injection",
@@ -497,7 +499,7 @@
    "what": "Lỗ hổng khi dữ liệu người dùng bị ghép thẳng vào câu SQL.",
    "does": "Kẻ xấu gõ một đoạn lệnh vào ô nhập và database chạy luôn đoạn đó.",
    "role": "Phòng bằng tham số ràng buộc. ORM làm sẵn việc này nếu bạn không tự ghép chuỗi.",
-   "more": "php"
+   "more": "web-security"
   },
   {
    "term": "Base64URL",
@@ -2235,6 +2237,25 @@
   "pull-request": [],
   "github-actions": [
    "GitHub Actions"
+  ],
+  "html-css": [
+   "HTML và CSS"
+  ],
+  "design-pattern": [
+   "design pattern"
+  ],
+  "web-security": [
+   "bảo mật web"
+  ],
+  "linux": [
+   "Linux"
+  ],
+  "testing": [
+   "kiểm thử tự động"
+  ],
+  "system-design": [
+   "thiết kế hệ thống",
+   "system design"
   ]
  },
  "everywhere": [

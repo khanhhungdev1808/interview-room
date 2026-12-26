@@ -3,6 +3,179 @@
   "label": "Frontend",
   "lessons": [
     {
+      "slug": "html-css",
+      "title": "HTML và CSS",
+      "short": "HTML, CSS",
+      "priority": 1,
+      "track": "web",
+      "what": "HTML mô tả trang có những phần nào và mỗi phần nghĩa là gì. CSS quyết định các phần đó trông ra sao và nằm ở đâu.",
+      "simple": "Xây nhà thì phải có bản vẽ ghi đâu là cửa, đâu là bếp: đó là HTML. Sơn màu gì, kê bàn ở góc nào: đó là CSS. Cửa vẽ thành tường sơn hình cái cửa thì nhìn giống nhưng không ai mở được. Nút bấm làm bằng thẻ div cũng vậy.",
+      "does": "HTML cho trình duyệt, Google và trình đọc màn hình biết đâu là tiêu đề, nút, ô nhập. CSS xếp bố cục, màu, cỡ chữ và làm trang vừa với mọi màn hình.",
+      "role": "Vue, React hay Laravel Blade cuối cùng cũng chỉ sinh ra HTML và CSS. Framework đổi theo năm, còn hai thứ này thì mọi trang web đều dùng.",
+      "say": {
+        "vi": "Em dùng semantic HTML trước, layout tổng thể bằng Grid, từng hàng nhỏ thì Flexbox. Em viết CSS mobile-first, màn hình rộng thì thêm media query.",
+        "en": "I start with semantic HTML, use Grid for the page layout and Flexbox for rows, and write mobile-first CSS with media queries for wider screens."
+      },
+      "steps": [
+        "Trình duyệt đọc HTML và dựng thành cây các phần tử (DOM).",
+        "Nó đọc CSS, tính xem mỗi phần tử nhận những kiểu nào.",
+        "Nó tính vị trí và kích thước từng khối (layout).",
+        "Nó vẽ ra màn hình. Đổi màu thì chỉ vẽ lại, đổi kích thước thì phải tính lại vị trí trước."
+      ],
+      "code": {
+        "language": "html",
+        "text": "<article class=\"card\">\n  <h2>Áo khoác</h2>\n  <p class=\"price\">350.000 đ</p>\n  <button type=\"button\">Thêm vào giỏ</button>\n</article>\n\n<style>\n  .card { display: grid; gap: 8px; padding: 16px; }\n  .price { color: #b3261e; font-weight: 700; }\n  .card button:focus-visible { outline: 3px solid #1c6bd8; }\n</style>",
+        "notes": [
+          {
+            "line": 1,
+            "text": "article là một khối đứng riêng được, như một sản phẩm hay một bài viết. class là cái tên để CSS tìm tới."
+          },
+          {
+            "line": 4,
+            "text": "Nút thật: bấm được bằng bàn phím, trình đọc màn hình đọc là nút. type=\"button\" để nó không gửi form."
+          },
+          {
+            "line": 8,
+            "text": "gap là khoảng cách giữa các phần tử con, padding là khoảng đệm bên trong khung."
+          },
+          {
+            "line": 10,
+            "text": "Khi đi tới nút bằng phím Tab thì hiện viền rõ. Đừng xoá viền này."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Mô hình hộp",
+          "text": "Mỗi phần tử là một hộp: nội dung, padding, viền, rồi margin ở ngoài cùng. Mặc định width chỉ tính phần nội dung, nên thêm padding là hộp to ra ngoài ý muốn. Vì vậy hầu hết dự án đặt box-sizing: border-box để width gồm cả padding và viền. Margin trên dưới của hai khối thường liền nhau sẽ gộp làm một, lấy số lớn hơn.",
+          "code": {
+            "language": "css",
+            "text": "*, *::before, *::after { box-sizing: border-box; }"
+          }
+        },
+        {
+          "title": "Flexbox và Grid",
+          "text": "Flexbox xếp theo một chiều: một hàng nút, một thanh menu. Grid xếp theo hai chiều: cả bố cục trang, lưới sản phẩm. Dòng dưới đây tự xếp bao nhiêu cột tuỳ bề rộng, mỗi cột tối thiểu 220px, không cần media query.",
+          "code": {
+            "language": "css",
+            "text": ".products {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 16px;\n}\n.toolbar { display: flex; justify-content: space-between; align-items: center; }"
+          }
+        },
+        {
+          "title": "Luật nào thắng khi trùng nhau",
+          "text": "Trình duyệt so độ ưu tiên (specificity): id mạnh hơn class, class mạnh hơn tên thẻ. Bằng nhau thì luật viết sau thắng. !important vượt qua tất cả nên dùng nhiều là không gỡ ra được. Cách dễ sống nhất: chỉ dùng class, mỗi thứ một class."
+        },
+        {
+          "title": "Vừa với mọi màn hình",
+          "text": "Viết cho điện thoại trước, rồi thêm media query cho màn hình rộng. Dùng đơn vị tương đối như rem, %, fr thay vì px cho bề rộng. Nhớ thẻ meta viewport, thiếu nó thì điện thoại thu nhỏ cả trang. Ảnh đặt max-width: 100% để không tràn.",
+          "code": {
+            "language": "html",
+            "text": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  .layout { display: grid; gap: 16px; }\n  @media (min-width: 800px) {\n    .layout { grid-template-columns: 240px 1fr; }\n  }\n</style>"
+          }
+        },
+        {
+          "title": "Ai cũng dùng được (accessibility)",
+          "text": "Mỗi ô nhập có label. Ảnh có alt nói nội dung, ảnh trang trí thì alt rỗng. Chữ đủ tương phản với nền, ít nhất 4,5 trên 1. Mọi thứ bấm được phải tới được bằng phím Tab. Tiêu đề đi đúng thứ tự h1, h2, h3. Phần lớn có sẵn nếu dùng đúng thẻ.",
+          "code": {
+            "language": "html",
+            "text": "<label for=\"email\">Email</label>\n<input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>"
+          }
+        },
+        {
+          "title": "Vị trí và lớp chồng",
+          "text": "position: relative giữ chỗ và làm mốc cho con. absolute đặt theo mốc gần nhất. fixed dính vào màn hình. sticky cuộn tới thì dính lại. z-index chỉ so trong cùng một nhóm xếp chồng, nên có khi đặt 9999 vẫn nằm dưới, vì cha của nó thuộc nhóm thấp hơn."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Semantic HTML",
+          "en": "thẻ có ngữ nghĩa",
+          "meaning": "Dùng đúng thẻ theo ý nghĩa",
+          "example": "Menu dùng nav, bài viết dùng article, nút dùng button, thay vì tất cả đều là div."
+        },
+        {
+          "term": "DOM",
+          "meaning": "Cây các phần tử của trang trong bộ nhớ trình duyệt",
+          "example": "JavaScript đổi chữ của một nút trong cây này thì màn hình đổi theo."
+        },
+        {
+          "term": "Responsive",
+          "meaning": "Trang tự đổi bố cục theo bề rộng màn hình",
+          "example": "Trên máy tính có ba cột, trên điện thoại còn một cột."
+        },
+        {
+          "term": "Media query",
+          "meaning": "Luật CSS chỉ áp dụng khi màn hình thoả điều kiện",
+          "example": "@media (min-width: 800px) chỉ chạy khi màn hình rộng từ 800px."
+        },
+        {
+          "term": "Accessibility",
+          "meaning": "Làm trang để người khiếm thị, người chỉ dùng bàn phím cũng dùng được",
+          "example": "Người mù nghe trình đọc màn hình nói \"nút, Thêm vào giỏ\" và bấm được."
+        }
+      ],
+      "caution": "Đừng dùng div làm nút: phải tự viết thêm bàn phím, focus và vai trò. Đừng bỏ outline khi focus mà không thay bằng gì. Đừng dùng thẻ table để chia bố cục. Đừng nhồi !important để chữa cháy.",
+      "exercise": "Dựng trang danh sách 8 sản phẩm: điện thoại một cột, máy tính tự xếp nhiều cột. Rồi bỏ chuột ra, chỉ dùng phím Tab và Enter xem có mua được không.",
+      "quiz": [
+        {
+          "question": "Hộp có width 200px, padding 20px mỗi bên, box-sizing mặc định. Bề rộng thật là bao nhiêu?",
+          "options": [
+            "200px",
+            "240px",
+            "220px"
+          ],
+          "answer": 1,
+          "explanation": "Mặc định width chỉ tính nội dung, cộng thêm 20px mỗi bên."
+        },
+        {
+          "question": "Lưới sản phẩm nhiều hàng nhiều cột, cột tự thêm bớt theo bề rộng. Dùng gì gọn nhất?",
+          "options": [
+            "Grid với auto-fill và minmax",
+            "Flexbox với chiều rộng cố định",
+            "position: absolute cho từng ô"
+          ],
+          "answer": 0,
+          "explanation": "Grid lo cả hai chiều và tự tính số cột."
+        },
+        {
+          "question": "Vì sao nên dùng button thay vì div có sự kiện click?",
+          "options": [
+            "button tải nhanh hơn div",
+            "div không nhận được sự kiện click",
+            "button có sẵn bàn phím và vai trò nút"
+          ],
+          "answer": 2,
+          "explanation": "div thì phải tự thêm tabindex, role và xử lý phím."
+        },
+        {
+          "question": "Một phần tử có cả luật .card p và luật p, cùng đặt màu. Luật nào thắng?",
+          "options": [
+            "p, vì viết ngắn hơn",
+            ".card p, vì có class nên mạnh hơn",
+            "Luật nào viết sau cùng"
+          ],
+          "answer": 1,
+          "explanation": "Độ ưu tiên được so trước, bằng nhau mới xét thứ tự viết."
+        },
+        {
+          "question": "Trên điện thoại cả trang bị thu nhỏ như nhìn từ xa. Thường thiếu gì?",
+          "options": [
+            "Thẻ meta viewport",
+            "Thuộc tính alt của ảnh",
+            "File CSS riêng cho điện thoại"
+          ],
+          "answer": 0,
+          "explanation": "Thiếu thẻ này, trình duyệt điện thoại giả định trang rộng khoảng 980px."
+        }
+      ],
+      "related": [
+        "javascript",
+        "vue",
+        "react"
+      ],
+      "before": []
+    },
+    {
       "slug": "react",
       "title": "React",
       "short": "React",
@@ -156,6 +329,7 @@
         "vue"
       ],
       "before": [
+        "html-css",
         "javascript"
       ]
     },
@@ -470,6 +644,7 @@
         "laravel"
       ],
       "before": [
+        "html-css",
         "javascript"
       ]
     },
@@ -618,6 +793,7 @@
         "aspnet-core"
       ],
       "before": [
+        "html-css",
         "typescript"
       ]
     }

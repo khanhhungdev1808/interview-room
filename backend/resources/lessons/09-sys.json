@@ -753,6 +753,181 @@
       "before": [
         "http"
       ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Thiết kế hệ thống",
+      "short": "System design",
+      "priority": 2,
+      "track": "system",
+      "what": "Thiết kế hệ thống là chọn các phần của một phần mềm và cách chúng nối với nhau, sao cho đáp ứng được số người dùng, tốc độ và độ tin cậy cần có.",
+      "simple": "Mở một quán cà phê: bao nhiêu khách mỗi giờ, cần mấy người pha, đặt quầy thu tiền ở đâu, hết sữa thì sao. Quán mười khách và quán một nghìn khách không cùng một cách bố trí. Thiết kế hệ thống là trả lời những câu đó trước khi xây.",
+      "does": "Biến yêu cầu mơ hồ như \"làm app đặt đồ ăn\" thành các phần cụ thể: API, bảng dữ liệu, cache, hàng đợi, và lý do cho từng lựa chọn.",
+      "role": "Đây là nơi mọi bài khác gặp nhau: database, cache, queue, Nginx, bảo mật. Phỏng vấn Fresher thường hỏi ở mức vẽ các phần chính, càng lên cao càng hỏi sâu về đánh đổi.",
+      "say": {
+        "vi": "Em hỏi rõ requirement và số user trước, ước lượng traffic, vẽ design đơn giản nhất chạy được, rồi mới tìm bottleneck và thêm cache hay queue.",
+        "en": "I clarify requirements and scale first, estimate traffic, draw the simplest design that works, then find the bottleneck and add caching or a queue."
+      },
+      "steps": [
+        "Hỏi cho rõ: ai dùng, việc quan trọng nhất là gì, bao nhiêu người, chấp nhận chậm bao nhiêu.",
+        "Ước lượng: số request mỗi giây, dung lượng mỗi năm, đọc nhiều hay ghi nhiều.",
+        "Liệt kê API và bảng dữ liệu chính.",
+        "Vẽ bản đơn giản nhất chạy được: trình duyệt, máy chủ, database.",
+        "Tìm chỗ sẽ nghẽn trước, thêm đúng thứ giải quyết chỗ đó.",
+        "Nói rõ mỗi phần hỏng thì chuyện gì xảy ra."
+      ],
+      "code": {
+        "language": "text",
+        "text": "Trình duyệt ──► CDN (ảnh, JS, CSS)\n     │\n     ▼\n  Nginx, chia tải ──► App 1, App 2 (không giữ trạng thái)\n                        │        │\n              Redis ◄───┤        ├──► Hàng đợi ──► Worker gửi mail\n                        ▼\n              MySQL chính ──► MySQL bản sao (chỉ đọc)",
+        "notes": [
+          {
+            "line": 1,
+            "text": "File tĩnh phục vụ từ nơi gần người dùng, máy chủ của bạn khỏi phải lo."
+          },
+          {
+            "line": 4,
+            "text": "Nhiều máy giống nhau, máy nào cũng trả lời được mọi request vì không giữ gì riêng."
+          },
+          {
+            "line": 6,
+            "text": "Redis giữ phiên và dữ liệu hay đọc. Việc chậm như gửi mail thì để worker làm sau."
+          },
+          {
+            "line": 8,
+            "text": "Ghi vào máy chính, đọc bớt từ bản sao. Bản sao có thể trễ một chút."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Ước lượng nhanh bằng phép nhân",
+          "text": "Một ngày có 86.400 giây, làm tròn 100.000 cho dễ. 1 triệu request mỗi ngày là khoảng 10 mỗi giây, giờ cao điểm gấp vài lần, coi như 50. Một máy ứng dụng thường chịu được con số đó. Con số giúp bạn không vẽ mười dịch vụ cho một trang có 100 người dùng.",
+          "code": {
+            "language": "text",
+            "text": "1.000.000 người dùng, mỗi người 10 lượt xem mỗi ngày\n= 10.000.000 lượt / 100.000 giây ≈ 100 lượt mỗi giây\ncao điểm gấp 5 ≈ 500 lượt mỗi giây"
+          }
+        },
+        {
+          "title": "Máy to hơn hay thêm máy",
+          "text": "Nâng máy (scale up) thì đơn giản, không phải sửa code, nhưng có giới hạn và vẫn chỉ một máy để hỏng. Thêm máy (scale out) thì phải bỏ hết những gì giữ riêng trong máy: phiên đăng nhập để ở Redis, file để ở S3. Bắt đầu bằng cách đầu, chuẩn bị cho cách sau."
+        },
+        {
+          "title": "Ví dụ: rút gọn đường dẫn",
+          "text": "Yêu cầu: gửi đường dẫn dài, nhận mã ngắn, bấm mã thì được chuyển đi. Bảng gồm code, url, created_at, code có index duy nhất. Tạo mã bằng cách đổi số id sang hệ 62 ký tự. Đọc nhiều hơn ghi rất nhiều nên cache theo mã. Đếm lượt bấm thì đưa vào hàng đợi, để việc chuyển trang không phải chờ.",
+          "code": {
+            "language": "javascript",
+            "text": "const letters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'\nfunction toCode(id) {\n  let code = ''\n  do {\n    code = letters[id % 62] + code\n    id = Math.floor(id / 62)\n  } while (id > 0)\n  return code\n}\nconsole.log(toCode(125)) // '21'"
+          }
+        },
+        {
+          "title": "Đọc nhiều và ghi nhiều",
+          "text": "Trang tin tức đọc nhiều: CDN, cache, bản sao để đọc. Hệ thống ghi log, vị trí tài xế ghi nhiều: gom lại ghi theo lô, đưa qua hàng đợi, chia bảng theo thời gian. Hỏi tỷ lệ đọc trên ghi là câu hỏi quyết định phần lớn thiết kế."
+        },
+        {
+          "title": "Điểm chết duy nhất",
+          "text": "Chỉ vào từng ô trong hình và hỏi: ô này hỏng thì sao. Chỉ có một máy database thì hỏng là cả hệ thống dừng, nên cần bản sao và sao lưu. Redis hỏng thì chậm đi hay chết hẳn. Dịch vụ thanh toán treo thì có thời gian chờ tối đa không."
+        },
+        {
+          "title": "Trả lời trong phòng phỏng vấn",
+          "text": "Đừng vẽ ngay. Dành vài phút hỏi yêu cầu và quy mô. Nói to suy nghĩ. Đi từ bản đơn giản. Mỗi khi thêm một phần thì nói nó giải quyết gì và phải trả giá gì. Không có đáp án duy nhất, người ta xem cách bạn cân nhắc."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Scale up",
+          "en": "mở rộng theo chiều dọc",
+          "meaning": "Nâng một máy lên mạnh hơn",
+          "example": "Đổi database từ 4 nhân lên 16 nhân."
+        },
+        {
+          "term": "Scale out",
+          "en": "mở rộng theo chiều ngang",
+          "meaning": "Thêm nhiều máy cùng làm",
+          "example": "Từ hai lên sáu máy ứng dụng trong đợt giảm giá."
+        },
+        {
+          "term": "Load balancer",
+          "en": "bộ chia tải",
+          "meaning": "Bộ chia request cho nhiều máy",
+          "example": "Nginx gửi lần lượt cho máy 1 và máy 2, máy nào hỏng thì bỏ qua."
+        },
+        {
+          "term": "Bottleneck",
+          "en": "điểm nghẽn",
+          "meaning": "Chỗ nghẽn quyết định tốc độ của cả hệ thống",
+          "example": "Thêm mười máy ứng dụng vẫn chậm vì tất cả chờ một database."
+        },
+        {
+          "term": "Single point of failure",
+          "en": "điểm chết duy nhất",
+          "meaning": "Phần mà hỏng là cả hệ thống dừng",
+          "example": "Chỉ có một máy database và không có bản sao."
+        }
+      ],
+      "caution": "Đừng thiết kế cho một triệu người khi mới có một trăm. Mỗi phần thêm vào là thêm một thứ có thể hỏng và phải trông. Đừng chọn công nghệ trước khi rõ yêu cầu.",
+      "exercise": "Lấy dự án của bạn, vẽ ra các ô và mũi tên trên giấy. Đi qua từng ô, viết một câu: nó hỏng thì người dùng thấy gì. Rồi chọn một ô đáng sửa nhất.",
+      "quiz": [
+        {
+          "question": "Người phỏng vấn nói \"thiết kế Instagram đi\". Việc đầu tiên nên làm?",
+          "options": [
+            "Vẽ ngay sơ đồ các microservice",
+            "Hỏi yêu cầu chính và quy mô",
+            "Chọn database sẽ dùng"
+          ],
+          "answer": 1,
+          "explanation": "Chưa biết cần gì và cho bao nhiêu người thì mọi lựa chọn đều là đoán."
+        },
+        {
+          "question": "1 triệu request mỗi ngày là khoảng bao nhiêu mỗi giây tính trung bình?",
+          "options": [
+            "1.000",
+            "100",
+            "Khoảng 10"
+          ],
+          "answer": 2,
+          "explanation": "Chia cho khoảng 100.000 giây trong một ngày, giờ cao điểm thì gấp vài lần."
+        },
+        {
+          "question": "Muốn chạy nhiều máy ứng dụng sau bộ chia tải thì cần điều kiện gì?",
+          "options": [
+            "Máy không giữ riêng phiên hay file",
+            "Mỗi máy có một database riêng",
+            "Mỗi máy phục vụ một loại trang"
+          ],
+          "answer": 0,
+          "explanation": "Request sau có thể rơi vào máy khác, nên trạng thái phải để ở chỗ chung."
+        },
+        {
+          "question": "Trang tin tức đọc gấp 1.000 lần ghi. Thêm gì có lợi nhất?",
+          "options": [
+            "Hàng đợi cho việc đăng bài",
+            "Cache và CDN cho bài viết",
+            "Chia database theo tác giả"
+          ],
+          "answer": 1,
+          "explanation": "Phần lớn lượt đọc trùng nhau nên nhớ lại kết quả là giảm được gần hết."
+        },
+        {
+          "question": "Thêm mười máy ứng dụng mà web không nhanh hơn. Khả năng cao nhất?",
+          "options": [
+            "Mười máy là quá ít",
+            "Nginx không chia được cho nhiều máy",
+            "Điểm nghẽn nằm ở database"
+          ],
+          "answer": 2,
+          "explanation": "Thêm máy ở chỗ không nghẽn chỉ làm chỗ nghẽn bận hơn."
+        }
+      ],
+      "related": [
+        "cache",
+        "message-queue",
+        "microservices"
+      ],
+      "before": [
+        "http",
+        "postgresql",
+        "cache"
+      ]
     }
   ]
 }
