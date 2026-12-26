@@ -65,14 +65,15 @@ services:
   # Chấm bài và soạn câu hỏi ở nền
   queue:
     <<: *backend
-    command: php artisan queue:work --max-time=3600
+    command: php artisan queue:work --sleep=1 --max-time=3600
     depends_on:
       migrate: { condition: service_completed_successfully }
 
   # Hộp thư giả để xem email đặt lại mật khẩu: http://localhost:8025
+  # Chỉ mở cho chính máy này, vì ai xem được cũng lấy được link đặt lại mật khẩu.
   mail:
     image: axllent/mailpit
-    ports: ["${MAIL_PORT_WEB:-8025}:8025"]
+    ports: ["127.0.0.1:${MAIL_PORT_WEB:-8025}:8025"]
     restart: unless-stopped
 
   web:
