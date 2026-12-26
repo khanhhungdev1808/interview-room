@@ -1,0 +1,448 @@
+{
+  "postgresql": {
+    "goal": "Vận hành database chính của công ty: sao chép, chuyển máy khi hỏng, và lớn lên có kế hoạch.",
+    "parts": [
+      {
+        "title": "Sao chép và cái giá của từng kiểu",
+        "text": "Sao chép bất đồng bộ thì ghi nhanh, nhưng máy chính chết đột ngột có thể mất vài giao dịch cuối. Đồng bộ thì không mất, đổi lại mỗi lần ghi phải chờ máy kia, và máy kia chết thì ghi bị treo nếu chỉ có một bản. Nhiều nơi dùng một bản đồng bộ, vài bản bất đồng bộ. Phải trả lời bằng số: được mất tối đa bao nhiêu giây dữ liệu.",
+        "code": {
+          "language": "sql",
+          "text": "-- Bản sao đang trễ bao nhiêu, xem ở máy chính\nSELECT application_name, state, sync_state,\n       pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)) AS con_cham,\n       replay_lag\nFROM pg_stat_replication;"
+        }
+      },
+      {
+        "title": "Chuyển máy khi máy chính hỏng",
+        "text": "Nguy hiểm nhất không phải là chết, mà là có hai máy cùng tưởng mình là chính (split brain), mỗi bên nhận ghi một kiểu. Vì vậy cần một nơi quyết định bằng đa số, như Patroni với etcd, và phải cắt hẳn máy cũ trước khi đưa máy mới lên. Diễn tập định kỳ, vì lúc thật thì không ai bình tĩnh đọc tài liệu."
+      },
+      {
+        "title": "Lớn lên theo thứ tự",
+        "text": "Sửa truy vấn và index trước. Rồi nâng máy, vì một máy lớn chịu được nhiều hơn mọi người nghĩ. Rồi đưa việc đọc sang bản sao, dọn dữ liệu cũ bằng chia bảng theo thời gian. Tách riêng phần nặng sang database khác. Chia dữ liệu ra nhiều máy là bước cuối, vì mất JOIN và transaction xuyên máy."
+      }
+    ],
+    "case": {
+      "title": "Autovacuum không theo kịp, database cảnh báo sắp hết số giao dịch",
+      "situation": "Log báo phải vacuum trong 10 triệu giao dịch nữa, không thì ngừng nhận ghi.",
+      "steps": [
+        "PostgreSQL đánh số giao dịch bằng 32 bit nên phải \"đóng băng\" dòng cũ. Không kịp thì nó tự dừng để giữ dữ liệu.",
+        "Tìm thứ chặn việc dọn: giao dịch rất cũ, replication slot bị bỏ quên, prepared transaction còn treo.",
+        "Chạy VACUUM (FREEZE) cho những bảng già nhất, bỏ bớt giới hạn tốc độ của nó.",
+        "Chỉnh autovacuum riêng cho bảng lớn, cảnh báo sớm theo tuổi giao dịch và theo slot không ai đọc."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn chọn khoá chính là số tăng dần, UUID hay loại khác?",
+        "answer": "Số tăng dần gọn, chèn nhanh, nhưng lộ số lượng và khó gộp từ nhiều nơi. UUID v4 ngẫu nhiên làm index phình và chèn rải rác. UUID v7 có phần đầu là thời gian nên chèn gần nhau, tạo được ở ứng dụng, là lựa chọn cân bằng. PostgreSQL 18 có sẵn uuidv7(). Mình cũng hay dùng số ở bên trong và một mã công khai riêng cho bên ngoài."
+      },
+      {
+        "question": "Khôi phục về đúng 14:03, ngay trước khi ai đó xoá nhầm bảng, làm thế nào?",
+        "answer": "Cần bản sao lưu đầy đủ và toàn bộ nhật ký ghi (WAL) được lưu liên tục. Dựng một máy mới từ bản sao lưu gần nhất, phát lại WAL tới 14:03, rồi lấy bảng đó mang về. Bản sao chép không cứu được, vì lệnh xoá cũng được sao chép ngay. Mình diễn tập việc này và ghi lại mất bao lâu."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Lỡ DROP TABLE ở máy chính. Bản sao chép bất đồng bộ có cứu được không?",
+        "options": [
+          "Có, bản sao luôn giữ thêm một ngày dữ liệu",
+          "Không, lệnh xoá cũng được chép sang gần như ngay",
+          "Có, nếu bản sao chỉ dùng để đọc"
+        ],
+        "answer": 1,
+        "explanation": "Cần sao lưu kèm WAL để quay về một thời điểm."
+      },
+      {
+        "question": "Split brain nghĩa là gì?",
+        "options": [
+          "Một database bị chia thành nhiều schema",
+          "Bản sao đọc ra dữ liệu trễ hơn máy chính vài giây",
+          "Hai máy cùng nhận ghi vì đều tưởng mình là chính"
+        ],
+        "answer": 2,
+        "explanation": "Hai bên có dữ liệu khác nhau và rất khó gộp lại."
+      },
+      {
+        "question": "Việc đọc làm quá tải database. Bước nào nên thử trước khi chia dữ liệu ra nhiều máy?",
+        "options": [
+          "Sửa truy vấn, index rồi đưa việc đọc sang bản sao",
+          "Chia theo mã khách ra 16 máy để mỗi máy chỉ giữ một phần",
+          "Chuyển ngay sang một loại database khác"
+        ],
+        "answer": 0,
+        "explanation": "Chia nhiều máy làm mất JOIN và transaction xuyên máy, nên để cuối cùng."
+      }
+    ]
+  },
+  "index": {
+    "goal": "Quản lý index như một phần của hệ thống: có chiến lược, có đo, và hiểu bộ tối ưu.",
+    "parts": [
+      {
+        "title": "Bộ tối ưu chọn theo ước lượng",
+        "text": "Nó ước số dòng từ thống kê, rồi tính chi phí từng cách. Hai cột liên quan nhau như tỉnh và quận khiến nó nhân xác suất và ước thiếu hàng trăm lần. PostgreSQL có CREATE STATISTICS cho nhóm cột, MySQL có histogram. Ép dùng index bằng gợi ý là giải pháp tạm, vì dữ liệu đổi thì gợi ý thành sai.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE STATISTICS addr_stats (dependencies, ndistinct) ON province, district FROM addresses;\nANALYZE addresses;"
+        }
+      },
+      {
+        "title": "Loại index theo loại câu hỏi",
+        "text": "B-tree cho bằng, khoảng và sắp xếp. GIN cho tìm bên trong mảng, jsonb, văn bản. GiST cho vị trí và khoảng thời gian đè nhau. BRIN rất nhỏ, hợp với bảng khổng lồ mà dữ liệu nằm theo thứ tự thời gian. Index một phần chỉ chứa dòng đang quan tâm, như đơn chưa giao, nhỏ hơn cả trăm lần.",
+        "code": {
+          "language": "sql",
+          "text": "-- 60 triệu đơn, chỉ 20.000 đơn đang chờ\nCREATE INDEX CONCURRENTLY orders_waiting ON orders (created_at) WHERE status = 'waiting';\n-- Bảng log 2 tỷ dòng ghi theo thời gian\nCREATE INDEX logs_time ON logs USING brin (created_at);"
+        }
+      },
+      {
+        "title": "Dọn index định kỳ",
+        "text": "Mỗi quý xem index nào không được dùng lần nào, trên cả máy chính lẫn bản sao, và cái nào trùng tiền tố với cái khác. MySQL cho ẩn index trước (INVISIBLE), chờ vài ngày không ai kêu rồi mới xoá thật. Xoá index thừa làm việc ghi nhanh hơn ngay."
+      }
+    ],
+    "case": {
+      "title": "Câu truy vấn 20 mili giây đột nhiên thành 40 giây lúc 9 giờ sáng",
+      "situation": "Không ai đổi code, không ai đổi index.",
+      "steps": [
+        "So kế hoạch chạy lúc nhanh và lúc chậm, nên lưu kế hoạch của câu quan trọng định kỳ để có cái mà so.",
+        "Bộ tối ưu chuyển từ index sang quét bảng, vì thống kê vừa cập nhật ước số dòng khác đi, hoặc vì một khách rất lớn đăng nhập.",
+        "Chữa ngay: chạy lại ANALYZE với mẫu lớn hơn, hoặc tạm ghim kế hoạch cũ.",
+        "Chữa gốc: index đúng hơn để cách nhanh luôn rẻ rõ rệt, bộ tối ưu không còn phải phân vân."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm sao phát hiện thiếu index trước khi khách kêu?",
+        "answer": "Mình theo dõi tổng thời gian theo dạng câu và số dòng đọc trên số dòng trả về. Tỷ lệ hàng nghìn trên một là dấu hiệu rõ. Trong CI, chạy test với dữ liệu đủ lớn và cảnh báo khi có câu quét cả bảng lớn. Mỗi pull request có câu truy vấn mới phải kèm kết quả EXPLAIN."
+      },
+      {
+        "question": "Trang tìm kiếm cho lọc tuỳ ý theo 15 trường, đánh index thế nào?",
+        "answer": "Không tạo cho mọi tổ hợp. Mình lấy log xem người dùng thật sự lọc gì, thường ba bốn kiểu chiếm phần lớn, và làm index cho những kiểu đó, bắt đầu bằng trường luôn có như mã cửa hàng. Phần còn lại chấp nhận chậm hơn trong một phạm vi đã thu hẹp. Vẫn không đủ thì chuyển việc tìm sang Elasticsearch."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bảng log 2 tỷ dòng ghi theo thứ tự thời gian, hay tìm theo khoảng ngày. Index nào nhỏ mà hiệu quả?",
+        "options": [
+          "GIN trên cột thời gian",
+          "BRIN trên cột thời gian",
+          "Index hash trên cột thời gian"
+        ],
+        "answer": 1,
+        "explanation": "BRIN chỉ lưu giá trị nhỏ nhất và lớn nhất của từng nhóm trang."
+      },
+      {
+        "question": "Trước khi xoá một index nghi là thừa trong MySQL 8, nên làm gì?",
+        "options": [
+          "Ẩn nó đi vài ngày rồi mới xoá",
+          "Đổi tên index để xem có lỗi không",
+          "Xoá luôn lúc nửa đêm rồi chờ"
+        ],
+        "answer": 0,
+        "explanation": "Ẩn thì bật lại tức thì, còn xoá rồi thì phải tạo lại rất lâu."
+      },
+      {
+        "question": "Lọc theo tỉnh và quận, bộ tối ưu ước 3 dòng nhưng thật ra 9.000. Vì sao?",
+        "options": [
+          "Vì chưa có index cho hai cột đó",
+          "Vì bảng chưa có khoá chính",
+          "Vì nó tưởng hai cột độc lập nhau"
+        ],
+        "answer": 2,
+        "explanation": "Khai thống kê cho nhóm cột để nó biết chúng liên quan."
+      }
+    ]
+  },
+  "transaction": {
+    "goal": "Giữ dữ liệu đúng qua nhiều dịch vụ và nhiều máy, và biết chọn mức nhất quán theo nghiệp vụ.",
+    "parts": [
+      {
+        "title": "Nhất quán là lựa chọn của từng nghiệp vụ",
+        "text": "Số lượt thích lệch vài giây không ai quan tâm. Số dư thì không được. Hãy hỏi người làm nghiệp vụ: sai lệch tạm thời gây hại gì, sửa lại tốn bao nhiêu. Nhiều công ty chọn bán lố vài món rồi xin lỗi khách, vì rẻ hơn khoá chặt cả hệ thống lúc đông."
+      },
+      {
+        "title": "Saga: chuỗi bước có bước lùi",
+        "text": "Đặt tour gồm giữ phòng, giữ vé, trừ tiền ở ba dịch vụ. Không có transaction chung. Mỗi bước là một transaction riêng kèm hành động bù. Xếp bước khó lùi nhất ở cuối. Một bộ điều phối lưu trạng thái từng saga để chạy tiếp sau khi hỏng. Bước bù cũng có thể lỗi, nên phải thử lại được và có người xử lý khi bế tắc.",
+        "code": {
+          "language": "php",
+          "text": "final class BookTripSaga\n{\n    /** Mỗi bước ghi trạng thái trước khi gọi, nên tắt máy giữa chừng vẫn biết đang ở đâu. */\n    public function advance(Trip $trip): void\n    {\n        try {\n            match ($trip->state) {\n                'started' => $this->step($trip, 'room_held', fn () => $this->hotel->hold($trip->id)),\n                'room_held' => $this->step($trip, 'ticket_held', fn () => $this->airline->hold($trip->id)),\n                'ticket_held' => $this->step($trip, 'paid', fn () => $this->payment->charge($trip->id, $trip->total)),\n                default => null,\n            };\n        } catch (Rejected) { // bị từ chối hẳn, khác với lỗi mạng cần thử lại\n            $this->airline->release($trip->id); // gọi nhiều lần không hại\n            $this->hotel->release($trip->id);\n            $trip->update(['state' => 'cancelled']);\n        }\n    }\n}"
+        }
+      },
+      {
+        "title": "Đối soát là một phần của thiết kế",
+        "text": "Mọi hệ thống chạm tiền đều lệch vào một ngày nào đó. Mỗi ngày so từng giao dịch với file của ngân hàng, chia thành khớp, thiếu bên này, thiếu bên kia, lệch số tiền. Ghi sổ kép: mỗi lần tiền chuyển là hai dòng, tổng luôn bằng 0, nên sai là lộ ngay."
+      }
+    ],
+    "case": {
+      "title": "Mở bán 500 vé, 80.000 người bấm trong 10 giây",
+      "situation": "Lần trước database treo vì mọi người khoá cùng một dòng tồn kho.",
+      "steps": [
+        "Cho người dùng vào phòng chờ, thả vào theo tốc độ hệ thống chịu được.",
+        "Giữ vé bằng một phép trừ nguyên tử trong Redis, thành công mới được tạo đơn. Đây là bộ lọc, chưa phải sổ gốc.",
+        "Hoặc chia 500 vé thành 500 dòng, mỗi người lấy một dòng còn trống bằng FOR UPDATE SKIP LOCKED, không ai chờ ai.",
+        "Giữ chỗ có thời hạn 10 phút, hết hạn thì trả lại. Cuối cùng database vẫn là nơi xác nhận."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Hai pha cam kết (2PC) sao ít người dùng giữa các dịch vụ?",
+        "answer": "Vì mọi bên phải giữ khoá trong lúc chờ bộ điều phối. Bộ điều phối chết giữa chừng thì các bên treo với khoá trong tay. Tính sẵn sàng của cả nhóm bằng tích của từng bên. Trong một cụm database thì nó vẫn được dùng, vì mạng gần và cùng người quản lý. Giữa các dịch vụ, mình dùng saga và outbox."
+      },
+      {
+        "question": "Người dùng vừa đổi địa chỉ xong lại thấy địa chỉ cũ. Bạn xử lý thế nào?",
+        "answer": "Họ ghi vào máy chính nhưng đọc từ bản sao chưa kịp cập nhật. Cách nhẹ: trong vài giây sau khi ghi, cho người đó đọc từ máy chính. Chặt hơn: nhớ vị trí nhật ký lúc ghi, chỉ đọc bản sao nào đã theo kịp. Chỉ cần cho chính người vừa sửa, người khác thấy trễ một giây không sao."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Ba bước giữ phòng, giữ vé, trừ tiền. Vì sao để trừ tiền cuối cùng?",
+        "options": [
+          "Vì đó là bước khó hoàn lại nhất",
+          "Vì dịch vụ thanh toán chạy chậm nhất",
+          "Vì tiền phải lưu ở database chính"
+        ],
+        "answer": 0,
+        "explanation": "Lỗi ở bước trước thì chỉ phải nhả giữ chỗ, chưa đụng tới tiền."
+      },
+      {
+        "question": "FOR UPDATE SKIP LOCKED giúp gì khi nhiều người giành vé?",
+        "options": [
+          "Bỏ qua mọi kiểm tra khoá ngoại",
+          "Mỗi người lấy một dòng khác nhau, không phải chờ",
+          "Ai tới trước khoá trước, người sau chờ đúng thứ tự"
+        ],
+        "answer": 1,
+        "explanation": "Dòng đang có người giữ thì được bỏ qua ngay."
+      },
+      {
+        "question": "Vì sao ghi sổ kép dễ phát hiện sai sót?",
+        "options": [
+          "Vì mỗi giao dịch được hai người duyệt",
+          "Vì dữ liệu được lưu ở hai máy khác nhau",
+          "Vì tổng các dòng luôn phải bằng 0"
+        ],
+        "answer": 2,
+        "explanation": "Thiếu một vế là tổng lệch ngay."
+      }
+    ]
+  },
+  "redis": {
+    "goal": "Đưa Redis lên quy mô lớn: cụm nhiều máy, dữ liệu nóng, và hiểu giới hạn an toàn của nó.",
+    "parts": [
+      {
+        "title": "Cluster và những gì mất đi",
+        "text": "Redis Cluster chia khoá vào 16.384 ô, mỗi máy giữ một phần. Lệnh nhiều khoá, script Lua, transaction chỉ chạy khi mọi khoá nằm cùng một ô. Muốn vậy thì đặt phần chung trong ngoặc nhọn, như {user:7}:cart và {user:7}:session. Nhưng dồn quá nhiều vào một nhóm thì lại tạo ra máy nóng.",
+        "code": {
+          "language": "javascript",
+          "text": "// Dành chỗ, xác nhận hoặc trả lại, tất cả trên cùng một ô của cluster\nconst key = (event) => `{event:${event}}`\n\nexport async function hold(redis, event, user, seconds = 600) {\n  const script = `\n    if redis.call('HEXISTS', KEYS[2], ARGV[1]) == 1 then return 1 end\n    if tonumber(redis.call('GET', KEYS[1]) or '0') <= 0 then return 0 end\n    redis.call('DECR', KEYS[1])\n    redis.call('HSET', KEYS[2], ARGV[1], ARGV[2])\n    return 1`\n  const until = Date.now() + seconds * 1000\n  return (await redis.eval(script, { keys: [`${key(event)}:left`, `${key(event)}:holds`], arguments: [user, String(until)] })) === 1\n}"
+        }
+      },
+      {
+        "title": "Mất dữ liệu ở đâu",
+        "text": "Sao chép của Redis là bất đồng bộ: máy chính nhận ghi, báo xong, rồi chết trước khi chép thì mất. WAIT giảm rủi ro nhưng không bảo đảm. AOF với everysec mất tối đa khoảng một giây. Vì vậy Redis hợp làm bộ lọc nhanh phía trước, còn quyết định cuối cùng để ở database."
+      },
+      {
+        "title": "Bộ nhớ là tiền",
+        "text": "Hash nhỏ được nén gọn, nên gom 100 trường vào một hash thường tốn ít hơn nhiều so với 100 khoá rời. Đặt tên khoá ngắn vừa phải. Dữ liệu lớn thì nén ở ứng dụng. Dùng MEMORY USAGE để đo thật. Khi fork để lưu ra đĩa, bộ nhớ có thể tăng mạnh nếu đang ghi nhiều, phải chừa chỗ."
+      }
+    ],
+    "case": {
+      "title": "Một khoá nhận 400.000 lượt đọc mỗi giây trong buổi livestream",
+      "situation": "CPU của một máy trong cụm chạm 100%, các máy khác nhàn.",
+      "steps": [
+        "Cụm không chia được một khoá. Phải giảm số lượt đọc tới Redis.",
+        "Mỗi máy ứng dụng giữ bản riêng trong bộ nhớ 1 giây, 50 máy thì Redis chỉ còn 50 lượt mỗi giây cho khoá đó.",
+        "Hoặc nhân khoá thành 20 bản có hậu tố, đọc ngẫu nhiên một bản, ghi thì ghi cả 20.",
+        "Dùng redis-cli --hotkeys hoặc theo dõi phía ứng dụng để phát hiện sớm."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Giới hạn tốc độ cho API có 200 máy chủ, thiết kế thế nào?",
+        "answer": "Đếm tập trung ở Redis bằng script, thuật toán thùng token để cho phép dồn một chút. Mỗi máy xin trước một ít token về dùng dần, để không phải hỏi Redis mỗi request. Redis hỏng thì cho qua kèm giới hạn cục bộ, vì chặn tất cả còn tệ hơn. Trả về header cho biết còn bao nhiêu lượt và lúc nào có lại."
+      },
+      {
+        "question": "Redis, Memcached hay Valkey, bạn chọn thế nào?",
+        "answer": "Chỉ cần cache khoá và giá trị đơn giản, nhiều nhân thì Memcached vẫn tốt. Cần cấu trúc dữ liệu, script, lưu bền thì Redis hoặc Valkey. Valkey tách ra từ Redis năm 2024 sau khi Redis đổi giấy phép, tương thích phần lớn, và nhiều nhà cung cấp cloud đang dùng. Mình xem giấy phép, dịch vụ quản lý sẵn và tính năng riêng có cần không."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Trong Redis Cluster, đặt tên {user:7}:cart và {user:7}:session để làm gì?",
+        "options": [
+          "Để hai khoá hết hạn cùng một lúc",
+          "Để hai khoá nằm cùng một ô, dùng chung script được",
+          "Để hai khoá luôn hết hạn và bị xoá cùng một thời điểm"
+        ],
+        "answer": 1,
+        "explanation": "Chỉ phần trong ngoặc nhọn được đem đi băm."
+      },
+      {
+        "question": "Một khoá quá nóng trong cụm, thêm máy có giúp không?",
+        "options": [
+          "Không, một khoá chỉ nằm trên một máy chính",
+          "Có, cụm sẽ tự chia khoá đó cho máy mới sau khi cân lại",
+          "Có, nếu bật chế độ lưu bền AOF"
+        ],
+        "answer": 0,
+        "explanation": "Phải giảm lượt đọc bằng cache tại chỗ hoặc tự nhân khoá."
+      },
+      {
+        "question": "Redis báo ghi thành công rồi máy chính chết ngay. Dữ liệu đó thế nào?",
+        "options": [
+          "Chắc chắn còn, vì đã báo thành công",
+          "Được trình duyệt gửi lại tự động",
+          "Có thể mất, vì sao chép là bất đồng bộ"
+        ],
+        "answer": 2,
+        "explanation": "Điều không được phép mất thì phải ghi vào database."
+      }
+    ]
+  },
+  "mongodb": {
+    "goal": "Thiết kế MongoDB cho dữ liệu lớn: chọn shard key, đổi cấu trúc dần, và giữ hiệu năng ổn định.",
+    "parts": [
+      {
+        "title": "Shard key gần như là quyết định vĩnh viễn",
+        "text": "Khoá tăng dần như ngày tạo dồn mọi lần ghi vào một shard. Khoá băm chia đều nhưng tìm theo khoảng phải hỏi mọi shard. Khoá ghép như (mã công ty, mã đơn) vừa chia được, vừa giữ dữ liệu một công ty gần nhau. Bản mới cho phép đổi khoá, nhưng phải chép lại dữ liệu, tốn nhiều tài nguyên.",
+        "code": {
+          "language": "javascript",
+          "text": "sh.shardCollection('shop.orders', { companyId: 1, _id: 1 })\n\n// Có companyId: đi thẳng một shard. Không có: hỏi tất cả.\ndb.orders.find({ companyId: 42, status: 'paid' }).explain().queryPlanner.winningPlan.stage"
+        }
+      },
+      {
+        "title": "Nhiều phiên bản cấu trúc cùng sống",
+        "text": "Không cần dừng để sửa 200 triệu document. Mỗi document mang số phiên bản. Code đọc được cả bản cũ và mới, gặp bản cũ thì nâng lên khi ghi lại. Một việc chạy nền nâng dần phần còn lại, xong thì bỏ code đọc bản cũ. Thêm JSON Schema validation để bản mới không ai ghi sai.",
+        "code": {
+          "language": "javascript",
+          "text": "export function readCustomer(doc) {\n  if ((doc.v ?? 1) >= 2) return doc\n  const [family, ...rest] = (doc.name ?? '').split(' ')\n  return { ...doc, v: 2, familyName: family, givenName: rest.join(' ') }\n}"
+        }
+      },
+      {
+        "title": "Bộ nhớ làm việc",
+        "text": "WiredTiger giữ phần dữ liệu và index hay dùng trong RAM. Phần đó vượt RAM thì mỗi lần đọc phải xuống đĩa, độ trễ tăng vọt chỉ sau vài phần trăm dữ liệu lớn thêm. Theo dõi tỷ lệ đọc từ đĩa và kích thước index. Dữ liệu cũ chuyển sang nơi lưu rẻ hoặc để TTL index tự xoá."
+      }
+    ],
+    "case": {
+      "title": "Thêm shard mà việc ghi không nhanh hơn",
+      "situation": "Bốn shard, một shard nhận 95% lượt ghi.",
+      "steps": [
+        "Xem phân bố chunk và lượt ghi: shard key là createdAt, đơn mới luôn rơi vào khoảng cuối cùng.",
+        "Chọn khoá mới từ các truy vấn thật: gần như câu nào cũng có mã cửa hàng.",
+        "Dùng reshardCollection vào giờ thấp điểm, chuẩn bị thêm dung lượng trống vì phải chép dữ liệu.",
+        "Kiểm tra lại các truy vấn không có mã cửa hàng, vì chúng sẽ hỏi mọi shard."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn giữ tổng số bình luận và danh sách bình luận khớp nhau thế nào?",
+        "answer": "Hai thứ ở hai collection nên phải chọn: transaction khi bắt buộc khớp ngay, hoặc $inc rồi có việc nền đếm lại định kỳ. Với số bình luận thì lệch tạm thời không hại, mình chọn cách sau vì rẻ. Mình ghi rõ con số nào là gốc và con số nào tính ra."
+      },
+      {
+        "question": "Nhóm muốn chuyển từ MongoDB sang PostgreSQL. Bạn đánh giá và làm thế nào?",
+        "answer": "Hỏi đau ở đâu trước: thiếu ràng buộc, báo cáo khó, hay chi phí. Có khi sửa cách chia document là đủ. Nếu chuyển thì làm từng phần: ghi cả hai, chép dữ liệu cũ, so sánh tự động, chuyển đọc theo phần trăm, rồi mới ngừng ghi bản cũ. jsonb giúp mang phần linh hoạt sang mà chưa phải thiết kế lại ngay."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Shard key là thời điểm tạo, dữ liệu thêm liên tục. Hậu quả?",
+        "options": [
+          "Dữ liệu cũ bị xoá tự động",
+          "Truy vấn theo ngày không dùng được index",
+          "Mọi lần ghi mới dồn vào một shard"
+        ],
+        "answer": 2,
+        "explanation": "Khoá tăng dần luôn rơi vào khoảng cuối cùng."
+      },
+      {
+        "question": "Đổi cấu trúc 200 triệu document mà không dừng hệ thống. Cách nào hợp?",
+        "options": [
+          "Đọc được cả hai phiên bản và nâng dần khi ghi",
+          "Tắt hệ thống một đêm để chạy script",
+          "Tạo cluster mới rồi bắt người dùng nhập lại"
+        ],
+        "answer": 0,
+        "explanation": "Số phiên bản trong document cho biết cách đọc nó."
+      },
+      {
+        "question": "Độ trễ tăng vọt dù số request không đổi, dữ liệu mới tăng 5%. Nghi ngờ gì?",
+        "options": [
+          "Số kết nối đã vượt giới hạn của driver",
+          "Phần dữ liệu hay dùng vừa vượt quá RAM",
+          "Collection đã đủ 16 MB"
+        ],
+        "answer": 1,
+        "explanation": "Khi không còn vừa bộ nhớ, mỗi lần đọc phải xuống đĩa."
+      }
+    ]
+  },
+  "elasticsearch": {
+    "goal": "Xây hệ thống tìm kiếm mà người dùng hài lòng và nhóm vận hành ngủ được.",
+    "parts": [
+      {
+        "title": "Đo chất lượng tìm kiếm",
+        "text": "\"Kết quả chưa hay\" không sửa được. Lập bộ câu tìm kèm mức phù hợp của từng kết quả, tính nDCG để có một con số. Theo dõi trên người dùng thật: tỷ lệ tìm mà không bấm gì, tỷ lệ không ra kết quả, vị trí được bấm. Mỗi thay đổi so trên bộ câu trước, rồi thử A/B.",
+        "code": {
+          "language": "python",
+          "text": "import math\n\ndef ndcg(ranked: list[str], grades: dict[str, int], k: int = 10) -> float:\n    gain = lambda gs: sum((2**g - 1) / math.log2(i + 2) for i, g in enumerate(gs))\n    got = gain([grades.get(d, 0) for d in ranked[:k]])\n    best = gain(sorted(grades.values(), reverse=True)[:k])\n    return got / best if best else 0.0\n\nprint(round(ndcg([\"b\", \"a\", \"x\"], {\"a\": 3, \"b\": 1}), 2))  # 0.71"
+        }
+      },
+      {
+        "title": "Tìm theo nghĩa kết hợp từ khoá",
+        "text": "Tìm bằng vector bắt được \"áo ấm mùa đông\" với \"áo khoác lông\". Tìm từ khoá bắt được mã hàng và tên riêng. Chạy cả hai rồi gộp thứ hạng (RRF). Vector tốn RAM vì đồ thị HNSW phải nằm trong bộ nhớ, nên dùng loại đã nén số, và lọc theo tồn kho, giá ngay trong lúc tìm."
+      },
+      {
+        "title": "Vận hành cụm",
+        "text": "Tách máy theo vai trò: máy điều phối cụm riêng, luôn ba máy để bầu được đa số. Dữ liệu theo thời gian thì dùng ILM: mới ở máy nhanh, cũ chuyển sang máy rẻ, quá hạn thì xoá. Giữ ổ đĩa dưới 85%, vượt mức cao hơn nữa thì index bị khoá, chỉ còn đọc được. Chụp snapshot ra S3 và thử khôi phục."
+      }
+    ],
+    "case": {
+      "title": "Cụm chuyển đỏ sau khi một máy hết đĩa",
+      "situation": "Tìm kiếm trả thiếu kết quả.",
+      "steps": [
+        "Đỏ là có shard chính chưa được đặt ở đâu. Hỏi _cluster/allocation/explain để biết lý do.",
+        "Giải phóng chỗ: xoá index cũ hoặc thêm đĩa, rồi gỡ khoá chỉ đọc của index.",
+        "Có bản sao thì shard tự hồi phục, không có thì khôi phục từ snapshot hoặc dựng lại từ database.",
+        "Sau đó: đặt vòng đời cho index, cảnh báo ở 75%, và bảo đảm index nào cũng có ít nhất một bản sao."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Đồng bộ từ MySQL sang Elasticsearch thế nào để không lệch?",
+        "answer": "Không ghi hai nơi trong cùng một request, vì một bên lỗi là lệch mãi. Mình đọc nhật ký thay đổi của MySQL bằng Debezium, hoặc bảng outbox, gửi qua hàng đợi, và ghi theo số phiên bản để tin cũ tới sau không đè tin mới. Mỗi đêm so số lượng và một mẫu, lệch thì nạp lại đúng những bản ghi đó."
+      },
+      {
+        "question": "Bạn thiết kế gợi ý khi gõ cho 50 triệu lượt mỗi ngày?",
+        "answer": "Gợi ý lấy từ các câu tìm phổ biến đã lọc sạch, không quét sản phẩm mỗi phím. Tính sẵn top 10 cho từng tiền tố, cập nhật hằng giờ, lưu trong bộ nhớ. Trình duyệt chờ 100 mili giây, nhớ kết quả cũ, huỷ request cũ. Mục tiêu dưới 50 mili giây ở p95, và bỏ những gợi ý không ra sản phẩm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vừa chỉnh trọng số tìm kiếm. Căn cứ nào chắc nhất để giữ lại thay đổi?",
+        "options": [
+          "Trưởng nhóm thấy vài câu tìm đẹp hơn",
+          "Điểm trên bộ câu mẫu và kết quả A/B",
+          "Thời gian trả lời nhanh hơn 5 mili giây"
+        ],
+        "answer": 1,
+        "explanation": "Vài câu tìm đẹp hơn có thể đi kèm hàng trăm câu tệ đi."
+      },
+      {
+        "question": "Vì sao cụm Elasticsearch nên có ba máy điều phối?",
+        "options": [
+          "Mất một máy vẫn còn đa số để bầu",
+          "Để dữ liệu được chia thành ba phần",
+          "Để mỗi máy phục vụ một ngôn ngữ"
+        ],
+        "answer": 0,
+        "explanation": "Hai máy thì mất một là không còn đa số."
+      },
+      {
+        "question": "Ghi vào MySQL rồi ghi vào Elasticsearch trong cùng một request. Rủi ro là gì?",
+        "options": [
+          "Elasticsearch từ chối vì thiếu transaction",
+          "MySQL phải chờ index được dựng lại",
+          "Một bên lỗi thì hai nơi lệch nhau mãi"
+        ],
+        "answer": 2,
+        "explanation": "Đi qua nhật ký thay đổi hoặc outbox để chắc chắn được gửi."
+      }
+    ]
+  }
+}

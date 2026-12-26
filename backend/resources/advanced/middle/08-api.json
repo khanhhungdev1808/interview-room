@@ -1,0 +1,452 @@
+{
+  "http": {
+    "goal": "Thiết kế lớp phân phối nội dung và giao tiếp mạng cho người dùng ở nhiều nơi.",
+    "parts": [
+      {
+        "title": "CDN là một phần của kiến trúc",
+        "text": "CDN không chỉ để ảnh. Trang công khai và API đọc nhiều cũng nhớ được ở gần người dùng. s-maxage dành cho CDN, max-age cho trình duyệt. Khoá nhớ phải gồm mọi thứ làm nội dung khác đi, và bỏ những thứ không liên quan như tham số theo dõi quảng cáo, nếu không tỷ lệ trúng gần bằng 0.",
+        "code": {
+          "language": "http",
+          "text": "Cache-Control: public, max-age=60, s-maxage=600, stale-while-revalidate=86400, stale-if-error=86400\nVary: Accept-Encoding\nCache-Tag: product-15, category-3"
+        }
+      },
+      {
+        "title": "Độ trễ là do khoảng cách",
+        "text": "Đà Nẵng tới máy chủ ở Mỹ mất khoảng 200 mili giây mỗi vòng đi về, code nhanh mấy cũng không giảm được. Giảm số vòng: giữ kết nối, TLS 1.3 chỉ cần một vòng, HTTP/3 nối lại ngay được. Hoặc rút ngắn đường: đặt máy ở Singapore, để CDN kết thúc TLS gần người dùng."
+      },
+      {
+        "title": "Ngân sách thời gian của một trang",
+        "text": "Muốn thấy nội dung chính trong 2,5 giây thì chia ra: máy chủ 500 mili giây, tải tài nguyên chính, rồi vẽ. Ảnh lớn đầu trang phải được phát hiện sớm bằng preload hoặc fetchpriority. Early Hints (103) cho trình duyệt tải trước CSS trong lúc máy chủ còn đang nghĩ."
+      }
+    ],
+    "case": {
+      "title": "Kẻ xấu làm CDN phát nội dung độc cho mọi người",
+      "situation": "Trang chủ của khách bị chèn đường dẫn lạ trong 10 phút.",
+      "steps": [
+        "Xoá cache ngay, rồi tìm request đã làm bẩn nó.",
+        "Máy chủ dùng header X-Forwarded-Host để dựng đường dẫn, mà CDN không đưa header đó vào khoá. Một người gửi giá trị lạ, mọi người nhận kết quả (cache poisoning).",
+        "Không tin header lạ, dựng đường dẫn từ cấu hình cố định.",
+        "Quy định: đầu vào nào ảnh hưởng nội dung thì phải nằm trong khoá nhớ, hoặc bị bỏ đi ở CDN."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Thiết kế tải file 5 GB lên từ mạng yếu thế nào?",
+        "answer": "Cho trình duyệt tải thẳng lên kho lưu trữ bằng đường dẫn đã ký, chia thành phần 10 MB, tải vài phần song song, phần nào hỏng chỉ gửi lại phần đó. Lưu danh sách phần đã xong để đóng trình duyệt vẫn tiếp tục được. Xong thì gộp, kiểm tra mã băm, quét virus rồi mới cho dùng. Máy chủ ứng dụng không phải đỡ dòng dữ liệu nào."
+      },
+      {
+        "question": "Làm sao biết người dùng ở xa thấy chậm vì mạng hay vì máy chủ?",
+        "answer": "Dùng số đo từ trình duyệt thật, tách từng chặng: DNS, kết nối, chờ byte đầu, tải. Máy chủ gửi thêm header Server-Timing để biết trong thời gian chờ, bao nhiêu là database. So theo khu vực và loại mạng. Byte đầu chậm đều ở mọi nơi là máy chủ, chỉ chậm ở nơi xa là khoảng cách."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đường dẫn có tham số utm_source khác nhau làm CDN gần như không trúng. Sửa thế nào?",
+        "options": [
+          "Tăng thời gian nhớ lên một năm",
+          "Bỏ tham số đó khỏi khoá nhớ",
+          "Đổi tất cả sang phương thức POST"
+        ],
+        "answer": 1,
+        "explanation": "Nội dung không đổi theo tham số đó thì không nên tách bản nhớ."
+      },
+      {
+        "question": "Mỗi vòng đi về 200 mili giây. Việc nào giảm được độ trễ của người dùng nhiều nhất?",
+        "options": [
+          "Viết lại API bằng ngôn ngữ nhanh hơn",
+          "Nén JSON thêm một lần nữa",
+          "Đặt nội dung gần họ và giảm số vòng đi về"
+        ],
+        "answer": 2,
+        "explanation": "Khoảng cách không giảm được bằng cách tối ưu code."
+      },
+      {
+        "question": "s-maxage khác max-age ở điểm nào?",
+        "options": [
+          "Chỉ áp dụng cho bộ nhớ dùng chung như CDN",
+          "Tính bằng mili giây thay vì giây",
+          "Áp dụng cho mọi nơi trừ trình duyệt ở chế độ ẩn danh"
+        ],
+        "answer": 0,
+        "explanation": "Nhờ vậy CDN giữ lâu mà trình duyệt vẫn hỏi lại sớm."
+      }
+    ]
+  },
+  "rest": {
+    "goal": "Quản lý API như một sản phẩm: hợp đồng, phiên bản, giới hạn, và trải nghiệm của người gọi.",
+    "parts": [
+      {
+        "title": "Viết hợp đồng trước",
+        "text": "Thống nhất file OpenAPI rồi hai bên làm song song: giao diện chạy với máy chủ giả sinh từ file đó, backend có test so response thật với hợp đồng. Mỗi pull request được so với bản đang chạy, thay đổi phá vỡ thì chặn lại. Quy ước chung như cách đặt tên, phân trang, lỗi thì kiểm tra tự động.",
+        "code": {
+          "language": "yaml",
+          "text": "components:\n  schemas:\n    Problem:            # theo RFC 9457, mọi API dùng chung\n      type: object\n      required: [type, title, status]\n      properties:\n        type: { type: string, format: uri }\n        title: { type: string }\n        status: { type: integer }\n        detail: { type: string }\n        errors:\n          type: object\n          additionalProperties: { type: array, items: { type: string } }"
+        }
+      },
+      {
+        "title": "Giới hạn và công bằng",
+        "text": "Giới hạn theo khách hàng và theo loại việc, vì một lượt xuất báo cáo nặng bằng nghìn lượt đọc. Trả 429 kèm Retry-After. Cho người gọi biết trước còn bao nhiêu lượt. Khách lớn có hạn mức riêng, nhưng không ai được dùng hết phần của người khác."
+      },
+      {
+        "title": "Webhook mà bên nhận tin được",
+        "text": "Ký nội dung kèm thời điểm, bên nhận từ chối tin quá cũ để chống gửi lại. Gửi lại khi lỗi, chờ lâu dần trong nhiều giờ. Có trang cho khách xem lịch sử và tự gửi lại. Chỉ gửi tới địa chỉ công khai: không kiểm tra thì khách nhập địa chỉ nội bộ và dùng máy của bạn để dò mạng bên trong (SSRF).",
+        "code": {
+          "language": "javascript",
+          "text": "import { createHmac, timingSafeEqual } from 'node:crypto'\n\nexport function verify(body, header, secret, now = Date.now()) {\n  const { t, v1 } = Object.fromEntries(header.split(',').map((p) => p.split('=')))\n  if (Math.abs(now / 1000 - Number(t)) > 300) return false // quá 5 phút\n  const expected = createHmac('sha256', secret).update(`${t}.${body}`).digest()\n  const given = Buffer.from(v1 ?? '', 'hex')\n  return given.length === expected.length && timingSafeEqual(given, expected)\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Đối tác lớn báo tích hợp hỏng sau bản phát hành hôm qua",
+      "situation": "Nhóm chỉ \"sửa cho đúng\": trường số tiền từ chuỗi \"150000\" thành số.",
+      "steps": [
+        "Quay lại ngay, vì với đối tác thì bản cũ mới là đúng.",
+        "Bản mới thêm trường amount_minor kiểu số, giữ trường cũ, ghi vào tài liệu và báo ngày bỏ.",
+        "Bật kiểm tra hợp đồng trong CI để loại đổi kiểu này không lọt nữa.",
+        "Theo dõi ai còn đọc trường cũ qua khoá API, nhắn trực tiếp trước khi bỏ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Đánh phiên bản API ở đường dẫn hay ở header?",
+        "answer": "Ở đường dẫn như /v1 thì ai cũng thấy, dễ thử, dễ định tuyến và cache. Ở header thì đường dẫn sạch và chia nhỏ được theo ngày như Stripe, nhưng khó thử bằng tay. Quan trọng hơn là hiếm khi phải lên bản mới: chỉ thêm, không đổi nghĩa. Mỗi phiên bản sống thêm là một phần phải nuôi."
+      },
+      {
+        "question": "API cần trả dữ liệu từ sáu dịch vụ cho một màn hình. Bạn thiết kế thế nào?",
+        "answer": "Mình đặt một lớp gộp dành riêng cho giao diện (BFF). Nó gọi song song với hạn chót chung, phần phụ lỗi thì trả thiếu kèm dấu hiệu, không làm hỏng cả màn hình. Lớp này do nhóm giao diện giữ, không chứa nghiệp vụ. Nếu vẫn chậm thì tính sẵn dữ liệu cho màn hình đó từ sự kiện."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đổi kiểu một trường từ chuỗi sang số trong response. Đây là loại thay đổi nào?",
+        "options": [
+          "Không ảnh hưởng, vì JSON tự chuyển đổi",
+          "Phá vỡ, dù giá trị trông giống nhau",
+          "Chỉ ảnh hưởng nếu trường đó bắt buộc"
+        ],
+        "answer": 1,
+        "explanation": "Code của người gọi đang đọc nó như chuỗi."
+      },
+      {
+        "question": "Khách tự khai địa chỉ nhận webhook. Rủi ro cần chặn là gì?",
+        "options": [
+          "Địa chỉ trỏ vào mạng nội bộ của bạn",
+          "Địa chỉ dùng tên miền quá dài",
+          "Khách đổi địa chỉ quá thường xuyên"
+        ],
+        "answer": 0,
+        "explanation": "Đó là SSRF: máy chủ của bạn bị dùng để gọi vào bên trong."
+      },
+      {
+        "question": "Vì sao chữ ký webhook phải kèm thời điểm gửi?",
+        "options": [
+          "Để bên nhận sắp các webhook theo đúng thứ tự xảy ra",
+          "Để tính tiền theo số lần gửi",
+          "Để chặn việc chép lại tin cũ rồi gửi lần nữa"
+        ],
+        "answer": 2,
+        "explanation": "Tin có chữ ký đúng nhưng quá cũ thì bị từ chối."
+      }
+    ]
+  },
+  "auth": {
+    "goal": "Thiết kế định danh cho nhiều ứng dụng: đăng nhập một lần, phân quyền tập trung, và phản ứng khi bị lộ.",
+    "parts": [
+      {
+        "title": "Một nơi xác thực, nhiều ứng dụng",
+        "text": "Năm ứng dụng năm bảng người dùng thì nhân viên nghỉ việc vẫn còn vào được một cái. Dùng một nhà cung cấp định danh (IdP) theo OpenID Connect, ứng dụng chỉ tin token của nó. Khoá tài khoản ở một chỗ là hết mọi chỗ. Dịch vụ gọi nhau thì có danh tính riêng của dịch vụ, không mượn tài khoản người."
+      },
+      {
+        "title": "Mô hình phân quyền",
+        "text": "RBAC đơn giản nhưng dễ nổ số vai trò: quản lý miền Trung, quản lý miền Nam. ABAC xét theo thuộc tính. ReBAC xét theo quan hệ, như \"người này là thành viên thư mục chứa tài liệu\", hợp với chia sẻ kiểu Google Drive. Bắt đầu bằng vai trò cộng phạm vi, và để mọi quyết định đi qua một hàm duy nhất.",
+        "code": {
+          "language": "typescript",
+          "text": "type Action = 'order.view' | 'order.refund'\ninterface Actor { id: number; roles: { name: 'staff' | 'manager'; branchId: number }[] }\ninterface Order { branchId: number; total: number; status: 'paid' | 'delivered' }\n\n/** Mọi nơi hỏi quyền đều qua đây, nên đổi luật và ghi nhật ký ở một chỗ. */\nexport function can(actor: Actor, action: Action, order: Order): boolean {\n  const role = actor.roles.find((r) => r.branchId === order.branchId)?.name\n  if (!role) return false\n  if (action === 'order.view') return true\n  return role === 'manager' && order.status === 'paid' && order.total <= 5_000_000\n}"
+        }
+      },
+      {
+        "title": "Passkey và xác thực mạnh",
+        "text": "Mật khẩu bị lừa lấy được, mã SMS cũng vậy. Passkey dùng cặp khoá gắn với tên miền thật, trang giả không lấy được gì. Thêm nó song song với mật khẩu, và thiết kế đường khôi phục kỹ, vì kẻ xấu sẽ tấn công chỗ yếu nhất là \"quên mật khẩu\". Việc nhạy cảm thì bắt xác thực lại."
+      }
+    ],
+    "case": {
+      "title": "Khoá ký JWT bị lộ trong một file log",
+      "situation": "Ai có khoá này tự tạo được token cho bất kỳ tài khoản nào.",
+      "steps": [
+        "Tạo khoá mới ngay, ký token mới bằng khoá mới, và loại khoá cũ khỏi danh sách tin cậy. Mọi người phải đăng nhập lại, đó là cái giá đúng.",
+        "Xem nhật ký tìm token có thời điểm phát hoặc nội dung không khớp với lần đăng nhập nào.",
+        "Chuyển sang khoá bất đối xứng và để trong dịch vụ quản lý khoá, dịch vụ khác chỉ giữ khoá công khai.",
+        "Đặt mã khoá (kid) và lịch xoay khoá định kỳ, để lần sau thay khoá là việc bình thường."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Quyền nên nằm trong token hay hỏi mỗi lần?",
+        "answer": "Trong token thì nhanh nhưng thu hồi trễ và token phình to. Hỏi mỗi lần thì luôn mới nhưng thêm độ trễ và thêm một chỗ có thể hỏng. Mình để trong token thứ ít đổi như mã người dùng và công ty, còn quyền chi tiết thì hỏi dịch vụ phân quyền, cache vài chục giây. Việc nhạy cảm thì luôn hỏi lại."
+      },
+      {
+        "question": "Bạn thiết kế đăng nhập cho ứng dụng di động thế nào?",
+        "answer": "Mở trình duyệt hệ thống theo OAuth với PKCE, không nhúng form đăng nhập trong app. Token làm mới để trong Keychain hoặc Keystore, xoay vòng mỗi lần dùng, gắn với thiết bị. Có màn hình xem và đăng xuất từng thiết bị. App không giữ được bí mật, nên không nhúng client secret."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Nhân viên nghỉ việc vẫn vào được một trong năm hệ thống. Gốc của vấn đề?",
+        "options": [
+          "Mật khẩu của họ quá đơn giản",
+          "Mỗi hệ thống tự giữ tài khoản riêng",
+          "Phiên đăng nhập quá ngắn"
+        ],
+        "answer": 1,
+        "explanation": "Định danh tập trung thì khoá một chỗ là hết mọi chỗ."
+      },
+      {
+        "question": "Vì sao passkey chống được trang giả mạo?",
+        "options": [
+          "Vì nó dài hơn mật khẩu thông thường",
+          "Vì nó được gửi qua tin nhắn riêng",
+          "Vì khoá gắn với đúng tên miền thật"
+        ],
+        "answer": 2,
+        "explanation": "Trang giả ở tên miền khác không yêu cầu được chữ ký."
+      },
+      {
+        "question": "Khoá ký JWT bị lộ. Việc bắt buộc phải làm?",
+        "options": [
+          "Đổi khoá và ngừng tin mọi token ký bằng khoá cũ",
+          "Rút ngắn thời hạn và bắt làm mới token thường xuyên hơn",
+          "Yêu cầu người dùng đổi mật khẩu"
+        ],
+        "answer": 0,
+        "explanation": "Còn tin khoá cũ thì kẻ có khoá vẫn tự tạo được token."
+      }
+    ]
+  },
+  "websocket": {
+    "goal": "Thiết kế hệ thống thời gian thực cho hàng triệu người: kiến trúc, chi phí, và mức bảo đảm.",
+    "parts": [
+      {
+        "title": "Tách tầng giữ kết nối",
+        "text": "Tầng giữ kết nối chỉ làm việc mở, đóng, xác thực, chuyển tin. Nghiệp vụ nằm ở dịch vụ khác. Nhờ vậy đưa bản nghiệp vụ mới lên mà không ngắt ai. Mỗi máy giữ được hàng trăm nghìn kết nối nhàn rỗi, giới hạn thật là bộ nhớ cho mỗi kết nối và số tin phải phát ra."
+      },
+      {
+        "title": "Phát tán: nhân lên ở đâu",
+        "text": "Nhóm 100.000 người, một tin thành 100.000 lần gửi. Gửi một bản tới mỗi máy giữ kết nối, máy đó tự phát cho người của mình. Nhóm khổng lồ thì gom tin mỗi 200 mili giây và bỏ bớt thứ không ai đọc kịp. Trạng thái online của mọi người gửi cho mọi người là N bình phương, chỉ gửi cho người đang nhìn.",
+        "code": {
+          "language": "javascript",
+          "text": "export class Room {\n  constructor(flushMs = 200, keep = 50) {\n    this.members = new Set()\n    this.waiting = []\n    this.keep = keep\n    this.timer = setInterval(() => this.flush(), flushMs)\n  }\n  publish(message) {\n    this.waiting.push(message)\n    if (this.waiting.length > this.keep) this.waiting.shift() // chat livestream: tin cũ bỏ được\n  }\n  flush() {\n    if (!this.waiting.length) return\n    const data = JSON.stringify(this.waiting)\n    this.waiting = []\n    for (const socket of this.members) {\n      if (socket.bufferedAmount < 1_000_000) socket.send(data) // người nhận chậm thì bỏ lượt này\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "Cùng sửa một tài liệu",
+        "text": "Hai người gõ vào cùng một đoạn thì ai đè ai? OT biến đổi thao tác qua một máy chủ trung tâm. CRDT gắn mã cho từng ký tự nên gộp theo thứ tự nào cũng ra cùng kết quả, làm việc được khi mất mạng. Dùng thư viện như Yjs, đừng tự viết. Phần khó còn lại là phân quyền, lịch sử và dọn dữ liệu phình to."
+      }
+    ],
+    "case": {
+      "title": "Đưa bản mới lên làm 300.000 người nối lại cùng lúc, dịch vụ đăng nhập sập",
+      "situation": "Mỗi kết nối mới đều gọi kiểm tra token.",
+      "steps": [
+        "Rút từng máy một, mỗi máy đóng kết nối rải đều trong 5 phút, gửi mã đóng báo client nối lại sau một khoảng ngẫu nhiên.",
+        "Kiểm tra token tại chỗ bằng khoá công khai, không gọi dịch vụ đăng nhập.",
+        "Giới hạn tốc độ nhận kết nối mới, quá thì từ chối sớm.",
+        "Nối lại phải nhẹ: chỉ gửi phần thiếu kể từ mã cuối, không tải lại toàn bộ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bảo đảm tin nhắn đúng thứ tự trong nhóm chat nhiều máy chủ thế nào?",
+        "answer": "Không dựa vào giờ của máy người gửi. Tin của một phòng đi qua một nơi cấp số tăng dần, như một partition theo mã phòng hoặc một dòng đếm trong database. Client sắp theo số, thấy thiếu số thì hỏi bù. Chỉ cần thứ tự trong một phòng, giữa các phòng thì không, nên vẫn chia tải được."
+      },
+      {
+        "question": "Tự dựng hay dùng dịch vụ như Ably, Pusher?",
+        "answer": "Mình tính theo số kết nối đồng thời và số tin mỗi tháng. Dưới vài chục nghìn kết nối, dịch vụ ngoài rẻ hơn lương người trực. Vượt mức đó, tiền theo tin tăng nhanh và tự dựng bắt đầu có lợi. Dù chọn gì, mình bọc sau một interface và giữ dữ liệu gốc ở database của mình."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao tách tầng giữ kết nối khỏi nghiệp vụ?",
+        "options": [
+          "Để mỗi máy giữ được nhiều kết nối hơn giới hạn cổng",
+          "Để trình duyệt cũ cũng kết nối được",
+          "Đưa bản nghiệp vụ mới lên mà không ngắt kết nối"
+        ],
+        "answer": 2,
+        "explanation": "Tầng giữ kết nối rất ít thay đổi nên hiếm khi phải khởi động lại."
+      },
+      {
+        "question": "Phòng livestream 100.000 người, 500 tin mỗi giây. Xử lý hợp lý nhất?",
+        "options": [
+          "Gom tin theo nhịp và bỏ bớt tin cũ",
+          "Lưu mọi tin rồi bắt client tải dần",
+          "Mở cho mỗi người thêm một kết nối"
+        ],
+        "answer": 0,
+        "explanation": "Không ai đọc kịp 500 tin mỗi giây, gom lại giảm số lần gửi."
+      },
+      {
+        "question": "CRDT giúp gì khi nhiều người cùng sửa?",
+        "options": [
+          "Khoá đoạn văn khi có người đang gõ",
+          "Gộp theo thứ tự nào cũng ra cùng kết quả",
+          "Chọn bản của người sửa sau cùng"
+        ],
+        "answer": 1,
+        "explanation": "Nhờ vậy làm việc lúc mất mạng rồi gộp lại vẫn được."
+      }
+    ]
+  },
+  "graphql": {
+    "goal": "Vận hành GraphQL cho nhiều đội: schema chung, hiệu năng đo được, và biết lúc nào nên dừng.",
+    "parts": [
+      {
+        "title": "Một schema, nhiều đội",
+        "text": "Federation cho mỗi đội giữ phần schema của mình, một cổng ghép lại. Order do đội đơn hàng giữ, đội giao hàng thêm trường tình trạng giao vào Order. Cần có luật đặt tên, người trông coi, và CI kiểm tra ghép được trước khi đưa lên. Cổng trở thành chỗ mọi request đi qua, nên phải rất ổn định.",
+        "code": {
+          "language": "graphql",
+          "text": "# Đội giao hàng bổ sung vào kiểu của đội đơn hàng\ntype Order @key(fields: \"id\") {\n  id: ID!\n  shipment: Shipment\n}\ntype Shipment {\n  status: ShipmentStatus!\n  expectedAt: DateTime\n}"
+        }
+      },
+      {
+        "title": "Theo dõi theo trường",
+        "text": "Một địa chỉ duy nhất, luôn trả 200, nên biểu đồ theo đường dẫn vô dụng. Bắt mỗi truy vấn có tên, đo theo tên. Đo từng trường: ai gọi, bao lâu, lỗi bao nhiêu. Số liệu theo trường còn cho biết trường nào không ai dùng nữa để bỏ. Lỗi nằm trong thân response nên phải đếm riêng."
+      },
+      {
+        "title": "Thiết kế schema theo nghiệp vụ",
+        "text": "Schema sinh thẳng từ bảng database kéo theo mọi vụng về của database. Đặt tên theo điều người dùng làm: cancelOrder thay vì updateOrder với 20 trường. Kết quả của mutation nên gồm cả lỗi nghiệp vụ dưới dạng kiểu, để phía giao diện buộc phải xử lý hết loại.",
+        "code": {
+          "language": "graphql",
+          "text": "union CancelOrderResult = Order | OrderAlreadyShipped | OrderNotFound\n\ntype Mutation {\n  cancelOrder(id: ID!): CancelOrderResult!\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Màn hình chính của app mất 4 giây dù mỗi dịch vụ đều nhanh",
+      "situation": "Truy vấn 180 trường, đi qua 9 dịch vụ.",
+      "steps": [
+        "Lấy trace của một truy vấn: ba tầng chờ nối tiếp vì trường sau cần mã của trường trước.",
+        "Đưa mã cần thiết ra sớm hơn trong schema để cổng gọi song song.",
+        "Tách truy vấn: phần nhìn thấy ngay và phần cuộn xuống mới cần, hoặc dùng @defer.",
+        "Nhớ kết quả ở cổng cho phần giống nhau với mọi người, theo thời hạn khai từng trường."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Mời bên thứ ba dùng GraphQL công khai, bạn lo gì?",
+        "answer": "Truy vấn nặng khó lường, nên tính điểm chi phí trước và giới hạn theo điểm, không theo số lần gọi. Tắt gợi ý tên trường nếu schema có phần nội bộ. Phân trang bắt buộc. Tài liệu và ví dụ tốt. Nhiều đối tác vẫn muốn REST và webhook, nên mình hỏi họ trước khi xây."
+      },
+      {
+        "question": "Khi nào bạn khuyên bỏ GraphQL?",
+        "answer": "Khi chỉ còn một giao diện, một đội, mỗi màn hình một truy vấn cố định. Lúc đó đang trả giá cho sự linh hoạt không ai dùng: cổng phải trực, công cụ phải học, phân quyền từng trường. Chuyển dần từng màn hình sang REST hoặc RPC có kiểu, giữ tên truy vấn để đo mức dùng cho tới khi về 0."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "API GraphQL lỗi mà biểu đồ mã trạng thái vẫn toàn 200. Vì sao?",
+        "options": [
+          "Trình duyệt tự sửa mã lỗi thành 200",
+          "Lỗi thường nằm trong thân response",
+          "Cổng GraphQL ẩn mọi lỗi với hệ thống theo dõi"
+        ],
+        "answer": 1,
+        "explanation": "Phải đếm lỗi theo tên truy vấn và theo trường."
+      },
+      {
+        "question": "Mutation nên đặt tên và thiết kế thế nào?",
+        "options": [
+          "Theo việc người dùng làm, như cancelOrder",
+          "Theo bảng, như updateOrdersTable",
+          "Một mutation save chung cho mọi loại dữ liệu"
+        ],
+        "answer": 0,
+        "explanation": "Tên theo nghiệp vụ thì quyền và luật rõ ràng hơn."
+      },
+      {
+        "question": "Giới hạn người gọi GraphQL công khai theo cách nào công bằng?",
+        "options": [
+          "Theo số lần gọi mỗi phút của từng khoá API",
+          "Theo số ký tự của truy vấn",
+          "Theo điểm chi phí của từng truy vấn"
+        ],
+        "answer": 2,
+        "explanation": "Một truy vấn có thể nặng gấp nghìn lần truy vấn khác."
+      }
+    ]
+  },
+  "grpc": {
+    "goal": "Xây tầng giao tiếp giữa hàng chục dịch vụ: đáng tin, quan sát được, và tiến hoá được.",
+    "parts": [
+      {
+        "title": "Kho hợp đồng chung",
+        "text": "Các file .proto nằm một nơi, CI kiểm tra tương thích và quy ước, rồi sinh thư viện cho từng ngôn ngữ theo phiên bản. Đội nào cũng thấy hợp đồng của đội khác. Đổi phá vỡ thì tạo gói mới như order.v2, chạy song song tới khi không còn ai gọi v1.",
+        "code": {
+          "language": "yaml",
+          "text": "# buf.yaml\nversion: v2\nmodules:\n  - path: proto\nlint:\n  use: [STANDARD]\nbreaking:\n  use: [WIRE_JSON]"
+        }
+      },
+      {
+        "title": "Chính sách gọi nằm ở một chỗ",
+        "text": "Mỗi dịch vụ tự viết thử lại một kiểu thì lúc sự cố không đoán được gì. Đưa vào service config hoặc service mesh: hạn chót, số lần thử, ngắt mạch, mã hoá hai chiều (mTLS). Đổi lại, mesh thêm một lớp phải hiểu khi tìm lỗi, và tốn thêm tài nguyên cho mỗi pod.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"methodConfig\": [{\n    \"name\": [{ \"service\": \"stock.v1.StockService\", \"method\": \"Get\" }],\n    \"timeout\": \"0.5s\",\n    \"retryPolicy\": {\n      \"maxAttempts\": 3,\n      \"initialBackoff\": \"0.05s\",\n      \"maxBackoff\": \"0.5s\",\n      \"backoffMultiplier\": 2,\n      \"retryableStatusCodes\": [\"UNAVAILABLE\"]\n    }\n  }]\n}"
+        }
+      },
+      {
+        "title": "Dòng dữ liệu dài",
+        "text": "Streaming tiện để đẩy cập nhật, nhưng một luồng sống hàng giờ dính vào một máy, không được chia tải lại, và đưa bản mới lên là đứt. Giới hạn tuổi luồng, cho nối lại từ vị trí cuối, và có kiểm soát tốc độ. Lấy danh sách lớn một lần thì phân trang đơn giản hơn."
+      }
+    ],
+    "case": {
+      "title": "Một dịch vụ lá chậm 300 mili giây làm trang chủ lỗi 20%",
+      "situation": "Chuỗi gọi sâu năm tầng, tầng nào cũng thử lại 3 lần.",
+      "steps": [
+        "Trace cho thấy dịch vụ lá nhận gấp hàng chục lần lượt gọi bình thường vì thử lại nhân lên qua từng tầng.",
+        "Tắt thử lại ở các tầng giữa, chỉ để ở tầng ngoài cùng, có ngân sách thử lại.",
+        "Truyền hạn chót xuyên suốt, tầng dưới thấy đã hết giờ thì không làm nữa.",
+        "Phần dữ liệu đó không bắt buộc cho trang chủ, nên cho phép thiếu và dùng bản nhớ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn chọn gRPC, REST hay sự kiện giữa hai dịch vụ dựa vào đâu?",
+        "answer": "Bên gọi có cần câu trả lời để đi tiếp không. Cần thì gọi thẳng, gRPC khi nội bộ và nhiều lượt, REST khi muốn đơn giản hoặc có bên ngoài. Không cần thì phát sự kiện, để hai bên không phải cùng sống. Mình tránh chuỗi gọi thẳng quá hai ba tầng, và coi mỗi lời gọi thẳng là một sự phụ thuộc phải giải thích được."
+      },
+      {
+        "question": "Làm sao tìm lỗi gRPC trên máy thật khi dữ liệu là nhị phân?",
+        "answer": "Ghi log ở interceptor: tên phương thức, mã trạng thái, thời gian, mã theo dõi, kích thước, không ghi nội dung nhạy cảm. Bật reflection ở môi trường thử để dùng grpcurl. Trace xuyên dịch vụ là công cụ chính. Cần xem nội dung thì có cơ chế bật tạm theo mã theo dõi, có che trường nhạy cảm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Năm tầng dịch vụ, tầng nào cũng thử tối đa 3 lần. Dịch vụ cuối có thể nhận gấp bao nhiêu lần?",
+        "options": [
+          "3 lần",
+          "12 lần",
+          "Tới 81 lần, vì bốn lần gọi nối nhau đều nhân 3"
+        ],
+        "answer": 2,
+        "explanation": "Mỗi chặng nhân thêm 3: bốn chặng là 3 mũ 4."
+      },
+      {
+        "question": "Cần đổi phá vỡ một dịch vụ gRPC đang có 12 bên gọi. Làm sao?",
+        "options": [
+          "Tạo gói v2 chạy song song tới khi hết người gọi v1",
+          "Sửa thẳng v1 rồi báo mọi người nâng cấp",
+          "Tái sử dụng số trường cũ cho kiểu mới"
+        ],
+        "answer": 0,
+        "explanation": "Hai phiên bản cùng sống thì mỗi bên chuyển theo nhịp của mình."
+      },
+      {
+        "question": "Bên gọi không cần câu trả lời để đi tiếp. Nên dùng kiểu nào?",
+        "options": [
+          "gRPC với hạn chót thật dài",
+          "Phát sự kiện qua hàng đợi",
+          "REST rồi bỏ qua lỗi trả về"
+        ],
+        "answer": 1,
+        "explanation": "Bên nhận tạm chết cũng không làm hỏng bên gửi."
+      }
+    ]
+  }
+}

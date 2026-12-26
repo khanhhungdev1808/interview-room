@@ -1,0 +1,513 @@
+{
+  "docker": {
+    "goal": "Quản lý image như sản phẩm: chuỗi cung ứng an toàn, chạy được nhiều kiến trúc, và chẩn đoán sâu.",
+    "parts": [
+      {
+        "title": "Image đáng tin",
+        "text": "Ghim image nền theo mã băm, để công cụ tự đề nghị cập nhật. Quét lỗ hổng trong CI, nhưng chỉ chặn khi lỗi thật sự chạm tới được, nếu không mọi người sẽ tắt nó. Ký image và cho cụm chỉ chạy image đã ký. Build lại định kỳ dù code không đổi, vì image nền có bản vá mới.",
+        "code": {
+          "language": "dockerfile",
+          "text": "# syntax=docker/dockerfile:1\nFROM golang:1.25 AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nARG TARGETOS TARGETARCH\nRUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags='-s -w' -o /app ./cmd/api\n\nFROM gcr.io/distroless/static-debian12:nonroot\nCOPY --from=build /app /app\nENTRYPOINT [\"/app\"]"
+        }
+      },
+      {
+        "title": "Nhiều kiến trúc",
+        "text": "Máy lập trình viên là ARM, máy chủ là x86, hoặc ngược lại để tiết kiệm tiền. Build một tên chứa cả hai bằng buildx. Giả lập rất chậm, nên biên dịch chéo hoặc dùng máy đúng kiến trúc trong CI. Thư viện có phần viết bằng C là chỗ hay hỏng nhất."
+      },
+      {
+        "title": "Bên dưới container",
+        "text": "Mỗi container dùng chung nhân với máy, nên lỗ hổng nhân ảnh hưởng tất cả. Chạy code của người lạ thì cần lớp cách ly dày hơn như gVisor hoặc máy ảo nhỏ. Giới hạn CPU được thực hiện bằng cách cho chạy một phần trong mỗi 100 mili giây, dùng hết là đứng chờ, nên p99 xấu dù CPU trung bình thấp."
+      }
+    ],
+    "case": {
+      "title": "Container chạy tốt ở máy, lên máy chủ thì p99 cao gấp 10",
+      "situation": "Giới hạn 1 CPU, CPU trung bình 35%.",
+      "steps": [
+        "Xem cpu.stat trong cgroup: nr_throttled tăng liên tục, tức là bị chặn từng nhịp.",
+        "Ứng dụng tưởng có 64 nhân nên mở 64 luồng, dùng hết phần thời gian trong 10 mili giây rồi đứng 90 mili giây.",
+        "Cho ứng dụng biết đúng số nhân (GOMAXPROCS, số worker, cấu hình JVM).",
+        "Tăng giới hạn hoặc bỏ giới hạn CPU, chỉ giữ phần xin trước, rồi đo lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Không có shell trong image distroless, làm sao xem lỗi?",
+        "answer": "Dùng docker debug hoặc kubectl debug gắn một container tạm có đủ công cụ, dùng chung không gian tiến trình và mạng với container đang lỗi. Log và số đo phải đủ tốt để ít khi cần vào. Cần thử tại chỗ thì có biến thể image kèm shell chỉ dùng ở môi trường thử."
+      },
+      {
+        "question": "Docker Compose có dùng cho chạy thật được không?",
+        "answer": "Được, với một máy và nhu cầu vừa phải: có tự khởi động lại, kiểm tra sức khoẻ, bí mật từ file. Thiếu là nhiều máy, tự chuyển khi máy hỏng, và thay bản không gián đoạn, phải tự làm thêm. Mình ghi rõ thời gian ngừng chấp nhận được. Khi con số đó không cho phép một máy nữa thì chuyển sang nền tảng khác."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "CPU trung bình 35% mà p99 rất xấu trong container giới hạn CPU. Nghi gì?",
+        "options": [
+          "Bộ nhớ sắp hết nên container bị khởi động lại",
+          "Bị chặn từng nhịp vì dùng hết phần thời gian",
+          "Volume chưa được gắn đúng quyền"
+        ],
+        "answer": 1,
+        "explanation": "Xem nr_throttled trong cpu.stat để xác nhận."
+      },
+      {
+        "question": "Vì sao phải build lại image định kỳ dù code không đổi?",
+        "options": [
+          "Để nhận bản vá của image nền",
+          "Để mã băm của image ngắn lại",
+          "Để giảm số lớp của image"
+        ],
+        "answer": 0,
+        "explanation": "Lỗ hổng mới được tìm thấy trong những gói cũ."
+      },
+      {
+        "question": "Chạy code do người dùng gửi lên. Container thường có đủ an toàn không?",
+        "options": [
+          "Đủ, nếu image dựa trên Alpine",
+          "Đủ, nếu giới hạn bộ nhớ 256 MB",
+          "Chưa, vì dùng chung nhân với máy chủ"
+        ],
+        "answer": 2,
+        "explanation": "Cần thêm lớp cách ly như gVisor hoặc máy ảo nhỏ."
+      }
+    ]
+  },
+  "cicd": {
+    "goal": "Thiết kế quy trình phát hành cho nhiều đội: nhanh, an toàn, và tự chứng minh được.",
+    "parts": [
+      {
+        "title": "Phát hành dần có tự quyết định",
+        "text": "Đưa bản mới cho 5% lưu lượng, tự so tỷ lệ lỗi và độ trễ với bản cũ trong cùng khoảng thời gian, đạt thì lên 25%, 50%, không đạt thì tự quay lại. Công cụ như Argo Rollouts hay Flagger làm việc này. Số đo phải có ý nghĩa: so theo nghiệp vụ như tỷ lệ thanh toán thành công, không chỉ CPU.",
+        "code": {
+          "language": "yaml",
+          "text": "apiVersion: argoproj.io/v1alpha1\nkind: Rollout\nmetadata: { name: shop }\nspec:\n  strategy:\n    canary:\n      steps:\n        - setWeight: 5\n        - pause: { duration: 10m }\n        - analysis:\n            templates: [{ templateName: ty-le-thanh-toan }]\n        - setWeight: 50\n        - pause: { duration: 10m }"
+        }
+      },
+      {
+        "title": "Đổi database cùng nhịp với code",
+        "text": "Mở rộng rồi thu hẹp: thêm cột mới, code ghi cả hai, chép dữ liệu cũ, code đọc cột mới, ngừng ghi cột cũ, bỏ cột cũ. Sáu bước, ít nhất ba lần phát hành. Nghe dài, nhưng ở bước nào cũng quay lại được. Đặt kiểm tra trong CI để chặn lệnh bỏ cột đi cùng code vẫn dùng nó."
+      },
+      {
+        "title": "Quy định mà không làm chậm",
+        "text": "Ngành tài chính cần chứng minh ai duyệt, thử gì, đưa lên lúc nào. Thay vì họp duyệt mỗi tuần, để quy trình tự ghi lại: pull request có người duyệt, kết quả test, chứng thực nguồn gốc, tất cả gắn với mã bản phát hành. Kiểm toán hỏi thì xuất ra được trong vài phút."
+      }
+    ],
+    "case": {
+      "title": "Đội muốn phát hành nhiều lần mỗi ngày nhưng lần nào cũng có lỗi lọt",
+      "situation": "Tỷ lệ phát hành gây sự cố là 22%.",
+      "steps": [
+        "Phân loại lỗi trong ba tháng: bao nhiêu do cấu hình, do database, do logic, do dịch vụ khác.",
+        "Phần lớn là cấu hình khác nhau giữa hai môi trường: kiểm tra cấu hình lúc khởi động và so tự động.",
+        "Giảm kích thước mỗi lần, mở dần cho khách, quay lại dưới 5 phút.",
+        "Xem lại sự cố không đổ lỗi, mỗi lần ra một việc sửa quy trình có người nhận và có hạn."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Môi trường thử giống thật tới đâu là đủ?",
+        "answer": "Không bao giờ giống hoàn toàn: dữ liệu, tải và tích hợp đều khác. Mình giữ giống nhau ở phiên bản, cấu hình và cách đưa lên. Dữ liệu là bản đã che và thu nhỏ nhưng giữ được phân bố. Phần còn thiếu thì bù bằng phát hành dần và công tắc trên máy thật. Mỗi pull request có một môi trường tạm thì tốt hơn một môi trường chung luôn bị giành."
+      },
+      {
+        "question": "Làm sao rút CI từ 40 phút xuống 10 phút?",
+        "answer": "Đo đường dài nhất, không phải tổng thời gian. Chỉ chạy phần bị ảnh hưởng. Chia test theo thời gian chạy đã ghi để các máy xong cùng lúc. Cache build từ xa. Chuyển test chậm nhất xuống tầng thấp hơn. Bộ đầy đủ chạy trong hàng đợi gộp thay vì ở mọi lần đẩy. Đặt cảnh báo khi vượt 10 phút, nếu không sáu tháng sau lại về 40."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đổi tên cột trong database theo cách mở rộng rồi thu hẹp. Bước đầu tiên là gì?",
+        "options": [
+          "Đổi tên cột rồi đưa code mới lên ngay",
+          "Bỏ cột cũ khi ít người dùng",
+          "Thêm cột mới, vẫn giữ cột cũ"
+        ],
+        "answer": 2,
+        "explanation": "Code cũ vẫn chạy được nên lúc nào cũng quay lại được."
+      },
+      {
+        "question": "Phát hành dần nên tự quyết định dựa vào số đo nào có ý nghĩa nhất?",
+        "options": [
+          "Tỷ lệ thanh toán thành công so với bản cũ",
+          "Dung lượng đĩa còn trống của máy mới",
+          "Số dòng code thay đổi trong bản mới"
+        ],
+        "answer": 0,
+        "explanation": "Đó là thứ khách và công ty thật sự quan tâm."
+      },
+      {
+        "question": "CI chạy 8 việc song song, muốn nhanh hơn thì nên tối ưu việc nào?",
+        "options": [
+          "Việc có nhiều dòng log nhất",
+          "Việc nằm trên đường dài nhất",
+          "Việc có tên đứng đầu danh sách"
+        ],
+        "answer": 1,
+        "explanation": "Tổng thời gian do chuỗi việc dài nhất quyết định."
+      }
+    ]
+  },
+  "aws": {
+    "goal": "Thiết kế và quản lý hạ tầng cho cả công ty: nhiều tài khoản, chịu thảm hoạ, và tối ưu chi phí.",
+    "parts": [
+      {
+        "title": "Tách tài khoản",
+        "text": "Mọi thứ trong một tài khoản thì một lỗi quyền là mất tất cả. Tách theo môi trường và theo đội, quản lý bằng Organizations, đặt giới hạn cứng ở trên (SCP) như cấm tắt nhật ký, cấm dùng vùng lạ. Nhật ký gửi về một tài khoản riêng mà không ai sửa được. Người dùng vào bằng đăng nhập một lần với quyền tạm."
+      },
+      {
+        "title": "Chọn mức chịu thảm hoạ",
+        "text": "Hai câu hỏi: được mất bao nhiêu phút dữ liệu (RPO), phải sống lại trong bao lâu (RTO). Chỉ sao lưu sang vùng khác thì rẻ, hồi phục nhiều giờ. Giữ sẵn database chép sang và hạ tầng tối thiểu thì vài chục phút. Chạy song song hai vùng thì gần như ngay, nhưng tốn gấp đôi và rất phức tạp. Chọn theo thiệt hại mỗi giờ ngừng.",
+        "code": {
+          "language": "hcl",
+          "text": "# Bản sao lưu nằm ở vùng khác, không ai xoá được trong 35 ngày\nresource \"aws_backup_vault_lock_configuration\" \"khoa\" {\n  provider           = aws.tokyo\n  backup_vault_name  = aws_backup_vault.du_phong.name\n  min_retention_days = 35\n}\nresource \"aws_backup_plan\" \"hang_ngay\" {\n  name = \"hang-ngay\"\n  rule {\n    rule_name         = \"chinh\"\n    target_vault_name = aws_backup_vault.chinh.name\n    schedule          = \"cron(0 18 * * ? *)\" # 1 giờ sáng ở Việt Nam\n    copy_action { destination_vault_arn = aws_backup_vault.du_phong.arn }\n  }\n}"
+        }
+      },
+      {
+        "title": "Chi phí là một số đo kỹ thuật",
+        "text": "Tính chi phí trên mỗi đơn hàng, không chỉ tổng tiền. Phần tải nền ổn định thì mua cam kết (Savings Plans), phần co giãn thì theo giờ, việc chạy lại được thì máy spot rẻ hơn rất nhiều. Tắt môi trường thử ban đêm. Mỗi đội thấy hoá đơn của mình thì tự biết tiết kiệm."
+      }
+    ],
+    "case": {
+      "title": "Khoá quản trị bị lộ, có máy đào tiền ảo ở 12 vùng",
+      "situation": "Hoá đơn 14.000 đô la trong một đêm.",
+      "steps": [
+        "Vô hiệu khoá, thu hồi phiên tạm đang còn hạn, chặn bằng SCP ở mức tổ chức.",
+        "Dùng CloudTrail liệt kê mọi việc khoá đó đã làm, tìm cả người dùng, vai trò, hàm mà kẻ xấu tạo để quay lại.",
+        "Xoá tài nguyên lạ, đổi mọi bí mật mà khoá đó đọc được, mở yêu cầu với AWS về hoá đơn.",
+        "Bỏ hẳn khoá dài hạn, chặn vùng không dùng, bật GuardDuty và cảnh báo chi phí theo giờ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Serverless hoàn toàn cho một sản phẩm mới, ưu và nhược?",
+        "answer": "Khởi đầu gần như không tốn, tự co giãn, ít việc vận hành. Đổi lại: khởi động nguội, giới hạn thời gian chạy, khó chạy thử ở máy mình, gắn chặt với nhà cung cấp, và khi tải đều và lớn thì đắt hơn container. Mình bắt đầu bằng nó cho việc theo sự kiện, API chính thì để trong container để sau này dễ chuyển."
+      },
+      {
+        "question": "Bạn thiết kế mạng cho hệ thống có dữ liệu nhạy cảm thế nào?",
+        "answer": "Ba lớp mạng con: công khai chỉ có bộ chia tải, riêng cho ứng dụng, riêng hơn cho dữ liệu và không có đường ra internet. Security group cho phép theo nhóm, không theo dải IP. Ra ngoài phải qua proxy có danh sách cho phép, để dữ liệu bị lấy cũng khó gửi đi. Truy cập dịch vụ AWS qua VPC endpoint."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "RPO 5 phút nghĩa là gì?",
+        "options": [
+          "Hệ thống phải chạy lại sau 5 phút",
+          "Được mất tối đa 5 phút dữ liệu",
+          "Mỗi 5 phút phải kiểm tra sức khoẻ"
+        ],
+        "answer": 1,
+        "explanation": "Thời gian phải chạy lại là RTO."
+      },
+      {
+        "question": "Việc xử lý ảnh có thể chạy lại bất cứ lúc nào, tốn nhiều máy. Loại máy nào rẻ nhất?",
+        "options": [
+          "Máy theo giờ ở vùng gần nhất",
+          "Máy cam kết ba năm",
+          "Máy spot"
+        ],
+        "answer": 2,
+        "explanation": "Máy spot có thể bị thu hồi, nên hợp với việc chạy lại được."
+      },
+      {
+        "question": "Vì sao để nhật ký CloudTrail ở một tài khoản riêng?",
+        "options": [
+          "Kẻ chiếm được tài khoản chính cũng không xoá dấu vết được",
+          "CloudTrail chỉ ghi được sự kiện của tài khoản khác tài khoản chứa nó",
+          "CloudTrail không ghi được trong cùng tài khoản"
+        ],
+        "answer": 0,
+        "explanation": "Điều tra sự cố cần nhật ký còn nguyên vẹn."
+      }
+    ]
+  },
+  "kubernetes": {
+    "goal": "Vận hành nền tảng Kubernetes cho nhiều đội: công bằng, an toàn, và nâng cấp không ai hay.",
+    "parts": [
+      {
+        "title": "Xếp chỗ thông minh",
+        "text": "Ba bản của một dịch vụ rơi vào cùng một máy thì mất máy là mất hết. topologySpreadConstraints rải chúng ra nhiều vùng. PriorityClass để dịch vụ thanh toán được ưu tiên khi thiếu chỗ. Tính request theo số đo thật, vì xin gấp ba lần nhu cầu thì trả tiền cho máy ngồi không.",
+        "code": {
+          "language": "yaml",
+          "text": "topologySpreadConstraints:\n  - maxSkew: 1\n    topologyKey: topology.kubernetes.io/zone\n    whenUnsatisfiable: DoNotSchedule\n    labelSelector: { matchLabels: { app: shop } }\n---\napiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata: { name: shop }\nspec:\n  minAvailable: 2\n  selector: { matchLabels: { app: shop } }"
+        }
+      },
+      {
+        "title": "Nhiều đội trên một cụm",
+        "text": "Mỗi đội một namespace, có hạn mức tài nguyên, quyền chỉ trong phạm vi đó. NetworkPolicy mặc định cấm, mở từng đường cần thiết. Pod Security chặn container đặc quyền. Admission policy tự từ chối cấu hình thiếu request, thiếu nhãn chủ sở hữu, hoặc dùng tag latest. Khách hàng thật sự không tin nhau thì tách cụm."
+      },
+      {
+        "title": "Nâng cấp thường xuyên",
+        "text": "Kubernetes ra ba bản mỗi năm và chỉ hỗ trợ khoảng một năm. Nâng từng bản một. Trước đó tìm API sắp bỏ trong cấu hình, kiểm tra các thành phần cài thêm có theo kịp không. Thay từng nhóm máy, tôn trọng PDB. Hai cụm song song rồi chuyển lưu lượng là cách an toàn hơn cho bước nhảy lớn."
+      }
+    ],
+    "case": {
+      "title": "Nửa số pod không phân giải được tên miền trong giờ cao điểm",
+      "situation": "Lỗi lúc có lúc không, dịch vụ nào cũng bị.",
+      "steps": [
+        "Kiểm tra CoreDNS: CPU chạm giới hạn, bị bóp, request rơi.",
+        "Mỗi lần gọi tên ngoài cụm sinh thêm vài câu hỏi vì ndots mặc định là 5. Thêm dấu chấm cuối tên hoặc giảm ndots cho dịch vụ gọi nhiều.",
+        "Tăng số bản CoreDNS theo kích thước cụm, thêm bộ nhớ đệm DNS trên từng máy.",
+        "Đặt cảnh báo cho độ trễ và tỷ lệ lỗi DNS, vì đây là phụ thuộc chung của tất cả."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Helm, Kustomize hay viết YAML tay cho 30 dịch vụ?",
+        "answer": "Viết tay thì 30 bản lệch nhau. Mình làm một khuôn chung với ít tham số: tên, image, số bản, tài nguyên, đường dẫn. Dùng Helm chart hoặc Kustomize đều được, quan trọng là một chủ và có phiên bản. Áp dụng qua GitOps, không ai kubectl apply bằng tay lên cụm thật."
+      },
+      {
+        "question": "Có nên chạy database trong Kubernetes không?",
+        "answer": "Được, với operator tốt và đội hiểu cả hai thứ. Nhưng phải tự lo ổ đĩa, sao lưu, nâng cấp, chuyển máy. Nếu có dịch vụ quản lý sẵn thì thường rẻ hơn khi tính cả công người. Mình để trong cụm những thứ dựng lại được như cache, môi trường thử, còn dữ liệu gốc thì để dịch vụ quản lý."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mất một vùng làm dịch vụ chết dù có ba bản chạy. Thiếu cấu hình nào?",
+        "options": [
+          "livenessProbe với thời gian ngắn hơn",
+          "topologySpreadConstraints theo vùng",
+          "resources.limits cho CPU"
+        ],
+        "answer": 1,
+        "explanation": "Ba bản đã nằm chung một vùng vì không ai bắt chúng rải ra."
+      },
+      {
+        "question": "Muốn mọi pod đều khai request và nhãn chủ sở hữu. Cách chắc nhất?",
+        "options": [
+          "Gửi mail nhắc các đội mỗi tháng",
+          "Viết trong tài liệu cho người mới",
+          "Admission policy từ chối cấu hình thiếu"
+        ],
+        "answer": 2,
+        "explanation": "Luật được kiểm tra tự động thì không ai quên được."
+      },
+      {
+        "question": "NetworkPolicy nên bắt đầu thế nào?",
+        "options": [
+          "Cấm mặc định rồi mở từng đường cần dùng",
+          "Cho phép tất cả rồi chặn địa chỉ xấu",
+          "Chỉ áp dụng cho namespace mặc định"
+        ],
+        "answer": 0,
+        "explanation": "Pod bị chiếm cũng khó đi lang thang trong cụm."
+      }
+    ]
+  },
+  "terraform": {
+    "goal": "Xây nền tảng hạ tầng bằng code cho nhiều đội: module tốt, kiểm soát tự động, và thay đổi an toàn.",
+    "parts": [
+      {
+        "title": "Module là một API",
+        "text": "Module tốt nhận ít tham số, có mặc định an toàn, và giấu đi chi tiết. Module chuyển tiếp 80 biến cho nhà cung cấp thì chẳng giúp gì. Đánh phiên bản, có ví dụ chạy được, có test. Đội dùng chỉ khai \"một database cho đơn hàng, cỡ nhỏ\", còn mã hoá, sao lưu, nhãn thì module lo.",
+        "code": {
+          "language": "hcl",
+          "text": "variable \"size\" {\n  type        = string\n  description = \"nho, vua hoặc lon\"\n  validation {\n    condition     = contains([\"nho\", \"vua\", \"lon\"], var.size)\n    error_message = \"size phải là nho, vua hoặc lon.\"\n  }\n}\nlocals {\n  class = { nho = \"db.t4g.medium\", vua = \"db.r7g.large\", lon = \"db.r7g.2xlarge\" }\n}\nrun \"ma_hoa_luon_bat\" { # đặt trong file database.tftest.hcl\n  command = plan\n  assert {\n    condition     = aws_db_instance.this.storage_encrypted\n    error_message = \"Database phải được mã hoá\"\n  }\n}"
+        }
+      },
+      {
+        "title": "Kiểm soát trước khi áp dụng",
+        "text": "Pull request tự chạy plan và dán kết quả. Luật viết bằng code (OPA, Sentinel) chặn bucket công khai, máy quá lớn, tài nguyên thiếu nhãn. Ước lượng chi phí hiện ngay trong pull request. Chỉ quy trình tự động được apply, bằng đúng bản plan đã duyệt."
+      },
+      {
+        "title": "Chia nhỏ để giới hạn thiệt hại",
+        "text": "Một state chứa 3.000 tài nguyên thì plan mất 15 phút và ai cũng sợ. Chia theo tốc độ thay đổi và mức nguy hiểm: mạng hiếm khi đổi, ứng dụng đổi hằng ngày. Các phần nối nhau qua vài giá trị công bố rõ ràng, không đọc thẳng state của nhau khắp nơi."
+      }
+    ],
+    "case": {
+      "title": "Plan sạch, apply xong thì mất kết nối toàn hệ thống",
+      "situation": "Một thay đổi security group xoá luật cũ trước khi thêm luật mới.",
+      "steps": [
+        "Áp lại cấu hình trước đó để hồi phục, tránh sửa tay rồi quên.",
+        "Nguyên nhân: đổi luật khiến Terraform thay cả nhóm, xoá rồi mới tạo.",
+        "Tách từng luật thành tài nguyên riêng, đặt create_before_destroy cho thứ đang được dùng.",
+        "Thêm luật tự động đánh dấu plan có xoá hoặc thay thế tài nguyên mạng, bắt buộc người thứ hai đọc."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Terraform, OpenTofu, Pulumi hay CDK, bạn chọn thế nào?",
+        "answer": "Terraform và OpenTofu dùng chung cú pháp, nhiều người biết, OpenTofu giữ giấy phép mở. Pulumi và CDK viết bằng ngôn ngữ thường, hợp với logic phức tạp và đội lập trình, nhưng dễ viết quá khôn làm người khác khó đọc. Mình ưu tiên thứ đội vận hành đọc được lúc 3 giờ sáng."
+      },
+      {
+        "question": "Đưa hạ tầng đã tạo tay 5 năm vào Terraform thế nào?",
+        "answer": "Kiểm kê trước, gắn nhãn, tìm thứ không ai dùng để xoá. Import từng phần theo mức quan trọng, bắt đầu từ thứ hay đổi. Viết code tới khi plan không còn khác biệt, lúc đó mới coi là xong. Sau mỗi phần thì khoá quyền sửa tay của phần đó. Không cố làm hết trong một quý."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Module nào có ích nhất cho các đội khác?",
+        "options": [
+          "Module cho chỉnh mọi thuộc tính của nhà cung cấp",
+          "Module ít tham số, có mặc định an toàn",
+          "Module gộp toàn bộ hạ tầng vào một chỗ"
+        ],
+        "answer": 1,
+        "explanation": "Người dùng chỉ khai điều mình quan tâm, phần còn lại đã đúng sẵn."
+      },
+      {
+        "question": "Chặn việc tạo bucket công khai chắc nhất bằng cách nào?",
+        "options": [
+          "Luật tự động kiểm tra plan trước khi apply",
+          "Script quét toàn bộ bucket mỗi đêm rồi gửi mail",
+          "Nhắc trong buổi họp đầu tuần"
+        ],
+        "answer": 0,
+        "explanation": "Vi phạm bị chặn trước khi thành hiện thực."
+      },
+      {
+        "question": "State chứa 3.000 tài nguyên, plan 15 phút. Nên làm gì?",
+        "options": [
+          "Chạy plan ít lại, mỗi tháng một lần",
+          "Bỏ bớt tài nguyên ít đổi khỏi code và quản lý bằng tay",
+          "Chia state theo tốc độ đổi và mức nguy hiểm"
+        ],
+        "answer": 2,
+        "explanation": "Mỗi phần nhỏ chạy nhanh và sai thì ảnh hưởng ít."
+      }
+    ]
+  },
+  "monitoring": {
+    "goal": "Xây văn hoá vận hành: mục tiêu rõ, trực sự cố bền sức, và học được từ mỗi lần hỏng.",
+    "parts": [
+      {
+        "title": "Cảnh báo theo tốc độ cháy ngân sách",
+        "text": "Mục tiêu 99,9% trong 30 ngày cho phép hỏng 0,1%. Nếu đang hỏng 1,44% thì ngân sách cháy nhanh gấp 14,4 lần, hết 2% ngân sách tháng chỉ trong một giờ: gọi người dậy. Cháy nhẹ gấp 1 lần kéo dài ba ngày thì tạo việc cho giờ hành chính. Dùng hai khoảng thời gian để cảnh báo tự tắt nhanh khi đã ổn.",
+        "code": {
+          "language": "yaml",
+          "text": "groups:\n  - name: slo-thanh-toan\n    rules:\n      - alert: ChayNganSachNhanh\n        expr: |\n          job:loi:ty_le_1h{job=\"payment\"} > (14.4 * 0.001)\n          and job:loi:ty_le_5m{job=\"payment\"} > (14.4 * 0.001)\n        labels: { muc: goi_nguoi }\n        annotations:\n          tom_tat: Thanh toán lỗi {{ $value | humanizePercentage }} trong 1 giờ\n          huong_dan: https://wiki.example.com/su-co/thanh-toan"
+        }
+      },
+      {
+        "title": "Khi có sự cố",
+        "text": "Phân vai rõ: một người điều phối, một người tìm lỗi, một người báo cho khách và công ty. Mục tiêu đầu tiên là giảm thiệt hại, không phải tìm nguyên nhân. Mọi việc ghi vào một kênh kèm giờ. Báo tình hình đều đặn, kể cả khi chưa có gì mới. Quá lâu không tiến triển thì đổi người."
+      },
+      {
+        "title": "Học từ sự cố mà không đổ lỗi",
+        "text": "Người bấm nhầm chỉ là mắt xích cuối. Hỏi vì sao hệ thống cho phép bấm nhầm, vì sao 20 phút mới biết, điều gì đã giúp mình. Kết quả là vài việc sửa có người nhận và có hạn, không phải lời nhắc cẩn thận hơn. Đọc lại các báo cáo mỗi quý để thấy mẫu lặp."
+      }
+    ],
+    "case": {
+      "title": "Chi phí theo dõi vượt cả tiền máy chủ",
+      "situation": "Log 4 TB mỗi ngày, trace giữ 100%.",
+      "steps": [
+        "Xem nguồn: 70% là log mức info của ba dịch vụ, gần như không ai tìm.",
+        "Đổi nhiều dòng log rời thành một sự kiện đầy đủ cho mỗi request, bớt mức chi tiết, vẫn đủ để điều tra.",
+        "Trace lấy mẫu ở cuối: giữ mọi trace lỗi và chậm, chỉ giữ 1% còn lại.",
+        "Chia tầng lưu: 7 ngày tìm nhanh, phần cũ ở kho rẻ. Gửi hoá đơn log về từng đội."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm sao giữ cho người trực không kiệt sức?",
+        "answer": "Đếm số lần bị gọi mỗi ca, đặt mức tối đa, ví dụ hai lần, vượt thì ưu tiên sửa gốc trong tuần sau. Đủ người để mỗi người trực không quá một tuần trong sáu. Có người dự phòng, có bù thời gian nghỉ. Cảnh báo không dẫn tới hành động thì xoá. Đội viết code cũng là đội trực, nên họ có lý do để viết cho dễ vận hành."
+      },
+      {
+        "question": "Bạn chọn SLO cho một dịch vụ mới thế nào khi chưa có số liệu?",
+        "answer": "Đo vài tuần trước để biết hiện trạng. Hỏi người dùng và nghiệp vụ mức nào thì họ bực. Chọn mục tiêu thấp hơn hiện trạng một chút, vì quá cao thì không dám phát hành, quá thấp thì vô nghĩa. Dịch vụ phụ thuộc vào thứ khác chỉ đạt 99,9% thì khó hứa cao hơn nếu không có dự phòng. Xem lại mỗi quý."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "SLO 99,9%, hiện đang lỗi 1,44%. Ngân sách lỗi cháy nhanh gấp mấy lần?",
+        "options": [
+          "1,44 lần",
+          "99,9 lần",
+          "14,4 lần"
+        ],
+        "answer": 2,
+        "explanation": "Lấy tỷ lệ lỗi hiện tại chia cho mức cho phép 0,1%."
+      },
+      {
+        "question": "Trong lúc sự cố, việc nào được ưu tiên trước?",
+        "options": [
+          "Giảm thiệt hại cho người dùng",
+          "Tìm ra ai đã gây ra lỗi",
+          "Viết xong báo cáo sự cố"
+        ],
+        "answer": 0,
+        "explanation": "Quay lại bản cũ hoặc tắt tính năng trước, điều tra sau."
+      },
+      {
+        "question": "Trace quá tốn chỗ. Cách lấy mẫu nào vẫn giữ được phần có ích?",
+        "options": [
+          "Giữ ngẫu nhiên 1% ngay khi request vừa bắt đầu",
+          "Giữ hết trace lỗi và chậm, lấy mẫu phần còn lại",
+          "Chỉ giữ trace trong giờ hành chính"
+        ],
+        "answer": 1,
+        "explanation": "Quyết định ở cuối thì đã biết trace nào đáng giữ."
+      }
+    ]
+  },
+  "vscode": {
+    "goal": "Chẩn đoán hệ thống phân tán và chuẩn hoá môi trường làm việc cho cả đội.",
+    "parts": [
+      {
+        "title": "Môi trường giống nhau cho mọi người",
+        "text": "\"Máy tôi chạy được\" mất của đội nhiều giờ mỗi tháng. Dev Container khai môi trường trong repo: phiên bản, công cụ, extension, database. Người mới mở lên là chạy trong nửa tiếng. CI dùng cùng image đó. Phải giữ nó nhanh, vì chậm thì mọi người sẽ bỏ.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"name\": \"shop\",\n  \"dockerComposeFile\": [\"../compose.yaml\", \"compose.dev.yaml\"],\n  \"service\": \"app\",\n  \"workspaceFolder\": \"/workspace\",\n  \"features\": { \"ghcr.io/devcontainers/features/github-cli:1\": {} },\n  \"postCreateCommand\": \"composer install && npm ci && php artisan migrate --seed\",\n  \"customizations\": {\n    \"vscode\": { \"extensions\": [\"bmewburn.vscode-intelephense-client\", \"vue.volar\"] }\n  }\n}"
+        }
+      },
+      {
+        "title": "Tìm lỗi xuyên nhiều dịch vụ",
+        "text": "Không breakpoint nào dừng được năm dịch vụ. Bắt đầu bằng trace của một request hỏng, tìm chặng đầu tiên có kết quả sai chứ không phải chặng báo lỗi. Dựng lại bằng cách phát lại đúng request đó vào một dịch vụ, các dịch vụ khác thay bằng phản hồi đã ghi."
+      },
+      {
+        "title": "Đo trên máy thật",
+        "text": "Lỗi hiệu năng chỉ hiện dưới tải thật. Profiler liên tục như Pyroscope lấy mẫu với chi phí thấp, so được biểu đồ ngọn lửa của tuần này với tuần trước, thấy ngay hàm nào phình ra. Công cụ eBPF xem được cả phần nhân và mạng mà không sửa ứng dụng."
+      }
+    ],
+    "case": {
+      "title": "Lỗi sai số tiền 1 đồng, một tháng gặp ba lần",
+      "situation": "Không ai tái hiện được trong hai tuần.",
+      "steps": [
+        "Gom ba lần: giờ, dữ liệu, phiên bản, máy nào. Điểm chung là đơn có ba món và giảm giá phần trăm.",
+        "Đặt giả thuyết: làm tròn từng dòng rồi cộng khác với cộng rồi làm tròn. Viết test sinh ngẫu nhiên hàng nghìn đơn, so hai cách.",
+        "Test tìm ra ca nhỏ nhất gây lệch trong vài giây.",
+        "Sửa ở một nơi tính tiền duy nhất, chia phần lẻ theo luật rõ ràng, chạy lại trên đơn cũ để tìm những đơn đã sai."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn hướng dẫn người mới kỹ năng tìm lỗi thế nào?",
+        "answer": "Ngồi cùng và nói ra suy nghĩ của mình: đang giả thuyết gì, phép thử nào loại được nó. Bắt họ viết giả thuyết trước khi sửa code. Giao lỗi vừa sức, hỏi gợi mở thay vì đưa đáp án. Sau đó cùng xem lại mất thời gian ở đâu. Thói quen cần có là chỉ đổi một thứ mỗi lần và ghi lại kết quả."
+      },
+      {
+        "question": "Test sinh ngẫu nhiên theo tính chất (property-based) dùng khi nào?",
+        "answer": "Khi có một điều luôn phải đúng với mọi đầu vào: mã hoá rồi giải mã ra như cũ, tổng các phần bằng tổng tiền, sắp xong không mất phần tử. Công cụ tự sinh dữ liệu và thu nhỏ về ca đơn giản nhất. Rất hợp với tính tiền, phân tích cú pháp, chuyển đổi. Không thay được ví dụ cụ thể lấy từ yêu cầu."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Năm dịch vụ, dịch vụ cuối báo lỗi vì dữ liệu sai. Nên tìm ở đâu trước?",
+        "options": [
+          "Dịch vụ báo lỗi, vì thông báo lỗi nằm ở đó",
+          "Chặng đầu tiên có dữ liệu sai trong trace",
+          "Dịch vụ có nhiều dòng code nhất"
+        ],
+        "answer": 1,
+        "explanation": "Nơi báo lỗi thường chỉ là nơi chịu hậu quả."
+      },
+      {
+        "question": "Dev Container giúp gì cho đội?",
+        "options": [
+          "Mọi người dùng cùng một môi trường khai trong repo",
+          "Code tự chạy nhanh hơn trên mọi máy",
+          "Mỗi người tự chọn được phiên bản công cụ mình quen"
+        ],
+        "answer": 0,
+        "explanation": "Khác biệt giữa các máy là nguồn lỗi tốn thời gian mà không đáng."
+      },
+      {
+        "question": "Lỗi 1 đồng hiếm gặp ở phép tính tiền. Loại test nào dễ tìm ra ca lỗi nhất?",
+        "options": [
+          "Một test ví dụ với đơn 100.000 đồng",
+          "Test giao diện tự bấm qua toàn bộ các bước thanh toán",
+          "Test sinh ngẫu nhiên nhiều đơn và kiểm tra tổng"
+        ],
+        "answer": 2,
+        "explanation": "Nó thử hàng nghìn tổ hợp và thu về ca nhỏ nhất gây lỗi."
+      }
+    ]
+  }
+}

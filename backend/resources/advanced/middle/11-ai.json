@@ -1,0 +1,294 @@
+{
+  "ai-coding": {
+    "goal": "Đưa AI vào quy trình của cả đội một cách có kiểm soát, và đo được nó giúp tới đâu.",
+    "parts": [
+      {
+        "title": "Đo giá trị thật",
+        "text": "Số dòng code tăng không phải là tốt lên. Đo thời gian từ ý tưởng tới khách dùng, tỷ lệ phải sửa lại trong hai tuần, số sự cố, và hỏi chính người dùng công cụ. Viết nhanh hơn mà review thành chỗ nghẽn thì tổng thời gian không đổi. So trước và sau trên cùng loại việc."
+      },
+      {
+        "title": "Hạ tầng cho agent làm việc tốt",
+        "text": "Agent làm tốt trong repo mà người mới cũng làm tốt: lệnh test một dòng và nhanh, lỗi nói rõ, kiểu chặt, module có ranh giới. Đầu tư vào những thứ này lợi cả hai. Cho nó cách tự kiểm tra kết quả, như chạy test hay chụp màn hình, thì chất lượng tăng nhiều hơn là viết lời nhắc dài.",
+        "code": {
+          "language": "yaml",
+          "text": "# Kiểm tra tự động cho mọi pull request, ai viết cũng như nhau\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    permissions: { contents: read }\n    steps:\n      - uses: actions/checkout@v4\n        with: { fetch-depth: 0 }\n      - run: make lint typecheck test\n      - run: ./scripts/diff-size.sh --max 400      # quá lớn thì phải tách\n      - run: ./scripts/changed-lines-covered.sh 80 # dòng mới phải có test chạy qua\n      - run: ./scripts/no-new-dependencies.sh      # thêm gói thì cần người duyệt"
+        }
+      },
+      {
+        "title": "Rủi ro ở mức tổ chức",
+        "text": "Code và dữ liệu khách gửi ra ngoài theo điều khoản nào. Bản quyền và giấy phép của đoạn sinh ra. Agent đọc nội dung từ issue hay trang web có thể bị chèn lệnh. Đặt quy định ngắn: công cụ nào được dùng với loại dữ liệu nào, agent chạy trong môi trường cách ly với quyền tối thiểu."
+      }
+    ],
+    "case": {
+      "title": "Sáu tháng dùng AI, code tăng 60% nhưng đội làm chậm dần",
+      "situation": "Nhiều hàm gần giống nhau, không ai nắm được toàn cảnh.",
+      "steps": [
+        "Đo: tỷ lệ code trùng, số chỗ phải sửa cho một thay đổi, thời gian review.",
+        "Dừng thêm mới trong một thời gian ngắn, gộp phần trùng, viết lại ranh giới module.",
+        "Đặt giới hạn kích thước pull request và yêu cầu người gửi giải thích được thiết kế.",
+        "Thêm bước tìm hàm có sẵn trước khi viết mới, đưa vào hướng dẫn của công cụ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Junior trong đội phụ thuộc AI, bạn kèm thế nào?",
+        "answer": "Mình không cấm. Yêu cầu giải thích được code mình gửi, và trong review mình hỏi vì sao thay vì chỉ sửa. Mỗi tuần có một việc tự làm từ đầu, như tìm một lỗi hoặc thiết kế một bảng. Lập trình cặp để họ thấy cách nghĩ. Đánh giá theo khả năng ra quyết định và nhận ra chỗ sai, không theo tốc độ gõ."
+      },
+      {
+        "question": "Khi nào nên để agent tự làm trọn một việc?",
+        "answer": "Khi việc lặp lại, kiểm tra được bằng máy, và sai thì quay lại dễ: nâng thư viện, đổi cú pháp hàng loạt, viết test cho hàm đã rõ. Mình thử trên 20 việc cũ đã biết kết quả để xem tỷ lệ đạt. Việc đụng tới tiền, quyền, dữ liệu thì agent chỉ chuẩn bị, người quyết định."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Số đo nào cho thấy AI thật sự giúp đội?",
+        "options": [
+          "Số dòng code mỗi người viết trong tuần",
+          "Thời gian tới tay khách và tỷ lệ phải sửa lại",
+          "Số lần gọi công cụ AI mỗi ngày"
+        ],
+        "answer": 1,
+        "explanation": "Viết nhiều hơn không có nghĩa là giao được nhiều giá trị hơn."
+      },
+      {
+        "question": "Muốn agent làm tốt hơn trong repo, đầu tư vào đâu có lợi nhất?",
+        "options": [
+          "Test nhanh, lỗi rõ ràng, module có ranh giới",
+          "Viết lời nhắc dài mười trang",
+          "Cho agent quyền quản trị để khỏi bị chặn"
+        ],
+        "answer": 0,
+        "explanation": "Nó tự kiểm tra và tự sửa được, giống như một người mới."
+      },
+      {
+        "question": "Agent đọc issue do người lạ viết rồi tự chạy lệnh. Rủi ro chính?",
+        "options": [
+          "Issue quá dài làm tốn token",
+          "Agent trả lời sai ngôn ngữ của issue",
+          "Nội dung issue có thể chứa lệnh lừa nó"
+        ],
+        "answer": 2,
+        "explanation": "Chạy cách ly, quyền tối thiểu, và người duyệt trước khi có tác động."
+      }
+    ]
+  },
+  "llm-api": {
+    "goal": "Thiết kế hệ thống nhiều tính năng dùng mô hình ngôn ngữ: định tuyến, đánh giá liên tục, và quản trị rủi ro.",
+    "parts": [
+      {
+        "title": "Một cổng chung",
+        "text": "Mười tính năng gọi thẳng nhà cung cấp thì không ai biết tổng chi phí, đổi mô hình phải sửa mười nơi. Đặt một cổng nội bộ: quản khoá, hạn mức theo đội, ghi log có che dữ liệu, chuyển sang nhà cung cấp khác khi hỏng. Tính năng gọi theo tên việc, như \"tom-tat\", còn cổng quyết định mô hình nào.",
+        "code": {
+          "language": "python",
+          "text": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Route:\n    model: str\n    max_tokens: int\n    fallback: str | None = None\n\nROUTES = {\n    \"phan-loai\": Route(\"mo-hinh-nho\", 200, fallback=\"mo-hinh-vua\"),\n    \"tom-tat\": Route(\"mo-hinh-vua\", 1000, fallback=\"mo-hinh-nho\"),\n}\n\ndef run(task: str, call):\n    route = ROUTES[task]\n    try:\n        return call(route.model, route.max_tokens)\n    except TimeoutError:\n        if route.fallback is None:\n            raise\n        return call(route.fallback, route.max_tokens)"
+        }
+      },
+      {
+        "title": "Đánh giá là một phần của phát hành",
+        "text": "Lời nhắc, mô hình, tài liệu đưa vào đều có phiên bản. Đổi thứ nào cũng chạy bộ đánh giá trong CI, tụt quá ngưỡng thì chặn. Mô hình chấm điểm phải được so với người chấm trên cùng mẫu, tính độ đồng thuận. Lấy mẫu từ người dùng thật mỗi tuần để bổ sung, vì bộ cũ dần không còn giống thực tế."
+      },
+      {
+        "title": "Độ trễ và cảm nhận",
+        "text": "Người dùng chờ chữ đầu tiên, không chờ chữ cuối. Trả dần (streaming) khiến 6 giây dễ chịu hơn nhiều. Tách phần việc: trả lời trước, trích nguồn và gợi ý sau. Cache câu hỏi giống nhau về nghĩa thì rẻ nhưng nguy hiểm, vì \"có được hoàn tiền\" và \"không được hoàn tiền\" rất gần nhau trong không gian vector."
+      }
+    ],
+    "case": {
+      "title": "Nhà cung cấp nâng mô hình, tính năng trích xuất hoá đơn sai nhiều hơn",
+      "situation": "Khách phát hiện trước đội.",
+      "steps": [
+        "Quay lại phiên bản mô hình đã ghim. Không dùng tên trỏ tới bản mới nhất cho việc quan trọng.",
+        "Chạy bộ đánh giá trên cả hai, tìm loại hoá đơn bị kém đi.",
+        "Chỉnh lời nhắc hoặc thêm bước kiểm tra tổng bằng code, đạt ngưỡng thì chuyển dần theo phần trăm.",
+        "Thêm theo dõi: tỷ lệ người dùng sửa lại kết quả, tỷ lệ kiểm tra tổng không khớp."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Tự chạy mô hình mở hay dùng API?",
+        "answer": "Mình tính theo lưu lượng, yêu cầu dữ liệu và người vận hành. API rẻ và mạnh hơn khi lượng ít hoặc thất thường. Tự chạy có lợi khi tải cao đều, dữ liệu không được ra ngoài, hoặc cần tinh chỉnh riêng. GPU ngồi không là phần đắt nhất, nên phải tính theo mức sử dụng thật. Cổng chung giúp thử cả hai mà không sửa ứng dụng."
+      },
+      {
+        "question": "Dữ liệu cá nhân trong lời nhắc xử lý thế nào?",
+        "answer": "Gửi ít nhất có thể: thay tên, số điện thoại bằng mã trước khi gọi, thay lại sau. Đọc điều khoản giữ dữ liệu và huấn luyện của nhà cung cấp, có thoả thuận xử lý dữ liệu. Log nội bộ cũng phải che và có thời hạn xoá. Người dùng được báo rõ và có cách yêu cầu xoá."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao tính năng nên gọi qua tên việc thay vì tên mô hình?",
+        "options": [
+          "Để người dùng không biết đang dùng AI",
+          "Để người dùng không biết công ty đang dùng mô hình nào",
+          "Để đổi mô hình ở một chỗ mà không sửa tính năng"
+        ],
+        "answer": 2,
+        "explanation": "Cổng chung quyết định việc nào dùng mô hình nào."
+      },
+      {
+        "question": "Cache theo nghĩa nguy hiểm ở điểm nào?",
+        "options": [
+          "Hai câu trái nghĩa có thể rất gần nhau",
+          "Không dùng được với tiếng Việt",
+          "Luôn chậm hơn gọi thẳng mô hình"
+        ],
+        "answer": 0,
+        "explanation": "Câu hỏi khẳng định và phủ định dễ bị coi là giống nhau."
+      },
+      {
+        "question": "Nhà cung cấp ra bản mô hình mới. Chuyển sang thế nào cho an toàn?",
+        "options": [
+          "Để tên \"mới nhất\" tự cập nhật",
+          "Chạy bộ đánh giá, rồi chuyển dần theo phần trăm",
+          "Chuyển hết trong một đêm rồi chờ phản hồi"
+        ],
+        "answer": 1,
+        "explanation": "Bản mới giỏi hơn nói chung vẫn có thể kém ở việc của bạn."
+      }
+    ]
+  },
+  "rag": {
+    "goal": "Xây hệ thống hỏi đáp trên kho tài liệu lớn của doanh nghiệp: chính xác, có quyền, và luôn mới.",
+    "parts": [
+      {
+        "title": "Đường ống nạp tài liệu",
+        "text": "Phần lớn công sức nằm ở đây. PDF hai cột, bảng, ảnh quét phải tách đúng trước đã. Mỗi đoạn giữ nguồn, phiên bản, quyền, ngày hiệu lực. Nạp lại theo thay đổi, chỉ tính lại đoạn có nội dung đổi nhờ mã băm. Tài liệu bị xoá thì đoạn của nó phải biến mất trong vài phút.",
+        "code": {
+          "language": "python",
+          "text": "import hashlib\n\ndef plan_update(old: dict[str, str], chunks: list[str]) -> tuple[list[str], list[str]]:\n    \"\"\"old: mã băm -> mã đoạn đang lưu. Trả về đoạn cần thêm và mã cần xoá.\"\"\"\n    new = {hashlib.sha256(c.encode()).hexdigest(): c for c in chunks}\n    add = [text for digest, text in new.items() if digest not in old]\n    remove = [chunk_id for digest, chunk_id in old.items() if digest not in new]\n    return add, remove\n\nold = {hashlib.sha256(b\"A\").hexdigest(): \"d1\", hashlib.sha256(b\"B\").hexdigest(): \"d2\"}\nprint(plan_update(old, [\"B\", \"C\"]))  # (['C'], ['d1'])"
+        }
+      },
+      {
+        "title": "Chọn cách tìm theo loại câu hỏi",
+        "text": "\"Doanh thu quý 3\" cần hỏi database, không phải tìm đoạn văn. \"So sánh chính sách 2024 và 2025\" cần hai lần tìm. \"Tóm tắt mọi khiếu nại\" cần đọc hết chứ không phải 5 đoạn. Phân loại câu hỏi trước rồi đi đường phù hợp. Ép mọi câu qua một đường là lý do nhiều hệ thống trả lời dở."
+      },
+      {
+        "title": "Tin được tới đâu",
+        "text": "Mỗi ý trong câu trả lời phải chỉ được về một đoạn. Kiểm tra tự động: đoạn được trích có thật sự nói điều đó không. Không đủ căn cứ thì nói không tìm thấy và đưa tài liệu gần nhất. Hiện ngày của tài liệu, vì câu trả lời đúng theo bản đã hết hiệu lực vẫn là sai."
+      }
+    ],
+    "case": {
+      "title": "Chatbot trả lời theo chính sách nghỉ phép đã hết hiệu lực",
+      "situation": "Kho có bốn phiên bản của cùng một tài liệu.",
+      "steps": [
+        "Gắn ngày hiệu lực và trạng thái cho tài liệu, mặc định chỉ tìm bản đang hiệu lực.",
+        "Gộp các bản theo mã tài liệu, để không đưa hai bản mâu thuẫn vào cùng lời nhắc.",
+        "Hiện \"theo bản ngày...\" trong câu trả lời, kèm liên kết.",
+        "Chủ tài liệu nhận nhắc rà soát định kỳ, vì kho cũ thì mô hình giỏi mấy cũng sai."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Kho 20 triệu đoạn, tìm vector chậm và tốn RAM. Bạn làm gì?",
+        "answer": "Lọc trước theo phòng ban, loại, thời gian để thu hẹp. Nén vector xuống 8 bit hoặc 1 bit, tìm thô rồi tính lại chính xác cho vài trăm ứng viên. Chia theo khách hàng để mỗi lần chỉ chạm một phần. Đo recall sau mỗi bước nén. Thường việc bỏ tài liệu trùng và rác giúp nhiều hơn đổi công cụ."
+      },
+      {
+        "question": "Bạn chứng minh hệ thống đủ tốt để mở cho toàn công ty thế nào?",
+        "answer": "Bộ câu hỏi thật do từng phòng ban soạn, có đáp án và mức nghiêm trọng khi sai. Đo tỷ lệ đúng, tỷ lệ từ chối đúng, tỷ lệ trích nguồn sai. Đặt ngưỡng riêng cho nhóm câu nhạy cảm như nhân sự, pháp lý. Mở cho một phòng trước, có nút báo sai, xem lại mỗi tuần. Công bố rõ nó làm tốt gì và chưa làm được gì."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Câu hỏi \"tổng doanh thu quý 3 là bao nhiêu\" nên đi đường nào?",
+        "options": [
+          "Tìm 5 đoạn văn gần nghĩa nhất",
+          "Để mô hình tự nhớ từ dữ liệu huấn luyện",
+          "Truy vấn database rồi trả kết quả"
+        ],
+        "answer": 2,
+        "explanation": "Con số chính xác nằm ở database, không nằm trong đoạn văn."
+      },
+      {
+        "question": "Kho có nhiều phiên bản của một chính sách. Cần thêm gì để không trả lời nhầm?",
+        "options": [
+          "Ngày hiệu lực, và mặc định chỉ tìm bản còn hiệu lực",
+          "Mô hình nhúng tốt hơn để phân biệt các bản gần giống nhau",
+          "Lời nhắc yêu cầu trả lời thật cẩn thận"
+        ],
+        "answer": 0,
+        "explanation": "Bản cũ và bản mới gần như giống hệt nhau về nghĩa."
+      },
+      {
+        "question": "Tài liệu bị thu hồi quyền xem. Hệ thống phải làm gì?",
+        "options": [
+          "Chờ lần nạp lại toàn bộ vào cuối tháng",
+          "Cập nhật quyền trên các đoạn trong vài phút",
+          "Dặn mô hình không nhắc tới tài liệu đó"
+        ],
+        "answer": 1,
+        "explanation": "Quyền trong kho tìm kiếm phải theo kịp quyền ở nguồn."
+      }
+    ]
+  },
+  "ai-agent": {
+    "goal": "Thiết kế hệ thống agent chạy thật: kiến trúc, an toàn nhiều lớp, và vận hành như một dịch vụ.",
+    "parts": [
+      {
+        "title": "Chọn kiến trúc đơn giản nhất đủ dùng",
+        "text": "Bậc một: một lời gọi. Bậc hai: chuỗi bước cố định. Bậc ba: một agent có công cụ. Bậc bốn: nhiều agent. Mỗi bậc tăng chi phí, độ trễ và số kiểu hỏng. Nhiều agent chỉ có lợi khi việc chia được thành phần độc lập, như tìm hiểu nhiều nguồn cùng lúc. Các agent cùng sửa một thứ thì hay giẫm lên nhau."
+      },
+      {
+        "title": "Thực thi bền vững",
+        "text": "Agent chạy 40 phút, máy khởi động lại ở phút 35 thì không thể làm lại từ đầu. Ghi từng bước vào nhật ký: lời gọi mô hình, công cụ, kết quả. Chạy tiếp thì đọc lại kết quả cũ thay vì gọi lại. Công cụ có tác động phải nhận mã chống trùng. Bước chờ người duyệt có thể dừng vài ngày mà không giữ tài nguyên.",
+        "code": {
+          "language": "python",
+          "text": "import json\n\nclass Journal:\n    \"\"\"Kết quả của mỗi bước được lưu lại, chạy lại thì không làm trùng.\"\"\"\n    def __init__(self, store: dict):\n        self.store = store\n\n    def step(self, name: str, work):\n        if name in self.store:\n            return json.loads(self.store[name])\n        result = work()\n        self.store[name] = json.dumps(result)\n        return result\n\ncalls = []\ndef charge():\n    calls.append(1)\n    return {\"ok\": True}\n\nstore: dict = {}\nfor _ in range(2):  # lần hai giả lập máy khởi động lại\n    Journal(store).step(\"charge:don-15\", charge)\nprint(len(calls))  # 1"
+        }
+      },
+      {
+        "title": "An toàn nhiều lớp",
+        "text": "Mỗi lớp giả định lớp trước đã thủng. Danh tính riêng cho agent với quyền của người đang dùng, không phải quyền cao nhất. Code sinh ra chạy trong hộp cát không có mạng. Ra ngoài chỉ tới địa chỉ cho phép. Việc không hoàn lại được thì người duyệt, và màn hình duyệt phải hiện đúng điều sẽ xảy ra, không phải lời tóm tắt của agent."
+      }
+    ],
+    "case": {
+      "title": "Agent vận hành xoá nhầm môi trường khách hàng",
+      "situation": "Nó được giao dọn tài nguyên không dùng, và dùng khoá quản trị.",
+      "steps": [
+        "Khôi phục từ sao lưu, thu hồi khoá, xem nhật ký từng bước để biết nó đã hiểu \"không dùng\" thế nào.",
+        "Thay công cụ \"chạy lệnh bất kỳ\" bằng công cụ hẹp: liệt kê, đánh dấu, đề nghị xoá.",
+        "Xoá là hai giai đoạn: đánh dấu, chờ 7 ngày, người duyệt. Tài nguyên có nhãn khách hàng thì công cụ từ chối.",
+        "Thêm tình huống này vào bộ thử, chạy trong môi trường giả trước mỗi lần đổi lời nhắc hay mô hình."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn theo dõi agent trên hệ thống thật bằng gì?",
+        "answer": "Tỷ lệ xong việc theo từng loại, số bước, chi phí và thời gian mỗi việc, tỷ lệ chuyển cho người, tỷ lệ người dùng sửa lại. Lưu trọn đường đi để xem lại từng ca. Cảnh báo khi số bước tăng bất thường, vì thường là đang lặp vô ích. Mỗi tuần đọc tay một mẫu, cả ca thành công lẫn thất bại."
+      },
+      {
+        "question": "Làm sao thuyết phục khách tin một agent tự hành động?",
+        "answer": "Bắt đầu ở chế độ chỉ đề nghị, người bấm đồng ý. Ghi lại tỷ lệ đề nghị được chấp nhận theo từng loại việc. Loại nào trên ngưỡng trong thời gian đủ dài thì cho tự làm, có giới hạn số tiền và số lần, có nút dừng và hoàn tác. Quyền được mở theo bằng chứng, không theo cảm giác."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Khi nào nhiều agent có lợi hơn một agent?",
+        "options": [
+          "Khi muốn giảm chi phí gọi mô hình",
+          "Khi việc chia được thành phần độc lập",
+          "Khi các agent cùng sửa một file"
+        ],
+        "answer": 1,
+        "explanation": "Cùng sửa một thứ thì chúng dễ làm hỏng việc của nhau."
+      },
+      {
+        "question": "Agent bị tắt ở bước 35 trong 40, bước 20 là trừ tiền. Chạy tiếp thế nào cho đúng?",
+        "options": [
+          "Chạy lại từ đầu, mô hình sẽ tự nhận ra bước đã làm",
+          "Bỏ qua mọi bước có tác động",
+          "Đọc nhật ký, dùng lại kết quả các bước đã xong"
+        ],
+        "answer": 2,
+        "explanation": "Kèm mã chống trùng để bước trừ tiền không chạy hai lần."
+      },
+      {
+        "question": "Màn hình duyệt hành động của agent nên hiện gì?",
+        "options": [
+          "Đúng lệnh và đối tượng sẽ bị tác động",
+          "Lời tóm tắt do chính agent viết",
+          "Tên mô hình và số token đã dùng"
+        ],
+        "answer": 0,
+        "explanation": "Lời tóm tắt có thể sai hoặc bị lừa, lệnh thật thì không."
+      }
+    ]
+  }
+}

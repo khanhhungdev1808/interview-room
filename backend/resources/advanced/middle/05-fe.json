@@ -1,0 +1,298 @@
+{
+  "react": {
+    "goal": "Quyết định kiến trúc cho ứng dụng React lớn: ranh giới state, hiệu năng thật, và nâng cấp dần.",
+    "parts": [
+      {
+        "title": "Bản đồ state trước khi chọn thư viện",
+        "text": "Chia state thành bốn loại: trên địa chỉ (bộ lọc, trang), từ server (danh sách, hồ sơ), của form, và của giao diện (menu đang mở). Mỗi loại có công cụ hợp riêng. Bộ lọc để trên địa chỉ thì chia sẻ link được, bấm Quay lại được. Làm vậy xong, phần cần kho dùng chung thường chỉ còn vài thứ.",
+        "code": {
+          "language": "tsx",
+          "text": "// Bộ lọc sống trên địa chỉ, dữ liệu sống trong cache của query\nfunction useOrders() {\n  const [params, setParams] = useSearchParams()\n  const status = params.get('status') ?? 'all'\n  const page = Number(params.get('page') ?? 1)\n  const query = useQuery({\n    queryKey: ['orders', { status, page }],\n    queryFn: ({ signal }) => fetchOrders({ status, page }, signal),\n    placeholderData: keepPreviousData, // đổi trang không nháy trắng\n  })\n  return { ...query, status, page, setStatus: (s: string) => setParams({ status: s, page: '1' }) }\n}"
+        }
+      },
+      {
+        "title": "Đồng thời: việc gấp và việc chờ được",
+        "text": "React 18 trở đi cho phép ngắt việc vẽ đang dở. Bọc cập nhật nặng trong startTransition thì gõ phím luôn được ưu tiên. Hệ quả là một lần render có thể bị bỏ và làm lại, nên hàm render phải thuần: không ghi biến ngoài, không gọi API. StrictMode cố tình chạy hai lần ở máy phát triển để lộ lỗi này."
+      },
+      {
+        "title": "Thư viện component dùng chung",
+        "text": "Component có 40 props thì không ai hiểu. Cho ghép phần tử con thay vì thêm props. Tách hành vi khỏi hình thức, dùng thư viện headless có sẵn cho những thứ khó như combobox và dialog, vì đúng chuẩn bàn phím và trình đọc màn hình rất tốn công. Phát hành có phiên bản và trang tài liệu có ví dụ sống."
+      }
+    ],
+    "case": {
+      "title": "Ứng dụng quản trị mất 9 giây mới dùng được",
+      "situation": "Gói JavaScript 4,2 MB, mọi trang nằm trong một file.",
+      "steps": [
+        "Xem biểu đồ gói: thư viện biểu đồ, trình soạn thảo và ba thư viện ngày tháng chiếm hơn nửa.",
+        "Tải lười theo đường dẫn, trình soạn thảo chỉ tải khi mở. Bỏ bớt hai thư viện ngày tháng.",
+        "Gọi dữ liệu song song với tải code của trang, thay vì tải code xong mới gọi.",
+        "Đặt giới hạn kích thước trong CI và theo dõi LCP từ người dùng thật."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Dữ liệu cập nhật ngay trên màn hình trước khi server trả lời, làm sao cho đúng?",
+        "answer": "Mình huỷ các lần tải đang chạy để chúng không đè, lưu bản cũ, sửa cache ngay, gửi lên. Lỗi thì trả bản cũ và báo rõ. Xong thì tải lại từ server cho chắc. Chỉ làm với việc gần như luôn thành công và dễ hoàn lại, như nút thích. Thanh toán thì phải chờ kết quả thật."
+      },
+      {
+        "question": "Chuyển ứng dụng lớn từ class component và Redux cũ sang cách mới thế nào?",
+        "answer": "Không viết lại. Component mới viết bằng hook, component cũ chỉ đổi khi phải sửa. Dữ liệu từ server chuyển dần sang TanStack Query, mỗi lần một phần, Redux cứ thế nhỏ lại. Có test ở mức người dùng thấy, bằng Testing Library, để đổi bên trong mà không lo. Đặt mốc theo quý và đo số file còn lại."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bộ lọc danh sách nên lưu ở đâu để chia sẻ link được?",
+        "options": [
+          "Trong useState của trang",
+          "Trong kho Redux dùng chung",
+          "Trên địa chỉ trang"
+        ],
+        "answer": 2,
+        "explanation": "Tải lại trang và bấm Quay lại cũng giữ đúng bộ lọc."
+      },
+      {
+        "question": "Vì sao hàm render không được ghi vào biến bên ngoài?",
+        "options": [
+          "React có thể bỏ dở và chạy lại lần render đó",
+          "Biến bên ngoài không đọc được trong JSX",
+          "Việc ghi biến luôn làm trang vẽ lại"
+        ],
+        "answer": 0,
+        "explanation": "Mỗi lần chạy lại sẽ ghi thêm một lần, kết quả sai khó lường."
+      },
+      {
+        "question": "Hiển thị kết quả trước khi server trả lời hợp với việc nào?",
+        "options": [
+          "Chuyển tiền giữa hai tài khoản",
+          "Bấm thích một bài viết",
+          "Đặt vé cho chiếc ghế cuối cùng"
+        ],
+        "answer": 1,
+        "explanation": "Việc hầu như luôn thành công và hoàn lại không gây hại."
+      }
+    ]
+  },
+  "nextjs": {
+    "goal": "Chọn chiến lược render cho từng trang và vận hành Next.js ở quy mô lớn, kể cả tự đặt máy chủ.",
+    "parts": [
+      {
+        "title": "Vẽ bảng quyết định cho từng loại trang",
+        "text": "Trang giới thiệu thì tĩnh. Trang sản phẩm 200.000 món thì dựng khi có người hỏi rồi nhớ lại, làm mới theo nhãn khi giá đổi. Giỏ hàng thì động. Một trang có thể trộn: khung tĩnh gửi ngay, phần cá nhân tới sau. Viết bảng này ra cho cả nhóm, kèm con số chấp nhận dữ liệu cũ bao lâu.",
+        "code": {
+          "language": "tsx",
+          "text": "import { revalidateTag } from 'next/cache'\n\nexport async function getProduct(id: string) {\n  const res = await fetch(`${process.env.API}/products/${id}`, {\n    next: { tags: [`product:${id}`], revalidate: 3600 },\n  })\n  if (res.status === 404) return null\n  if (!res.ok) throw new Error(`API trả ${res.status}`)\n  return res.json()\n}\n// app/api/webhook/route.ts: hệ thống kho gọi vào khi giá đổi\nexport async function POST(request: Request) {\n  if (request.headers.get('x-secret') !== process.env.WEBHOOK_SECRET) return new Response(null, { status: 401 })\n  const { id } = await request.json()\n  revalidateTag(`product:${id}`, { expire: 0 }) // giá thì bỏ bản cũ ngay, bài viết thì dùng 'max'\n  return Response.json({ ok: true })\n}"
+        }
+      },
+      {
+        "title": "Tự đặt máy chủ thì phải tự lo",
+        "text": "Nhiều máy chạy cùng lúc thì mỗi máy có một bộ nhớ đệm riêng, làm mới ở máy này không tới máy kia. Cần bộ lưu dùng chung như Redis (cacheHandler). Các máy phải cùng một bản build và cùng khoá mã hoá Server Action. Tối ưu ảnh tốn CPU, nên đặt CDN phía trước hoặc dịch vụ ảnh riêng."
+      },
+      {
+        "title": "Chuỗi chờ nối tiếp",
+        "text": "Component cha chờ xong mới tới lượt con, ba tầng mỗi tầng 300 mili giây là gần một giây. Bắt đầu mọi lời gọi cùng lúc ở trên, truyền promise xuống, hoặc dùng Promise.all. Phần nào không cần cho lần nhìn đầu thì đặt trong Suspense riêng."
+      }
+    ],
+    "case": {
+      "title": "Máy chủ Next.js quá tải khi bot quét 200.000 trang sản phẩm",
+      "situation": "Trang được dựng khi có người hỏi, bot hỏi toàn những trang chưa ai xem.",
+      "steps": [
+        "Đặt CDN phía trước với s-maxage và stale-while-revalidate, để phần lớn không tới máy chủ.",
+        "Dựng sẵn vài nghìn sản phẩm bán chạy lúc build, phần còn lại để lần hỏi đầu.",
+        "Giới hạn tốc độ theo loại bot, trả 404 thật nhanh cho mã không tồn tại.",
+        "Giới hạn số lần dựng chạy cùng lúc, và cho API phía sau một lớp cache riêng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào bạn khuyên không dùng Next.js?",
+        "answer": "Ứng dụng nội bộ sau đăng nhập, không cần tìm kiếm Google: Vite với React đơn giản hơn, đặt lên máy chủ file tĩnh là chạy. Đã có backend mạnh và nhóm frontend nhỏ thì thêm một máy chủ Node phải trực là một gánh nặng. Trang nội dung gần như không tương tác thì Astro gọn hơn."
+      },
+      {
+        "question": "Nâng cấp phiên bản chính của Next.js cho dự án đang chạy, bạn làm gì?",
+        "answer": "Đọc hướng dẫn nâng cấp và liệt kê thay đổi đụng tới mình, nhất là mặc định về cache. Chạy codemod chính thức. So kết quả build: trang nào đổi từ tĩnh sang động. Có test từ đầu tới cuối cho các luồng chính. Đưa lên một phần lưu lượng trước, theo dõi tỷ lệ trúng cache và thời gian phản hồi."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tự chạy Next.js trên 4 máy, làm mới trang ở một máy mà máy khác vẫn cũ. Thiếu gì?",
+        "options": [
+          "Thêm proxy vào từng máy",
+          "Biến NEXT_PUBLIC cho từng máy",
+          "Bộ nhớ đệm dùng chung giữa các máy"
+        ],
+        "answer": 2,
+        "explanation": "Mặc định mỗi máy giữ cache riêng của mình."
+      },
+      {
+        "question": "Trang có ba lời gọi độc lập, mỗi cái 300 mili giây, chạy nối tiếp. Sửa thế nào?",
+        "options": [
+          "Tăng thời gian chờ của mỗi lời gọi",
+          "Bắt đầu cả ba cùng lúc",
+          "Chuyển cả ba sang chạy ở trình duyệt"
+        ],
+        "answer": 1,
+        "explanation": "Không phụ thuộc nhau thì tổng thời gian bằng cái lâu nhất."
+      },
+      {
+        "question": "Trang quản trị nội bộ sau đăng nhập, không cần SEO. Lựa chọn nào gọn nhất?",
+        "options": [
+          "Vite với React, đặt trên máy chủ file tĩnh",
+          "Next.js dựng tĩnh từng trang cho từng người",
+          "Next.js với ISR làm mới mỗi giây"
+        ],
+        "answer": 0,
+        "explanation": "Không cần thêm một máy chủ Node phải trông coi."
+      }
+    ]
+  },
+  "vue": {
+    "goal": "Thiết kế ứng dụng Vue lớn: ranh giới module, thư viện dùng chung, và hiệu năng có số đo.",
+    "parts": [
+      {
+        "title": "Chia theo tính năng",
+        "text": "Thư mục components, stores, views phình to thì sửa một tính năng phải mở năm nơi. Chia theo tính năng: orders có component, composable, API, test của riêng nó, và một file index là cửa vào duy nhất. ESLint cấm import thẳng vào bên trong tính năng khác. Phần dùng chung chỉ chứa thứ thật sự không biết gì về nghiệp vụ.",
+        "code": {
+          "language": "typescript",
+          "text": "// features/orders/index.ts: chỉ những thứ này được dùng từ bên ngoài\nexport { default as OrderList } from './components/OrderList.vue'\nexport { useOrder } from './composables/useOrder'\nexport type { Order } from './types'"
+        }
+      },
+      {
+        "title": "Composable có trạng thái dùng chung",
+        "text": "Biến ref ở ngoài hàm thì mọi nơi dùng chung một bản. Trên trình duyệt thì tiện, còn khi render ở server thì hai người dùng chung dữ liệu của nhau. effectScope gom mọi watch của một phần lại để dừng một lần. Với provide và inject thì khai InjectionKey có kiểu, báo lỗi rõ khi thiếu.",
+        "code": {
+          "language": "typescript",
+          "text": "import { effectScope, onScopeDispose, type EffectScope } from 'vue'\n\n/** Dùng chung một bản khi có người cần, tự dọn khi người cuối rời đi. */\nexport function shared<T>(setup: () => T): () => T {\n  let users = 0\n  let scope: EffectScope | undefined\n  let state: T | undefined\n  return () => {\n    users++\n    if (!scope) {\n      scope = effectScope(true)\n      state = scope.run(setup)\n    }\n    onScopeDispose(() => {\n      if (--users > 0) return\n      scope?.stop()\n      scope = state = undefined\n    })\n    return state as T\n  }\n}"
+        }
+      },
+      {
+        "title": "Tìm chỗ render thừa",
+        "text": "Vue chỉ cập nhật component thật sự dùng dữ liệu đổi, nên render thừa thường do truyền object mới vào props mỗi lần, hoặc một component quá lớn. Hook onRenderTriggered in ra đúng thuộc tính nào gây chạy lại. Tách phần hay đổi thành component con nhỏ là cách sửa hiệu quả nhất."
+      }
+    ],
+    "case": {
+      "title": "Bảng điều khiển nhận 200 cập nhật mỗi giây, trình duyệt đơ",
+      "situation": "Mỗi tin WebSocket sửa một ô trong bảng 3.000 dòng.",
+      "steps": [
+        "Gom tin trong 100 mili giây rồi cập nhật một lần, mắt người không phân biệt được nhanh hơn.",
+        "Giữ dữ liệu trong Map với shallowRef, mỗi dòng là component con nhận đúng dữ liệu của mình.",
+        "Chỉ vẽ những dòng đang thấy trên màn hình.",
+        "Tab đang ẩn thì ngừng cập nhật, quay lại thì lấy bản mới nhất một lần."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Micro frontend có đáng không?",
+        "answer": "Chỉ khi nhiều đội cần phát hành độc lập và chấp nhận trả giá: tải trùng thư viện, giao diện lệch nhau, khó chia sẻ trạng thái, khó tìm lỗi. Dưới bốn năm đội thì một repo chia module với ranh giới được kiểm tra tự động thường đủ. Nếu làm thì chia theo trang, đừng chia nhiều mảnh trong cùng một trang."
+      },
+      {
+        "question": "Chuyển từ Options API sang Composition API cho dự án 300 component?",
+        "answer": "Hai kiểu sống chung được nên không cần chuyển hết. Viết mới bằng Composition API, component cũ chỉ đổi khi cần sửa lớn hoặc cần chia sẻ logic. Mixin là thứ nên bỏ trước, vì không biết biến đến từ đâu, thay bằng composable. Mình không chuyển chỉ để đồng nhất, vì rủi ro có mà người dùng không được gì."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Biến ref khai ở ngoài composable gây nguy hiểm khi nào?",
+        "options": [
+          "Khi component dùng nó bị huỷ",
+          "Khi render ở server cho nhiều người dùng",
+          "Khi có nhiều hơn mười component dùng chung"
+        ],
+        "answer": 1,
+        "explanation": "Mọi request trên cùng tiến trình đều thấy cùng một biến."
+      },
+      {
+        "question": "200 tin mỗi giây làm bảng bị đơ. Bước nào có lợi nhất và rẻ nhất?",
+        "options": [
+          "Gom tin và cập nhật mỗi 100 mili giây",
+          "Đổi WebSocket sang gọi API mỗi giây một lần",
+          "Bọc cả bảng trong một thẻ Transition"
+        ],
+        "answer": 0,
+        "explanation": "Từ 200 lần vẽ mỗi giây còn 10 lần."
+      },
+      {
+        "question": "Dùng gì để biết thuộc tính nào khiến component chạy lại?",
+        "options": [
+          "Thẻ KeepAlive",
+          "Hàm nextTick",
+          "Hook onRenderTriggered"
+        ],
+        "answer": 2,
+        "explanation": "Hook này chỉ chạy ở chế độ phát triển và cho biết đúng khoá đã đổi."
+      }
+    ]
+  },
+  "angular": {
+    "goal": "Dẫn dắt ứng dụng Angular lớn: kiến trúc nhiều đội, nâng cấp đều đặn, và hiệu năng dưới tải.",
+    "parts": [
+      {
+        "title": "Thư viện nội bộ và luật phụ thuộc",
+        "text": "Một ứng dụng nhiều đội nên chia thành thư viện trong cùng repo: mỗi nghiệp vụ có phần giao diện, phần dữ liệu, phần thuần hiển thị. Công cụ như Nx gắn nhãn và cấm phụ thuộc ngược. Nhờ đồ thị đó, CI chỉ build và test phần bị ảnh hưởng."
+      },
+      {
+        "title": "Bỏ Zone.js",
+        "text": "Zone.js chặn mọi sự kiện bất đồng bộ để biết lúc nào cần kiểm tra thay đổi, nên kiểm tra thừa và làm stack trace khó đọc. Chế độ không Zone dựa vào signal, async pipe và sự kiện trong template. Muốn chuyển thì mọi component phải sẵn sàng với OnPush trước. Từ Angular 21, dự án mới mặc định không dùng Zone.",
+        "code": {
+          "language": "typescript",
+          "text": "import { httpResource } from '@angular/common/http'\nimport { Component, computed, input, linkedSignal } from '@angular/core'\n\n@Component({\n  selector: 'app-orders',\n  template: `\n    @if (orders.isLoading()) { <p>Đang tải…</p> }\n    @else if (orders.error()) { <button (click)=\"orders.reload()\">Thử lại</button> }\n    @for (o of visible(); track o.id) { <app-order-row [order]=\"o\" /> }\n  `,\n})\nexport class Orders {\n  shopId = input.required<number>()\n  orders = httpResource<Order[]>(() => `/api/shops/${this.shopId()}/orders`)\n  // đổi cửa hàng thì bộ lọc tự về mặc định, người dùng vẫn sửa được\n  status = linkedSignal({ source: this.shopId, computation: () => 'all' })\n  visible = computed(() => (this.orders.value() ?? []).filter((o) => this.status() === 'all' || o.status === this.status()))\n}"
+        }
+      },
+      {
+        "title": "Nâng cấp là việc thường xuyên",
+        "text": "Angular ra bản chính mỗi sáu tháng và có lệnh tự sửa code. Nâng từng bản một, ngay khi thư viện chính đã theo kịp, thì mỗi lần chỉ mất một hai ngày. Bỏ ba năm rồi nâng một lượt thì thành dự án vài tháng. Phần rủi ro thường là thư viện bên thứ ba không còn ai chăm."
+      }
+    ],
+    "case": {
+      "title": "Form khai báo 300 ô, gõ mỗi chữ trễ nửa giây",
+      "situation": "Form lồng nhau, mỗi thay đổi kiểm tra lại toàn bộ.",
+      "steps": [
+        "Đo bằng Angular DevTools: mỗi phím bấm chạy kiểm tra trên 600 component và 80 validator.",
+        "Đổi updateOn sang blur cho các ô có kiểm tra nặng, và chỉ kiểm tra chéo ở nhóm nhỏ nhất.",
+        "OnPush cho từng phần, tách form thành bước, dùng @defer cho phần chưa mở.",
+        "Validator gọi API thì chờ ngừng gõ và nhớ kết quả cũ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "NgRx có cần cho mọi ứng dụng lớn không?",
+        "answer": "Không. Service có signal đủ cho phần lớn state. NgRx đáng khi nhiều nơi cùng phản ứng với một sự kiện, cần xem lại lịch sử thay đổi, hoặc luồng nghiệp vụ phức tạp cần test riêng. Cái giá là nhiều file cho một việc nhỏ. Signal Store là lựa chọn ở giữa. Mình chọn theo từng tính năng, không áp cho cả ứng dụng."
+      },
+      {
+        "question": "Bạn đánh giá chất lượng một ứng dụng Angular mới tiếp quản thế nào?",
+        "answer": "Phiên bản đang dùng và khoảng cách tới bản mới nhất. Kích thước gói, số component chưa OnPush, số chỗ subscribe không gỡ. Có test cho luồng chính không. Đồ thị phụ thuộc có vòng không. Rồi hỏi nhóm sợ sửa phần nào nhất. Từ đó mình xếp ba việc làm trước, kèm lý do cho người dùng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Muốn bỏ Zone.js thì ứng dụng phải chuẩn bị gì trước?",
+        "options": [
+          "Chuyển hết sang NgRx",
+          "Các component chạy đúng với OnPush",
+          "Bỏ RxJS khỏi toàn bộ dự án"
+        ],
+        "answer": 1,
+        "explanation": "Không còn Zone, giao diện chỉ cập nhật khi có tín hiệu rõ ràng."
+      },
+      {
+        "question": "Vì sao nên nâng Angular từng bản, đều đặn mỗi sáu tháng?",
+        "options": [
+          "Bản cũ ngừng chạy trên trình duyệt mới sau sáu tháng",
+          "Mỗi bản mới giảm một nửa kích thước gói",
+          "Mỗi lần ít thay đổi, công cụ tự sửa được phần lớn"
+        ],
+        "answer": 2,
+        "explanation": "Dồn nhiều bản lại thì thành một dự án lớn và rủi ro."
+      },
+      {
+        "question": "Form 300 ô chậm vì mỗi phím bấm kiểm tra lại tất cả. Đổi gì trước?",
+        "options": [
+          "updateOn: 'blur' cho các ô kiểm tra nặng",
+          "Tăng debounceTime của mọi request lên 5 giây",
+          "Chuyển form sang trang riêng"
+        ],
+        "answer": 0,
+        "explanation": "Kiểm tra khi rời ô thay vì sau mỗi phím."
+      }
+    ]
+  }
+}

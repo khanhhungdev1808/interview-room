@@ -1,0 +1,598 @@
+{
+  "javascript": {
+    "goal": "Tối ưu trải nghiệm thật trên trình duyệt, và tổ chức mã JavaScript cho ứng dụng lớn.",
+    "parts": [
+      {
+        "title": "Giữ cho trang phản hồi dưới 200 mili giây",
+        "text": "Trình duyệt chạy JavaScript, tính bố cục và vẽ trên cùng một luồng. Việc dài hơn 50 mili giây làm bấm không ăn. INP là chỉ số đo độ trễ khi tương tác, dưới 200 mili giây là tốt. Chia việc dài thành từng phần và nhường lại giữa các phần, hoặc đưa tính toán sang Web Worker.",
+        "code": {
+          "language": "javascript",
+          "text": "const yieldToMain = () => globalThis.scheduler?.yield?.() ?? new Promise((r) => setTimeout(r))\n\nexport async function processAll(rows, work) {\n  let last = performance.now()\n  for (const row of rows) {\n    work(row)\n    if (performance.now() - last > 40) {\n      await yieldToMain() // cho trình duyệt xử lý cú bấm đang chờ\n      last = performance.now()\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "V8 thích code đều đặn",
+        "text": "V8 biên dịch tối ưu những hàm chạy nhiều, dựa trên giả định về hình dạng của object. Cùng một hàm mà nhận object có các trường thêm theo thứ tự khác nhau thì giả định vỡ và chậm lại. Tạo đủ trường ngay từ đầu, đừng delete trường ở đoạn chạy nhiều. Chỉ đáng quan tâm ở vòng lặp nóng đã đo được."
+      },
+      {
+        "title": "Kích thước gói là một ngân sách",
+        "text": "Mỗi trăm KB JavaScript phải tải, dịch và chạy, điện thoại rẻ chậm hơn máy bạn nhiều lần. Đặt giới hạn trong CI, tải lười theo trang, và để công cụ bỏ phần không dùng (tree shaking) bằng cách dùng ES module, tránh file có tác dụng phụ lúc import."
+      }
+    ],
+    "case": {
+      "title": "Khách dùng điện thoại Android rẻ than trang giỏ hàng đơ",
+      "situation": "Máy của nhóm chạy rất mượt.",
+      "steps": [
+        "Thu số đo từ người dùng thật (web-vitals), tách theo loại máy, không chỉ nhìn Lighthouse trên máy mình.",
+        "Ghi lại hiệu năng khi giảm tốc CPU 6 lần: thấy một việc dài 900 mili giây sau mỗi cú bấm.",
+        "Nguyên nhân là tính lại toàn bộ khuyến mãi rồi vẽ lại cả danh sách. Chỉ tính phần thay đổi, cho giao diện đổi trước, tính sau.",
+        "Đặt ngưỡng INP trong hệ thống theo dõi để biết ngay khi nó tệ lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "SharedArrayBuffer, Worker và WebAssembly dùng khi nào?",
+        "answer": "Worker khi tính toán làm đứng giao diện, dữ liệu gửi qua lại bằng cách chép hoặc chuyển quyền sở hữu. WebAssembly khi có sẵn thư viện C, Rust như xử lý ảnh, hoặc cần tính nặng đều đặn. SharedArrayBuffer để nhiều worker dùng chung bộ nhớ, phải bật các header cách ly và tự lo đồng bộ. Phần lớn ứng dụng chỉ cần loại đầu."
+      },
+      {
+        "question": "Bạn quyết định thêm một thư viện dựa trên gì?",
+        "answer": "Nó giải quyết việc gì mà tự viết sẽ tốn hoặc dễ sai, như ngày giờ, mã hoá. Kích thước sau khi bỏ phần thừa, số phụ thuộc kéo theo, có người chăm không, giấy phép. Có gỡ ra được không: mình bọc nó sau một lớp mỏng. Thứ trình duyệt đã có sẵn thì mình không thêm nữa."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Chỉ số INP đo điều gì?",
+        "options": [
+          "Thời gian từ lúc mở trang tới lúc hiện nội dung chính",
+          "Tổng dung lượng JavaScript của trang",
+          "Độ trễ từ lúc tương tác tới lúc trang vẽ phản hồi"
+        ],
+        "answer": 2,
+        "explanation": "Dưới 200 mili giây được coi là tốt."
+      },
+      {
+        "question": "Vòng lặp xử lý 50.000 dòng mất 2 giây làm trang đứng. Cách nào giữ được phản hồi?",
+        "options": [
+          "Chia thành từng phần và nhường luồng chính ở giữa",
+          "Đổi vòng for thành forEach",
+          "Bọc cả vòng lặp trong một hàm async để nó chạy nền"
+        ],
+        "answer": 0,
+        "explanation": "Bọc trong Promise vẫn chạy trên luồng chính nên vẫn đứng."
+      },
+      {
+        "question": "Vì sao Lighthouse trên máy bạn tốt mà khách vẫn thấy chậm?",
+        "options": [
+          "Lighthouse chỉ đo được trang tĩnh",
+          "Máy, mạng và dữ liệu của khách rất khác",
+          "Khách luôn dùng trình duyệt cũ"
+        ],
+        "answer": 1,
+        "explanation": "Cần số đo từ người dùng thật để biết chính xác."
+      }
+    ]
+  },
+  "typescript": {
+    "goal": "Thiết kế hệ kiểu cho cả đội: khó dùng sai, biên dịch nhanh, và đổi thư viện dùng chung an toàn.",
+    "parts": [
+      {
+        "title": "Kiểu có nhãn để không đưa nhầm",
+        "text": "userId và orderId đều là number nên đưa nhầm chỗ mà không ai báo. Gắn thêm nhãn vô hình (branded type) thì hai loại không thay nhau được. Chỉ tạo được qua hàm kiểm tra, nên cầm giá trị đó trong tay nghĩa là nó đã hợp lệ.",
+        "code": {
+          "language": "typescript",
+          "text": "type Brand<T, Name extends string> = T & { readonly __brand: Name }\ntype UserId = Brand<number, 'UserId'>\ntype Email = Brand<string, 'Email'>\n\nfunction parseEmail(raw: string): Email | null {\n  const text = raw.trim().toLowerCase()\n  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(text) ? (text as Email) : null\n}\ndeclare function sendInvoice(to: Email, user: UserId): void\n// sendInvoice('abc', 5) là lỗi: chuỗi và số thường không phải Email, UserId"
+        }
+      },
+      {
+        "title": "Đừng viết kiểu khó hơn code",
+        "text": "Kiểu điều kiện lồng năm tầng thì không ai sửa nổi, và làm trình soạn thảo chậm. Kiểu phức tạp chỉ đáng ở thư viện dùng chung, nơi hàng trăm chỗ gọi được lợi. Kèm test cho kiểu, và một ví dụ dễ đọc. Ở code nghiệp vụ, vài kiểu viết rõ ràng tốt hơn một kiểu suy ra tất cả."
+      },
+      {
+        "title": "Repo lớn và thời gian kiểm tra kiểu",
+        "text": "Kiểm tra kiểu mất hai phút thì mọi người tắt nó đi. Chia dự án bằng project references để chỉ kiểm tra phần đổi, bật skipLibCheck, khai kiểu trả về cho hàm xuất ra ngoài để khỏi suy lại. Dùng --extendedDiagnostics và trace để tìm kiểu nào tốn thời gian.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"compilerOptions\": {\n    \"composite\": true,\n    \"incremental\": true,\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"skipLibCheck\": true\n  },\n  \"references\": [{ \"path\": \"../core\" }]\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Nâng phiên bản gói kiểu dùng chung làm 14 ứng dụng không build được",
+      "situation": "Gói chung đổi một trường thành có thể thiếu.",
+      "steps": [
+        "Đó là thay đổi phá vỡ dù code chạy không đổi, nên phải tăng số phiên bản chính.",
+        "Phát hành bản có cả hai kiểu, đánh dấu kiểu cũ là không nên dùng, kèm hướng dẫn chuyển.",
+        "Viết script sửa tự động (codemod) cho trường hợp hay gặp, mở sẵn pull request cho từng ứng dụng.",
+        "Thêm bước so sánh API công khai trong CI, để lần sau biết trước khi phát hành."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bật strict cho dự án 200.000 dòng đang chạy, bạn làm thế nào?",
+        "answer": "Bật từng cờ một, bắt đầu từ strictNullChecks vì bắt được nhiều lỗi thật nhất. Ghi lại danh sách lỗi hiện có làm mốc, CI chỉ cho con số giảm. File mới bắt buộc sạch. Chia việc theo thư mục cho từng đội, ưu tiên phần tiền và quyền. Mình không sửa hàng loạt bằng dấu chấm than, vì như vậy chỉ giấu lỗi."
+      },
+      {
+        "question": "Có nên dùng chung kiểu giữa frontend và backend cùng viết TypeScript?",
+        "answer": "Có lợi, nhưng chỉ chia sẻ hợp đồng của API, không chia sẻ entity của database. Dữ liệu vẫn phải được kiểm tra ở máy chủ, vì kiểu không tồn tại lúc chạy. Mình hay dùng một schema như Zod làm gốc, sinh ra cả kiểu lẫn bước kiểm tra. App di động cũ vẫn gọi API cũ, nên vẫn cần tương thích ngược."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Branded type giúp ngăn lỗi gì?",
+        "options": [
+          "Gọi API khi mạng đang mất",
+          "Trường bị thiếu trong dữ liệu trả về",
+          "Đưa mã đơn hàng vào chỗ cần mã người dùng"
+        ],
+        "answer": 2,
+        "explanation": "Cả hai đều là số, nhưng nhãn khác nhau nên không thay nhau được."
+      },
+      {
+        "question": "Đổi một trường trong gói kiểu dùng chung từ bắt buộc thành có thể thiếu. Đó là gì?",
+        "options": [
+          "Thay đổi phá vỡ, phải tăng phiên bản chính",
+          "Bản vá nhỏ, vì code chạy vẫn y như cũ và không ai lỗi",
+          "Không cần phát hành phiên bản mới"
+        ],
+        "answer": 0,
+        "explanation": "Nơi đọc trường đó sẽ không biên dịch được nữa."
+      },
+      {
+        "question": "Bật strictNullChecks ra 3.000 lỗi. Cách làm bền nhất?",
+        "options": [
+          "Thêm dấu chấm than vào mọi chỗ báo lỗi rồi dọn dần sau",
+          "Ghi mốc hiện tại, chỉ cho giảm, chia phần để sửa",
+          "Tắt lại và chờ tới lúc viết lại dự án"
+        ],
+        "answer": 1,
+        "explanation": "Sửa dần mà không để phát sinh thêm lỗi mới."
+      }
+    ]
+  },
+  "python": {
+    "goal": "Chọn kiến trúc xử lý dữ liệu và dịch vụ bằng Python, và biết tối ưu đúng chỗ.",
+    "parts": [
+      {
+        "title": "Đo rồi mới tối ưu, theo thứ tự",
+        "text": "Chạy py-spy vào tiến trình đang sống để xem thời gian ở đâu, không cần sửa code. Thuật toán và truy vấn sai thường cho lợi nhiều nhất. Sau đó mới tới đổi vòng lặp Python thành phép tính trên cả mảng của NumPy, hoặc Polars cho bảng. Cuối cùng mới viết phần nóng bằng Rust hoặc C.",
+        "code": {
+          "language": "python",
+          "text": "import numpy as np\n\nprices = np.array([120.0, 80.0, 45.0])\nquantity = np.array([2, 1, 10])\ndiscount = np.where(quantity >= 10, 0.9, 1.0)\nprint((prices * quantity * discount).sum())  # 725.0"
+        }
+      },
+      {
+        "title": "Dây chuyền dữ liệu phải chạy lại được",
+        "text": "Việc nhập dữ liệu mỗi đêm rồi sẽ hỏng giữa chừng. Thiết kế để chạy lại cho một ngày bất kỳ mà không sinh trùng: ghi vào chỗ tạm, xong thì thay cả phần của ngày đó trong một bước. Tham số là ngày dữ liệu, không phải \"hôm nay\". Có bước kiểm tra số dòng và giá trị lạ trước khi công bố.",
+        "code": {
+          "language": "python",
+          "text": "from datetime import date\n\ndef load_day(db, day: date, rows: list[tuple]) -> None:\n    \"\"\"Chạy lại bao nhiêu lần cũng ra cùng kết quả.\"\"\"\n    if not rows:\n        raise ValueError(f\"Không có dữ liệu cho {day}, dừng để kiểm tra\")\n    with db:  # một transaction: thay trọn phần của ngày này\n        db.execute(\"DELETE FROM sales_daily WHERE day = ?\", (day.isoformat(),))\n        db.executemany(\"INSERT INTO sales_daily (day, shop_id, total) VALUES (?, ?, ?)\", rows)"
+        }
+      },
+      {
+        "title": "Giữ code Python lớn khỏi rối",
+        "text": "Python không ngăn ai import bất cứ đâu. Đặt luật phụ thuộc giữa các gói và kiểm tra bằng công cụ như import-linter. Kiểm tra kiểu ở mức chặt cho phần lõi. Cấu hình đọc một lần lúc khởi động và kiểm tra luôn. Tránh làm việc thật ở mức module, vì chỉ import thôi đã chạy."
+      }
+    ],
+    "case": {
+      "title": "Dịch vụ dự đoán giá trả lời 3 giây mỗi request, CPU 100%",
+      "situation": "Mô hình được nạp lại ở mỗi request, và một tiến trình phục vụ tất cả.",
+      "steps": [
+        "Nạp mô hình một lần lúc khởi động, dùng chung cho các request.",
+        "Phép tính nặng đang chặn vòng lặp async: đưa sang nhóm tiến trình, hoặc tách thành dịch vụ riêng.",
+        "Gom nhiều request trong 10 mili giây thành một lô, vì tính theo lô nhanh hơn từng cái.",
+        "Cache kết quả theo đầu vào đã làm tròn, và đặt giới hạn số việc chờ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Python có đủ nhanh cho hệ thống lớn không?",
+        "answer": "Phần lớn dịch vụ chờ database và mạng, nên Python đủ, thêm máy là được. Khi thật sự tốn CPU, mình đẩy phần đó xuống thư viện viết bằng C hoặc Rust, hoặc tách riêng dịch vụ bằng Go. Cái mình tính là chi phí tổng: tốc độ viết và tuyển người so với tiền máy."
+      },
+      {
+        "question": "Celery và một hệ thống điều phối như Airflow khác nhau thế nào?",
+        "answer": "Celery là hàng đợi việc: nhiều việc nhỏ, chạy ngay, gọi từ ứng dụng. Airflow hay Dagster điều phối dây chuyền: các bước phụ thuộc nhau, chạy theo lịch, chạy lại cho ngày cũ, xem được bước nào hỏng. Gửi mail thì Celery, tổng hợp dữ liệu mỗi đêm thì Airflow. Dùng Airflow để xử lý từng request là sai chỗ."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Việc nhập dữ liệu hằng đêm bị hỏng giữa chừng và chạy lại sinh trùng. Sửa gốc rễ thế nào?",
+        "options": [
+          "Nhắc người trực không được chạy lại",
+          "Thêm bước tìm và xoá các dòng trùng sau mỗi lần chạy",
+          "Thay trọn phần dữ liệu của ngày đó trong một bước"
+        ],
+        "answer": 2,
+        "explanation": "Chạy lại bao nhiêu lần cũng ra cùng kết quả."
+      },
+      {
+        "question": "Muốn biết tiến trình Python đang chạy thật tốn thời gian ở đâu. Dùng gì?",
+        "options": [
+          "py-spy, vì không phải sửa hay khởi động lại",
+          "Thêm print vào đầu mỗi hàm",
+          "Chạy lại toàn bộ test với dữ liệu nhỏ"
+        ],
+        "answer": 0,
+        "explanation": "Nó đọc trạng thái từ bên ngoài, ảnh hưởng rất ít."
+      },
+      {
+        "question": "Mỗi request dự đoán phải nạp lại mô hình 500 MB. Sửa gì đầu tiên?",
+        "options": [
+          "Mua máy có nhiều nhân CPU hơn",
+          "Nạp mô hình một lần khi khởi động",
+          "Chuyển cả dịch vụ sang ngôn ngữ khác"
+        ],
+        "answer": 1,
+        "explanation": "Đó là công việc lặp lại vô ích, bỏ đi là được lợi nhiều nhất."
+      }
+    ]
+  },
+  "java": {
+    "goal": "Vận hành dịch vụ Java dưới tải thật: bộ nhớ, luồng, và chẩn đoán khi không được dừng máy.",
+    "parts": [
+      {
+        "title": "Chọn bộ dọn rác theo mục tiêu",
+        "text": "G1 là mặc định trên máy đủ lớn, cân bằng giữa lưu lượng và thời gian dừng. ZGC giữ thời gian dừng dưới một mili giây kể cả với bộ nhớ rất lớn, đổi lại tốn thêm CPU và bộ nhớ. Việc chạy theo lô không cần phản hồi nhanh thì Parallel GC cho lưu lượng cao nhất. Đặt mục tiêu bằng số trước, rồi mới chọn.",
+        "code": {
+          "language": "bash",
+          "text": "# Trong container: để JVM tính theo giới hạn, chừa chỗ cho phần ngoài heap\njava -XX:MaxRAMPercentage=70 \\\n     -Xlog:gc*:file=/logs/gc.log:time,uptime:filecount=5,filesize=20m \\\n     -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps \\\n     -XX:StartFlightRecording=maxage=1h,maxsize=200m,filename=/dumps/app.jfr \\\n     -jar app.jar"
+        }
+      },
+      {
+        "title": "Bộ nhớ không chỉ là heap",
+        "text": "Container giới hạn 1 GB, heap 900 MB, vẫn bị tắt vì hết bộ nhớ. Mỗi luồng có stack, class đã nạp nằm ở metaspace, bộ đệm mạng nằm ngoài heap. Bật Native Memory Tracking để thấy từng phần. Vì vậy heap thường chỉ nên chiếm khoảng 60 tới 75% giới hạn."
+      },
+      {
+        "title": "Lập trình bất đồng bộ hay luồng ảo",
+        "text": "Kiểu phản ứng (reactive) phục vụ nhiều kết nối bằng ít luồng, nhưng khó đọc và khó tìm lỗi. Từ Java 21, luồng ảo cho cùng lợi ích với code tuần tự thường. Còn lại vài điểm phải để ý: giới hạn số việc gọi vào database, và ở các bản trước 24, giữ synchronized khi chờ mạng sẽ ghim luồng thật."
+      }
+    ],
+    "case": {
+      "title": "Mỗi 6 giờ một pod bị tắt vì hết bộ nhớ, heap chỉ dùng 50%",
+      "situation": "Không có OutOfMemoryError trong log.",
+      "steps": [
+        "Bị hệ điều hành tắt chứ không phải JVM báo, nên phần tăng nằm ngoài heap.",
+        "Bật Native Memory Tracking, so hai thời điểm: số luồng tăng từ 80 lên 4.000.",
+        "Thread dump cho thấy hàng nghìn luồng của một HttpClient được tạo mới mỗi request.",
+        "Dùng chung một client, đặt cảnh báo theo số luồng và bộ nhớ của tiến trình, không chỉ heap."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Độ trễ p99 cao gấp 20 lần p50, bạn tìm từ đâu?",
+        "answer": "Mình kiểm tra có trùng lần dừng của GC không. Rồi xem hàng chờ: nhóm kết nối, nhóm luồng, khoá, vì đó là nơi phần lớn đuôi chậm sinh ra. Java Flight Recorder ghi được khoá và thời gian chờ với chi phí rất thấp nên bật sẵn trên máy thật. Cuối cùng là các lời gọi ra ngoài có đuôi chậm riêng."
+      },
+      {
+        "question": "Khi nào cần GraalVM native image?",
+        "answer": "Khi thời gian khởi động và bộ nhớ quyết định: hàm serverless, công cụ dòng lệnh, co giãn về 0. Khởi động vài chục mili giây thay vì vài giây. Đổi lại build lâu, thư viện dùng reflection phải khai thêm, và lưu lượng đỉnh có thể thấp hơn JIT. Dịch vụ chạy dài ngày thì JVM thường vẫn hợp hơn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Container 1 GB, đặt heap tối đa 1 GB. Vấn đề là gì?",
+        "options": [
+          "JVM từ chối khởi động vì không còn chỗ cho heap",
+          "Phần ngoài heap làm vượt giới hạn, pod bị tắt",
+          "Bộ dọn rác không chạy nữa"
+        ],
+        "answer": 1,
+        "explanation": "Stack của luồng, metaspace và bộ đệm mạng cũng cần chỗ."
+      },
+      {
+        "question": "Dịch vụ cần thời gian dừng rất ngắn với heap 64 GB. Nên thử bộ dọn rác nào?",
+        "options": [
+          "Serial GC",
+          "Parallel GC",
+          "ZGC"
+        ],
+        "answer": 2,
+        "explanation": "ZGC nhắm tới thời gian dừng dưới một mili giây, đổi lấy thêm CPU."
+      },
+      {
+        "question": "Vì sao nên bật sẵn Java Flight Recorder trên máy chủ thật?",
+        "options": [
+          "Chi phí thấp và có sẵn dữ liệu lúc sự cố",
+          "Nó tự sửa các chỗ rò bộ nhớ",
+          "Nó thay được toàn bộ hệ thống log"
+        ],
+        "answer": 0,
+        "explanation": "Sự cố đã qua thì không tái hiện lại được để đo."
+      }
+    ]
+  },
+  "csharp": {
+    "goal": "Thiết kế dịch vụ .NET chịu tải: hàng đợi trong tiến trình, bộ nhớ, và quan sát được khi chạy.",
+    "parts": [
+      {
+        "title": "Dây chuyền bên trong một tiến trình",
+        "text": "Channel nối bên tạo việc và bên làm việc, có giới hạn để bên tạo phải chờ khi đầy. Đơn giản hơn dựng RabbitMQ khi việc không cần giữ lại qua lần khởi động. Mất điện là mất việc trong Channel, nên việc quan trọng vẫn cần hàng đợi thật.",
+        "code": {
+          "language": "csharp",
+          "text": "var queue = Channel.CreateBounded<ImageJob>(new BoundedChannelOptions(500)\n{\n    FullMode = BoundedChannelFullMode.Wait, // đầy thì bên gửi phải chờ\n});\n\n// Bên làm: bốn việc chạy cùng lúc\nawait Parallel.ForEachAsync(\n    queue.Reader.ReadAllAsync(stop),\n    new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = stop },\n    async (job, token) => await resizer.RunAsync(job, token));"
+        }
+      },
+      {
+        "title": "Cấp phát là chi phí ẩn",
+        "text": "Mỗi request tạo 2 MB rác, 1.000 request mỗi giây là 2 GB rác mỗi giây, bộ dọn rác chạy không nghỉ. Đo bằng dotnet-trace và BenchmarkDotNet có cột cấp phát. Hay gặp: LINQ trong vòng nóng, nối chuỗi, đọc cả body vào mảng. Đọc theo dòng chảy và dùng System.Text.Json với bộ sinh mã sẵn."
+      },
+      {
+        "title": "Quan sát bằng Activity và Meter",
+        "text": ".NET có sẵn API theo dõi chuẩn, OpenTelemetry chỉ việc thu lại. Tạo một Activity cho mỗi bước nghiệp vụ quan trọng, gắn mã đơn vào đó. Meter cho các con số như số đơn, thời gian thanh toán. Thiếu chúng, bạn chỉ biết request chậm mà không biết chậm ở bước nào."
+      }
+    ],
+    "case": {
+      "title": "Bộ nhớ dịch vụ tăng tới 6 GB rồi khởi động lại mỗi ngày",
+      "situation": "Lượng request đều.",
+      "steps": [
+        "Lấy hai bản dotnet-gcdump cách nhau một giờ, so loại object nào tăng.",
+        "Thấy hàng triệu object còn sống bị giữ bởi một sự kiện static: các dịch vụ đăng ký mà không gỡ.",
+        "Gỡ đăng ký khi Dispose, hoặc bỏ sự kiện static, truyền qua dependency injection.",
+        "Thêm test chạy lâu trong môi trường thử, theo dõi bộ nhớ sau khi dọn rác có phẳng không."
+      ]
+    },
+    "questions": [
+      {
+        "question": "IAsyncEnumerable có lợi gì so với trả về List?",
+        "answer": "Xuất 300.000 dòng thì List phải nạp hết rồi mới gửi được dòng đầu, tốn bộ nhớ. IAsyncEnumerable đọc tới đâu gửi tới đó, bộ nhớ gần như không đổi, người dùng thấy dữ liệu sớm. Phải chú ý kết nối database được giữ suốt lúc gửi, và lỗi giữa chừng thì phần đầu đã gửi đi rồi."
+      },
+      {
+        "question": "Khi nào bạn chọn Native AOT cho .NET?",
+        "answer": "Khi cần khởi động tức thì và image nhỏ, như Lambda hoặc công cụ dòng lệnh. Phải bỏ những thứ dựa vào reflection lúc chạy, nên cần kiểm tra thư viện có hỗ trợ không. API chạy dài hạn thì JIT kèm tối ưu theo cách chạy thật thường cho lưu lượng tốt hơn, và bớt rắc rối."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Channel giới hạn 500 việc và đang đầy, chế độ Wait. Bên gửi thế nào?",
+        "options": [
+          "Việc cũ nhất bị bỏ đi để lấy chỗ",
+          "Channel tự nới rộng gấp đôi",
+          "Phải chờ tới khi có chỗ trống"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ vậy bên tạo việc tự chậm lại theo bên làm."
+      },
+      {
+        "question": "Sự kiện static được đăng ký nhưng không gỡ. Hậu quả?",
+        "options": [
+          "Object đăng ký không bao giờ được dọn",
+          "Sự kiện chỉ chạy được một lần",
+          "Mọi luồng khác bị chặn lại"
+        ],
+        "answer": 0,
+        "explanation": "Sự kiện giữ tham chiếu tới object cho tới khi ứng dụng tắt."
+      },
+      {
+        "question": "Xuất 300.000 dòng qua API mà bộ nhớ không tăng. Trả về kiểu gì?",
+        "options": [
+          "Task<List<Row>> với AsNoTracking",
+          "IAsyncEnumerable<Row>",
+          "Row[] lấy từ ArrayPool"
+        ],
+        "answer": 1,
+        "explanation": "Dữ liệu được gửi dần thay vì nạp hết vào bộ nhớ."
+      }
+    ]
+  },
+  "php": {
+    "goal": "Đưa ứng dụng PHP lên tải lớn: chọn cách chạy, gỡ nghẽn, và hiện đại hoá code cũ mà không dừng.",
+    "parts": [
+      {
+        "title": "Ba cách chạy PHP",
+        "text": "PHP-FPM đơn giản, mỗi request sạch sẽ, hợp với phần lớn web. Chạy thường trú bằng Octane với FrankenPHP, Swoole hay RoadRunner bỏ được bước khởi động framework, nhanh hơn nhiều với request nhẹ, đổi lại phải tự lo trạng thái còn sót. Kiểu serverless hợp với tải thất thường. Đo xem khởi động framework chiếm bao nhiêu phần thời gian rồi mới quyết."
+      },
+      {
+        "title": "Tìm chỗ nghẽn bằng số",
+        "text": "Thời gian một request gồm chờ tiến trình, chạy PHP, chờ database, chờ API ngoài. Công cụ như Excimer hay SPX lấy mẫu trên máy thật với chi phí thấp. Nếu 80% là chờ thì tối ưu code PHP vô ích. Tính số tiến trình bằng định luật Little: 100 request mỗi giây, mỗi cái 0,2 giây thì cần ít nhất 20 tiến trình.",
+        "code": {
+          "language": "bash",
+          "text": "# Log của PHP-FPM: hàng chờ và số tiến trình đang bận\ncurl -s 'http://127.0.0.1/fpm-status?json' | jq '{listen_queue: .\"listen queue\", active: .\"active processes\", total: .\"total processes\", hit_limit: .\"max children reached\"}'"
+        }
+      },
+      {
+        "title": "Sửa code cũ không có test",
+        "text": "Đừng viết lại. Bọc test ở mức ngoài cùng: gửi request thật, chụp kết quả làm mốc. Đặt PHPStan với danh sách lỗi hiện có, chỉ không cho tăng thêm. Dùng Rector nâng cú pháp tự động từng phiên bản. Rồi tách dần từng trang sang phần mới, hai phần chạy song song sau Nginx."
+      }
+    ],
+    "case": {
+      "title": "Nâng PHP 7.4 lên 8.4 cho hệ thống bán hàng 400.000 dòng",
+      "situation": "Không ai dám đụng vì sợ dừng bán.",
+      "steps": [
+        "Chạy PHPCompatibility và PHPStan để liệt kê chỗ hỏng, sửa sao cho chạy được trên cả hai phiên bản.",
+        "Lên từng bậc trong CI: 8.0, 8.1, tới 8.4, bật ghi lại cảnh báo sắp bỏ trên máy thật.",
+        "Chuyển 1% lưu lượng sang máy chạy bản mới, so tỷ lệ lỗi và thời gian.",
+        "Tăng dần tới 100%, giữ máy cũ thêm một tuần để quay lại nhanh."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Laravel, Symfony hay không framework cho một dịch vụ mới?",
+        "answer": "Mình chọn theo đội và thời gian sống của dự án. Laravel cho tốc độ làm sản phẩm và hệ sinh thái đủ thứ. Symfony khi cần tách bạch, cấu hình rõ, dự án rất dài. Không framework chỉ khi dịch vụ cực nhỏ, và phải nhớ rằng mình sẽ tự viết lại định tuyến, bảo mật, log."
+      },
+      {
+        "question": "Mã hoá, băm và ký dữ liệu trong PHP nên dùng gì?",
+        "answer": "Mật khẩu dùng password_hash và password_verify, đừng tự chọn thuật toán. Mã hoá dữ liệu dùng sodium, có sẵn và khó dùng sai hơn OpenSSL. Ký để chống sửa đổi thì hash_hmac và so bằng hash_equals. Khoá để ở biến môi trường hoặc dịch vụ giữ bí mật, có cách đổi khoá mà vẫn đọc được dữ liệu cũ."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "100 request mỗi giây, mỗi request giữ tiến trình 0,2 giây. Tối thiểu cần mấy tiến trình?",
+        "options": [
+          "5",
+          "20",
+          "100"
+        ],
+        "answer": 1,
+        "explanation": "Tốc độ tới nhân thời gian xử lý, chưa kể phần dự phòng."
+      },
+      {
+        "question": "80% thời gian request là chờ API bên ngoài. Việc nào có ích nhất?",
+        "options": [
+          "Viết lại các vòng lặp PHP cho nhanh",
+          "Bật thêm JIT cho PHP",
+          "Gọi song song, cache hoặc đưa sang queue"
+        ],
+        "answer": 2,
+        "explanation": "Tối ưu phần tính toán không giảm được thời gian chờ."
+      },
+      {
+        "question": "Hiện đại hoá hệ thống PHP cũ không có test. Bước đầu an toàn nhất?",
+        "options": [
+          "Viết test ở mức request để chụp hành vi hiện tại",
+          "Viết lại toàn bộ bằng framework mới",
+          "Nâng thẳng lên bản PHP mới nhất rồi sửa lỗi"
+        ],
+        "answer": 0,
+        "explanation": "Có mốc so sánh thì mới biết lúc nào mình làm khác đi."
+      }
+    ]
+  },
+  "sql": {
+    "goal": "Thiết kế dữ liệu cho báo cáo và hệ thống lớn, và sửa bảng hàng trăm triệu dòng mà không dừng.",
+    "parts": [
+      {
+        "title": "Tách phục vụ khách và phân tích",
+        "text": "Đơn hàng cần ghi nhanh từng dòng. Báo cáo cần quét cả năm vài cột. Hai kiểu này cần hai cách lưu: theo dòng và theo cột. Báo cáo nặng chuyển sang bản sao đọc, bảng tổng hợp, hoặc kho dữ liệu như BigQuery, ClickHouse. Dữ liệu sang đó trễ vài phút là bình thường, nhưng phải ghi rõ cho người xem.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE TABLE sales_daily (\n  day     DATE   NOT NULL,\n  shop_id BIGINT NOT NULL,\n  orders  INT    NOT NULL,\n  revenue BIGINT NOT NULL,\n  PRIMARY KEY (day, shop_id)\n);\n-- Tính lại trọn một ngày, chạy lại bao nhiêu lần cũng đúng\nREPLACE INTO sales_daily (day, shop_id, orders, revenue)\nSELECT DATE(paid_at), shop_id, COUNT(*), SUM(total)\nFROM orders\nWHERE paid_at >= '2026-12-01' AND paid_at < '2026-12-02'\nGROUP BY DATE(paid_at), shop_id;"
+        }
+      },
+      {
+        "title": "Sửa hàng loạt theo từng đợt",
+        "text": "UPDATE 200 triệu dòng một lần sẽ giữ khoá hàng giờ, làm bản sao trễ, và huỷ giữa chừng còn lâu hơn. Đi theo khoá chính, mỗi đợt vài nghìn dòng, nghỉ một nhịp, dừng khi bản sao trễ quá mức. Ghi lại vị trí để chạy tiếp được.",
+        "code": {
+          "language": "sql",
+          "text": "-- Lặp lại với :last là id lớn nhất của đợt trước, cho tới khi hết\nUPDATE orders\nSET currency = 'VND'\nWHERE id > :last AND id <= :last + 5000 AND currency IS NULL;"
+        }
+      },
+      {
+        "title": "Lưu sự thật, tính ra trạng thái",
+        "text": "Chỉ lưu số dư hiện tại thì không biết vì sao nó bằng chừng đó. Lưu từng lần cộng trừ, không sửa không xoá, số dư là tổng. Đối soát được, kiểm tra được. Để đọc nhanh thì giữ thêm số dư tính sẵn, cập nhật trong cùng transaction. Tiền dùng số nguyên hoặc DECIMAL."
+      }
+    ],
+    "case": {
+      "title": "Trang tổng quan của quản lý làm chậm cả hệ thống đặt hàng",
+      "situation": "Mỗi lần mở là chạy 12 câu quét bảng 90 triệu dòng.",
+      "steps": [
+        "Tách ngay: cho trang đó đọc bản sao riêng, đặt thời gian tối đa cho mỗi câu.",
+        "Tạo bảng tổng hợp theo ngày, tính lại ngày hôm nay mỗi 5 phút, ngày cũ chỉ tính một lần.",
+        "Hiện rõ \"số liệu tới 10:35\" để người xem không so với con số trực tiếp.",
+        "Thống nhất định nghĩa doanh thu ở một nơi, để hai trang không ra hai số khác nhau."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào nên chia bảng thành phần (partition)?",
+        "answer": "Khi dữ liệu có vòng đời theo thời gian: xoá một tháng cũ chỉ là bỏ một phần, tức thì. Hoặc khi truy vấn luôn lọc theo cột chia. Nó không tự làm mọi thứ nhanh hơn, truy vấn thiếu cột chia phải xem mọi phần. Trong MySQL, khoá chính phải chứa cột chia và không dùng được khoá ngoại, nên phải nghĩ trước."
+      },
+      {
+        "question": "Phi chuẩn hoá thế nào để không loạn?",
+        "answer": "Mình coi dữ liệu lặp là bản sao có nguồn gốc rõ ràng: bảng nào là gốc, ai cập nhật bản sao, trễ tối đa bao lâu, và có lệnh dựng lại từ đầu. Chỉ lặp khi đã đo thấy việc đọc là chỗ nghẽn. Có việc định kỳ so bản sao với bản gốc và báo khi lệch."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Cập nhật một cột cho 200 triệu dòng khi hệ thống vẫn chạy. Làm sao?",
+        "options": [
+          "Một câu UPDATE duy nhất chạy lúc nửa đêm",
+          "Chia đợt nhỏ theo khoá chính, có điểm dừng",
+          "Tắt khoá ngoại rồi UPDATE một lần"
+        ],
+        "answer": 1,
+        "explanation": "Khoá ngắn, bản sao theo kịp, và dừng lại được bất cứ lúc nào."
+      },
+      {
+        "question": "Vì sao lưu từng giao dịch thay vì chỉ số dư?",
+        "options": [
+          "Để giải thích và đối soát được số dư",
+          "Để câu đọc số dư nhanh hơn",
+          "Để tốn ít dung lượng đĩa hơn"
+        ],
+        "answer": 0,
+        "explanation": "Số dư tính sẵn vẫn giữ thêm được để đọc nhanh."
+      },
+      {
+        "question": "Partition theo tháng giúp rõ nhất ở việc nào?",
+        "options": [
+          "Mọi truy vấn đều nhanh gấp mười hai lần",
+          "Không cần tạo index nữa",
+          "Bỏ dữ liệu cũ gần như tức thì"
+        ],
+        "answer": 2,
+        "explanation": "Bỏ cả một phần rẻ hơn nhiều so với DELETE hàng triệu dòng."
+      }
+    ]
+  },
+  "go-rust": {
+    "goal": "Thiết kế dịch vụ Go ổn định dưới tải, và quyết định khi nào Rust đáng công.",
+    "parts": [
+      {
+        "title": "Huỷ việc có trật tự",
+        "text": "Một nhóm goroutine cùng làm một việc, một cái lỗi thì các cái khác nên dừng, và lỗi đầu tiên được trả về. errgroup làm đúng vậy. SetLimit chặn số việc chạy cùng lúc. Ai tạo goroutine thì người đó chịu trách nhiệm chờ nó kết thúc, đó là luật giúp chương trình tắt êm.",
+        "code": {
+          "language": "go",
+          "text": "g, ctx := errgroup.WithContext(ctx)\ng.SetLimit(8) // tối đa 8 lời gọi cùng lúc\n\nprices := make([]int64, len(ids))\nfor i, id := range ids {\n\tg.Go(func() error {\n\t\tp, err := client.Price(ctx, id) // ctx bị huỷ khi có một lời gọi lỗi\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"giá sản phẩm %d: %w\", id, err)\n\t\t}\n\t\tprices[i] = p // mỗi goroutine một ô nên không cần khoá\n\t\treturn nil\n\t})\n}\nif err := g.Wait(); err != nil {\n\treturn nil, err\n}"
+        }
+      },
+      {
+        "title": "Bộ nhớ của Go trong container",
+        "text": "Bộ dọn rác của Go chạy khi heap tăng gấp đôi so với lần trước, nên có thể vượt giới hạn container. Đặt GOMEMLIMIT khoảng 90% giới hạn để nó dọn sớm hơn. Các bản Go trước 1.25 không tự biết giới hạn CPU của container, phải đặt GOMAXPROCS. Dùng pprof để thấy chỗ cấp phát nhiều nhất."
+      },
+      {
+        "title": "Rust đáng công ở đâu",
+        "text": "Khi độ trễ đuôi phải rất đều, khi bộ nhớ là tiền thật ở quy mô lớn, khi viết thư viện cho ngôn ngữ khác gọi vào, hoặc phần xử lý dữ liệu không tin cậy cần an toàn bộ nhớ. Không đáng cho một API thêm sửa xoá. Cách vào ít rủi ro là viết lại đúng một phần nóng, giữ nguyên phần còn lại."
+      }
+    ],
+    "case": {
+      "title": "Dịch vụ Go có p99 tăng vọt mỗi khi tải cao, CPU chỉ 60%",
+      "situation": "p50 vẫn 8 mili giây, p99 lên 900.",
+      "steps": [
+        "Lấy pprof loại mutex và block: phần lớn chờ một khoá bao quanh cache dùng chung.",
+        "Bên trong khoá có gọi mạng khi cache trượt. Đưa lời gọi ra ngoài khoá.",
+        "Dùng singleflight để nhiều goroutine cùng hỏi một khoá thì chỉ gọi một lần.",
+        "Chia cache thành nhiều phần theo khoá, mỗi phần một mutex, rồi đo lại."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn cấu trúc một dự án Go vừa phải thế nào?",
+        "answer": "Chia theo nghiệp vụ, không theo loại kỹ thuật: gói order, gói payment, mỗi gói tự có phần xử lý và lưu trữ. Interface khai ở nơi dùng và nhỏ. main chỉ nối các phần lại. internal để chặn người ngoài import. Bắt đầu phẳng, thấy rối mới chia, vì chia sớm trong Go dễ gặp vòng import."
+      },
+      {
+        "question": "Làm sao thuyết phục nhóm thử, hoặc đừng thử, một ngôn ngữ mới?",
+        "answer": "Mình bắt đầu từ vấn đề đo được, không từ ngôn ngữ. Có cách rẻ hơn trong ngôn ngữ đang dùng không. Tính cả chi phí: tuyển người, công cụ, trực sự cố lúc nửa đêm. Làm thử một phần nhỏ có tiêu chí thành công ghi trước, và có kế hoạch bỏ. Một mình mình thích thì chưa đủ lý do."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mười goroutine gọi mười API, một cái lỗi. errgroup.WithContext làm gì?",
+        "options": [
+          "Chạy lại lời gọi bị lỗi tới khi được",
+          "Huỷ context để các lời gọi còn lại dừng",
+          "Bỏ qua lỗi và trả chín kết quả còn lại"
+        ],
+        "answer": 1,
+        "explanation": "Wait trả về lỗi đầu tiên."
+      },
+      {
+        "question": "Dịch vụ Go trong container hay bị tắt vì hết bộ nhớ dù không rò. Nên đặt gì?",
+        "options": [
+          "GOMAXPROCS bằng 1",
+          "Tắt bộ dọn rác và tự giải phóng bộ nhớ",
+          "GOMEMLIMIT thấp hơn giới hạn một chút"
+        ],
+        "answer": 2,
+        "explanation": "Bộ dọn rác sẽ chạy sớm hơn khi tới gần ngưỡng."
+      },
+      {
+        "question": "500 goroutine cùng hỏi một khoá vừa hết hạn trong cache. Dùng gì để chỉ gọi database một lần?",
+        "options": [
+          "singleflight",
+          "sync.WaitGroup",
+          "Một channel không bộ đệm"
+        ],
+        "answer": 0,
+        "explanation": "Các goroutine tới sau chờ và nhận chung kết quả."
+      }
+    ]
+  }
+}

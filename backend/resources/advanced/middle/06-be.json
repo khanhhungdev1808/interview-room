@@ -1,0 +1,367 @@
+{
+  "nodejs": {
+    "goal": "Đưa dịch vụ Node lên quy mô lớn: quan sát, giới hạn, và an toàn với hàng nghìn gói phụ thuộc.",
+    "parts": [
+      {
+        "title": "Ngữ cảnh đi theo request",
+        "text": "Muốn mọi dòng log có mã request mà không phải truyền tay qua mười hàm thì dùng AsyncLocalStorage: nó giữ một giá trị suốt chuỗi bất đồng bộ của một request. Log, theo dõi, giới hạn thời gian đều lấy từ đó. Đừng nhét dữ liệu nghiệp vụ vào, vì phụ thuộc ngầm rất khó test.",
+        "code": {
+          "language": "javascript",
+          "text": "import { AsyncLocalStorage } from 'node:async_hooks'\nimport { randomUUID } from 'node:crypto'\n\nconst context = new AsyncLocalStorage()\n\nexport const withRequest = (req, res, next) => {\n  const id = req.headers['x-request-id'] ?? randomUUID()\n  res.setHeader('x-request-id', id)\n  context.run({ id, deadline: Date.now() + 5000 }, next)\n}\nexport const log = (message, data = {}) =>\n  console.log(JSON.stringify({ time: new Date().toISOString(), request: context.getStore()?.id, message, ...data }))\n\n/** Thời gian còn lại, để lời gọi phía sau không chờ lâu hơn người dùng. */\nexport const timeLeft = () => AbortSignal.timeout(Math.max(1, (context.getStore()?.deadline ?? Date.now() + 5000) - Date.now()))"
+        }
+      },
+      {
+        "title": "Bảo vệ tiến trình khỏi quá tải",
+        "text": "Đo độ trễ vòng lặp, vượt ngưỡng thì trả 503 cho request ít quan trọng thay vì nhận hết. Giới hạn số request ra ngoài cùng lúc tới từng dịch vụ, để một nơi chậm không chiếm hết. Đặt giới hạn kích thước body và thời gian nhận header, để không bị giữ kết nối bằng cách gửi thật chậm."
+      },
+      {
+        "title": "Phụ thuộc là bề mặt tấn công",
+        "text": "Gói npm chạy với đủ quyền của ứng dụng. Cài trong CI bằng npm ci, chặn script lúc cài khi không cần, chờ vài ngày trước khi nhận bản mới ra. Node có chế độ giới hạn quyền đọc file và mạng, dùng được cho việc nhỏ. Và ít gói hơn vẫn là cách tốt nhất."
+      }
+    ],
+    "case": {
+      "title": "Bộ nhớ của dịch vụ Node tăng 50 MB mỗi giờ",
+      "situation": "Khởi động lại mỗi đêm để sống qua ngày.",
+      "steps": [
+        "Chạy ở môi trường thử với --inspect, tạo tải giống thật, chụp ba bản heap cách nhau 10 phút.",
+        "So bản 1 với bản 3, xem đường giữ (retainers) của loại object tăng đều.",
+        "Thấy mỗi request gắn thêm một listener vào một kết nối dùng chung, cảnh báo MaxListeners đã có trong log mà không ai xem.",
+        "Gỡ listener khi request xong, thêm test đếm listener, và cảnh báo theo tốc độ tăng của heap."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Express, Fastify hay NestJS cho hệ thống mới?",
+        "answer": "Nhóm đông, cần khuôn chung và tiêm phụ thuộc thì NestJS. Dịch vụ nhỏ cần nhẹ và nhanh, có sẵn kiểm tra dữ liệu bằng schema thì Fastify. Express ai cũng biết và nhiều tài liệu, nhưng tự lắp mọi thứ. Mình giữ nghiệp vụ không phụ thuộc framework, để sau này đổi lớp ngoài không phải viết lại."
+      },
+      {
+        "question": "Làm sao để một dịch vụ Node xử lý được việc tính toán nặng lẫn API nhẹ?",
+        "answer": "Tách chúng ra. API ở một nhóm tiến trình, việc nặng ở nhóm worker riêng nhận việc qua queue, co giãn theo hai số đo khác nhau: độ trễ và độ dài hàng chờ. Nếu bắt buộc trả kết quả ngay thì dùng nhóm worker thread có giới hạn, đầy thì từ chối."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Muốn mọi dòng log có mã request mà không truyền tay qua từng hàm. Dùng gì?",
+        "options": [
+          "Một biến toàn cục requestId",
+          "process.env cho mỗi request",
+          "AsyncLocalStorage"
+        ],
+        "answer": 2,
+        "explanation": "Biến toàn cục bị request khác ghi đè khi chạy xen kẽ."
+      },
+      {
+        "question": "Vòng lặp sự kiện đang trễ 2 giây vì quá tải. Phản ứng tốt nhất của dịch vụ?",
+        "options": [
+          "Trả 503 sớm cho phần request ít quan trọng",
+          "Nhận hết và để hàng chờ dài ra",
+          "Tự khởi động lại tiến trình để xoá sạch hàng chờ"
+        ],
+        "answer": 0,
+        "explanation": "Phục vụ tốt một phần còn hơn để tất cả hết thời gian chờ."
+      },
+      {
+        "question": "Cảnh báo MaxListenersExceededWarning thường nói lên điều gì?",
+        "options": [
+          "Có quá nhiều người dùng đang truy cập",
+          "Listener được gắn liên tục mà không gỡ",
+          "Tiến trình đã hết số file được mở"
+        ],
+        "answer": 1,
+        "explanation": "Đây là dấu hiệu sớm của rò bộ nhớ."
+      }
+    ]
+  },
+  "spring-boot": {
+    "goal": "Thiết kế dịch vụ Spring lớn: module rõ ranh giới, chịu lỗi, và quan sát được.",
+    "parts": [
+      {
+        "title": "Một khối nhưng có ngăn",
+        "text": "Spring Modulith coi mỗi gói cấp một là một module, có test phát hiện module này thò tay vào bên trong module kia. Các module nói chuyện bằng sự kiện, và sự kiện được lưu lại để gửi lại khi hỏng. Có được kỷ luật của microservices mà chưa phải trả giá về mạng. Sau này tách ra cũng dễ.",
+        "code": {
+          "language": "java",
+          "text": "class ModularityTests {\n    @Test void khong_module_nao_tho_tay_vao_module_khac() {\n        ApplicationModules.of(ShopApplication.class).verify();\n    }\n}\n\n@Service\nclass StockListener {\n    // Chạy sau khi đơn đã lưu, trong transaction riêng, hỏng thì gửi lại được\n    @ApplicationModuleListener\n    void on(OrderPlaced event) {\n        stock.reserve(event.orderId(), event.lines());\n    }\n}"
+        }
+      },
+      {
+        "title": "Chịu lỗi có tính toán",
+        "text": "Thử lại, ngắt mạch, giới hạn số việc cùng lúc và thời gian chờ phải khớp nhau. Người dùng chờ 3 giây, lời gọi 2 giây thử lại 3 lần là 6 giây, vô nghĩa. Đặt hạn chót cho cả việc, bên trong mới chia ra. Mỗi dịch vụ ngoài có nhóm giới hạn riêng, để một nơi treo không làm cạn luồng chung."
+      },
+      {
+        "title": "Kiểm thử đúng tầng",
+        "text": "Nghiệp vụ thuần test không cần Spring, chạy vài mili giây. Truy vấn test với database thật bằng Testcontainers, vì H2 không giống MySQL. Ít test nạp đủ ứng dụng, vì mỗi cấu hình khác nhau là một lần khởi động. Hợp đồng giữa hai dịch vụ thì dùng contract test thay vì dựng cả hệ thống."
+      }
+    ],
+    "case": {
+      "title": "Khởi động lại một dịch vụ kéo sập ba dịch vụ khác",
+      "situation": "Dịch vụ khách hàng khởi động lại mất 40 giây, đơn hàng, giỏ hàng và báo giá cùng lỗi theo.",
+      "steps": [
+        "Vẽ chuỗi gọi: cả ba chờ dịch vụ khách hàng không giới hạn, hết luồng xử lý.",
+        "Đặt timeout ngắn, ngắt mạch và phương án dự phòng: dùng tên khách đã lưu sẵn trong đơn.",
+        "Khởi động êm: bật graceful shutdown, readiness chỉ xanh khi đã làm nóng, thay từng bản.",
+        "Diễn tập: tắt thử dịch vụ khách hàng ở môi trường thử mỗi tháng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Hibernate hay viết SQL bằng jOOQ, JdbcClient?",
+        "answer": "Mình trộn. Phần ghi có nhiều luật thì JPA giúp quản lý trạng thái object. Phần đọc cho màn hình và báo cáo thì viết SQL ra thẳng DTO, vừa nhanh vừa thấy rõ câu truy vấn. Điều mình tránh là ép JPA làm báo cáo, hoặc viết SQL tay cho mọi thao tác ghi rồi quên kiểm tra phiên bản."
+      },
+      {
+        "question": "Dịch vụ dùng WebFlux khó bảo trì, có nên chuyển về MVC?",
+        "answer": "Nếu lý do ban đầu là nhiều kết nối chờ thì MVC với luồng ảo đã giải quyết được bằng code tuần tự, dễ đọc hơn. Mình đo cả hai với tải thật trước. Phần xử lý luồng dữ liệu liên tục hoặc cần kiểm soát tốc độ thì WebFlux vẫn hợp. Chuyển dần từng đường dẫn, không chuyển một lượt."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Người dùng chờ tối đa 3 giây, lời gọi có timeout 2 giây và thử lại 3 lần. Sai ở đâu?",
+        "options": [
+          "Phải tăng số lần thử lại lên 5",
+          "Tổng thời gian thử vượt xa thời gian người dùng chờ",
+          "Timeout phải lớn hơn thời gian người dùng chờ"
+        ],
+        "answer": 1,
+        "explanation": "Đặt hạn chót cho cả việc rồi mới chia cho từng lần thử."
+      },
+      {
+        "question": "Vì sao nên test truy vấn bằng Testcontainers thay vì H2?",
+        "options": [
+          "H2 khác MySQL thật ở cú pháp và hành vi",
+          "H2 không chạy được trên máy CI",
+          "Testcontainers luôn khởi động nhanh hơn H2"
+        ],
+        "answer": 0,
+        "explanation": "Test đạt trên H2 vẫn có thể hỏng trên database thật."
+      },
+      {
+        "question": "Spring Modulith giúp gì?",
+        "options": [
+          "Tự tách mỗi module thành một dịch vụ chạy trên cổng riêng",
+          "Tự tạo giao diện quản trị cho từng module",
+          "Phát hiện module này dùng phần bên trong của module kia"
+        ],
+        "answer": 2,
+        "explanation": "Ranh giới được kiểm tra bằng test chứ không chỉ bằng lời hứa."
+      }
+    ]
+  },
+  "laravel": {
+    "goal": "Giữ một ứng dụng Laravel lớn dễ sửa, nâng cấp được, và chạy ổn khi có hàng triệu bản ghi.",
+    "parts": [
+      {
+        "title": "Chia module trong một ứng dụng",
+        "text": "app/Models có 120 file là lúc nên chia theo nghiệp vụ: Order, Payment, Catalog, mỗi phần có model, action, sự kiện riêng. Phần khác chỉ gọi qua action hoặc nghe sự kiện, không query thẳng bảng của nhau. Kiểm tra luật đó bằng test kiến trúc của Pest.",
+        "code": {
+          "language": "php",
+          "text": "arch('phần đơn hàng không đụng bên trong phần thanh toán')\n    ->expect('App\\Modules\\Order')\n    ->not->toUse('App\\Modules\\Payment\\Models');\n\nfinal class PlaceOrder\n{\n    public function __construct(private readonly StockGateway $stock) {}\n\n    public function handle(Customer $customer, Cart $cart): Order\n    {\n        return DB::transaction(function () use ($customer, $cart) {\n            $this->stock->reserve($cart->lines());\n            $order = Order::fromCart($customer, $cart);\n            $order->save();\n            OrderPlaced::dispatch($order->id); // listener đẩy vào queue sau commit\n\n            return $order;\n        });\n    }\n}"
+        }
+      },
+      {
+        "title": "Nhiều khách hàng trên một ứng dụng",
+        "text": "Phần mềm cho nhiều công ty có ba cách: chung bảng thêm company_id, mỗi công ty một schema, hoặc một database. Chung bảng rẻ nhất nhưng quên lọc một chỗ là lộ dữ liệu công ty khác. Dùng global scope, nhưng nhớ rằng câu DB::table và job chạy nền không có nó. Viết test: công ty A không đọc được bất kỳ đường dẫn nào của công ty B."
+      },
+      {
+        "title": "Queue ở quy mô lớn",
+        "text": "Tách hàng theo mức gấp và theo loại tài nguyên, đặt số worker riêng bằng Horizon. Job lớn thì chia nhỏ bằng batch, có middleware chặn chạy trùng và giới hạn tốc độ gọi API ngoài. Theo dõi thời gian chờ của từng hàng, không chỉ số job hỏng."
+      }
+    ],
+    "case": {
+      "title": "Migration thêm cột vào bảng 80 triệu dòng làm đứng web",
+      "situation": "Chạy trong lúc đưa bản mới lên.",
+      "steps": [
+        "MySQL 8 thêm cột được tức thì (ALGORITHM=INSTANT), nhưng đổi kiểu cột thì phải chép cả bảng.",
+        "Ghi rõ ALGORITHM và LOCK trong câu lệnh: không làm được theo cách nhẹ thì báo lỗi ngay thay vì âm thầm chép bảng.",
+        "Đổi kiểu cột thì dùng gh-ost, hoặc thêm cột mới rồi chép dần.",
+        "Điền dữ liệu là việc của job chạy từng đợt, không nằm trong migration."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào Eloquent trở thành vấn đề, và bạn làm gì?",
+        "answer": "Khi nạp hàng chục nghìn model cho báo cáo, mỗi model tốn nhiều KB và thời gian khởi tạo. Mình chuyển chỗ đó sang query builder hoặc SQL trả về mảng, vẫn giữ Eloquent cho phần ghi. Observer và sự kiện của model cũng gây bất ngờ, vì update hàng loạt không kích hoạt chúng, nên nghiệp vụ quan trọng mình đặt ở action."
+      },
+      {
+        "question": "Bạn giữ Laravel luôn được nâng cấp bằng cách nào?",
+        "answer": "Mỗi năm có một bản chính, nên mình coi đó là việc định kỳ. Có test cho luồng chính, Larastan chặn lỗi kiểu, ít gói phụ thuộc, không sửa vào vendor. Nâng ở nhánh riêng, đọc hướng dẫn, đưa lên từng phần. Gói không còn ai chăm thì thay trước khi nó chặn đường nâng cấp."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Ứng dụng nhiều công ty chung bảng, dùng global scope. Chỗ nào dễ lộ nhất?",
+        "options": [
+          "Các quan hệ Eloquent, vì chúng bỏ qua mọi global scope",
+          "Trang đăng nhập của từng công ty",
+          "DB::table và job chạy nền không đi qua scope"
+        ],
+        "answer": 2,
+        "explanation": "Cần test riêng cho việc công ty này không đọc được của công ty kia."
+      },
+      {
+        "question": "Vì sao nên ghi rõ ALGORITHM=INSTANT trong câu ALTER?",
+        "options": [
+          "Không làm được thì báo lỗi, không âm thầm khoá bảng",
+          "Để câu lệnh chạy được trên MySQL 5",
+          "Để MySQL chạy câu lệnh ở nền sau khi migration kết thúc"
+        ],
+        "answer": 0,
+        "explanation": "Bạn biết trước rủi ro thay vì phát hiện lúc web đứng."
+      },
+      {
+        "question": "Order::where(...)->update([...]) có gọi observer của model không?",
+        "options": [
+          "Có, mỗi dòng gọi một lần",
+          "Không, vì chạy thẳng một câu SQL",
+          "Có, nhưng chỉ gọi một lần cho cả nhóm"
+        ],
+        "answer": 1,
+        "explanation": "Nghiệp vụ dựa vào observer sẽ bị bỏ qua ở chỗ này."
+      }
+    ]
+  },
+  "aspnet-core": {
+    "goal": "Thiết kế API .NET cho nhiều đội: hợp đồng ổn định, chịu lỗi, và đưa lên không gián đoạn.",
+    "parts": [
+      {
+        "title": "Chia theo lát dọc",
+        "text": "Chia theo tầng thì thêm một tính năng phải sửa năm dự án con. Chia theo lát dọc: mỗi việc như \"đặt hàng\" gom request, kiểm tra, xử lý, truy vấn vào một chỗ. Phần chung chỉ còn thứ thật sự chung. Hai lát có giống nhau vài dòng thì cứ để, vì chúng thay đổi vì những lý do khác nhau.",
+        "code": {
+          "language": "csharp",
+          "text": "public static class PlaceOrder\n{\n    public record Request(int ProductId, int Quantity);\n\n    public static void Map(IEndpointRouteBuilder app) =>\n        app.MapPost(\"/orders\", Handle).RequireAuthorization().WithName(\"PlaceOrder\");\n\n    private static async Task<Results<Created<int>, ValidationProblem, Conflict>> Handle(\n        Request request, ClaimsPrincipal user, ShopDb db, CancellationToken stop)\n    {\n        if (request.Quantity is < 1 or > 100)\n            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { [\"quantity\"] = [\"Từ 1 đến 100\"] });\n\n        var taken = await db.Products\n            .Where(p => p.Id == request.ProductId && p.Stock >= request.Quantity)\n            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - request.Quantity), stop);\n        if (taken == 0) return TypedResults.Conflict();\n\n        var order = Order.Create(user.GetUserId(), request.ProductId, request.Quantity);\n        db.Orders.Add(order);\n        await db.SaveChangesAsync(stop); // cùng transaction với câu trừ kho, mở ở middleware\n        return TypedResults.Created($\"/orders/{order.Id}\", order.Id);\n    }\n}"
+        }
+      },
+      {
+        "title": "Cache nhiều tầng có sẵn",
+        "text": "HybridCache gộp bộ nhớ của máy và Redis, tự chặn nhiều request cùng tính một khoá, và xoá được theo nhãn. Output cache giữ cả câu trả lời cho trang công khai. Phải nghĩ khoá thật kỹ: ngôn ngữ, quyền, loại khách đều có thể làm nội dung khác đi."
+      },
+      {
+        "title": "Đưa lên không gián đoạn",
+        "text": "Migration chạy thành một bước riêng trước khi đưa code, không gọi Migrate() lúc khởi động khi có nhiều máy, vì chúng tranh nhau chạy. Khoá Data Protection phải lưu chung, nếu không mỗi máy một khoá và người dùng bị đăng xuất khi sang máy khác."
+      }
+    ],
+    "case": {
+      "title": "Đưa lên bốn máy thì người dùng bị đăng xuất ngẫu nhiên",
+      "situation": "Một máy thì không sao.",
+      "steps": [
+        "Cookie được mã hoá bằng khoá Data Protection, mặc định mỗi máy hoặc mỗi container tự tạo.",
+        "Lưu khoá vào nơi dùng chung như Redis hoặc blob, đặt cùng tên ứng dụng, bảo vệ khoá bằng chứng chỉ.",
+        "Phiên và cache trong bộ nhớ máy cũng phải chuyển ra ngoài.",
+        "Thêm bài kiểm tra tự động: đăng nhập ở máy này, gọi sang máy kia."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Clean Architecture có cần cho mọi dự án .NET không?",
+        "answer": "Nó trả giá bằng nhiều dự án con và nhiều lớp chuyển đổi. Đáng khi nghiệp vụ phức tạp và sống lâu. API chủ yếu thêm sửa xoá thì lát dọc với EF Core gọn hơn nhiều. Mình không bọc thêm repository quanh DbContext theo thói quen, vì DbContext đã làm vai trò đó."
+      },
+      {
+        "question": "Bạn quản lý thay đổi API khi có nhiều bên gọi thế nào?",
+        "answer": "Sinh OpenAPI từ code, CI so với bản đang chạy và chặn thay đổi phá vỡ. Thêm trường thì tự do, bỏ hay đổi nghĩa thì mở phiên bản mới và báo ngày ngừng. Ghi lại ai đang gọi phiên bản nào. Trong nội bộ, mình thích contract test vì nó cho biết chính xác ai bị hỏng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Chạy bốn máy, người dùng bị đăng xuất ngẫu nhiên. Nguyên nhân hay gặp nhất?",
+        "options": [
+          "Cookie không đi qua được bộ chia tải",
+          "Mỗi máy có khoá Data Protection riêng",
+          "Mật khẩu được băm khác nhau trên mỗi máy"
+        ],
+        "answer": 1,
+        "explanation": "Lưu khoá ở nơi dùng chung thì máy nào cũng đọc được cookie."
+      },
+      {
+        "question": "Vì sao không gọi Migrate() lúc khởi động khi có nhiều máy?",
+        "options": [
+          "Vì EF Core chỉ cho gọi một lần duy nhất",
+          "Vì migration chỉ chạy được ở máy phát triển",
+          "Các máy có thể cùng chạy migration một lúc"
+        ],
+        "answer": 2,
+        "explanation": "Tách thành một bước riêng trong quy trình đưa lên."
+      },
+      {
+        "question": "HybridCache hơn việc tự dùng Redis ở điểm nào?",
+        "options": [
+          "Tự chặn nhiều request cùng tính một khoá",
+          "Luôn đọc database trước nên không có dữ liệu cũ",
+          "Không cần đặt thời hạn cho khoá"
+        ],
+        "answer": 0,
+        "explanation": "Nó còn có thêm một tầng trong bộ nhớ của máy."
+      }
+    ]
+  },
+  "fastapi": {
+    "goal": "Xây hệ thống FastAPI bền vững: ranh giới rõ, chịu tải, và phục vụ được mô hình học máy.",
+    "parts": [
+      {
+        "title": "Tách nghiệp vụ khỏi đường dẫn",
+        "text": "Hàm xử lý đường dẫn chỉ làm ba việc: nhận dữ liệu đã kiểm tra, gọi nghiệp vụ, đổi kết quả thành response. Nghiệp vụ không import gì của FastAPI, nên gọi được từ worker, từ dòng lệnh và test rất nhanh. Lỗi nghiệp vụ là exception riêng, đổi sang mã HTTP ở đúng một chỗ.",
+        "code": {
+          "language": "python",
+          "text": "class OutOfStock(Exception):\n    def __init__(self, product_id: int):\n        self.product_id = product_id\n\nclass OrderService:\n    def __init__(self, stock, orders):\n        self.stock, self.orders = stock, orders\n\n    async def place(self, customer_id: int, product_id: int, quantity: int) -> int:\n        if not await self.stock.take(product_id, quantity):\n            raise OutOfStock(product_id)\n        return await self.orders.add(customer_id, product_id, quantity)\n\n@app.exception_handler(OutOfStock)\nasync def out_of_stock(request, error: OutOfStock):\n    return JSONResponse({\"code\": \"OUT_OF_STOCK\", \"product_id\": error.product_id}, status_code=409)"
+        }
+      },
+      {
+        "title": "Tính kết nối database cho đúng",
+        "text": "4 máy, mỗi máy 4 tiến trình, mỗi tiến trình nhóm 20 kết nối là 320, trong khi PostgreSQL mặc định chỉ nhận 100. Hoặc giảm nhóm, hoặc đặt PgBouncer ở giữa. PgBouncer chế độ transaction không giữ prepared statement giữa các lần nếu chưa cấu hình, asyncpg sẽ báo lỗi lạ. Thử với đúng cấu hình thật."
+      },
+      {
+        "title": "Phục vụ mô hình học máy",
+        "text": "Tính toán nặng không để trong tiến trình web. Tách dịch vụ suy luận, gom nhiều request thành lô, đặt giới hạn hàng chờ. Gắn phiên bản mô hình vào mọi câu trả lời và log, để khi kết quả lạ còn biết do bản nào. Mô hình mới chạy song song để so trước khi cho người dùng thấy."
+      }
+    ],
+    "case": {
+      "title": "API chậm dần sau khi thêm bản thứ năm",
+      "situation": "Thêm máy mà thông lượng giảm, database báo quá nhiều kết nối.",
+      "steps": [
+        "Đếm kết nối tối đa có thể mở từ mọi máy, thấy vượt giới hạn của database.",
+        "Số kết nối làm việc hiệu quả thường chỉ vài lần số nhân CPU của database, nhiều hơn là tranh nhau.",
+        "Đặt PgBouncer, giảm nhóm ở mỗi tiến trình, đặt thời gian chờ lấy kết nối thật ngắn để hỏng sớm.",
+        "Trả kết nối trước khi gọi API ngoài, không giữ suốt request."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Chọn FastAPI hay Django cho sản phẩm mới?",
+        "answer": "Cần trang quản trị, đăng nhập, ORM, form sẵn thì Django nhanh hơn nhiều. Cần API thuần, nhiều lời gọi chờ mạng, hoặc bọc mô hình học máy thì FastAPI gọn. Mình hỏi trong sáu tháng tới sẽ phải tự viết những gì. Hai cái cũng sống chung được: Django quản trị, FastAPI phục vụ phần cần nhanh."
+      },
+      {
+        "question": "Bạn test một ứng dụng FastAPI thế nào cho vừa nhanh vừa tin được?",
+        "answer": "Nghiệp vụ test với bản giả trong bộ nhớ, rất nhiều và rất nhanh. Đường dẫn test với database thật trong container, mỗi test chạy trong transaction rồi huỷ. Vài test từ đầu tới cuối. API bên ngoài thì giả ở mức HTTP, kèm một bài chạy định kỳ với dịch vụ thật để biết họ có đổi không."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "4 máy, mỗi máy 4 tiến trình, mỗi tiến trình 20 kết nối. Tối đa bao nhiêu kết nối tới database?",
+        "options": [
+          "80",
+          "320",
+          "20"
+        ],
+        "answer": 1,
+        "explanation": "Nhóm kết nối thuộc về từng tiến trình, phải nhân hết lên."
+      },
+      {
+        "question": "Nghiệp vụ không import gì của FastAPI để làm gì?",
+        "options": [
+          "Dùng lại được ở worker và test không cần web",
+          "Chạy được trên Python phiên bản cũ",
+          "Tránh lỗi import vòng giữa các đường dẫn API"
+        ],
+        "answer": 0,
+        "explanation": "Lớp web chỉ còn là một cách gọi vào nghiệp vụ."
+      },
+      {
+        "question": "Vì sao phải ghi phiên bản mô hình vào từng câu trả lời?",
+        "options": [
+          "Để mô hình tự học từ log",
+          "Để trình duyệt nhớ kết quả lâu hơn",
+          "Để biết kết quả lạ do bản nào sinh ra"
+        ],
+        "answer": 2,
+        "explanation": "Không có thông tin đó thì không so được trước và sau khi đổi."
+      }
+    ]
+  }
+}

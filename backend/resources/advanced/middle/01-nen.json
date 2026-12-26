@@ -1,0 +1,148 @@
+{
+  "oop": {
+    "goal": "Vẽ được ranh giới giữa các phần của hệ thống, để nghiệp vụ không dính vào framework và cả nhóm sửa được song song.",
+    "parts": [
+      {
+        "title": "Nghiệp vụ ở giữa, công nghệ ở ngoài",
+        "text": "Luật tính tiền không nên biết tới MySQL hay HTTP. Phần giữa khai interface nó cần, ví dụ OrderRepository, phần ngoài viết bản cài đặt. Mũi tên phụ thuộc luôn chỉ vào trong. Cách này có tên là ports and adapters. Lợi ích thật là test nghiệp vụ trong vài mili giây và đổi được công nghệ, đổi lại nhiều file hơn. Phần chỉ thêm, sửa, xoá đơn giản thì không đáng làm vậy.",
+        "code": {
+          "language": "java",
+          "text": "// Phần giữa: không có import nào của Spring hay JPA\ninterface OrderRepository {\n    Optional<Order> find(long id);\n    void save(Order order);\n}\n\nfinal class CancelOrder {\n    private final OrderRepository orders;\n    private final Clock clock;\n    CancelOrder(OrderRepository orders, Clock clock) { this.orders = orders; this.clock = clock; }\n\n    void handle(long orderId) {\n        Order order = orders.find(orderId).orElseThrow();\n        order.cancel(clock.instant()); // luật \"sau 24 giờ không được huỷ\" nằm trong Order\n        orders.save(order);\n    }\n}"
+        }
+      },
+      {
+        "title": "Aggregate: nhóm object phải đúng cùng nhau",
+        "text": "Tổng tiền của đơn phải khớp với các dòng hàng. Vậy đơn và dòng hàng là một nhóm (aggregate), chỉ sửa qua Order, và lưu trong một transaction. Khách hàng thuộc nhóm khác, chỉ giữ mã. Nhóm càng nhỏ thì càng ít người tranh nhau sửa. Hai nhóm cần khớp nhau thì dùng sự kiện, chấp nhận trễ một chút."
+      },
+      {
+        "title": "Thiết kế thừa cũng là nợ",
+        "text": "Ba lớp interface cho một cách cài đặt, factory tạo ra factory: người mới mất cả ngày để tìm dòng code thật sự chạy. Trùng lặp hai lần thì cứ để, lần thứ ba mới rút ra chung, vì lúc đó mới thấy phần chung là gì. Rút sai còn khó gỡ hơn lặp lại."
+      }
+    ],
+    "case": {
+      "title": "Hai nhóm liên tục conflict trong cùng module Order",
+      "situation": "Nhóm khuyến mãi và nhóm giao hàng đều phải sửa class Order dài 3.000 dòng.",
+      "steps": [
+        "Vẽ các việc đang dùng Order và nhóm nào sở hữu việc đó. Thường thấy \"đơn hàng\" có hai nghĩa: giá trị phải trả, và gói hàng phải giao.",
+        "Tách thành hai mô hình riêng, mỗi bên giữ đúng dữ liệu của mình, nối nhau bằng mã đơn.",
+        "Đặt một điểm vào cho mỗi module, thêm test kiến trúc cấm import xuyên qua, ví dụ bằng ArchUnit.",
+        "Chuyển dần từng luồng, cho chạy song song và so kết quả trước khi bỏ code cũ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm sao bạn biết một abstraction đang sai?",
+        "answer": "Khi mỗi yêu cầu mới lại phải thêm tham số bật tắt hoặc if theo loại vào phần dùng chung. Khi class con ghi đè để tắt hành vi của cha. Khi muốn hiểu một việc phải mở năm file. Mình sẽ chép phần chung trả về các nơi dùng, để chúng khác nhau tự nhiên, rồi rút lại phần thật sự giống."
+      },
+      {
+        "question": "Mô hình chỉ có getter setter, nghiệp vụ nằm hết ở service, có phải lúc nào cũng xấu?",
+        "answer": "Không. Ứng dụng chủ yếu nhập liệu thì cách đó đơn giản và ai cũng hiểu. Nó thành vấn đề khi luật nhiều: mỗi service tự kiểm tra một kiểu, chỗ nhớ chỗ quên. Khi đó mình đưa luật vào chính object, để không có đường nào làm nó sai."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Module nghiệp vụ nên biết gì về database?",
+        "options": [
+          "Chỉ biết interface do chính nó khai ra",
+          "Biết trực tiếp các class entity của JPA",
+          "Biết câu SQL để tự tối ưu tốc độ"
+        ],
+        "answer": 0,
+        "explanation": "Phần ngoài cài đặt interface đó, nên phụ thuộc chỉ đi một chiều vào trong."
+      },
+      {
+        "question": "Order và OrderLine nên lưu thế nào khi tổng tiền phải luôn khớp?",
+        "options": [
+          "Lưu riêng, rồi chạy việc đối chiếu mỗi đêm",
+          "Cùng một aggregate, trong một transaction",
+          "Gửi sự kiện để OrderLine tự cập nhật sau"
+        ],
+        "answer": 1,
+        "explanation": "Những thứ phải đúng cùng lúc thì nằm chung một nhóm."
+      },
+      {
+        "question": "Phần dùng chung ngày càng có nhiều tham số bật tắt cho từng nơi gọi. Nên làm gì?",
+        "options": [
+          "Thêm tài liệu mô tả từng tham số",
+          "Gom các tham số vào một object cấu hình cho gọn nơi gọi",
+          "Tách trả về từng nơi rồi rút lại phần thật sự giống"
+        ],
+        "answer": 2,
+        "explanation": "Nhiều cờ bật tắt là dấu hiệu đã gộp những thứ vốn khác nhau."
+      }
+    ]
+  },
+  "data-structures": {
+    "goal": "Chọn cấu trúc cho dữ liệu không vừa bộ nhớ, và biết đánh đổi độ chính xác lấy tốc độ.",
+    "parts": [
+      {
+        "title": "Trả lời gần đúng với rất ít bộ nhớ",
+        "text": "Đếm số người dùng khác nhau trong một tỷ lượt xem mà giữ hết mã thì tốn hàng GB. HyperLogLog chỉ cần khoảng 12 KB, sai số thường quanh 1%. Bloom filter trả lời \"chắc chắn chưa có\" hoặc \"có thể có\", dùng để khỏi hỏi database những mã không tồn tại. Phải hỏi trước: sai một chút có chấp nhận được không.",
+        "code": {
+          "language": "javascript",
+          "text": "class BloomFilter {\n  constructor(bits, hashes) {\n    this.size = bits\n    this.hashes = hashes\n    this.data = new Uint8Array(Math.ceil(bits / 8))\n  }\n  *spots(key) {\n    for (let seed = 0; seed < this.hashes; seed++) {\n      let h = 2166136261 ^ (seed * 16777619)\n      for (const ch of key) h = Math.imul(h ^ ch.codePointAt(0), 16777619)\n      h ^= h >>> 15 // trộn thêm để các bit thấp cũng rải đều\n      yield (h >>> 0) % this.size\n    }\n  }\n  add(key) {\n    for (const i of this.spots(key)) this.data[i >> 3] |= 1 << (i & 7)\n  }\n  mayHave(key) {\n    for (const i of this.spots(key)) if (!(this.data[i >> 3] & (1 << (i & 7)))) return false\n    return true\n  }\n}"
+        }
+      },
+      {
+        "title": "Ghi nhiều hay đọc nhiều",
+        "text": "B-tree sửa tại chỗ nên đọc nhanh, nhưng ghi rải rác khắp đĩa. LSM-tree gom ghi trong bộ nhớ, đổ xuống thành file đã sắp rồi gộp dần ở phía sau, nên ghi rất nhanh, đổi lại đọc có thể phải xem nhiều file. MySQL và PostgreSQL theo hướng đầu, Cassandra và RocksDB theo hướng sau."
+      },
+      {
+        "title": "Chia dữ liệu cho nhiều máy",
+        "text": "Lấy mã băm chia dư cho số máy thì thêm một máy là gần như mọi khoá đổi chỗ, cache trống sạch. Băm nhất quán (consistent hashing) xếp máy và khoá lên một vòng, thêm máy chỉ dời khoảng 1 phần n số khoá. Mỗi máy đặt nhiều điểm trên vòng để chia đều hơn."
+      }
+    ],
+    "case": {
+      "title": "Cần chặn gửi trùng cho 2 tỷ thông báo mỗi tháng",
+      "situation": "Lưu mọi mã đã gửi trong Redis thì tốn hơn 100 GB.",
+      "steps": [
+        "Làm rõ yêu cầu: trùng trong 7 ngày hay mãi mãi, và lỡ bỏ sót hay lỡ gửi trùng thì cái nào tệ hơn.",
+        "Chia theo ngày, mỗi ngày một Bloom filter. Hết hạn thì bỏ cả bộ.",
+        "Báo \"chưa có\" là chắc chắn, gửi luôn. Báo \"có thể có\" thì mới tra database cho chắc.",
+        "Tính kích thước theo tỷ lệ báo nhầm chấp nhận được: 1% cần khoảng 10 bit mỗi mã."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Đếm số khách truy cập khác nhau theo thời gian thực, bạn làm thế nào?",
+        "answer": "Mình hỏi độ chính xác trước. Báo cáo xu hướng thì HyperLogLog, có sẵn trong Redis, gộp được nhiều ngày lại mà không cộng trùng. Để tính tiền thì phải đếm đúng, nên lưu cặp khách và ngày với ràng buộc duy nhất rồi tổng hợp. Hai con số có thể cùng tồn tại cho hai mục đích."
+      },
+      {
+        "question": "Vì sao database ghi nhiều hay dùng LSM-tree?",
+        "answer": "Vì ghi nối tiếp vào cuối file rẻ hơn nhiều so với sửa rải rác. Cái giá là công việc gộp file chạy ngầm tốn đĩa và CPU, đọc một khoá có thể xem nhiều tầng, và xoá chỉ là ghi thêm dấu đã xoá. Vì vậy trước khi chọn, mình đo tỷ lệ ghi trên đọc của hệ thống."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Bloom filter trả lời \"chưa có\". Hiểu thế nào?",
+        "options": [
+          "Chắc chắn chưa có",
+          "Có thể đã có, cần kiểm tra lại",
+          "Bộ lọc đã đầy, không trả lời được"
+        ],
+        "answer": 0,
+        "explanation": "Nó chỉ có thể báo nhầm là có, không bao giờ báo nhầm là chưa có."
+      },
+      {
+        "question": "Cache chia cho 10 máy bằng phép chia dư, thêm máy thứ 11 thì sao?",
+        "options": [
+          "Chỉ khoảng một phần mười số khoá đổi chỗ",
+          "Không khoá nào phải đổi chỗ",
+          "Phần lớn khoá đổi chỗ, cache gần như trống"
+        ],
+        "answer": 2,
+        "explanation": "Băm nhất quán chỉ dời khoảng 1 phần 11 số khoá."
+      },
+      {
+        "question": "Hệ thống ghi log cảm biến liên tục, ít khi đọc lại. Cấu trúc lưu nào hợp?",
+        "options": [
+          "B-tree, vì sửa dữ liệu tại chỗ nên không phải gộp file",
+          "LSM-tree, vì gom ghi rồi đổ xuống tuần tự",
+          "Danh sách liên kết nằm trên đĩa"
+        ],
+        "answer": 1,
+        "explanation": "Ghi tuần tự rẻ hơn nhiều so với ghi rải rác."
+      }
+    ]
+  }
+}

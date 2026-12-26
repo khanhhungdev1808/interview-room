@@ -1,0 +1,367 @@
+{
+  "cache": {
+    "goal": "Quyết định cache ở tầng nào, giữ nhất quán tới đâu, và thiết kế để mất cache vẫn sống.",
+    "parts": [
+      {
+        "title": "Hệ thống có sống được khi cache trống",
+        "text": "Tỷ lệ trúng 99% nghĩa là database chỉ quen với 1% tải. Redis khởi động lại, database nhận gấp 100 lần và sập, và vì database sập nên cache không bao giờ đầy lại được. Phải biết trước con số này. Cách phòng: làm nóng trước, giới hạn số lượt xuống database cùng lúc, và mở dần lưu lượng.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Trúng thì trả ngay. Trượt thì chỉ một số lượt được xuống database, quá số đó thì từ chối sớm. */\nexport function guarded(cache, load, { maxLoads = 50 } = {}) {\n  let loading = 0\n  return async (key) => {\n    const hit = await cache.get(key).catch(() => undefined) // Redis hỏng coi như trượt\n    if (hit !== undefined) return hit\n    if (loading >= maxLoads) throw new Error('Quá tải, thử lại sau')\n    loading++\n    try {\n      const value = await load(key)\n      cache.set(key, value).catch(() => {})\n      return value\n    } finally {\n      loading--\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "Làm mới theo sự kiện",
+        "text": "Xoá cache rải trong code thì sớm muộn sẽ quên một chỗ. Đọc nhật ký thay đổi của database, từ đó suy ra khoá cần xoá, thì sửa dữ liệu bằng đường nào cũng được xử lý. Dùng nhãn để xoá theo nhóm. Vẫn giữ thời hạn làm lưới an toàn cuối cùng."
+      },
+      {
+        "title": "Chi phí của dữ liệu cũ",
+        "text": "Mỗi loại dữ liệu có một mức cũ chấp nhận được: tên danh mục một giờ, giá mười giây, tồn kho lúc đặt hàng thì không. Viết thành bảng và cho người làm nghiệp vụ duyệt. Có bảng này thì chọn thời hạn không còn là đoán, và tranh cãi \"sao chưa cập nhật\" có chỗ để đối chiếu."
+      }
+    ],
+    "case": {
+      "title": "Redis bảo trì 5 phút, cả trang web sập 2 tiếng",
+      "situation": "Redis lên lại rồi mà trang vẫn không hồi phục.",
+      "steps": [
+        "Vòng luẩn quẩn: cache trống, mọi lượt xuống database, truy vấn hết giờ, không gì được ghi vào cache.",
+        "Cắt tải: chỉ cho 10% người dùng vào, để cache đầy dần, rồi mở thêm.",
+        "Thêm giới hạn số lượt nạp cùng lúc và gộp các lượt hỏi trùng khoá.",
+        "Diễn tập xoá cache ở môi trường thử với tải thật mỗi quý, và ghi lại bao lâu thì hồi phục."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Cache ngay trong ứng dụng hay Redis?",
+        "answer": "Trong ứng dụng thì nhanh nhất, không qua mạng, nhưng mỗi máy một bản nên có thể khác nhau vài giây và mất khi khởi động lại. Redis thì dùng chung, thêm khoảng một mili giây và một thứ có thể hỏng. Mình dùng cả hai cho khoá rất nóng: tầng trong vài giây, tầng ngoài vài phút. Dữ liệu cần giống nhau ở mọi máy thì chỉ dùng tầng ngoài."
+      },
+      {
+        "question": "Làm sao biết một lớp cache nên bỏ?",
+        "answer": "Mình tắt thử với một phần nhỏ lưu lượng và so độ trễ, tải database. Nhiều lớp được thêm từ lúc truy vấn còn thiếu index, nay không còn cần. Tỷ lệ trúng thấp, hoặc thời gian tiết kiệm nhỏ hơn thời gian gọi cache là nên bỏ. Mỗi lớp bỏ được là bớt một nguồn dữ liệu cũ khó hiểu."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tỷ lệ trúng cache 99%, cache bị xoá sạch. Database nhận tải gấp bao nhiêu?",
+        "options": [
+          "2 lần",
+          "Khoảng 100 lần",
+          "10 lần"
+        ],
+        "answer": 1,
+        "explanation": "Bình thường chỉ 1% lượt xuống database, giờ là tất cả."
+      },
+      {
+        "question": "Cách làm mới cache nào khó bị quên nhất?",
+        "options": [
+          "Nghe nhật ký thay đổi của database",
+          "Nhắc mọi người xoá khoá sau khi ghi",
+          "Đặt thời hạn một năm cho mọi khoá"
+        ],
+        "answer": 0,
+        "explanation": "Dữ liệu sửa bằng đường nào cũng để lại dấu trong nhật ký."
+      },
+      {
+        "question": "Loại dữ liệu nào không nên đọc từ cache?",
+        "options": [
+          "Tên danh mục trên menu",
+          "Số lượt xem của bài viết",
+          "Tồn kho đúng lúc xác nhận đặt hàng"
+        ],
+        "answer": 2,
+        "explanation": "Lúc quyết định thì phải đọc và trừ ở nguồn gốc."
+      }
+    ]
+  },
+  "message-queue": {
+    "goal": "Thiết kế luồng xử lý bất đồng bộ cho cả công ty: chọn công cụ, giữ bảo đảm, và vận hành.",
+    "parts": [
+      {
+        "title": "Lệnh và sự kiện là hai thứ khác nhau",
+        "text": "Lệnh \"gửi hoá đơn này\" có đúng một người nhận và người gửi mong nó được làm. Sự kiện \"đơn đã thanh toán\" nói về việc đã xảy ra, ai quan tâm thì nghe. Trộn hai loại thì sinh ra phụ thuộc ngầm. Sự kiện đặt tên thì quá khứ và không nói ai phải làm gì."
+      },
+      {
+        "title": "Chọn công cụ theo nhu cầu",
+        "text": "Cần định tuyến linh hoạt, ưu tiên, xác nhận từng tin: RabbitMQ. Cần đọc lại lịch sử, lưu lượng rất lớn, nhiều nhóm đọc: Kafka. Không muốn vận hành: SQS kèm SNS. Lượng việc vừa và đã có PostgreSQL thì một bảng việc với SKIP LOCKED là đủ, lại chung transaction với dữ liệu.",
+        "code": {
+          "language": "sql",
+          "text": "-- Bảng việc trong PostgreSQL: nhiều worker lấy việc mà không giẫm nhau\nWITH next AS (\n  SELECT id FROM jobs\n  WHERE run_at <= now() AND locked_until < now() AND attempts < 10\n  ORDER BY priority DESC, run_at\n  LIMIT 10\n  FOR UPDATE SKIP LOCKED\n)\nUPDATE jobs j\nSET locked_until = now() + interval '2 minutes', attempts = attempts + 1\nFROM next WHERE j.id = next.id\nRETURNING j.id, j.kind, j.payload;"
+        }
+      },
+      {
+        "title": "Quy trình dài nhiều bước",
+        "text": "Duyệt hồ sơ vay kéo dài ba ngày, có bước chờ người. Ghép bằng hàng đợi thì trạng thái rải khắp nơi, không ai biết hồ sơ đang ở đâu. Công cụ thực thi bền vững như Temporal lưu từng bước, code viết như tuần tự, máy tắt thì chạy tiếp. Quy trình ngắn vài bước thì chưa cần."
+      }
+    ],
+    "case": {
+      "title": "Gửi lại 50.000 tin trong hàng tin hỏng làm sập dịch vụ thanh toán",
+      "situation": "Một lỗi đã sửa xong, nhóm bấm gửi lại tất cả.",
+      "steps": [
+        "Dừng việc gửi lại, để dịch vụ hồi phục.",
+        "Gửi lại theo tốc độ giới hạn, bắt đầu bằng 100 tin và xem kết quả.",
+        "Lọc trước: tin nào đã được xử lý bằng tay hoặc quá hạn thì bỏ, có mã chống trùng để chắc.",
+        "Viết công cụ gửi lại có sẵn giới hạn tốc độ, chạy thử và ghi nhật ký, thay cho việc bấm nút."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn đổi cấu trúc tin thế nào khi có nhiều bên nhận?",
+        "answer": "Chỉ thêm trường có giá trị mặc định thì bên cũ bỏ qua được. Đổi nghĩa thì phát loại sự kiện mới song song với loại cũ. Dùng nơi đăng ký schema để chặn thay đổi phá vỡ ngay lúc build. Bên nhận phải bỏ qua trường lạ. Tin cũ còn nằm trong hàng, nên code mới vẫn phải đọc được tin cũ."
+      },
+      {
+        "question": "Làm sao theo dõi một luồng bất đồng bộ từ đầu tới cuối?",
+        "answer": "Mỗi tin mang mã theo dõi của request đầu tiên và mã của tin gây ra nó. Bên nhận tiếp tục trace đó. Đo thời gian từ lúc sự việc xảy ra tới lúc xử lý xong, vì đó là thứ người dùng cảm nhận, không chỉ độ dài hàng. Và có một phép đối chiếu định kỳ: bao nhiêu đơn đã trả tiền mà chưa có hoá đơn sau 10 phút."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tên nào hợp với một sự kiện?",
+        "options": [
+          "SendInvoiceEmail",
+          "UpdateCustomerPoints",
+          "OrderPaid"
+        ],
+        "answer": 2,
+        "explanation": "Sự kiện nói về việc đã xảy ra, không ra lệnh cho ai."
+      },
+      {
+        "question": "Đã có PostgreSQL, mỗi phút vài trăm việc nền. Lựa chọn đơn giản nhất?",
+        "options": [
+          "Bảng việc với FOR UPDATE SKIP LOCKED",
+          "Dựng cụm Kafka ba máy",
+          "Cron mỗi phút đọc danh sách việc từ file"
+        ],
+        "answer": 0,
+        "explanation": "Việc được ghi cùng transaction với dữ liệu và không thêm hệ thống mới."
+      },
+      {
+        "question": "Cần gửi lại 50.000 tin hỏng sau khi sửa lỗi. Cách an toàn?",
+        "options": [
+          "Gửi hết một lần vào ba giờ sáng khi không có khách",
+          "Thử một ít trước rồi gửi theo tốc độ giới hạn",
+          "Xoá hết và chờ khách báo lại"
+        ],
+        "answer": 1,
+        "explanation": "Dồn tất cả một lúc có thể làm sập chính dịch vụ vừa sửa."
+      }
+    ]
+  },
+  "kafka": {
+    "goal": "Thiết kế nền tảng sự kiện: xử lý luồng, vận hành cụm, và giữ hợp đồng dữ liệu.",
+    "parts": [
+      {
+        "title": "Xử lý luồng và thời gian",
+        "text": "Sự kiện tới trễ và lộn thứ tự. Tính doanh thu theo phút phải theo thời điểm xảy ra, không theo lúc nhận. Watermark là mốc \"coi như đã nhận đủ tới lúc này\", tới trễ hơn thì đưa vào phần sửa lại. Kafka Streams đủ cho phần lớn việc, Flink khi trạng thái rất lớn hoặc cửa sổ phức tạp.",
+        "code": {
+          "language": "java",
+          "text": "KStream<String, Order> orders = builder.stream(\"orders\",\n    Consumed.with(Serdes.String(), orderSerde)\n        .withTimestampExtractor((record, previous) -> ((Order) record.value()).paidAt().toEpochMilli()));\n\norders.groupBy((id, o) -> o.shopId(), Grouped.with(Serdes.String(), orderSerde))\n    .windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofMinutes(1), Duration.ofMinutes(5))) // chờ tin trễ 5 phút\n    .aggregate(() -> 0L, (shop, o, sum) -> sum + o.total(), Materialized.with(Serdes.String(), Serdes.Long()))\n    .toStream()\n    .to(\"revenue-per-minute\", Produced.with(windowedSerde, Serdes.Long()));"
+        }
+      },
+      {
+        "title": "Nhật ký là nguồn sự thật tới đâu",
+        "text": "Topic nén (compacted) giữ bản mới nhất của mỗi khoá, dựng lại được trạng thái từ đầu. Lưu mọi sự kiện mãi mãi (event sourcing) thì xem lại được lịch sử, nhưng đổi cấu trúc sự kiện cũ rất khó và khó xoá dữ liệu cá nhân theo luật. Dùng cho phần thật sự cần lịch sử như sổ tiền, không áp cho cả hệ thống."
+      },
+      {
+        "title": "Vận hành cụm",
+        "text": "min.insync.replicas là 2 với 3 bản sao và acks là all thì mất một máy vẫn ghi được và không mất tin. Rải bản sao ra ba vùng. Theo dõi partition thiếu bản sao, độ trễ của từng nhóm tính bằng thời gian, và dung lượng đĩa. Từ Kafka 4 không còn ZooKeeper, cụm tự quản lý bằng KRaft."
+      }
+    ],
+    "case": {
+      "title": "Cần xử lý lại 30 ngày dữ liệu vì công thức tính sai",
+      "situation": "Dịch vụ đang chạy vẫn phải phục vụ khách.",
+      "steps": [
+        "Kiểm tra topic còn giữ đủ 30 ngày không, thiếu thì lấy từ kho lưu trữ.",
+        "Chạy bản mới với mã nhóm khác, đọc từ đầu, ghi kết quả ra bảng riêng.",
+        "Giới hạn băng thông đọc để không ảnh hưởng nhóm đang chạy thật.",
+        "Đuổi kịp hiện tại thì so hai bảng, rồi chuyển người đọc sang bảng mới trong một bước."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Exactly-once của Kafka hoạt động thế nào và giới hạn ở đâu?",
+        "answer": "Producer có số thứ tự nên gửi lại không tạo bản trùng. Transaction gộp việc ghi kết quả và ghi offset, bên đọc chỉ thấy phần đã cam kết. Nó đúng khi đọc từ Kafka và ghi lại Kafka. Gửi mail hay ghi MySQL thì nằm ngoài, vẫn cần chống trùng ở nơi nhận. Đổi lại độ trễ tăng một chút theo chu kỳ cam kết."
+      },
+      {
+        "question": "Bạn quản lý hàng trăm topic của nhiều đội thế nào?",
+        "answer": "Topic khai bằng code, có chủ, có mô tả, có thời gian giữ. Đặt tên theo quy ước nghiệp vụ. Schema bắt buộc đăng ký, kiểm tra tương thích trong CI. Phân quyền đọc ghi theo dịch vụ. Có trang tra cứu ai phát, ai nhận. Topic không ai đọc trong 60 ngày thì hỏi chủ rồi xoá."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "3 bản sao, min.insync.replicas = 2, acks = all. Một máy chết thì sao?",
+        "options": [
+          "Không ghi được cho tới khi máy đó sống lại",
+          "Vẫn ghi được và tin đã báo xong không mất",
+          "Ghi được nhưng chỉ còn một bản"
+        ],
+        "answer": 1,
+        "explanation": "Còn hai bản đồng bộ là đủ điều kiện."
+      },
+      {
+        "question": "Doanh thu theo phút nên tính theo thời điểm nào?",
+        "options": [
+          "Lúc Kafka nhận được tin",
+          "Lúc consumer xử lý xong tin",
+          "Lúc khách thật sự thanh toán"
+        ],
+        "answer": 2,
+        "explanation": "Tin tới trễ mà tính theo lúc nhận thì rơi nhầm sang phút khác."
+      },
+      {
+        "question": "Muốn tính lại 30 ngày mà không ảnh hưởng nhóm đang chạy. Làm sao?",
+        "options": [
+          "Chạy nhóm consumer mới, đọc từ đầu, ghi ra bảng riêng",
+          "Đặt lại offset của nhóm đang chạy về 30 ngày trước, lúc nửa đêm",
+          "Xoá topic rồi yêu cầu gửi lại"
+        ],
+        "answer": 0,
+        "explanation": "Hai nhóm có vị trí đọc độc lập nhau."
+      }
+    ]
+  },
+  "microservices": {
+    "goal": "Quyết định kiến trúc ở mức tổ chức, và dẫn một cuộc tách hệ thống tới nơi tới chốn.",
+    "parts": [
+      {
+        "title": "Kiến trúc đi theo cơ cấu đội",
+        "text": "Hệ thống thường giống cách các đội nói chuyện với nhau (định luật Conway). Một dịch vụ do ba đội cùng sửa thì vẫn phải chờ nhau. Mỗi dịch vụ một đội chịu trách nhiệm từ code tới trực sự cố. Đội năm người gánh 20 dịch vụ thì không ai hiểu hết. Đếm số người trước khi đếm số dịch vụ."
+      },
+      {
+        "title": "Dữ liệu sau khi tách",
+        "text": "Báo cáo cần đơn hàng nối khách nối sản phẩm, mà giờ nằm ở ba database. Đừng cho báo cáo đọc thẳng vào từng nơi. Mỗi dịch vụ phát sự kiện, một nơi gom lại thành kho đọc riêng. Mỗi bên giữ bản sao những trường mình cần, chấp nhận trễ, và ghi rõ ai là gốc.",
+        "code": {
+          "language": "php",
+          "text": "/** Dịch vụ đơn hàng giữ bản sao nhỏ của khách, cập nhật theo sự kiện. */\nfinal class KeepCustomerCopy\n{\n    public function handle(CustomerChanged $event): void\n    {\n        DB::statement(\n            'INSERT INTO customer_copies (id, name, version) VALUES (?, ?, ?) AS new\n             ON DUPLICATE KEY UPDATE\n               name = IF(new.version > customer_copies.version, new.name, customer_copies.name),\n               version = GREATEST(new.version, customer_copies.version)',\n            [$event->id, $event->name, $event->version], // tin cũ tới sau không đè tin mới\n        );\n    }\n}"
+        }
+      },
+      {
+        "title": "Nền tảng chung trước khi tách nhiều",
+        "text": "Dịch vụ thứ ba trở đi mà mỗi cái tự dựng CI, log, theo dõi, bí mật thì chi phí nhân lên. Cần một khuôn: tạo dịch vụ mới trong một giờ, đã có đường đưa lên, log, trace, cảnh báo. Chưa có khuôn này thì chưa nên tách tiếp."
+      }
+    ],
+    "case": {
+      "title": "Sau hai năm tách, 40 dịch vụ mà phát hành còn chậm hơn trước",
+      "situation": "Một tính năng trung bình phải sửa 6 dịch vụ.",
+      "steps": [
+        "Lấy lịch sử thay đổi, xem dịch vụ nào luôn đổi cùng nhau. Đó là các cụm bị cắt sai chỗ.",
+        "Gộp lại từng cụm. Gộp không phải là thất bại, đó là sửa ranh giới.",
+        "Cắt phụ thuộc phát hành: mỗi thay đổi hợp đồng phải chạy được với bản cũ của bên kia.",
+        "Chốt số đo: mỗi tính năng sửa bao nhiêu dịch vụ, từ commit tới chạy thật mất bao lâu, xem lại hằng quý."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn thuyết phục ban giám đốc nên hay không nên tách thế nào?",
+        "answer": "Mình nói bằng kết quả kinh doanh. Hiện tại phát hành mất bao lâu, sự cố do đâu, đội nào chờ đội nào. Tách giải quyết phần nào, tốn bao nhiêu tháng người và tiền vận hành thêm. Đưa phương án rẻ hơn: chia module trong một khối, tách đúng một phần nóng. Đề nghị thử một phần, có tiêu chí dừng."
+      },
+      {
+        "question": "Test một hệ thống nhiều dịch vụ thế nào mà không cần dựng tất cả?",
+        "answer": "Phần lớn test nằm trong từng dịch vụ, với database thật. Giữa hai dịch vụ thì contract test: bên gọi ghi lại điều mình cần, bên cung cấp chạy kiểm tra trong CI của họ. Rất ít test xuyên suốt cho luồng kiếm tiền. Phần còn lại là phát hành dần, theo dõi và quay lại nhanh, vì môi trường thử không bao giờ giống thật."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Ba đội cùng sửa một dịch vụ và phải chờ nhau phát hành. Gốc của vấn đề?",
+        "options": [
+          "Dịch vụ viết bằng ngôn ngữ quá cũ",
+          "Ranh giới dịch vụ không khớp với đội",
+          "Thiếu môi trường thử cho từng đội"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi dịch vụ nên có một đội chịu trách nhiệm trọn vẹn."
+      },
+      {
+        "question": "Báo cáo cần dữ liệu của ba dịch vụ. Cách nào ít gây dính chặt nhất?",
+        "options": [
+          "Cho báo cáo đọc thẳng ba database",
+          "Gọi API từng dòng rồi ghép lại trong bộ nhớ",
+          "Gom sự kiện vào một kho đọc riêng"
+        ],
+        "answer": 2,
+        "explanation": "Đọc thẳng database thì không dịch vụ nào dám đổi bảng nữa."
+      },
+      {
+        "question": "Mỗi tính năng phải sửa 6 dịch vụ. Hướng xử lý hợp lý?",
+        "options": [
+          "Gộp lại những dịch vụ luôn đổi cùng nhau",
+          "Tách nhỏ thêm để mỗi dịch vụ dễ sửa hơn",
+          "Bắt cả 6 đội phát hành vào cùng một ngày"
+        ],
+        "answer": 0,
+        "explanation": "Ranh giới đang cắt ngang qua một việc trọn vẹn."
+      }
+    ]
+  },
+  "nginx": {
+    "goal": "Thiết kế cửa vào của hệ thống: sẵn sàng cao, bảo vệ, và chọn đúng công cụ cho từng tầng.",
+    "parts": [
+      {
+        "title": "Chính cửa vào cũng có thể hỏng",
+        "text": "Một máy Nginx phía trước mười máy ứng dụng thì vẫn chỉ có một điểm chết. Hai máy dùng chung một IP ảo với keepalived, hoặc bộ chia tải có sẵn của nhà cung cấp. Kiểm tra sức khoẻ phải phản ánh đúng khả năng phục vụ. Và phải nghĩ: khi mọi máy phía sau đều báo hỏng thì nên trả lỗi, hay cứ gửi tiếp."
+      },
+      {
+        "title": "Cách chia tải ảnh hưởng độ trễ",
+        "text": "Chia vòng tròn không biết máy nào đang chậm. least_conn gửi tới máy ít việc nhất. Chọn ngẫu nhiên hai máy rồi lấy máy rảnh hơn cho kết quả gần tối ưu mà rất rẻ. Máy vừa khởi động còn nguội, cho nhận dần. Chia theo mã băm khi muốn cùng khách về cùng máy để tận dụng cache.",
+        "code": {
+          "language": "nginx",
+          "text": "upstream app {\n    zone app 64k;\n    random two least_conn;\n    server app1:8080 max_conns=200;\n    server app2:8080 max_conns=200;\n    server app3:8080 max_conns=200;\n    keepalive 64;\n}\nproxy_cache_path /var/cache/nginx levels=1:2 keys_zone=pages:20m max_size=2g inactive=1h use_temp_path=off;\nserver {\n    listen 80;\n    location / {\n        proxy_cache pages;\n        proxy_cache_key \"$scheme$host$uri$is_args$args\";\n        proxy_cache_valid 200 30s;\n        proxy_cache_lock on;\n        proxy_cache_background_update on;\n        proxy_cache_use_stale updating error timeout http_502 http_503 http_504;\n        proxy_no_cache $http_authorization $cookie_session;\n        proxy_cache_bypass $http_authorization $cookie_session;\n        proxy_pass http://app;\n    }\n}"
+        }
+      },
+      {
+        "title": "Lớp phòng thủ",
+        "text": "Đặt giới hạn cho kích thước header, body, thời gian nhận, số kết nối mỗi địa chỉ. Chặn đường dẫn quản trị từ bên ngoài. Tấn công dung lượng lớn thì Nginx của bạn không đỡ nổi, vì đường truyền đã đầy trước, phải nhờ CDN hoặc nhà mạng. Ghi log đủ để phân biệt người thật với bot."
+      }
+    ],
+    "case": {
+      "title": "Bị gửi 200.000 request mỗi giây vào trang tìm kiếm",
+      "situation": "Mỗi lượt tìm rất tốn, database quá tải.",
+      "steps": [
+        "Bật chế độ chặn bot ở CDN, thử thách với khu vực có lưu lượng bất thường.",
+        "Tìm điểm chung: cùng User-Agent, cùng mẫu tham số, cùng nhóm mạng, viết luật chặn theo đó.",
+        "Cho trang tìm kiếm trả bản nhớ hoặc bản rút gọn trong lúc bị tấn công, giữ đường thanh toán.",
+        "Sau đó: giấu địa chỉ máy gốc, chỉ nhận kết nối từ CDN, đặt giới hạn riêng cho đường dẫn tốn kém."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Nginx, Envoy, HAProxy hay API gateway?",
+        "answer": "Phục vụ file tĩnh và proxy đơn giản thì Nginx. Cần cấu hình đổi động, hiểu gRPC, số đo chi tiết thì Envoy, thường đi kèm service mesh. HAProxy rất mạnh về chia tải thuần. API gateway khi cần quản lý khoá, hạn mức, tài liệu cho đối tác. Mình tránh xếp ba lớp cùng làm một việc, vì mỗi lớp là một chỗ có timeout riêng."
+      },
+      {
+        "question": "Đổi chứng chỉ TLS cho 60 tên miền mà không sót thế nào?",
+        "answer": "Tự động hết bằng ACME, gia hạn khi còn một phần ba thời hạn, vì thời hạn chứng chỉ đang ngày càng ngắn lại. Có theo dõi độc lập từ bên ngoài, kết nối thật và đọc ngày hết hạn, cảnh báo trước 14 ngày. Danh sách tên miền lấy từ cấu hình, không từ trí nhớ của ai đó."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mười máy ứng dụng sau một máy Nginx. Điểm yếu lớn nhất?",
+        "options": [
+          "Nginx không chia được cho hơn tám máy",
+          "Log bị trộn lẫn giữa các máy",
+          "Nginx chết là toàn bộ web chết"
+        ],
+        "answer": 2,
+        "explanation": "Cần hai máy với IP ảo hoặc bộ chia tải có sẵn dự phòng."
+      },
+      {
+        "question": "Vài máy phía sau đang chậm. Cách chia tải nào thích ứng tốt hơn vòng tròn?",
+        "options": [
+          "least_conn hoặc chọn hai máy ngẫu nhiên",
+          "Chia theo thứ tự chữ cái của tên máy",
+          "Gửi tất cả vào máy đầu tiên trong danh sách"
+        ],
+        "answer": 0,
+        "explanation": "Máy chậm giữ nhiều kết nối hơn nên sẽ nhận ít việc mới hơn."
+      },
+      {
+        "question": "Bị tấn công làm đầy đường truyền vào máy chủ. Chỉnh Nginx có đủ không?",
+        "options": [
+          "Đủ, nếu đặt limit_req thật thấp",
+          "Không, phải chặn từ CDN hoặc nhà mạng",
+          "Đủ, nếu tăng worker_connections"
+        ],
+        "answer": 1,
+        "explanation": "Gói tin đã làm nghẽn đường trước khi Nginx kịp từ chối."
+      }
+    ]
+  }
+}

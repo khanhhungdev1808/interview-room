@@ -1,0 +1,517 @@
+{
+  "git": {
+    "goal": "Thiết lập cách dùng Git cho cả nhóm, giữ repo khoẻ khi lớn dần, và khôi phục được sau tai nạn.",
+    "parts": [
+      {
+        "title": "Lịch sử là công cụ điều tra",
+        "text": "Sáu tháng sau, git blame dẫn tới một commit ghi \"fix\". Vô ích. Commit tốt nói vì sao, kèm mã công việc, và mỗi commit tự build được để bisect chạy trơn tru. Nhóm có thể dùng quy ước như Conventional Commits để tự sinh ghi chú phát hành và số phiên bản.",
+        "code": {
+          "language": "text",
+          "text": "fix(thanh-toan): không trừ tiền hai lần khi mạng chậm\n\nCổng thanh toán trả lời sau 30 giây, app gửi lại và tạo giao dịch mới.\nThêm mã chống trùng, giữ trong 24 giờ.\n\nRefs: PAY-412"
+        }
+      },
+      {
+        "title": "Repo lớn vẫn nhanh",
+        "text": "Repo hàng chục GB vẫn làm việc được nếu không lấy hết. Clone một phần (--filter=blob:none) chỉ tải nội dung file khi cần. Sparse checkout chỉ hiện thư mục mình làm. Bật fsmonitor để git status không quét cả ổ đĩa. Trước đó hãy tìm và chuyển file nhị phân ra khỏi lịch sử.",
+        "code": {
+          "language": "bash",
+          "text": "git clone --filter=blob:none --sparse git@github.com:cong-ty/mono.git\ncd mono\ngit sparse-checkout set apps/web packages/ui\ngit config core.fsmonitor true\ngit config fetch.writeCommitGraph true"
+        }
+      },
+      {
+        "title": "Tin được ai đã commit",
+        "text": "Tên và email trong commit ai cũng khai tuỳ ý được. Ký commit bằng khoá SSH hoặc GPG thì máy chủ xác nhận được. Kèm quy tắc bảo vệ nhánh: bắt buộc qua pull request, không cho đẩy đè, và lịch sử thay đổi quyền được ghi lại."
+      }
+    ],
+    "case": {
+      "title": "Ai đó đẩy đè lên main, mất 30 commit của cả nhóm",
+      "situation": "Đã 20 phút trôi qua, vài người vừa pull.",
+      "steps": [
+        "Báo mọi người dừng pull và push.",
+        "Lấy lại vị trí cũ: reflog trên máy người vừa pull gần nhất, hoặc nhật ký hoạt động của repo trên GitHub.",
+        "Tạo nhánh cứu hộ từ mã đó, so với main hiện tại, đưa về và chỉ một người đẩy.",
+        "Hôm sau bật quy tắc cấm đẩy đè cho mọi người, kể cả quản trị viên. Tập trung vào lỗ hổng quy trình, không vào người lỡ tay."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn đề xuất quy trình Git cho nhóm 12 người thế nào?",
+        "answer": "Nhánh ngắn gộp vào main hằng ngày, main luôn phát hành được. Pull request nhỏ, một người duyệt, CI dưới 10 phút. Squash khi gộp để mỗi dòng trên main là một thay đổi có mô tả. Phát hành bằng tag. Mình viết ra một trang, thử hai tuần rồi hỏi lại nhóm, vì quy trình tốt là quy trình mọi người thật sự làm theo."
+      },
+      {
+        "question": "Submodule hay gói thư viện để chia sẻ code giữa các repo?",
+        "answer": "Mình ưu tiên gói có phiên bản: nơi dùng tự chọn lúc nâng cấp, và có ghi chú thay đổi. Submodule ghim vào một commit, dễ quên cập nhật và làm khó người mới. Nếu hai repo lúc nào cũng phải sửa cùng nhau thì đó là dấu hiệu nên gộp chúng lại."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tên tác giả trong commit có đáng tin tuyệt đối không?",
+        "options": [
+          "Có, GitHub kiểm tra tên với tài khoản",
+          "Có, miễn là commit nằm trên nhánh main",
+          "Không, ai cũng khai tuỳ ý, phải ký mới chắc"
+        ],
+        "answer": 2,
+        "explanation": "Chữ ký chứng minh người giữ khoá đã tạo commit đó."
+      },
+      {
+        "question": "Repo 30 GB, bạn chỉ làm trong một thư mục. Lấy về sao cho nhanh?",
+        "options": [
+          "Clone một phần kèm sparse checkout",
+          "Tải file ZIP của nhánh main",
+          "Clone đủ rồi xoá thư mục không dùng"
+        ],
+        "answer": 0,
+        "explanation": "Chỉ tải nội dung cần dùng mà vẫn là một repo thật."
+      },
+      {
+        "question": "Đẩy đè làm mất commit của nhóm. Nguồn nào thường cứu được?",
+        "options": [
+          "Lệnh git stash trên máy chủ",
+          "Reflog trên máy người vừa pull gần nhất",
+          "File .gitignore của phiên bản trước"
+        ],
+        "answer": 1,
+        "explanation": "Máy đó vẫn còn commit cũ, chỉ cần đặt nhánh vào lại."
+      }
+    ]
+  },
+  "github-repo": {
+    "goal": "Quản lý hàng chục repo của một tổ chức: quyền, phụ thuộc, và nguồn gốc của thứ đem đi chạy.",
+    "parts": [
+      {
+        "title": "Quyền theo nhóm, không theo người",
+        "text": "Cấp quyền từng người thì ba năm sau không ai biết ai có gì. Tạo nhóm theo đội, gắn quyền cho nhóm, người vào ra chỉ đổi nhóm. Dùng CODEOWNERS để thay đổi ở phần thanh toán phải có đội thanh toán duyệt. Quyền quản trị thì ít người, bắt xác thực hai lớp.",
+        "code": {
+          "language": "text",
+          "text": "# .github/CODEOWNERS\n*                    @cong-ty/platform\n/apps/payment/       @cong-ty/payment\n/infra/              @cong-ty/devops\n/.github/workflows/  @cong-ty/devops"
+        }
+      },
+      {
+        "title": "Phụ thuộc là code của người lạ",
+        "text": "Một ứng dụng web kéo theo hàng nghìn gói. Rủi ro gồm lỗ hổng đã biết, gói bị chiếm quyền, và tên gần giống. Khoá phiên bản, cho công cụ tự mở pull request nâng cấp, chờ vài ngày với bản vừa ra, và không cho gói tự chạy script lúc cài nếu không cần."
+      },
+      {
+        "title": "Chứng minh bản chạy từ đâu ra",
+        "text": "Bản đang chạy trên máy chủ được build từ commit nào, bởi quy trình nào? Danh sách thành phần (SBOM) và chứng thực nguồn gốc trả lời được. Khi có lỗ hổng lớn được công bố, bạn tìm ra dịch vụ nào dính trong vài phút thay vì vài ngày."
+      }
+    ],
+    "case": {
+      "title": "Lỗ hổng nghiêm trọng trong một thư viện dùng ở 40 repo",
+      "situation": "Cần biết ai bị ảnh hưởng và vá trong ngày.",
+      "steps": [
+        "Dùng đồ thị phụ thuộc hoặc SBOM để ra danh sách repo và phiên bản, kể cả phụ thuộc gián tiếp.",
+        "Xếp theo mức nguy hiểm thật: dịch vụ mở ra internet và có gọi tới hàm bị lỗi đi trước.",
+        "Chưa vá được ngay thì chặn tạm ở tường lửa hoặc tắt tính năng.",
+        "Mở pull request hàng loạt bằng script, theo dõi tới khi mọi repo xanh và đã đưa lên."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Monorepo hay nhiều repo cho tổ chức 8 đội?",
+        "answer": "Monorepo giúp đổi xuyên dự án trong một lần và dùng chung công cụ, nhưng phải đầu tư: build chỉ phần đổi, CODEOWNERS, CI đủ nhanh. Nhiều repo cho mỗi đội tự chủ, nhưng thay đổi chung rất cực và phiên bản lệch nhau. Mình xem các đội có hay phải đổi cùng nhau không, và có ai chăm công cụ không."
+      },
+      {
+        "question": "Ai nên có quyền đưa lên production?",
+        "answer": "Quy trình tự động có quyền, không phải con người. Người chỉ duyệt pull request và bấm phê duyệt, đủ để có hai người liên quan tới mỗi thay đổi. Có một đường khẩn cấp cho lúc sự cố, dùng thì ghi lại và báo cho mọi người, sau đó xem xét lại."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Muốn thay đổi trong thư mục thanh toán luôn được đội thanh toán duyệt. Dùng gì?",
+        "options": [
+          ".gitignore riêng cho thư mục đó",
+          "CODEOWNERS kèm quy tắc bảo vệ nhánh",
+          "Một nhánh riêng tên là payment"
+        ],
+        "answer": 1,
+        "explanation": "Quy tắc nhánh bắt buộc chủ sở hữu phải duyệt mới được gộp."
+      },
+      {
+        "question": "SBOM giúp gì khi có lỗ hổng mới được công bố?",
+        "options": [
+          "Biết ngay dịch vụ nào có chứa thư viện đó",
+          "Tự động đưa bản vá của thư viện lên máy chủ",
+          "Ngăn kẻ tấn công đọc mã nguồn"
+        ],
+        "answer": 0,
+        "explanation": "Nó là danh sách thành phần của từng bản build."
+      },
+      {
+        "question": "Vì sao nên cấp quyền theo nhóm thay vì từng người?",
+        "options": [
+          "Quyền cấp theo người sẽ tự hết hạn sau một năm",
+          "Nhóm được cấp nhiều quyền hơn cá nhân",
+          "Người vào ra chỉ cần đổi nhóm, dễ kiểm tra lại"
+        ],
+        "answer": 2,
+        "explanation": "Quyền lẻ tích lại theo năm tháng và không ai dám gỡ."
+      }
+    ]
+  },
+  "git-branch": {
+    "goal": "Chọn mô hình nhánh theo cách phát hành, và để nhiều phiên bản cùng sống mà không loạn.",
+    "parts": [
+      {
+        "title": "Nhánh đi theo cách phát hành",
+        "text": "Web phát hành nhiều lần mỗi ngày thì chỉ cần main và nhánh ngắn. App di động phải qua duyệt thì cắt nhánh phát hành, sửa lỗi trên main rồi cherry-pick sang. Phần mềm cài ở khách, mỗi khách một phiên bản, thì mới cần nhiều nhánh bảo trì. Chọn mô hình phức tạp hơn nhu cầu chỉ thêm việc gộp qua gộp lại."
+      },
+      {
+        "title": "Tính năng lớn không cần nhánh dài",
+        "text": "Thay lõi hệ thống mất hai tháng vẫn làm trên main được. Đặt một lớp trung gian phía trước phần cũ, viết phần mới phía sau lớp đó, chuyển dần từng nơi gọi, xong thì bỏ phần cũ (branch by abstraction). Mỗi bước đều chạy được và phát hành được.",
+        "code": {
+          "language": "typescript",
+          "text": "// Lớp trung gian: nơi gọi không biết bên nào đang chạy\nexport function createSearch(flags: Flags, old: Search, next: Search): Search {\n  return {\n    async find(query) {\n      if (!flags.isOn('tim-kiem-moi')) return old.find(query)\n      try {\n        return await next.find(query)\n      } catch (error) {\n        report(error)\n        return old.find(query) // phần mới hỏng thì khách không thấy\n      }\n    },\n  }\n}"
+        }
+      },
+      {
+        "title": "Dọn công tắc tính năng",
+        "text": "Mười công tắc bật tắt độc lập tạo ra 1.024 tổ hợp, không ai kiểm tra hết. Mỗi công tắc có người chịu trách nhiệm và ngày hết hạn. Tách loại: công tắc phát hành sống vài tuần, công tắc vận hành để tắt khẩn cấp thì giữ lâu, công tắc theo gói khách hàng thì thuộc về nghiệp vụ."
+      }
+    ],
+    "case": {
+      "title": "Nhánh viết lại giao diện đã sống 4 tháng, lệch main 900 commit",
+      "situation": "Mỗi lần gộp main vào mất hai ngày.",
+      "steps": [
+        "Dừng việc gộp cả khối. Liệt kê các màn hình đã xong trong nhánh.",
+        "Cho giao diện cũ và mới cùng chạy trên main, chọn theo đường dẫn hoặc công tắc.",
+        "Đưa từng màn hình về main bằng pull request nhỏ, màn hình nào xong thì mở cho khách.",
+        "Xoá nhánh dài khi màn hình cuối đã chuyển, và ghi lại bài học cho lần sau."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Cherry-pick bản vá sang ba nhánh bảo trì, làm sao không sót?",
+        "answer": "Luôn sửa ở main trước, rồi mới mang về các nhánh cũ, để bản sau chắc chắn có bản vá. Dùng cherry-pick -x để ghi mã gốc. Có công cụ tự mở pull request sang các nhánh được gắn nhãn, và một việc định kỳ liệt kê bản vá có ở main mà thiếu ở nhánh đang được hỗ trợ."
+      },
+      {
+        "question": "Làm sao thuyết phục nhóm bỏ nhánh dài?",
+        "answer": "Mình đo trước: tuổi trung bình của nhánh, số giờ gỡ conflict, lỗi phát sinh sau khi gộp. Rồi thử với một tính năng, chia nhỏ và dùng công tắc, để nhóm tự thấy khác biệt. Điều kiện cần là CI nhanh và đáng tin, nếu không thì gộp thường xuyên chỉ làm main hay hỏng."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "App di động đã gửi duyệt bản 3.2, main đang làm 3.3. Vá lỗi cho 3.2 thế nào?",
+        "options": [
+          "Gộp cả main vào nhánh 3.2 rồi gửi lại",
+          "Sửa thẳng trên nhánh 3.2, không đưa về main",
+          "Sửa ở main rồi cherry-pick sang nhánh 3.2"
+        ],
+        "answer": 2,
+        "explanation": "Sửa ở main trước thì 3.3 chắc chắn có bản vá."
+      },
+      {
+        "question": "Mười công tắc tính năng độc lập tạo ra bao nhiêu tổ hợp?",
+        "options": [
+          "20",
+          "1.024",
+          "100"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi công tắc có hai trạng thái nên là 2 mũ 10, vì vậy phải dọn công tắc cũ."
+      },
+      {
+        "question": "Thay lõi thanh toán trong hai tháng mà không dùng nhánh dài. Làm sao?",
+        "options": [
+          "Đặt lớp trung gian, viết phần mới phía sau và chuyển dần",
+          "Tạm dừng mọi thay đổi khác trong hai tháng",
+          "Viết ở một repo khác rồi chép đè vào ngày cuối"
+        ],
+        "answer": 0,
+        "explanation": "Main luôn chạy được và mỗi bước đều quay lại được."
+      }
+    ]
+  },
+  "git-conflict": {
+    "goal": "Thiết kế code và quy trình để nhiều nhóm sửa cùng lúc mà ít va nhau.",
+    "parts": [
+      {
+        "title": "Conflict nhiều là tín hiệu về kiến trúc",
+        "text": "Đếm xem file nào hay conflict nhất trong ba tháng. Thường là file đăng ký chung: route, cấu hình, danh sách hằng số, file dịch. Thay vì một danh sách ở giữa, để mỗi module tự khai phần của mình và gom tự động lúc khởi động. Conflict biến mất vì không ai còn sửa chung một chỗ.",
+        "code": {
+          "language": "bash",
+          "text": "# File nào hay bị nhiều người sửa nhất trong 3 tháng\ngit log --since='3 months ago' --no-merges --name-only --pretty=format:'%an' \\\n  | awk 'NF==0 {next} /[\\/.]/ {seen[$0\" \"who]++; next} {who=$0}\n         END {for (k in seen) {split(k, a, \" \"); people[a[1]]++}\n              for (f in people) print people[f], f}' \\\n  | sort -rn | head"
+        }
+      },
+      {
+        "title": "Hàng đợi gộp",
+        "text": "Hai pull request đều xanh khi thử riêng, gộp cả hai thì main đỏ, vì chưa ai thử chúng cùng nhau. Merge queue xếp hàng, thử từng cái trên đúng trạng thái sẽ có sau khi gộp, hỏng thì loại ra. Cần thiết khi mỗi ngày có hàng chục lần gộp."
+      },
+      {
+        "title": "Đổi thứ dùng chung thì theo ba bước",
+        "text": "Đổi tên một hàm mà 200 nơi gọi trong một lần thì conflict với mọi người. Bước một thêm hàm mới, hàm cũ gọi sang hàm mới. Bước hai chuyển dần từng nơi gọi. Bước ba xoá hàm cũ khi không còn ai dùng. Mỗi bước nhỏ, không chặn ai."
+      }
+    ],
+    "case": {
+      "title": "Đổi định dạng toàn bộ code làm 25 pull request đang mở conflict hết",
+      "situation": "Nhóm vừa thống nhất dùng công cụ định dạng mới.",
+      "steps": [
+        "Chọn thời điểm ít pull request mở, báo trước một ngày.",
+        "Đổi định dạng trong đúng một commit, không kèm thay đổi nào khác.",
+        "Ghi mã commit đó vào .git-blame-ignore-revs để blame bỏ qua nó.",
+        "Hướng dẫn người có nhánh dở: chạy công cụ trên nhánh mình trước, rồi mới gộp, conflict gần như hết."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn xử lý thế nào khi hai nhóm cùng phải sửa một module trong một quý?",
+        "answer": "Bàn trước về ranh giới: tách module theo việc của từng nhóm nếu được. Chưa tách được thì thống nhất interface trước, gộp interface vào main sớm, rồi mỗi nhóm làm phần sau nó. Gộp nhỏ hằng ngày. Có một người của mỗi nhóm xem mọi thay đổi trong phần chung."
+      },
+      {
+        "question": "Công cụ gộp thông minh có làm mình yên tâm hơn không?",
+        "answer": "Công cụ hiểu cú pháp bớt được conflict giả, như hai người thêm import. Nhưng nó không hiểu ý nghĩa: hai thay đổi hợp lệ gộp lại vẫn có thể sai nghiệp vụ. Vì vậy mình vẫn dựa vào test trên kết quả đã gộp, và đọc lại phần hai bên cùng đụng tới."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hai pull request đều xanh nhưng gộp cả hai thì main đỏ. Cách phòng?",
+        "options": [
+          "Yêu cầu hai người duyệt cho mỗi pull request",
+          "Dùng hàng đợi gộp để thử trên kết quả sẽ gộp",
+          "Chỉ cho gộp vào cuối tuần"
+        ],
+        "answer": 1,
+        "explanation": "Chúng chưa từng được thử cùng nhau trước khi vào main."
+      },
+      {
+        "question": "File cấu hình route chung bị conflict mỗi ngày. Cách sửa tận gốc?",
+        "options": [
+          "Để mỗi module tự khai route rồi gom lại",
+          "Chỉ định một người được sửa file đó",
+          "Khoá file trong giờ làm việc"
+        ],
+        "answer": 0,
+        "explanation": "Không còn chỗ chung thì không còn va nhau."
+      },
+      {
+        "question": "Đổi định dạng cả dự án thì commit thế nào?",
+        "options": [
+          "Mỗi thư mục một commit, kèm luôn vài chỗ sửa lỗi nhỏ",
+          "Chia theo từng dòng để dễ blame",
+          "Một commit riêng, thêm vào danh sách blame bỏ qua"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ vậy lịch sử từng dòng vẫn chỉ về đúng người viết."
+      }
+    ]
+  },
+  "git-undo": {
+    "goal": "Thiết kế để quay lui được: từ code, dữ liệu tới cấu hình.",
+    "parts": [
+      {
+        "title": "Hoàn tác code dễ, hoàn tác dữ liệu khó",
+        "text": "Revert code trong một phút, nhưng 20.000 đơn đã bị ghi sai thì vẫn sai. Vì vậy thay đổi dữ liệu cần kế hoạch riêng: lưu giá trị cũ trước khi sửa, làm từng đợt, và viết sẵn lệnh đảo ngược. Xoá thì đánh dấu trước, xoá thật sau vài tuần.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE TABLE fix_2026_12_prices AS\nSELECT id, price AS old_price, NOW() AS saved_at FROM products WHERE category_id = 7;\n\nUPDATE products SET price = ROUND(price * 1.1, -3) WHERE category_id = 7;\n\n-- Cần quay lại thì có sẵn\nUPDATE products p JOIN fix_2026_12_prices f ON f.id = p.id SET p.price = f.old_price;"
+        }
+      },
+      {
+        "title": "Thay đổi database phải quay lại được",
+        "text": "Đổi tên cột trong một bước thì bản code cũ chạy không được, không còn đường lùi. Làm theo hai pha: thêm cột mới, ghi cả hai, chuyển việc đọc, chờ vài ngày, rồi mới bỏ cột cũ. Ở mọi thời điểm, bản code trước vẫn chạy được với database hiện tại."
+      },
+      {
+        "title": "Xoá bí mật khỏi lịch sử",
+        "text": "filter-repo xoá được trong repo, nhưng bản clone, fork, cache của pull request và log CI vẫn còn. Vì vậy thứ tự luôn là: vô hiệu khoá trước, dọn sau. Dọn lịch sử là để tuân thủ quy định hoặc giảm dung lượng, không phải để lấy lại an toàn."
+      }
+    ],
+    "case": {
+      "title": "Script sửa dữ liệu chạy nhầm điều kiện, đổi giá 12.000 sản phẩm",
+      "situation": "Phát hiện sau 40 phút, đã có đơn đặt theo giá sai.",
+      "steps": [
+        "Dừng script và mọi việc tự động đọc giá đó, tạm khoá đặt hàng cho các món bị ảnh hưởng.",
+        "Khôi phục từ bảng lưu giá cũ. Không có thì phục hồi bản sao lưu ra một database khác rồi lấy đúng cột giá, không đè cả database.",
+        "Lập danh sách đơn đã đặt theo giá sai, để bộ phận kinh doanh quyết định.",
+        "Quy định mới: script dữ liệu phải chạy thử đếm số dòng, có người duyệt, và tự lưu giá trị cũ."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Quay về bản trước có phải lúc nào cũng đúng khi có sự cố?",
+        "answer": "Phần lớn là đúng, vì nhanh và ít phải nghĩ. Ngoại lệ là khi bản mới đã đổi dữ liệu theo cách bản cũ không hiểu, hoặc lỗi không nằm ở bản mới. Vì vậy mỗi lần phát hành mình ghi rõ có quay lại được không, và tới lúc nào thì hết quay lại được."
+      },
+      {
+        "question": "Bạn giữ bản sao lưu thế nào cho chắc?",
+        "answer": "Sao lưu chưa từng khôi phục thử thì coi như không có. Mình đặt lịch khôi phục tự động ra một nơi khác và kiểm tra số dòng, vài số tổng. Giữ ở tài khoản khác để kẻ xấu chiếm được máy chủ cũng không xoá được. Và thống nhất hai con số: được mất tối đa bao nhiêu phút dữ liệu, và phải phục hồi xong trong bao lâu."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đổi tên cột trong một lần phát hành làm mất khả năng gì?",
+        "options": [
+          "Khả năng thêm index cho cột đó",
+          "Khả năng quay về bản code trước",
+          "Khả năng sao lưu database"
+        ],
+        "answer": 1,
+        "explanation": "Bản code cũ vẫn tìm cột theo tên cũ."
+      },
+      {
+        "question": "Script sửa hàng loạt dữ liệu nên có gì trước khi chạy thật?",
+        "options": [
+          "Chạy thử đếm số dòng và lưu lại giá trị cũ",
+          "Thời điểm chạy vào đúng giữa đêm",
+          "Tên script theo quy ước chung của nhóm"
+        ],
+        "answer": 0,
+        "explanation": "Có giá trị cũ thì quay lại được trong vài phút."
+      },
+      {
+        "question": "Làm sao biết bản sao lưu dùng được?",
+        "options": [
+          "File sao lưu có dung lượng lớn",
+          "Hệ thống báo sao lưu thành công mỗi đêm",
+          "Đã khôi phục thử và kiểm tra dữ liệu"
+        ],
+        "answer": 2,
+        "explanation": "Chỉ có khôi phục thật mới chứng minh được."
+      }
+    ]
+  },
+  "pull-request": {
+    "goal": "Dùng review để nâng chất lượng cả nhóm, và viết được đề xuất thiết kế trước khi viết code.",
+    "parts": [
+      {
+        "title": "Bàn thiết kế trước khi có 2.000 dòng",
+        "text": "Bảo người ta làm lại sau hai tuần code thì ai cũng khổ. Việc lớn thì viết đề xuất một hai trang trước: vấn đề, ràng buộc, các cách đã cân nhắc, vì sao chọn cách này, rủi ro và cách quay lại. Quyết định xong thì lưu vào repo (ADR), để người đến sau hiểu vì sao.",
+        "code": {
+          "language": "markdown",
+          "text": "# ADR 012: Dùng outbox để gửi sự kiện đơn hàng\nBối cảnh: 0,3% đơn đã lưu nhưng không gửi được sự kiện sang kho.\nĐã cân nhắc: gửi thẳng trong request; CDC bằng Debezium; bảng outbox.\nQuyết định: bảng outbox, một tiến trình đọc và gửi.\nĐánh đổi: sự kiện trễ tối đa 2 giây, bên nhận phải chịu được tin trùng.\nXem lại khi: vượt 500 đơn mỗi giây."
+        }
+      },
+      {
+        "title": "Đọc theo rủi ro, không theo thứ tự file",
+        "text": "Bắt đầu từ chỗ khó quay lại nhất: thay đổi database, hợp đồng API, quyền truy cập, tiền. Rồi tới việc chạy cùng lúc và lúc lỗi. Tên biến xem sau cùng. Một pull request sửa chữ trên giao diện và một cái đụng tới thanh toán không cần cùng mức kỹ."
+      },
+      {
+        "title": "Đo quy trình review",
+        "text": "Thời gian từ lúc mở tới phản hồi đầu, tới lúc gộp, và kích thước trung bình. Chờ lâu thường do quá to hoặc dồn vào một người. Chia người duyệt luân phiên, để hai người mỗi phần đều hiểu. Đừng dùng số comment để đánh giá cá nhân, vì mọi người sẽ viết cho đủ số."
+      }
+    ],
+    "case": {
+      "title": "Người mới liên tục nhận 40 comment mỗi pull request và nản",
+      "situation": "Phần lớn là quy ước mà không ai viết ra.",
+      "steps": [
+        "Gom các comment lặp lại, cái nào tự động được thì đưa vào công cụ kiểm tra.",
+        "Cái còn lại viết thành một trang quy ước, có ví dụ đúng và sai.",
+        "Tuần đầu ngồi review trực tiếp cùng nhau, chỉ giữ hai ba điểm quan trọng nhất mỗi lần.",
+        "Ghi nhận chỗ làm tốt, và để người mới review ngược lại code của mình."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn duyệt một thay đổi ở phần mình không rành thế nào?",
+        "answer": "Mình nói rõ mình xem được phần nào. Phần chung như xử lý lỗi, test, bảo mật thì mình xem. Phần nghiệp vụ sâu thì mình nhờ đúng người và hỏi tác giả giải thích, vì câu hỏi của người ngoài hay lộ ra giả định ngầm. Mình không bấm đồng ý chỉ vì thấy ổn."
+      },
+      {
+        "question": "Trưởng nhóm muốn bỏ review để làm nhanh hơn. Bạn nói gì?",
+        "answer": "Mình hỏi chậm ở đâu trước, đưa số liệu thời gian chờ. Có thể thay đổi nhỏ và ít rủi ro cho gộp trước, xem sau. Lập trình cặp cũng thay được review. Phần tiền, quyền, dữ liệu thì vẫn cần hai người. Rồi thử trong một tháng và so số lỗi lọt ra ngoài."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Việc lớn nên lấy ý kiến lúc nào là rẻ nhất?",
+        "options": [
+          "Trước khi viết code, bằng một đề xuất ngắn",
+          "Khi pull request đã đủ tính năng và có test đạt",
+          "Sau khi đưa lên cho khách dùng"
+        ],
+        "answer": 0,
+        "explanation": "Đổi một trang giấy rẻ hơn đổi 2.000 dòng code."
+      },
+      {
+        "question": "Đọc một pull request có đổi database, API và tên biến. Xem gì trước?",
+        "options": [
+          "Tên biến, vì dễ thấy nhất",
+          "Theo đúng thứ tự file mà GitHub hiện ra",
+          "Thay đổi database và API, vì khó quay lại"
+        ],
+        "answer": 2,
+        "explanation": "Dành sức cho chỗ sai thì tốn kém nhất."
+      },
+      {
+        "question": "ADR lưu lại điều gì quan trọng nhất?",
+        "options": [
+          "Danh sách các file, bảng và API đã thay đổi",
+          "Vì sao chọn cách này và đã bỏ những cách nào",
+          "Tên người viết nhiều code nhất"
+        ],
+        "answer": 1,
+        "explanation": "Code cho biết làm gì, ADR cho biết vì sao."
+      }
+    ]
+  },
+  "github-actions": {
+    "goal": "Xây nền tảng CI/CD dùng chung cho nhiều repo: nhanh, an toàn, và tính được chi phí.",
+    "parts": [
+      {
+        "title": "Dùng lại quy trình thay vì chép",
+        "text": "Ba mươi repo chép cùng một file, sửa một chỗ phải mở ba mươi pull request. Viết quy trình dùng lại (reusable workflow) ở một repo chung, nơi khác gọi vào và truyền tham số. Gắn phiên bản để thay đổi không làm hỏng mọi người cùng lúc.",
+        "code": {
+          "language": "yaml",
+          "text": "# repo cua-nhom: .github/workflows/ci.yml\njobs:\n  test:\n    uses: cong-ty/ci/.github/workflows/node.yml@v3\n    with: { node-version: '22' }\n    permissions: { contents: read }"
+        }
+      },
+      {
+        "title": "Máy chạy riêng là một cửa vào mạng nội bộ",
+        "text": "Runner tự quản lý thì rẻ và gần hệ thống, nhưng ai đẩy được code là chạy được lệnh trên đó. Dùng máy mới cho mỗi lần chạy rồi bỏ đi, không gắn vào repo công khai, tách mạng khỏi hệ thống thật, và quyền đưa lên chỉ có ở một nhóm máy riêng."
+      },
+      {
+        "title": "Đặt mục tiêu cho CI như một sản phẩm",
+        "text": "CI chậm là mọi người ngồi chờ. Đo p90 thời gian chạy và tỷ lệ hỏng do môi trường. Chỉ chạy phần bị ảnh hưởng theo đồ thị phụ thuộc, chia test theo thời gian chạy thật cho đều, dùng cache build từ xa. Test hay chập chờn thì tự động tách ra và giao người sửa."
+      }
+    ],
+    "case": {
+      "title": "Một action phổ biến bị chèn mã độc, đọc bí mật rồi in ra log",
+      "situation": "Vài repo của bạn có dùng nó theo tên phiên bản.",
+      "steps": [
+        "Tìm repo nào chạy action đó trong khoảng thời gian bị ảnh hưởng, xem log các lần chạy.",
+        "Coi mọi bí mật mà các lần chạy đó đọc được là đã lộ, đổi hết.",
+        "Ghim lại theo mã commit đã kiểm tra, đặt danh sách action được phép ở mức tổ chức.",
+        "Giảm bí mật dài hạn: chuyển sang OIDC, bí mật chỉ có ở việc cần nó."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Thiết kế đường đưa lên cho 20 dịch vụ thế nào?",
+        "answer": "Mình tách build và đưa lên. Build ra một image có mã commit và chứng thực nguồn gốc. Kho cấu hình riêng ghi dịch vụ nào chạy phiên bản nào, một công cụ như Argo CD kéo về và áp dụng. Muốn quay lại thì revert một dòng. CI không cần quyền vào cụm máy, nên lộ CI cũng không mất hệ thống."
+      },
+      {
+        "question": "Chi phí Actions tăng gấp ba, bạn làm gì?",
+        "answer": "Xem báo cáo theo quy trình và theo loại máy. Thường gặp: chạy cả bộ khi chỉ sửa tài liệu, không huỷ lần chạy cũ, dùng máy macOS cho việc chạy được trên Linux, lưu file kết quả quá lâu. Sửa mấy chỗ đó trước, rồi mới tính chuyện tự dựng máy chạy, vì máy tự dựng cũng tốn công người."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Vì sao không gắn máy chạy riêng vào repo công khai?",
+        "options": [
+          "GitHub tính phí gấp đôi cho repo công khai",
+          "Người lạ gửi pull request có thể chạy lệnh trên máy đó",
+          "Log của repo công khai không ẩn được bí mật khi in ra"
+        ],
+        "answer": 1,
+        "explanation": "Máy đó thường nằm trong mạng nội bộ của bạn."
+      },
+      {
+        "question": "30 repo dùng chung một quy trình CI. Cách quản lý nào tốt?",
+        "options": [
+          "Mỗi repo giữ một bản và tự sửa khi cần",
+          "Một script tự chép đè mỗi đêm",
+          "Reusable workflow có đánh phiên bản"
+        ],
+        "answer": 2,
+        "explanation": "Sửa một nơi, repo nào sẵn sàng thì nâng phiên bản."
+      },
+      {
+        "question": "Với mô hình kéo cấu hình từ Git (GitOps), quay lại bản trước bằng cách nào?",
+        "options": [
+          "Revert thay đổi trong kho cấu hình",
+          "Đăng nhập máy chủ rồi chạy lại lệnh cũ",
+          "Build lại image từ commit cũ"
+        ],
+        "answer": 0,
+        "explanation": "Công cụ thấy cấu hình đổi thì tự đưa hệ thống về đúng bản đó."
+      }
+    ]
+  }
+}
