@@ -9,6 +9,7 @@ use App\Enums\Language;
 use App\Enums\Level;
 use App\Exceptions\InterviewerException;
 use App\Services\Ai\ClaudeInterviewer;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -40,6 +41,15 @@ class ClaudeInterviewerTest extends TestCase
         Http::assertSent(fn (Request $r) => $r->hasHeader('x-api-key', 'test-key')
             && $r['output_config']['format']['type'] === 'json_schema'
             && str_contains($r['messages'][0]['content'], 'Fresher'));
+    }
+
+    public function test_a_lost_connection_becomes_an_interviewer_exception(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('mất mạng'));
+
+        $this->expectException(InterviewerException::class);
+        $this->expectExceptionMessage('Không kết nối được Claude API.');
+        $this->claude()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher, Language::Vietnamese);
     }
 
     public function test_bad_replies_become_interviewer_exceptions(): void

@@ -11,6 +11,7 @@ use App\Providers\AppServiceProvider;
 use App\Services\Ai\ClaudeInterviewer;
 use App\Services\Ai\GeminiInterviewer;
 use App\Services\Ai\OfflineInterviewer;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Env;
@@ -57,6 +58,15 @@ class GeminiInterviewerTest extends TestCase
 
         $this->assertSame('Là dấu trang.', $this->gemini()->explain(new TutorRequest('Offset là gì?', '', null))->short);
         Http::assertSent(fn (Request $r) => str_contains($r['system_instruction'], 'trợ giảng'));
+    }
+
+    public function test_a_lost_connection_becomes_an_interviewer_exception(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('mất mạng'));
+
+        $this->expectException(InterviewerException::class);
+        $this->expectExceptionMessage('Không kết nối được Gemini API.');
+        $this->gemini()->grade('Hỏi?', ['ý'], 'đáp', Level::Fresher, Language::Vietnamese);
     }
 
     public function test_bad_replies_become_interviewer_exceptions(): void

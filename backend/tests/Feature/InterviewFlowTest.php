@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\AnswerStatus;
+use App\Jobs\CommentFollowUp;
+use App\Jobs\GenerateSessionQuestions;
 use App\Jobs\GradeAnswer;
 use App\Models\Answer;
 use App\Models\InterviewSession;
@@ -185,6 +187,42 @@ class InterviewFlowTest extends TestCase
         $id = $this->start(['source' => 'job_description', 'job_description' => str_repeat('Cần Laravel và Vue. ', 5)])['id'];
 
         $this->getJson("/api/sessions/{$id}")->assertJsonPath('data.status', 'in_progress')->assertJsonCount(3, 'data.questions');
+    }
+
+    public function test_a_session_whose_questions_cannot_be_written_is_marked_failed(): void
+    {
+        Queue::fake();
+        $id = $this->start(['source' => 'job_description', 'job_description' => str_repeat('Cần Laravel và Vue. ', 5)])['id'];
+        (new GenerateSessionQuestions($id))->failed(null);
+        $this->getJson("/api/sessions/{$id}")->assertJsonPath('data.status', 'failed');
+
+        // Job chạy lại muộn cũng không làm buổi đã hỏng sống dậy.
+        (new GenerateSessionQuestions($id))->handle($this->interviewer);
+        $this->getJson("/api/sessions/{$id}")->assertJsonPath('data.status', 'failed')->assertJsonCount(0, 'data.questions');
+    }
+
+    public function test_a_failed_follow_up_comment_can_be_sent_again(): void
+    {
+        $session = $this->start();
+        $url = $this->answerUrl($session);
+        $this->putJson($url.'/answer', ['content' => 'ref'])->assertAccepted();
+        Queue::fake();
+        $this->postJson($url.'/follow-up', ['content' => 'vì proxy'])->assertJsonPath('data.answer.follow_up.status', 'grading');
+        (new CommentFollowUp(Answer::firstOrFail()->id, 1))->failed(null);
+        $this->getJson("/api/sessions/{$session['id']}")->assertJsonPath('data.questions.0.answer.follow_up.status', 'failed');
+
+        $this->postJson($url.'/follow-up', ['content' => 'vì proxy, lần hai'])->assertAccepted()->assertJsonPath('data.answer.follow_up.status', 'grading');
+        Queue::assertPushed(CommentFollowUp::class, 2);
+    }
+
+    public function test_skipping_a_graded_answer_keeps_the_old_version(): void
+    {
+        $session = $this->start();
+        $this->putJson($this->answerUrl($session).'/answer', ['content' => 'ref'])->assertAccepted();
+        $this->postJson($this->answerUrl($session).'/skip')->assertOk()
+            ->assertJsonPath('data.answer.score', 0)
+            ->assertJsonPath('data.answer.revisions.0.content', 'ref')
+            ->assertJsonPath('data.answer.revisions.0.score', 7);
     }
 
     public function test_daily_ai_limit_is_enforced_per_user(): void

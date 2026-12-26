@@ -59,6 +59,25 @@ class AccountTest extends TestCase
         $this->getJson('/api/me')->assertOk();
     }
 
+    public function test_changing_the_password_logs_out_a_remembered_device(): void
+    {
+        $user = User::factory()->create();
+        $remember = collect($this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])->headers->getCookies())
+            ->firstOrFail(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web'));
+        // Mở lại trình duyệt: phiên đã hết, chỉ còn cookie ghi nhớ đăng nhập.
+        $reopen = function () use ($remember) {
+            $this->app['auth']->forgetGuards();
+            $this->flushSession();
+
+            return $this->withCredentials()->withUnencryptedCookie($remember->getName(), (string) $remember->getValue())->getJson('/api/me');
+        };
+        $reopen()->assertOk();
+
+        $this->putJson('/api/me/password', ['current_password' => 'password', 'password' => 'mat-khau-moi', 'password_confirmation' => 'mat-khau-moi'])->assertNoContent();
+
+        $reopen()->assertUnauthorized();
+    }
+
     public function test_deleting_an_account_removes_its_data(): void
     {
         Question::factory()->count(3)->create();
