@@ -7,7 +7,8 @@ import { useAction } from '@/composables/useAction'
 
 const router = useRouter()
 const { busy, error, fieldErrors, act } = useAction()
-const link = new URLSearchParams(useRoute().hash.slice(1))
+// Lấy từ fullPath vì route.hash đã được giải mã một lần, giải mã thêm lần nữa thì dấu + trong email thành dấu cách.
+const link = new URLSearchParams(useRoute().fullPath.split('#')[1])
 const token = link.get('token') ?? ''
 const email = link.get('email') ?? ''
 const form = reactive({ password: '', password_confirmation: '' })

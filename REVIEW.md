@@ -46,6 +46,7 @@ Không tìm thấy.
 | V10 | Hiệu năng | Trang Tiến bộ và lúc tạo buổi nạp toàn bộ bài làm kèm nhận xét vào RAM. Với 300 buổi: thêm 24 MB, 117 đến 144 ms, và tăng đều theo số buổi. Sau khi sửa còn 10 MB, 83 đến 92 ms. | `backend/app/Services/AttemptHistory.php:25` | Đã sửa |
 | V11 | Hiệu năng | Bảng thuật ngữ (242 KB, nén còn 59 KB) bị tải lại nguyên vẹn mỗi lần mở web. | `backend/routes/api.php:23` | Đã sửa |
 | V12 | UX | Queue nghỉ 3 giây giữa hai lần xem có việc, nên bài chấm và trợ giảng có thể chậm thêm tới 3 giây. | `compose.yaml:68` | Đã sửa |
+| V13 | Bug | Email có dấu `+` (ví dụ `ten+cv@gmail.com`) không đặt lại được mật khẩu, vì link bị giải mã hai lần làm dấu `+` thành dấu cách. Tìm ra khi viết test cho luồng này. | `frontend/src/views/ResetPasswordView.vue:10` | Đã sửa |
 
 ### Nhẹ
 
