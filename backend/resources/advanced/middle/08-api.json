@@ -70,6 +70,24 @@
         "answer": 0,
         "explanation": "Nhờ vậy CDN giữ lâu mà trình duyệt vẫn hỏi lại sớm."
       }
+    ],
+    "terms": [
+      {
+        "term": "cache poisoning",
+        "meaning": "Làm bẩn cache dùng chung để mọi người nhận nội dung sai."
+      },
+      {
+        "term": "Server-Timing",
+        "meaning": "Header máy chủ gửi kèm để cho biết thời gian nằm ở bước nào."
+      },
+      {
+        "term": "fetchpriority",
+        "meaning": "Thuộc tính báo trình duyệt tải ảnh hoặc file này trước."
+      },
+      {
+        "term": "byte đầu",
+        "meaning": "Thời gian từ lúc gửi request tới lúc nhận byte đầu tiên của câu trả lời."
+      }
     ]
   },
   "rest": {
@@ -147,6 +165,24 @@
         "answer": 2,
         "explanation": "Tin có chữ ký đúng nhưng quá cũ thì bị từ chối."
       }
+    ],
+    "terms": [
+      {
+        "term": "OpenAPI",
+        "meaning": "File mô tả API theo chuẩn chung, sinh được tài liệu, code và máy chủ giả."
+      },
+      {
+        "term": "SSRF",
+        "meaning": "Lừa máy chủ của bạn gọi vào địa chỉ nội bộ mà người ngoài không vào được."
+      },
+      {
+        "term": "BFF",
+        "meaning": "Lớp API làm riêng cho một giao diện, gom dữ liệu từ nhiều dịch vụ."
+      },
+      {
+        "term": "Retry-After",
+        "meaning": "Header cho biết nên thử lại sau bao lâu."
+      }
     ]
   },
   "auth": {
@@ -220,6 +256,123 @@
         "answer": 0,
         "explanation": "Còn tin khoá cũ thì kẻ có khoá vẫn tự tạo được token."
       }
+    ],
+    "terms": [
+      {
+        "term": "IdP",
+        "meaning": "Nơi quản lý tài khoản tập trung mà các ứng dụng tin tưởng."
+      },
+      {
+        "term": "RBAC",
+        "meaning": "Phân quyền theo vai trò."
+      },
+      {
+        "term": "ABAC",
+        "meaning": "Phân quyền theo thuộc tính của người, dữ liệu và hoàn cảnh."
+      },
+      {
+        "term": "ReBAC",
+        "meaning": "Phân quyền theo quan hệ, như thành viên của thư mục chứa tài liệu."
+      },
+      {
+        "term": "Passkey",
+        "meaning": "Đăng nhập bằng cặp khoá trên thiết bị thay cho mật khẩu, trang giả không lấy được."
+      },
+      {
+        "term": "PKCE",
+        "meaning": "Bước bổ sung của OAuth để mã đăng nhập bị lấy cắp cũng vô dụng."
+      }
+    ]
+  },
+  "web-security": {
+    "goal": "Đưa bảo mật vào quy trình phát triển: phân tích rủi ro từ lúc thiết kế, phát hiện sớm, và phản ứng khi có sự cố.",
+    "parts": [
+      {
+        "title": "Phân tích mối đe doạ trước khi code",
+        "text": "Vẽ luồng dữ liệu, đánh dấu chỗ đi qua ranh giới tin cậy: trình duyệt sang API, API sang bên thứ ba. Ở mỗi ranh giới hỏi sáu câu (STRIDE): có giả danh được không, sửa dữ liệu được không, chối bỏ được không, lộ thông tin không, làm sập được không, leo quyền được không. Một giờ như vậy tìm ra lỗi mà không công cụ nào quét thấy."
+      },
+      {
+        "title": "Bí mật và mã hoá",
+        "text": "Bí mật nằm trong dịch vụ quản lý riêng, cấp tạm thời, có nhật ký ai đọc. Mã hoá dữ liệu nhạy cảm bằng khoá dữ liệu, rồi mã hoá khoá đó bằng khoá chính trong KMS (envelope encryption): đổi khoá chính mà không phải mã hoá lại hàng tỷ dòng. Cần tìm theo giá trị đã mã hoá thì lưu thêm một mã HMAC để so.",
+        "code": {
+          "language": "php",
+          "text": "final class PhoneVault\n{\n    public function __construct(private readonly string $key, private readonly string $indexKey) {}\n\n    public function seal(string $phone): array\n    {\n        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);\n\n        return [\n            'phone_cipher' => base64_encode($nonce.sodium_crypto_secretbox($phone, $nonce, $this->key)),\n            'phone_index' => hash_hmac('sha256', $phone, $this->indexKey), // để tìm bằng dấu bằng\n        ];\n    }\n    public function open(string $cipher): string\n    {\n        $raw = base64_decode($cipher, true);\n        $nonce = substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);\n        $phone = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $nonce, $this->key);\n\n        return $phone === false ? throw new RuntimeException('Dữ liệu bị sửa hoặc sai khoá') : $phone;\n    }\n}"
+        }
+      },
+      {
+        "title": "Phát hiện và phản ứng",
+        "text": "Giả định sẽ có lúc bị vào. Ghi nhật ký những việc đáng ngờ: đăng nhập thất bại hàng loạt, đọc nhiều hồ sơ bất thường, đổi quyền, và gửi ra chỗ kẻ xấu không xoá được. Có kịch bản viết sẵn: ai quyết định, cắt cái gì, giữ bằng chứng thế nào, báo cho ai trong bao lâu theo luật. Diễn tập mỗi năm."
+      }
+    ],
+    "case": {
+      "title": "Người lạ gửi mail báo tìm thấy lỗ hổng đọc được hoá đơn khách",
+      "situation": "Kèm ảnh chụp hai hoá đơn thật.",
+      "steps": [
+        "Trả lời lịch sự trong ngày, xác nhận đã nhận, hẹn thời gian. Họ đang giúp bạn.",
+        "Tái hiện, chặn tạm đường dẫn, vá, viết test cho đúng trường hợp đó.",
+        "Tra nhật ký truy cập: ngoài người này, còn ai đã đọc hoá đơn không phải của mình, từ lúc nào.",
+        "Báo khách bị ảnh hưởng và cơ quan theo luật nếu cần. Công bố trang nhận báo lỗ hổng để lần sau có kênh rõ ràng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Đưa bảo mật vào quy trình của đội mà không làm chậm thế nào?",
+        "answer": "Tự động phần máy làm được: quét bí mật, thư viện có lỗ hổng, mẫu code nguy hiểm, chỉ chặn khi chắc chắn và nặng. Cho sẵn đường an toàn: khuôn API đã có kiểm tra quyền, thư viện mã hoá bọc sẵn. Phần khó thì có người hỏi được, và phân tích mối đe doạ cho tính năng chạm tới tiền hoặc dữ liệu cá nhân."
+      },
+      {
+        "question": "Có nên tin vào mạng nội bộ không?",
+        "answer": "Không. Kẻ xấu vào được một máy là ở trong mạng nội bộ rồi. Mỗi dịch vụ xác thực bên gọi bằng danh tính riêng, quyền tối thiểu, kết nối được mã hoá. Mạng vẫn chia nhỏ để làm chậm việc di chuyển. Mình làm theo thứ tự: chỗ có dữ liệu nhạy cảm và chỗ mở ra ngoài trước."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Phân tích mối đe doạ nên tập trung vào đâu trong sơ đồ?",
+        "options": [
+          "Những phần có nhiều dòng code nhất",
+          "Chỗ dữ liệu đi qua ranh giới tin cậy",
+          "Các thư viện được cập nhật gần đây"
+        ],
+        "answer": 1,
+        "explanation": "Đó là nơi dữ liệu chưa đáng tin gặp phần có quyền."
+      },
+      {
+        "question": "Mã hoá khoá dữ liệu bằng khoá chính trong KMS để làm gì?",
+        "options": [
+          "Để dữ liệu đọc ra nhanh hơn",
+          "Để không cần sao lưu database nữa",
+          "Để đổi khoá chính mà không mã hoá lại dữ liệu"
+        ],
+        "answer": 2,
+        "explanation": "Chỉ cần mã hoá lại các khoá dữ liệu, vốn rất nhỏ."
+      },
+      {
+        "question": "Vừa vá xong lỗ hổng đọc được hoá đơn người khác. Còn phải làm gì?",
+        "options": [
+          "Tra nhật ký xem đã có ai lợi dụng chưa",
+          "Xoá nhật ký cũ để không lộ thêm",
+          "Chờ khách nào phàn nàn thì trả lời"
+        ],
+        "answer": 0,
+        "explanation": "Phải biết ai bị ảnh hưởng để báo cho họ và làm đúng luật."
+      }
+    ],
+    "terms": [
+      {
+        "term": "STRIDE",
+        "meaning": "Sáu loại mối đe doạ dùng làm danh sách câu hỏi khi phân tích thiết kế."
+      },
+      {
+        "term": "KMS",
+        "meaning": "Dịch vụ giữ khoá mã hoá, ứng dụng nhờ nó mã hoá mà không cầm được khoá."
+      },
+      {
+        "term": "envelope encryption",
+        "meaning": "Mã hoá dữ liệu bằng một khoá, rồi mã hoá khoá đó bằng khoá chính."
+      },
+      {
+        "term": "HMAC",
+        "meaning": "Mã xác nhận tính từ dữ liệu và một khoá bí mật."
+      }
     ]
   },
   "websocket": {
@@ -292,6 +445,20 @@
         ],
         "answer": 1,
         "explanation": "Nhờ vậy làm việc lúc mất mạng rồi gộp lại vẫn được."
+      }
+    ],
+    "terms": [
+      {
+        "term": "CRDT",
+        "meaning": "Kiểu dữ liệu gộp thay đổi của nhiều người theo thứ tự nào cũng ra cùng kết quả."
+      },
+      {
+        "term": "OT",
+        "meaning": "Cách cùng sửa văn bản bằng việc biến đổi thao tác qua một máy chủ trung tâm."
+      },
+      {
+        "term": "Yjs",
+        "meaning": "Thư viện CRDT hay dùng để làm soạn thảo chung."
       }
     ]
   },
@@ -370,6 +537,20 @@
         "answer": 2,
         "explanation": "Một truy vấn có thể nặng gấp nghìn lần truy vấn khác."
       }
+    ],
+    "terms": [
+      {
+        "term": "Federation",
+        "meaning": "Mỗi đội giữ một phần schema, một cổng ghép lại thành một API."
+      },
+      {
+        "term": "trace",
+        "meaning": "Dấu vết một request đi qua những đâu, mỗi chặng mất bao lâu."
+      },
+      {
+        "term": "RPC",
+        "meaning": "Gọi hàm ở máy khác như gọi hàm trong chương trình của mình."
+      }
     ]
   },
   "grpc": {
@@ -446,6 +627,24 @@
         ],
         "answer": 1,
         "explanation": "Bên nhận tạm chết cũng không làm hỏng bên gửi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "service mesh",
+        "meaning": "Lớp proxy đứng cạnh mỗi dịch vụ, lo chia tải, mã hoá, thử lại."
+      },
+      {
+        "term": "mTLS",
+        "meaning": "Cả hai đầu đều phải đưa chứng chỉ để chứng minh mình là ai."
+      },
+      {
+        "term": "interceptor",
+        "meaning": "Đoạn code chạy trước và sau mỗi lời gọi gRPC, giống middleware."
+      },
+      {
+        "term": "grpcurl",
+        "meaning": "Công cụ dòng lệnh để thử API gRPC, giống curl."
       }
     ]
   }

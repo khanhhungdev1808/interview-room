@@ -133,6 +133,7 @@ class LessonTest extends TestCase
                 $where = "{$lesson['slug']}, {$name}";
                 $this->assertNotEmpty($deep['goal'], $where);
                 $this->assertGreaterThanOrEqual(2, count($deep['parts']), $where);
+                $this->assertGreaterThanOrEqual(2, count($deep['terms']), $where);
                 $this->assertNotEmpty($deep['case']['title'] && $deep['case']['situation'], $where);
                 $this->assertGreaterThanOrEqual(3, count($deep['case']['steps']), $where);
                 $this->assertGreaterThanOrEqual(2, count($deep['questions']), $where);

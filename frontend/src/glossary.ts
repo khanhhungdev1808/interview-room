@@ -14,7 +14,7 @@ export function buildGlossary(data: GlossaryData): Glossary {
   const add = (word: string, known: Known) => words.set(word.toLowerCase(), [...(words.get(word.toLowerCase()) ?? []), known])
 
   const everywhere = new Set(data.everywhere)
-  for (const { slug, title, what, does, role, terms } of data.lessons) {
+  for (const { slug, title, what, does, role, terms, deep_terms = [] } of data.lessons) {
     const lesson = { slug, title }
     const main = { term: title, what, does, role, lesson }
     entries.push(main)
@@ -24,6 +24,12 @@ export function buildGlossary(data: GlossaryData): Glossary {
       entries.push(entry)
       // "Cache hit, miss" là hai từ trong một mục.
       for (const word of [...t.term.split(', '), ...(t.en ? [t.en] : [])]) add(word, { entry, only: everywhere.has(t.term) ? undefined : [slug, ...(t.near ?? [])] })
+    }
+    // Từ của phần học sâu chỉ có nghĩa đó trong chính bài này.
+    for (const t of deep_terms) {
+      const entry = { term: t.term, what: t.meaning, lesson }
+      if (!entries.some((e) => e.term.toLowerCase() === t.term.toLowerCase())) entries.push(entry)
+      add(t.term, { entry, only: [slug] })
     }
   }
   const lessons = new Map(data.lessons.map((l) => [l.slug, l.title]))

@@ -1,4 +1,103 @@
 {
+  "linux": {
+    "goal": "Tìm nguyên nhân khi máy chủ chậm hoặc đầy, và viết script chạy lại được.",
+    "parts": [
+      {
+        "title": "Máy chậm thì nhìn vào đâu",
+        "text": "Bốn thứ có thể hết: CPU, bộ nhớ, đĩa, mạng. uptime cho tải trung bình, so với số nhân. free -h xem cột available, không phải cột free, vì Linux dùng phần rảnh làm bộ nhớ đệm. vmstat 1 có cột wa cao là đang chờ đĩa. Tải cao mà CPU rảnh thì thường là chờ đĩa.",
+        "code": {
+          "language": "bash",
+          "text": "uptime                      # tải 1, 5, 15 phút\nfree -h                     # nhìn cột available\nvmstat 1 5                  # wa: chờ đĩa, si và so: đang dùng bộ nhớ tráo\nps aux --sort=-%mem | head  # ai tốn bộ nhớ nhất\ndmesg -T | grep -i oom      # có ai bị tắt vì hết bộ nhớ không"
+        }
+      },
+      {
+        "title": "File đang mở và ổ đĩa đầy bí ẩn",
+        "text": "df báo đầy mà cộng các file lại không ra: có file đã xoá nhưng tiến trình còn mở, chỗ chỉ được trả khi tiến trình đóng nó. lsof +L1 liệt kê đúng loại này. df -i xem có hết số lượng file không, vì hàng triệu file nhỏ cũng làm đầy. Đặt logrotate để log không lớn mãi.",
+        "code": {
+          "language": "bash",
+          "text": "df -h && df -i\nsudo du -xh --max-depth=2 /var | sort -rh | head\nsudo lsof +L1               # file đã xoá nhưng vẫn chiếm chỗ"
+        }
+      },
+      {
+        "title": "Script chịu được việc chạy lại",
+        "text": "Script chạy hỏng giữa chừng rồi chạy lại phải ra cùng kết quả. mkdir -p thay cho mkdir, kiểm tra trước khi thêm dòng vào file, ghi ra file tạm rồi mv sang tên thật vì mv trong cùng ổ đĩa là một bước. trap để dọn khi thoát. flock để hai bản không chạy cùng lúc.",
+        "code": {
+          "language": "bash",
+          "text": "#!/usr/bin/env bash\nset -euo pipefail\nexec 9>/tmp/sao-luu.lock\nflock -n 9 || { echo 'Đang có bản khác chạy'; exit 0; }\n\ntmp=$(mktemp)\ntrap 'rm -f \"$tmp\"' EXIT\nmysqldump --single-transaction shop | gzip > \"$tmp\"\nmv \"$tmp\" \"/backup/shop-$(date +%F).sql.gz\"\nfind /backup -name 'shop-*.sql.gz' -mtime +14 -delete"
+        }
+      }
+    ],
+    "case": {
+      "title": "Web chết lúc 2 giờ sáng, log báo No space left on device",
+      "situation": "Ổ đĩa 40 GB, tuần trước còn trống 15 GB.",
+      "steps": [
+        "Lấy lại chỗ nhanh: xoá log cũ đã nén, chạy journalctl --vacuum-size=500M.",
+        "Tìm thủ phạm bằng du theo từng tầng: log ứng dụng 14 GB vì lỡ bật mức debug.",
+        "Đừng rm file log đang mở, hãy làm rỗng bằng truncate -s 0, không thì chỗ vẫn chưa được trả.",
+        "Tắt debug, cấu hình logrotate, thêm cảnh báo khi đĩa trên 80%."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Tải trung bình là 12 trên máy 4 nhân, nghĩa là gì?",
+        "answer": "Trung bình có 12 việc đang chạy hoặc chờ, gấp ba số nhân, nên việc phải xếp hàng. Trên Linux con số này gồm cả tiến trình chờ đĩa, nên mình xem tiếp vmstat: us cao là tính toán nhiều, wa cao là đĩa chậm. So ba con số 1, 5, 15 phút để biết đang tăng hay đang giảm."
+      },
+      {
+        "question": "kill, kill -9 và Ctrl C khác nhau thế nào?",
+        "answer": "kill gửi SIGTERM, Ctrl C gửi SIGINT, cả hai cho chương trình cơ hội làm nốt và dọn dẹp. kill -9 gửi SIGKILL, hệ điều hành dừng ngay, không có gì được dọn: file dở dang, khoá còn kẹt. Mình chờ vài giây sau SIGTERM rồi mới dùng -9. Tiến trình kẹt trong lúc chờ đĩa thì -9 cũng chưa có tác dụng ngay."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "free -h báo cột free còn 200 MB nhưng available còn 5 GB. Máy có đang hết bộ nhớ không?",
+        "options": [
+          "Có, phải khởi động lại ngay",
+          "Không, phần lớn đang dùng làm bộ nhớ đệm",
+          "Có, vì available chỉ là dự đoán"
+        ],
+        "answer": 1,
+        "explanation": "Linux trả lại phần đệm ngay khi ứng dụng cần."
+      },
+      {
+        "question": "Xoá file log 10 GB mà df vẫn báo đầy. Vì sao?",
+        "options": [
+          "df chỉ cập nhật một lần mỗi ngày",
+          "File được chuyển vào thùng rác",
+          "Tiến trình vẫn đang mở file đó"
+        ],
+        "answer": 2,
+        "explanation": "Chỗ chỉ được trả khi tiến trình đóng file, xem bằng lsof +L1."
+      },
+      {
+        "question": "Script sao lưu nên ghi thẳng vào tên thật hay file tạm?",
+        "options": [
+          "File tạm, xong mới đổi sang tên thật",
+          "Tên thật, để thấy ngay tiến độ",
+          "Cách nào cũng như nhau nếu có set -e"
+        ],
+        "answer": 0,
+        "explanation": "Hỏng giữa chừng thì bản sao lưu cũ vẫn nguyên vẹn."
+      }
+    ],
+    "terms": [
+      {
+        "term": "tải trung bình",
+        "meaning": "Số việc đang chạy hoặc chờ, tính trung bình trong 1, 5 và 15 phút."
+      },
+      {
+        "term": "logrotate",
+        "meaning": "Công cụ tự cắt, nén và xoá log cũ."
+      },
+      {
+        "term": "flock",
+        "meaning": "Lệnh giữ khoá để cùng một script không chạy hai bản một lúc."
+      },
+      {
+        "term": "SIGKILL",
+        "meaning": "Tín hiệu dừng ngay lập tức, chương trình không kịp dọn dẹp."
+      }
+    ]
+  },
   "docker": {
     "goal": "Dựng image nhỏ, an toàn, build nhanh, và hiểu container thật ra là gì.",
     "parts": [
@@ -70,6 +169,119 @@
         "answer": 0,
         "explanation": "Lớp cài thư viện được dùng lại khi package.json không đổi."
       }
+    ],
+    "terms": [
+      {
+        "term": "Namespace",
+        "meaning": "Cơ chế của Linux làm tiến trình chỉ thấy file, mạng và tiến trình của riêng nó."
+      },
+      {
+        "term": "Cgroup",
+        "meaning": "Cơ chế của Linux giới hạn CPU và bộ nhớ cho một nhóm tiến trình."
+      },
+      {
+        "term": "SIGTERM",
+        "meaning": "Tín hiệu hệ điều hành gửi để báo chương trình hãy tự dừng."
+      },
+      {
+        "term": "distroless",
+        "meaning": "Image nền chỉ có ứng dụng và thư viện cần thiết, không có shell."
+      },
+      {
+        "term": "musl",
+        "meaning": "Thư viện C nhỏ mà Alpine dùng thay cho glibc, đôi khi làm phần mềm chạy khác đi."
+      }
+    ]
+  },
+  "testing": {
+    "goal": "Viết bộ test nhanh, đáng tin, và kiểm tra được những chỗ khó như thời gian, chạy cùng lúc, API ngoài.",
+    "parts": [
+      {
+        "title": "Kiểm soát những thứ thay đổi",
+        "text": "Thời gian, ngẫu nhiên, mạng làm test lúc đạt lúc hỏng. Đứng yên thời gian bằng đồng hồ giả, đưa số ngẫu nhiên từ ngoài vào, giả API ở mức HTTP. Test chờ theo điều kiện \"khi thấy dòng này\", không chờ theo số giây.",
+        "code": {
+          "language": "javascript",
+          "text": "import { afterEach, beforeEach, expect, it, vi } from 'vitest'\nimport { isExpired } from './voucher'\n\nbeforeEach(() => vi.useFakeTimers())\nafterEach(() => vi.useRealTimers())\n\nit('mã hết hạn đúng nửa đêm ở Việt Nam', () => {\n  const voucher = { expiresAt: '2026-12-31T23:59:59+07:00' }\n  vi.setSystemTime('2026-12-31T16:59:59Z')\n  expect(isExpired(voucher)).toBe(false)\n  vi.setSystemTime('2026-12-31T17:00:00Z')\n  expect(isExpired(voucher)).toBe(true)\n})"
+        }
+      },
+      {
+        "title": "Bảng ví dụ thay cho mười test giống nhau",
+        "text": "Cùng một luật, nhiều đầu vào thì viết thành bảng. Đọc bảng là thấy còn thiếu ranh giới nào. Tên mỗi dòng phải nói được trường hợp, để khi hỏng biết ngay dòng nào.",
+        "code": {
+          "language": "php",
+          "text": "#[DataProvider('fees')]\npublic function test_phi_ship(int $total, string $city, int $expected): void\n{\n    $this->assertSame($expected, (new ShippingFee)->for($total, $city));\n}\npublic static function fees(): array\n{\n    return [\n        'ngay dưới ngưỡng miễn phí' => [499_999, 'Đà Nẵng', 20_000],\n        'đúng ngưỡng' => [500_000, 'Đà Nẵng', 0],\n        'tỉnh xa, đơn nhỏ' => [100_000, 'Cà Mau', 45_000],\n    ];\n}"
+        }
+      },
+      {
+        "title": "Test với database thật",
+        "text": "SQLite trong bộ nhớ nhanh nhưng khác MySQL ở kiểu dữ liệu, khoá và câu lệnh. Test chạy bằng SQLite đạt vẫn có thể hỏng trên máy chủ. Trên CI, chạy với đúng loại database dùng thật. Mỗi test nằm trong một transaction rồi huỷ, nên vẫn nhanh. Dữ liệu tạo bằng factory, chỉ khai những gì liên quan tới test đó."
+      }
+    ],
+    "case": {
+      "title": "Bộ test 40 phút, 10% số lần đỏ dù code không sai",
+      "situation": "Mọi người quen bấm chạy lại, và một lỗi thật đã lọt qua.",
+      "steps": [
+        "Ghi lại test nào hay chập chờn, tách riêng ra để màu đỏ có ý nghĩa trở lại.",
+        "Sửa theo nguyên nhân: chờ theo giây đổi thành chờ theo điều kiện, dữ liệu dùng chung thì tách, giờ hệ thống thì giả.",
+        "Đẩy bớt test E2E xuống tầng API hoặc unit, chỉ giữ vài luồng kiếm tiền.",
+        "Chạy song song, mỗi luồng một database riêng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn test một đoạn code có hai người dùng cùng trừ kho thế nào?",
+        "answer": "Mock không bắt được lỗi này. Mình dùng database thật, mở hai kết nối, cho cả hai cùng đọc trước khi bên nào ghi, rồi kiểm tra kho không âm và chỉ một bên thành công. Hoặc gửi 50 request song song với kho có 10 món, đếm đúng 10 đơn. Chạy lặp nhiều lần vì lỗi kiểu này hiếm khi hiện ra ngay."
+      },
+      {
+        "question": "Khi nào mock là sai?",
+        "answer": "Khi mock chính phần mình đang muốn kiểm tra, hoặc mock thứ mình không hiểu rõ: bản giả trả về đúng điều mình tưởng, còn API thật thì khác. Mock quá nhiều làm test gắn chặt vào cách viết, đổi bên trong là đỏ hết. Mình ưu tiên bản thật chạy nhanh, rồi bản giả viết tay, cuối cùng mới tới mock."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Test \"mã giảm giá hết hạn\" chỉ hỏng vào buổi tối. Vì sao?",
+        "options": [
+          "Máy CI chạy chậm hơn vào buổi tối",
+          "Test dùng giờ thật và lệch múi giờ",
+          "Database tự xoá mã vào cuối ngày"
+        ],
+        "answer": 1,
+        "explanation": "Đứng yên thời gian bằng đồng hồ giả thì chạy lúc nào cũng như nhau."
+      },
+      {
+        "question": "Dự án chạy MySQL, test bằng SQLite đạt hết. Còn lo gì?",
+        "options": [
+          "Không lo gì, SQL ở đâu cũng giống nhau",
+          "Chỉ lo test chạy chậm hơn trên CI",
+          "Kiểu dữ liệu, khoá và cú pháp có thể khác"
+        ],
+        "answer": 2,
+        "explanation": "Ít nhất trên CI nên chạy với đúng loại database dùng thật."
+      },
+      {
+        "question": "50 request cùng mua món còn 10 cái. Test nào bắt được lỗi bán lố?",
+        "options": [
+          "Gửi song song vào database thật rồi đếm đơn",
+          "Unit test với kho giả trả về số 10",
+          "Test giao diện bấm nút mua 50 lần liên tiếp"
+        ],
+        "answer": 0,
+        "explanation": "Bấm lần lượt thì không có hai việc xảy ra cùng lúc."
+      }
+    ],
+    "terms": [
+      {
+        "term": "đồng hồ giả",
+        "meaning": "Thay giờ hệ thống bằng giờ do test đặt, nên chạy lúc nào cũng ra cùng kết quả."
+      },
+      {
+        "term": "Factory",
+        "meaning": "Ở đây là hàm tạo dữ liệu mẫu cho test, chỉ cần khai phần liên quan."
+      },
+      {
+        "term": "Mock",
+        "meaning": "Bản giả của một thứ bên ngoài, có ghi lại đã được gọi thế nào."
+      }
     ]
   },
   "cicd": {
@@ -84,7 +296,7 @@
         "text": "Đưa code lên không có nghĩa là bật tính năng. Dùng công tắc: bật cho nội bộ, rồi 5% khách, rồi tất cả. Có lỗi thì tắt trong vài giây mà không phải phát hành lại. Nhớ dọn công tắc cũ, vì mỗi cái là hai nhánh code phải kiểm tra.",
         "code": {
           "language": "yaml",
-          "text": "deploy:\n  needs: [test, build]\n  runs-on: ubuntu-latest\n  environment: production   # cần người duyệt, có bí mật riêng\n  concurrency: production   # không bao giờ đưa lên hai bản cùng lúc\n  steps:\n    - uses: actions/checkout@v4\n    - run: ./deploy.sh \"$IMAGE:$GITHUB_SHA\"\n    - run: ./smoke-test.sh https://example.com\n    - if: failure()\n      run: ./rollback.sh"
+          "text": "deploy:\n  needs: [test, build]\n  runs-on: ubuntu-latest\n  environment: production   # cần người duyệt, có bí mật riêng\n  concurrency: production   # không bao giờ đưa lên hai bản cùng lúc\n  steps:\n    - uses: actions/checkout@v7\n    - run: ./deploy.sh \"$IMAGE:$GITHUB_SHA\"\n    - run: ./smoke-test.sh https://example.com\n    - if: failure()\n      run: ./rollback.sh"
         }
       },
       {
@@ -142,6 +354,20 @@
         ],
         "answer": 2,
         "explanation": "Không đo thì mở 5% hay 100% cũng không biết khác gì."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Canary",
+        "meaning": "Đưa bản mới cho một phần nhỏ người dùng trước, ổn thì mới mở rộng."
+      },
+      {
+        "term": "Blue-green",
+        "meaning": "Giữ hai môi trường, bản mới lên bên rảnh rồi chuyển hết người dùng sang."
+      },
+      {
+        "term": "DORA",
+        "meaning": "Bộ bốn số đo việc phát hành: tần suất, thời gian, tỷ lệ gây lỗi, thời gian hồi phục."
       }
     ]
   },
@@ -216,6 +442,28 @@
         "answer": 0,
         "explanation": "Sao lưu giúp khôi phục, nhưng không giúp web tiếp tục chạy ngay."
       }
+    ],
+    "terms": [
+      {
+        "term": "AZ",
+        "meaning": "Vùng sẵn sàng: một hoặc vài trung tâm dữ liệu tách biệt trong cùng một khu vực."
+      },
+      {
+        "term": "IAM",
+        "meaning": "Dịch vụ quản lý ai được làm gì trên AWS."
+      },
+      {
+        "term": "NAT Gateway",
+        "meaning": "Cửa cho máy trong mạng riêng đi ra internet. Tính tiền theo giờ và dung lượng."
+      },
+      {
+        "term": "VPC endpoint",
+        "meaning": "Đường riêng nối thẳng tới dịch vụ AWS mà không ra internet."
+      },
+      {
+        "term": "ECS Fargate",
+        "meaning": "Dịch vụ chạy container mà không phải quản lý máy chủ."
+      }
     ]
   },
   "kubernetes": {
@@ -288,6 +536,28 @@
         ],
         "answer": 1,
         "explanation": "Không có cờ này thì chỉ thấy log của lần chạy hiện tại."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Readiness",
+        "meaning": "Kiểm tra pod đã nhận request được chưa. Chưa thì tạm rút khỏi danh sách."
+      },
+      {
+        "term": "Liveness",
+        "meaning": "Kiểm tra pod còn sống không. Hỏng thì bị khởi động lại."
+      },
+      {
+        "term": "OOMKilled",
+        "meaning": "Bị hệ điều hành tắt vì dùng quá giới hạn bộ nhớ."
+      },
+      {
+        "term": "HPA",
+        "meaning": "Bộ tự tăng giảm số pod theo tải."
+      },
+      {
+        "term": "PodDisruptionBudget",
+        "meaning": "Quy định số pod tối thiểu phải còn chạy khi bảo trì máy."
       }
     ]
   },
@@ -366,6 +636,24 @@
         "answer": 2,
         "explanation": "count dựa vào số thứ tự, for_each dựa vào tên."
       }
+    ],
+    "terms": [
+      {
+        "term": "state",
+        "meaning": "File ghi tài nguyên thật nào ứng với dòng khai báo nào."
+      },
+      {
+        "term": "prevent_destroy",
+        "meaning": "Cài đặt cấm Terraform xoá tài nguyên đó."
+      },
+      {
+        "term": "import",
+        "meaning": "Đưa tài nguyên đã tạo bằng tay vào quản lý của Terraform."
+      },
+      {
+        "term": "module",
+        "meaning": "Nhóm cấu hình đóng gói lại để dùng nhiều nơi."
+      }
     ]
   },
   "monitoring": {
@@ -439,6 +727,28 @@
         "answer": 0,
         "explanation": "Thông tin chi tiết từng người nên để trong log hoặc trace."
       }
+    ],
+    "terms": [
+      {
+        "term": "SLO",
+        "meaning": "Mục tiêu cam kết, ví dụ 99,9% request thành công trong 30 ngày."
+      },
+      {
+        "term": "ngân sách lỗi",
+        "meaning": "Phần được phép hỏng theo SLO. Còn nhiều thì mạnh dạn phát hành, gần hết thì lo sửa."
+      },
+      {
+        "term": "p99",
+        "meaning": "99% request nhanh hơn con số này, 1% còn lại chậm hơn."
+      },
+      {
+        "term": "OpenTelemetry",
+        "meaning": "Bộ chuẩn chung để thu log, số đo và trace từ mọi ngôn ngữ."
+      },
+      {
+        "term": "trace",
+        "meaning": "Dấu vết một request đi qua những dịch vụ nào, mỗi chặng mất bao lâu."
+      }
     ]
   },
   "vscode": {
@@ -511,6 +821,24 @@
         ],
         "answer": 0,
         "explanation": "Lỗi thỉnh thoảng mới có thì một lần chạy tốt không nói lên gì."
+      }
+    ],
+    "terms": [
+      {
+        "term": "flame graph",
+        "meaning": "Biểu đồ cho thấy thời gian nằm ở hàm nào: thanh càng rộng càng tốn thời gian."
+      },
+      {
+        "term": "logpoint",
+        "meaning": "Điểm in ra giá trị khi chạy tới mà không dừng chương trình."
+      },
+      {
+        "term": "profiler",
+        "meaning": "Công cụ đo chương trình tốn thời gian hoặc bộ nhớ ở đâu."
+      },
+      {
+        "term": "git blame",
+        "meaning": "Lệnh cho biết mỗi dòng do ai sửa, trong commit nào."
       }
     ]
   }

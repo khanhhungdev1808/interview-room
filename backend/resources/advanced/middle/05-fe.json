@@ -1,4 +1,99 @@
 {
+  "html-css": {
+    "goal": "Xây hệ thống giao diện cho nhiều đội: token, lớp CSS có thứ tự, và khả năng tiếp cận được kiểm tra.",
+    "parts": [
+      {
+        "title": "Thứ tự ưu tiên có chủ đích",
+        "text": "Dự án nhiều đội thì ai cũng tăng độ ưu tiên để thắng, tới khi toàn !important. @layer khai thứ tự từ đầu: nền, thư viện, component, tiện ích. Lớp sau luôn thắng lớp trước dù bộ chọn yếu hơn. Đặt CSS của bên thứ ba vào lớp thấp nhất là ghi đè được dễ dàng.",
+        "code": {
+          "language": "css",
+          "text": "@layer reset, vendor, components, utilities;\n@import url('datepicker.css') layer(vendor);\n\n@layer components {\n  .button { padding: 8px 16px; border-radius: 8px; }\n}\n@layer utilities {\n  .m-0 { margin: 0; } /* luôn thắng components */\n}"
+        }
+      },
+      {
+        "title": "Token là hợp đồng giữa thiết kế và code",
+        "text": "Ba tầng: giá trị gốc (xanh 600), vai trò (màu hành động), và riêng cho component (nền nút chính). Component chỉ dùng tầng vai trò. Một nguồn dữ liệu sinh ra CSS cho web, hằng số cho di động, và thư viện trong Figma. Đổi thương hiệu là đổi một tầng, không phải đi sửa từng trang."
+      },
+      {
+        "title": "Tiếp cận là yêu cầu, không phải phần thêm",
+        "text": "Công cụ tự động chỉ tìm được một phần lỗi. Cần cả ba: axe trong CI, đi hết luồng chính bằng bàn phím, và nghe thử bằng trình đọc màn hình. Quản lý focus khi mở hộp thoại và khi đổi trang trong ứng dụng một trang. Nhiều nước có luật bắt buộc, và làm từ đầu rẻ hơn sửa sau rất nhiều.",
+        "code": {
+          "language": "html",
+          "text": "<button type=\"button\" id=\"mo\">Xoá đơn</button>\n<dialog id=\"hoi\" aria-labelledby=\"tieu-de\">\n  <form method=\"dialog\">\n    <h2 id=\"tieu-de\">Xoá đơn #15?</h2>\n    <button value=\"khong\" autofocus>Giữ lại</button>\n    <button value=\"xoa\">Xoá</button>\n  </form>\n</dialog>\n<script>\n  const hoi = document.querySelector('#hoi')\n  // showModal lo sẵn: giữ focus bên trong, phím Esc, trả focus về nút mở\n  document.querySelector('#mo').onclick = () => hoi.showModal()\n  hoi.onclose = () => hoi.returnValue === 'xoa' && removeOrder(15)\n</script>"
+        }
+      }
+    ],
+    "case": {
+      "title": "Ba đội, bốn kiểu nút, 1,1 MB CSS",
+      "situation": "Trang nào cũng tải toàn bộ, và không ai dám xoá luật cũ.",
+      "steps": [
+        "Đo phần CSS thật sự dùng trên từng trang, thường dưới 10%.",
+        "Lập danh sách kiểu nút đang có, chốt còn ba, viết component dùng chung kèm trang ví dụ.",
+        "Chuyển từng trang, CSS cũ nằm trong một lớp thấp và chỉ tải ở trang chưa chuyển.",
+        "Chụp ảnh so sánh tự động trước và sau, để biết trang nào lệch."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm design system hay dùng thư viện có sẵn?",
+        "answer": "Một hai sản phẩm thì dùng thư viện có sẵn và chỉnh token, vì tự làm combobox hay lịch cho đúng chuẩn tốn hàng tháng. Nhiều sản phẩm, thương hiệu riêng, có người chăm lâu dài thì xây lớp của mình trên phần headless. Mình coi nó là một sản phẩm: có người dùng, có phiên bản, có kênh hỗ trợ. Thiếu người chăm thì đừng bắt đầu."
+      },
+      {
+        "question": "Trang có điểm hiệu năng tốt mà người dùng vẫn thấy chậm, bạn xem gì ở CSS và HTML?",
+        "answer": "Ảnh lớn đầu trang có bị phát hiện muộn vì nằm trong CSS hay do JavaScript chèn không. CSS chặn vẽ có quá to không. Font có làm chữ biến mất không. Trang dài thì content-visibility giúp bỏ qua phần chưa thấy. Và cảm giác phản hồi: bấm nút mà không đổi trạng thái ngay thì nhanh mấy cũng thấy chậm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "CSS của thư viện lịch luôn thắng CSS của bạn. Cách bền nhất?",
+        "options": [
+          "Thêm !important vào từng luật của mình",
+          "Viết bộ chọn dài hơn cho từng chỗ",
+          "Đặt CSS thư viện vào một @layer thấp hơn"
+        ],
+        "answer": 2,
+        "explanation": "Lớp khai sau luôn thắng, không cần so độ ưu tiên."
+      },
+      {
+        "question": "Kiểm tra tự động báo 0 lỗi tiếp cận. Kết luận nào đúng?",
+        "options": [
+          "Vẫn phải thử bằng bàn phím và trình đọc màn hình",
+          "Trang đã dùng được cho mọi người",
+          "Chỉ còn phải kiểm tra lại độ tương phản màu"
+        ],
+        "answer": 0,
+        "explanation": "Máy không biết thứ tự focus có hợp lý hay alt có đúng nghĩa không."
+      },
+      {
+        "question": "Component nên dùng loại token nào?",
+        "options": [
+          "Giá trị gốc như xanh 600",
+          "Vai trò như màu hành động",
+          "Mã màu viết thẳng trong component"
+        ],
+        "answer": 1,
+        "explanation": "Đổi thương hiệu hay chế độ tối thì chỉ đổi giá trị của vai trò."
+      }
+    ],
+    "terms": [
+      {
+        "term": "@layer",
+        "meaning": "Cách khai thứ tự ưu tiên giữa các nhóm luật CSS."
+      },
+      {
+        "term": "Token",
+        "meaning": "Giá trị thiết kế có tên, như màu hành động hay khoảng cách, dùng chung cho cả hệ thống."
+      },
+      {
+        "term": "headless",
+        "meaning": "Phần chỉ lo hành vi và bàn phím, giao diện do bạn tự viết."
+      },
+      {
+        "term": "axe",
+        "meaning": "Công cụ tự tìm lỗi tiếp cận trên trang."
+      }
+    ]
+  },
   "react": {
     "goal": "Quyết định kiến trúc cho ứng dụng React lớn: ranh giới state, hiệu năng thật, và nâng cấp dần.",
     "parts": [
@@ -69,6 +164,24 @@
         ],
         "answer": 1,
         "explanation": "Việc hầu như luôn thành công và hoàn lại không gây hại."
+      }
+    ],
+    "terms": [
+      {
+        "term": "startTransition",
+        "meaning": "Đánh dấu một cập nhật là không gấp, để việc gõ phím được ưu tiên."
+      },
+      {
+        "term": "StrictMode",
+        "meaning": "Chế độ phát triển cố tình chạy render hai lần để lộ lỗi."
+      },
+      {
+        "term": "headless",
+        "meaning": "Thư viện chỉ lo hành vi và bàn phím, còn giao diện bạn tự viết."
+      },
+      {
+        "term": "LCP",
+        "meaning": "Thời gian tới khi phần nội dung lớn nhất hiện ra."
       }
     ]
   },
@@ -142,6 +255,24 @@
         ],
         "answer": 0,
         "explanation": "Không cần thêm một máy chủ Node phải trông coi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "stale-while-revalidate",
+        "meaning": "Trả bản cũ ngay, đồng thời lấy bản mới ở phía sau."
+      },
+      {
+        "term": "s-maxage",
+        "meaning": "Thời gian giữ dành riêng cho bộ nhớ dùng chung như CDN."
+      },
+      {
+        "term": "codemod",
+        "meaning": "Script tự sửa code hàng loạt khi nâng phiên bản."
+      },
+      {
+        "term": "Suspense",
+        "meaning": "Thành phần của React: hiện nội dung thay thế trong lúc phần bên trong còn tải."
       }
     ]
   },
@@ -220,6 +351,24 @@
         "answer": 2,
         "explanation": "Hook này chỉ chạy ở chế độ phát triển và cho biết đúng khoá đã đổi."
       }
+    ],
+    "terms": [
+      {
+        "term": "effectScope",
+        "meaning": "Gom nhiều watch và computed lại để dừng tất cả một lần."
+      },
+      {
+        "term": "InjectionKey",
+        "meaning": "Khoá có kiểu cho provide và inject, để TypeScript biết giá trị là gì."
+      },
+      {
+        "term": "Micro frontend",
+        "meaning": "Chia một trang web thành nhiều ứng dụng do các đội phát hành riêng."
+      },
+      {
+        "term": "Mixin",
+        "meaning": "Cách dùng lại logic của Vue cũ, trộn thuộc tính vào component nên khó biết đến từ đâu."
+      }
     ]
   },
   "angular": {
@@ -292,6 +441,20 @@
         ],
         "answer": 0,
         "explanation": "Kiểm tra khi rời ô thay vì sau mỗi phím."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Zone.js",
+        "meaning": "Thư viện chặn mọi sự kiện bất đồng bộ để Angular biết lúc nào cần kiểm tra thay đổi."
+      },
+      {
+        "term": "NgRx",
+        "meaning": "Thư viện quản lý state theo kiểu Redux cho Angular."
+      },
+      {
+        "term": "Nx",
+        "meaning": "Công cụ quản lý repo nhiều dự án, chỉ build và test phần bị ảnh hưởng."
       }
     ]
   }

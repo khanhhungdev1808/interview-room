@@ -78,6 +78,28 @@
         "answer": 0,
         "explanation": "Debounce chỉ làm lỗi hiếm hơn, huỷ request mới chặn hẳn."
       }
+    ],
+    "terms": [
+      {
+        "term": "microtask",
+        "meaning": "Việc nhỏ được làm ngay sau khi code hiện tại chạy xong, như phần sau await và .then."
+      },
+      {
+        "term": "macrotask",
+        "meaning": "Việc lớn chờ tới lượt sau, như setTimeout hay sự kiện bấm chuột. Chỉ chạy khi hết microtask."
+      },
+      {
+        "term": "debounce",
+        "meaning": "Chờ người dùng ngừng thao tác một lúc rồi mới chạy một lần."
+      },
+      {
+        "term": "throttle",
+        "meaning": "Trong lúc đang thao tác vẫn chạy, nhưng tối đa một lần mỗi khoảng thời gian."
+      },
+      {
+        "term": "AbortController",
+        "meaning": "Công cụ của trình duyệt để huỷ một request hoặc gỡ sự kiện đang chờ."
+      }
     ]
   },
   "typescript": {
@@ -159,6 +181,28 @@
         "answer": 2,
         "explanation": "Kiểu gõ tay vẫn y nguyên khi API đã khác."
       }
+    ],
+    "terms": [
+      {
+        "term": "union",
+        "meaning": "Kiểu \"một trong các loại này\", viết bằng dấu gạch đứng."
+      },
+      {
+        "term": "never",
+        "meaning": "Kiểu không có giá trị nào. Dùng để bắt trình biên dịch báo khi còn sót trường hợp."
+      },
+      {
+        "term": "Zod",
+        "meaning": "Thư viện khai báo hình dạng dữ liệu một lần, vừa kiểm tra lúc chạy vừa suy ra kiểu TypeScript."
+      },
+      {
+        "term": "Generic",
+        "meaning": "Kiểu có tham số, như Array<T>, để một hàm dùng cho nhiều kiểu mà vẫn biết chính xác kiểu trả về."
+      },
+      {
+        "term": "strict",
+        "meaning": "Nhóm cài đặt bật mọi kiểm tra chặt của TypeScript."
+      }
     ]
   },
   "python": {
@@ -235,6 +279,28 @@
         ],
         "answer": 2,
         "explanation": "Phải dùng await asyncio.sleep, hoặc đẩy việc chặn sang thread."
+      }
+    ],
+    "terms": [
+      {
+        "term": "GIL",
+        "meaning": "Khoá của trình chạy Python, làm cho mỗi lúc chỉ một luồng chạy mã Python."
+      },
+      {
+        "term": "asyncio",
+        "meaning": "Thư viện chạy nhiều việc chờ mạng trên một luồng, dùng async và await."
+      },
+      {
+        "term": "Generator",
+        "meaning": "Hàm trả ra từng giá trị một bằng yield, nên không phải giữ cả danh sách trong bộ nhớ."
+      },
+      {
+        "term": "Decorator",
+        "meaning": "Hàm bọc quanh hàm khác để thêm việc như đo giờ hay kiểm tra quyền, viết bằng dấu @."
+      },
+      {
+        "term": "mypy",
+        "meaning": "Công cụ đọc khai báo kiểu trong Python để tìm lỗi trước khi chạy."
       }
     ]
   },
@@ -313,6 +379,28 @@
         "answer": 0,
         "explanation": "Cùng thứ tự thì không thể có vòng chờ."
       }
+    ],
+    "terms": [
+      {
+        "term": "volatile",
+        "meaning": "Từ khoá bảo đảm luồng khác thấy ngay giá trị mới, nhưng không gộp nhiều bước thành một."
+      },
+      {
+        "term": "luồng ảo",
+        "meaning": "Luồng rất nhẹ do JVM quản lý, có từ Java 21. Mở được hàng trăm nghìn cái."
+      },
+      {
+        "term": "GC",
+        "meaning": "Bộ dọn rác, tự giải phóng bộ nhớ của những object không còn ai dùng."
+      },
+      {
+        "term": "heap dump",
+        "meaning": "File chụp lại toàn bộ bộ nhớ của chương trình Java tại một lúc, để tìm cái gì chiếm chỗ."
+      },
+      {
+        "term": "thread dump",
+        "meaning": "Danh sách mọi luồng và dòng code mỗi luồng đang đứng, dùng khi chương trình treo."
+      }
     ]
   },
   "csharp": {
@@ -390,6 +478,28 @@
         "answer": 1,
         "explanation": "CPU rảnh mà request vẫn chờ nghĩa là đang nghẽn ở chỗ chờ."
       }
+    ],
+    "terms": [
+      {
+        "term": "CancellationToken",
+        "meaning": "Tín hiệu truyền qua các hàm async để báo hãy dừng, ví dụ khi người dùng đóng trang."
+      },
+      {
+        "term": "IQueryable",
+        "meaning": "Truy vấn chưa chạy, sẽ được dịch sang SQL. Lọc ở đây là lọc trong database."
+      },
+      {
+        "term": "IEnumerable",
+        "meaning": "Dãy dữ liệu duyệt trong bộ nhớ. Lọc ở đây là dữ liệu đã tải về rồi."
+      },
+      {
+        "term": "ThreadPool",
+        "meaning": "Nhóm luồng dùng chung của .NET. Bị giữ hết thì request mới phải chờ."
+      },
+      {
+        "term": "using",
+        "meaning": "Từ khoá bảo đảm tài nguyên như file, kết nối được đóng kể cả khi có lỗi."
+      }
     ]
   },
   "php": {
@@ -466,6 +576,28 @@
         ],
         "answer": 0,
         "explanation": "Thiếu nhánh thì match ném lỗi thay vì lặng lẽ bỏ qua."
+      }
+    ],
+    "terms": [
+      {
+        "term": "PHP-FPM",
+        "meaning": "Chương trình giữ sẵn một nhóm tiến trình PHP để trả lời các request do Nginx chuyển tới."
+      },
+      {
+        "term": "OPcache",
+        "meaning": "Bộ nhớ giữ sẵn mã PHP đã dịch, để mỗi request không phải đọc và dịch lại file."
+      },
+      {
+        "term": "Octane",
+        "meaning": "Cách chạy Laravel thường trú: nạp ứng dụng một lần rồi phục vụ nhiều request."
+      },
+      {
+        "term": "strict_types",
+        "meaning": "Khai báo ở đầu file để PHP không tự đổi kiểu, ví dụ chữ \"5\" thành số 5."
+      },
+      {
+        "term": "Generator",
+        "meaning": "Hàm trả ra từng giá trị bằng yield, nên xử lý dữ liệu lớn mà không tốn bộ nhớ."
       }
     ]
   },
@@ -548,6 +680,24 @@
         "answer": 1,
         "explanation": "Đổi sang NOT EXISTS để không bị NULL ảnh hưởng."
       }
+    ],
+    "terms": [
+      {
+        "term": "Window function",
+        "meaning": "Hàm tính trên một nhóm dòng mà vẫn giữ nguyên từng dòng, viết với OVER."
+      },
+      {
+        "term": "LAG",
+        "meaning": "Hàm lấy giá trị của dòng ngay trước, hay dùng để so với tháng trước."
+      },
+      {
+        "term": "CTE",
+        "meaning": "Truy vấn con đặt tên bằng WITH, đọc như một bảng tạm ở ngay trên câu chính."
+      },
+      {
+        "term": "NOT EXISTS",
+        "meaning": "Điều kiện \"không có dòng nào thoả\", an toàn hơn NOT IN khi dữ liệu có NULL."
+      }
     ]
   },
   "go-rust": {
@@ -628,6 +778,28 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy không thể có hai bên cùng sửa một dữ liệu."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Goroutine",
+        "meaning": "Việc chạy đồng thời rất nhẹ của Go, mở bằng từ khoá go."
+      },
+      {
+        "term": "channel",
+        "meaning": "Ống để các goroutine gửi dữ liệu cho nhau."
+      },
+      {
+        "term": "context",
+        "meaning": "Thứ truyền qua các hàm Go để mang hạn chót và tín hiệu dừng."
+      },
+      {
+        "term": "pprof",
+        "meaning": "Công cụ đo có sẵn của Go: xem CPU, bộ nhớ và các goroutine đang chạy."
+      },
+      {
+        "term": "mutex",
+        "meaning": "Khoá để mỗi lúc chỉ một bên được đụng vào dữ liệu chung."
       }
     ]
   }

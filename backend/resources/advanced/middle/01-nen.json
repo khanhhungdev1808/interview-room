@@ -70,6 +70,111 @@
         "answer": 2,
         "explanation": "Nhiều cờ bật tắt là dấu hiệu đã gộp những thứ vốn khác nhau."
       }
+    ],
+    "terms": [
+      {
+        "term": "ports and adapters",
+        "meaning": "Cách chia code: nghiệp vụ ở giữa khai interface, công nghệ bên ngoài viết bản cài đặt."
+      },
+      {
+        "term": "aggregate",
+        "meaning": "Nhóm object luôn phải đúng cùng nhau, chỉ sửa qua một object đứng đầu và lưu trong một transaction."
+      },
+      {
+        "term": "ArchUnit",
+        "meaning": "Thư viện Java viết test kiểm tra luật phụ thuộc giữa các gói."
+      },
+      {
+        "term": "abstraction",
+        "meaning": "Phần chung được rút ra để nhiều nơi dùng, che đi chi tiết bên dưới."
+      }
+    ]
+  },
+  "design-pattern": {
+    "goal": "Chọn pattern ở mức kiến trúc, và biết gỡ bỏ pattern đã hết tác dụng.",
+    "parts": [
+      {
+        "title": "Pattern ở mức hệ thống",
+        "text": "Cùng ý tưởng nhưng phạm vi lớn hơn: Anti-corruption layer là Adapter giữa hai hệ thống, để cách gọi tên lộn xộn của bên kia không tràn vào mình. CQRS tách mô hình ghi và mô hình đọc khi hai bên cần hình dạng khác hẳn. Outbox, Saga, Circuit Breaker là pattern cho lúc mạng không đáng tin. Mỗi cái đều có giá, chỉ dùng khi đau thật.",
+        "code": {
+          "language": "php",
+          "text": "/** Chỉ lớp này biết cách nói chuyện kỳ lạ của hệ thống kho cũ. */\nfinal class LegacyStock implements StockGateway\n{\n    public function __construct(private readonly PendingRequest $http) {}\n\n    public function available(int $productId): int\n    {\n        $row = $this->http->get('/ws/TonKho.asmx/Lay', ['MA_SP' => str_pad((string) $productId, 8, '0', STR_PAD_LEFT)])->throw()->json();\n\n        // Bên kia trả \"SL_TON\": \"0012,00\" và \"TT\": \"K\" khi ngừng bán\n        return $row['TT'] === 'K' ? 0 : (int) str_replace(',', '.', $row['SL_TON']);\n    }\n}"
+        }
+      },
+      {
+        "title": "Thiết kế để người khác mở rộng",
+        "text": "Thư viện hay lõi dùng chung cần điểm mở: hook, plugin, interface nhỏ. Mở quá nhiều thì không đổi được bên trong nữa, vì ai cũng dựa vào. Quy tắc: đóng mặc định, chỉ mở khi có hai nơi cần thật, có phiên bản cho điểm mở, và viết test cho hợp đồng đó. Ghép (composition) dễ giữ tương thích hơn cho kế thừa."
+      },
+      {
+        "title": "Gỡ pattern thừa",
+        "text": "Interface có đúng một bản cài đặt suốt ba năm. Factory chỉ tạo một loại. Sự kiện chỉ có một người nghe và luôn chạy ngay. Đó là chỗ nên gộp lại. Xoá lớp trung gian cũng là refactor, và thường làm code dễ hiểu hơn thêm một pattern mới."
+      }
+    ],
+    "case": {
+      "title": "Hệ thống khuyến mãi có 60 class theo pattern, không ai dám sửa",
+      "situation": "Người viết đã nghỉ. Thêm một luật mới mất hai tuần.",
+      "steps": [
+        "Viết test từ hành vi: 40 giỏ hàng thật kèm số tiền đúng.",
+        "Theo dấu một lần tính để vẽ ra class nào thật sự chạy. Phần lớn chỉ chuyển tiếp.",
+        "Thay bằng danh sách luật dạng dữ liệu và một hàm tính duy nhất, chạy song song và so kết quả trong hai tuần.",
+        "Xoá phần cũ, ghi lại quyết định và vì sao không cần nhiều lớp như trước."
+      ]
+    },
+    "questions": [
+      {
+        "question": "CQRS có đáng cho ứng dụng của bạn không?",
+        "answer": "Mình chia mức. Mức nhẹ: truy vấn đọc viết riêng, trả DTO, cùng một database, gần như luôn có lợi. Mức nặng: kho đọc riêng cập nhật bằng sự kiện, chỉ khi việc đọc cần hình dạng hoặc tải khác hẳn việc ghi, và chấp nhận trễ. Nhiều đội nhảy thẳng lên mức nặng rồi phải giải thích cho khách vì sao vừa lưu xong mà chưa thấy."
+      },
+      {
+        "question": "Làm sao giữ cho pattern trong dự án nhất quán giữa nhiều người?",
+        "answer": "Chọn ít thứ và viết ra: nghiệp vụ nằm ở đâu, gọi ra ngoài qua lớp nào, lỗi đi thế nào. Có một tính năng mẫu để chép theo. Kiểm tra tự động những gì kiểm tra được. Khi ai muốn cách khác thì bàn bằng một ví dụ thật, và nếu đổi thì đổi cả ví dụ mẫu, không để hai cách cùng sống mãi."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hệ thống cũ trả dữ liệu tên trường kỳ lạ. Giữ cho nghiệp vụ của mình sạch bằng cách nào?",
+        "options": [
+          "Dùng luôn tên trường của họ cho thống nhất",
+          "Đặt một lớp dịch duy nhất ở ranh giới",
+          "Đổi tên trường ở từng nơi sử dụng"
+        ],
+        "answer": 1,
+        "explanation": "Đó là anti-corruption layer, bên kia thay đổi thì chỉ sửa một chỗ."
+      },
+      {
+        "question": "Interface chỉ có một bản cài đặt suốt ba năm, không dùng để thay khi test. Nên làm gì?",
+        "options": [
+          "Bỏ interface, dùng thẳng class",
+          "Viết thêm một bản cài đặt cho đủ",
+          "Thêm factory để dễ thay về sau"
+        ],
+        "answer": 0,
+        "explanation": "Lớp trung gian không giúp gì thì chỉ làm khó đọc."
+      },
+      {
+        "question": "CQRS mức nặng, có kho đọc riêng, đòi hỏi phải chấp nhận điều gì?",
+        "options": [
+          "Mọi truy vấn phải viết bằng GraphQL",
+          "Không dùng được transaction khi ghi",
+          "Dữ liệu đọc ra có thể trễ so với vừa ghi"
+        ],
+        "answer": 2,
+        "explanation": "Kho đọc được cập nhật sau, bằng sự kiện."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Anti-corruption layer",
+        "meaning": "Lớp dịch giữa hệ thống của mình và hệ thống ngoài, để cách gọi của họ không lan vào trong."
+      },
+      {
+        "term": "CQRS",
+        "meaning": "Tách mô hình dùng để ghi và mô hình dùng để đọc."
+      },
+      {
+        "term": "composition",
+        "meaning": "Ghép các object nhỏ lại thay vì kế thừa."
+      }
     ]
   },
   "data-structures": {
@@ -142,6 +247,24 @@
         ],
         "answer": 1,
         "explanation": "Ghi tuần tự rẻ hơn nhiều so với ghi rải rác."
+      }
+    ],
+    "terms": [
+      {
+        "term": "HyperLogLog",
+        "meaning": "Cấu trúc ước lượng số phần tử khác nhau bằng vài KB bộ nhớ, sai số nhỏ."
+      },
+      {
+        "term": "Bloom filter",
+        "meaning": "Cấu trúc trả lời \"chắc chắn chưa có\" hoặc \"có thể có\" với rất ít bộ nhớ."
+      },
+      {
+        "term": "LSM-tree",
+        "meaning": "Cách lưu gom việc ghi trong bộ nhớ rồi đổ xuống file đã sắp, rất hợp khi ghi nhiều."
+      },
+      {
+        "term": "consistent hashing",
+        "meaning": "Cách chia khoá cho các máy sao cho thêm bớt một máy chỉ dời một phần nhỏ số khoá."
       }
     ]
   }

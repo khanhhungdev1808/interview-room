@@ -70,6 +70,24 @@
         "answer": 2,
         "explanation": "Lượt trượt từ 5% còn 2,5%."
       }
+    ],
+    "terms": [
+      {
+        "term": "stale-while-revalidate",
+        "meaning": "Trả bản cũ ngay cho người dùng, đồng thời lấy bản mới ở phía sau."
+      },
+      {
+        "term": "khoá nóng",
+        "meaning": "Khoá được đọc nhiều hơn hẳn các khoá khác."
+      },
+      {
+        "term": "bộ lọc Bloom",
+        "meaning": "Cấu trúc rất nhỏ trả lời \"chắc chắn không có\" hoặc \"có thể có\"."
+      },
+      {
+        "term": "CDN",
+        "meaning": "Mạng máy chủ đặt ở nhiều nơi, giữ sẵn nội dung gần người dùng."
+      }
     ]
   },
   "message-queue": {
@@ -142,6 +160,20 @@
         ],
         "answer": 1,
         "explanation": "Phải sửa chỗ nghẽn thật trước rồi mới thêm worker."
+      }
+    ],
+    "terms": [
+      {
+        "term": "dead letter queue",
+        "meaning": "Hàng chứa những tin thử nhiều lần vẫn hỏng, để người xem và xử lý."
+      },
+      {
+        "term": "outbox",
+        "meaning": "Bảng ghi tin cần gửi trong cùng transaction với dữ liệu, một tiến trình khác đọc và gửi đi."
+      },
+      {
+        "term": "exactly-once",
+        "meaning": "Xử lý đúng một lần. Qua mạng thì chỉ làm được bằng cách gửi lại kèm chống trùng."
       }
     ]
   },
@@ -216,6 +248,24 @@
         "answer": 0,
         "explanation": "Tin cũ và tin mới của một khoá nằm ở hai partition khác nhau."
       }
+    ],
+    "terms": [
+      {
+        "term": "max.poll.interval.ms",
+        "meaning": "Thời gian tối đa giữa hai lần lấy tin. Quá lâu thì Kafka coi consumer đã chết."
+      },
+      {
+        "term": "rebalance",
+        "meaning": "Việc chia lại partition cho các consumer trong nhóm khi có người vào hoặc ra."
+      },
+      {
+        "term": "cooperative-sticky",
+        "meaning": "Cách chia lại chỉ dời những partition cần dời, các partition khác vẫn chạy."
+      },
+      {
+        "term": "offset",
+        "meaning": "Vị trí đã đọc tới đâu trong một partition."
+      }
     ]
   },
   "microservices": {
@@ -288,6 +338,24 @@
         ],
         "answer": 0,
         "explanation": "Nhờ vậy không chờ vô ích và bên kia có thời gian hồi phục."
+      }
+    ],
+    "terms": [
+      {
+        "term": "strangler fig",
+        "meaning": "Cách thay hệ thống cũ: đặt cửa vào phía trước rồi chuyển dần từng phần sang hệ thống mới."
+      },
+      {
+        "term": "Ngắt mạch",
+        "meaning": "Thấy bên kia hỏng liên tiếp thì ngừng gọi một lúc, trả phương án dự phòng."
+      },
+      {
+        "term": "outbox",
+        "meaning": "Bảng ghi tin cần gửi trong cùng transaction với dữ liệu, để chắc chắn tin được gửi."
+      },
+      {
+        "term": "monolith",
+        "meaning": "Ứng dụng một khối: mọi phần chạy chung trong một chương trình."
       }
     ]
   },
@@ -365,6 +433,111 @@
         ],
         "answer": 2,
         "explanation": "reload để tiến trình cũ làm nốt việc trước khi tắt."
+      }
+    ],
+    "terms": [
+      {
+        "term": "upstream",
+        "meaning": "Khối khai báo nhóm máy ứng dụng đứng sau Nginx."
+      },
+      {
+        "term": "keepalive",
+        "meaning": "Giữ kết nối mở để dùng lại, khỏi bắt tay lại mỗi lần."
+      },
+      {
+        "term": "X-Forwarded-For",
+        "meaning": "Header ghi địa chỉ thật của người dùng khi request đi qua proxy. Ai cũng tự viết được nên không được tin bừa."
+      },
+      {
+        "term": "reload",
+        "meaning": "Nạp cấu hình mới mà không cắt các kết nối đang chạy."
+      }
+    ]
+  },
+  "system-design": {
+    "goal": "Vẽ được thiết kế có số liệu cho bài phỏng vấn quen thuộc, và giải thích từng đánh đổi.",
+    "parts": [
+      {
+        "title": "Bốn bước cho 45 phút",
+        "text": "Năm phút hỏi yêu cầu và chốt phạm vi. Năm phút ước lượng. Mười lăm phút vẽ API, dữ liệu và bản tổng thể. Phần còn lại đi sâu vào một hai chỗ khó nhất. Người mới hay sa vào chi tiết quá sớm hoặc liệt kê công nghệ. Nói rõ điều gì mình cố ý chưa làm."
+      },
+      {
+        "title": "Ví dụ: bảng tin của mạng xã hội",
+        "text": "Hai cách. Lúc đọc mới gom bài của mọi người mình theo dõi: ghi rẻ, đọc đắt. Lúc đăng thì chép bài vào bảng tin của từng người theo dõi: đọc rẻ, ghi đắt. Người có mười triệu người theo dõi thì chép là mười triệu lần ghi. Vì vậy kết hợp: người thường thì chép sẵn, người nổi tiếng thì gom lúc đọc rồi trộn vào.",
+        "code": {
+          "language": "javascript",
+          "text": "async function readFeed(userId) {\n  const [ready, famous] = await Promise.all([\n    redis.lRange(`feed:${userId}`, 0, 99), // mã bài đã chép sẵn khi bạn bè đăng\n    latestFromFamous(await famousFollowedBy(userId), 100),\n  ])\n  const posts = await loadPosts([...new Set([...ready, ...famous])])\n  return posts.sort((a, b) => b.createdAt - a.createdAt).slice(0, 50)\n}"
+        }
+      },
+      {
+        "title": "Chọn nơi lưu theo câu hỏi",
+        "text": "Đơn hàng, tiền: database quan hệ. Phiên, bộ đếm: Redis. Ảnh, video: kho đối tượng như S3, database chỉ giữ đường dẫn. Tìm kiếm chữ: Elasticsearch. Số đo theo thời gian: database chuyên cho nó. Mỗi loại thêm vào là thêm việc đồng bộ và vận hành, nên bắt đầu bằng một database quan hệ và chỉ tách khi có số liệu."
+      }
+    ],
+    "case": {
+      "title": "Thiết kế hệ thống giữ chỗ khám bệnh cho 200 phòng khám",
+      "situation": "Người phỏng vấn hỏi: hai người cùng đặt một khung giờ thì sao.",
+      "steps": [
+        "Làm rõ: mỗi khung giờ một người, giữ chỗ 10 phút để thanh toán, được huỷ trước 24 giờ.",
+        "Ước lượng: 200 phòng khám, mỗi nơi 50 lượt mỗi ngày là 10.000 lượt, một database dư sức.",
+        "Bảng lịch hẹn có ràng buộc duy nhất trên bác sĩ và khung giờ. Hai người cùng đặt thì một bên nhận lỗi, không cần khoá phân tán.",
+        "Trạng thái giữ chỗ có hạn, việc nền trả lại chỗ quá hạn. Nhắc lịch qua hàng đợi."
+      ]
+    },
+    "questions": [
+      {
+        "question": "CAP nói gì, áp dụng thế nào?",
+        "answer": "Khi mạng giữa các máy bị đứt, phải chọn: tiếp tục trả lời với dữ liệu có thể cũ, hoặc từ chối để không trả sai. Mạng luôn có thể đứt nên không có lựa chọn \"bỏ P\". Mình chọn theo từng chức năng: giỏ hàng thì cứ trả lời, số dư thì thà báo lỗi. Lúc mạng bình thường, đánh đổi thật là giữa độ trễ và độ nhất quán."
+      },
+      {
+        "question": "Làm sao biết thiết kế của mình đủ tốt?",
+        "answer": "Mình quay lại yêu cầu và kiểm tra từng cái. Rồi đi theo một request từ đầu tới cuối, ước lượng thời gian từng chặng. Thử hỏng từng ô. Nhân tải lên mười lần xem ô nào vỡ trước. Và hỏi có bỏ bớt được ô nào không, vì thiết kế tốt thường ít thành phần hơn mình tưởng ban đầu."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Người có 10 triệu người theo dõi đăng bài. Chép bài vào bảng tin từng người có hại gì?",
+        "options": [
+          "Bài viết bị trùng trong bảng tin của họ",
+          "Một lần đăng thành 10 triệu lần ghi",
+          "Người theo dõi không thấy được bài cũ"
+        ],
+        "answer": 1,
+        "explanation": "Với người nổi tiếng thì gom lúc đọc rồi trộn vào."
+      },
+      {
+        "question": "Chặn hai người đặt trùng khung giờ. Cách đơn giản mà chắc?",
+        "options": [
+          "Ràng buộc duy nhất trên bác sĩ và khung giờ",
+          "Kiểm tra bằng SELECT rồi mới INSERT",
+          "Khoá phân tán bằng Redis cho cả phòng khám"
+        ],
+        "answer": 0,
+        "explanation": "Database từ chối bản ghi thứ hai, dù hai request tới cùng lúc."
+      },
+      {
+        "question": "Ảnh người dùng tải lên nên lưu ở đâu?",
+        "options": [
+          "Trong cột BLOB của bảng người dùng",
+          "Trên ổ đĩa của từng máy ứng dụng",
+          "Kho đối tượng như S3, database giữ đường dẫn"
+        ],
+        "answer": 2,
+        "explanation": "Database phình to thì sao lưu và truy vấn đều chậm, còn ổ đĩa riêng thì máy khác không thấy."
+      }
+    ],
+    "terms": [
+      {
+        "term": "CAP",
+        "meaning": "Khi mạng giữa các máy đứt, phải chọn giữa luôn trả lời và luôn đúng."
+      },
+      {
+        "term": "kho đối tượng",
+        "meaning": "Nơi lưu file qua mạng theo tên, như S3. Hợp với ảnh và video."
+      },
+      {
+        "term": "chép sẵn",
+        "meaning": "Ghi trước kết quả cho từng người lúc có thay đổi, để lúc đọc thì nhanh."
       }
     ]
   }

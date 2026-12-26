@@ -78,6 +78,24 @@
         "answer": 1,
         "explanation": "Dùng tổng tích luỹ kèm hash map đếm các tổng đã gặp."
       }
+    ],
+    "terms": [
+      {
+        "term": "tổng tích luỹ",
+        "meaning": "Mảng lưu sẵn tổng từ đầu tới từng vị trí. Tổng một đoạn chỉ còn là một phép trừ."
+      },
+      {
+        "term": "cửa sổ co giãn",
+        "meaning": "Hai đầu trái phải cùng tiến về phía trước, đoạn ở giữa luôn thoả điều kiện của đề."
+      },
+      {
+        "term": "Kadane",
+        "meaning": "Tên thuật toán tìm đoạn con có tổng lớn nhất trong một lần duyệt."
+      },
+      {
+        "term": "StringBuilder",
+        "meaning": "Công cụ của Java để ghép nhiều mẩu chữ mà không chép lại cả chuỗi mỗi lần."
+      }
     ]
   },
   "hash-table": {
@@ -154,6 +172,20 @@
         ],
         "answer": 2,
         "explanation": "Tìm theo khoảng cần dữ liệu có thứ tự, như cây hoặc mảng đã sắp."
+      }
+    ],
+    "terms": [
+      {
+        "term": "mã băm",
+        "meaning": "Con số tính ra từ khoá, dùng để biết cất khoá vào ô nào."
+      },
+      {
+        "term": "heap snapshot",
+        "meaning": "Ảnh chụp mọi thứ đang nằm trong bộ nhớ của chương trình, dùng để tìm cái gì chiếm chỗ mà không được dọn."
+      },
+      {
+        "term": "LRU",
+        "meaning": "Cách bỏ bớt cache: đầy thì bỏ mục lâu nhất chưa ai dùng tới."
       }
     ]
   },
@@ -232,6 +264,20 @@
         "answer": 2,
         "explanation": "Muốn gỡ thì phải biết nút đứng trước, danh sách hai chiều có sẵn thông tin đó."
       }
+    ],
+    "terms": [
+      {
+        "term": "dummy node",
+        "meaning": "Nút giả đặt trước nút đầu để mọi nút thật đều có nút đứng trước, khỏi viết nhánh riêng."
+      },
+      {
+        "term": "LRU",
+        "meaning": "Cách bỏ bớt cache: đầy thì bỏ mục lâu nhất chưa ai dùng tới."
+      },
+      {
+        "term": "mảng vòng",
+        "meaning": "Mảng kích thước cố định, ghi tới cuối thì quay lại ghi đè từ đầu."
+      }
     ]
   },
   "stack-queue": {
@@ -304,6 +350,20 @@
         ],
         "answer": 1,
         "explanation": "Việc gấp và việc nền không nên xếp chung một hàng."
+      }
+    ],
+    "terms": [
+      {
+        "term": "stack đơn điệu",
+        "meaning": "Stack mà các phần tử bên trong luôn tăng dần hoặc giảm dần. Phần tử nào phá thứ tự thì lấy bớt ra trước."
+      },
+      {
+        "term": "backpressure",
+        "meaning": "Bên nhận quá tải thì báo ngược lại để bên gửi chậm lại, thay vì nhận tới khi hết bộ nhớ."
+      },
+      {
+        "term": "worker",
+        "meaning": "Tiến trình chạy nền, chuyên lấy việc từ hàng đợi ra làm."
       }
     ]
   },
@@ -382,6 +442,20 @@
         "answer": 0,
         "explanation": "Cắt một nhánh ở gần gốc là bớt được cả một cây con."
       }
+    ],
+    "terms": [
+      {
+        "term": "backtracking",
+        "meaning": "Quay lui: thử một lựa chọn, đi tiếp, không được thì bỏ lựa chọn đó và thử cái khác."
+      },
+      {
+        "term": "tràn stack",
+        "meaning": "Gọi hàm lồng nhau quá sâu, hết chỗ ghi nhớ các lời gọi, chương trình báo lỗi và dừng."
+      },
+      {
+        "term": "merge sort",
+        "meaning": "Cách sắp xếp chia đôi dãy, sắp từng nửa rồi trộn lại."
+      }
     ]
   },
   "binary-search": {
@@ -459,6 +533,16 @@
         "answer": 0,
         "explanation": "Tính một chiều cho phép bỏ hẳn một nửa khoảng tìm."
       }
+    ],
+    "terms": [
+      {
+        "term": "git bisect",
+        "meaning": "Lệnh của Git để tìm commit gây lỗi bằng cách thử commit ở giữa, mỗi lần loại được một nửa."
+      },
+      {
+        "term": "tính một chiều",
+        "meaning": "Khi một giá trị đã đạt thì mọi giá trị lớn hơn cũng đạt. Có tính chất này mới nhị phân được."
+      }
     ]
   },
   "sorting": {
@@ -532,6 +616,24 @@
         "answer": 2,
         "explanation": "O(n log 10), và chỉ cần bộ nhớ cho 10 số."
       }
+    ],
+    "terms": [
+      {
+        "term": "quickselect",
+        "meaning": "Tìm phần tử đứng thứ k mà không sắp cả dãy: chia như quick sort nhưng chỉ đi tiếp vào một bên."
+      },
+      {
+        "term": "Timsort",
+        "meaning": "Thuật toán sắp mặc định của Python, Java (với object) và V8. Giữ thứ tự phần tử bằng nhau, rất nhanh khi dữ liệu đã sắp một phần."
+      },
+      {
+        "term": "min heap",
+        "meaning": "Cấu trúc luôn cho lấy ra phần tử nhỏ nhất rất nhanh."
+      },
+      {
+        "term": "sắp xếp ngoài",
+        "meaning": "Sắp dữ liệu lớn hơn RAM: sắp từng khúc, ghi ra đĩa, rồi trộn các khúc."
+      }
     ]
   },
   "tree-heap": {
@@ -604,6 +706,20 @@
         ],
         "answer": 1,
         "explanation": "Cây thấp nên chỉ cần vài lần đọc cho hàng triệu dòng."
+      }
+    ],
+    "terms": [
+      {
+        "term": "cây đỏ đen",
+        "meaning": "Cây tìm kiếm tự xoay lại sau mỗi lần thêm để không bị lệch, nhờ vậy tìm luôn nhanh."
+      },
+      {
+        "term": "B-tree",
+        "meaning": "Cây mà mỗi nút chứa rất nhiều khoá nên rất thấp. Database dùng nó cho index vì ít phải đọc đĩa."
+      },
+      {
+        "term": "B+tree",
+        "meaning": "Biến thể của B-tree: dữ liệu nằm hết ở lá và các lá nối nhau, nên tìm theo khoảng rất nhanh."
       }
     ]
   },
@@ -682,6 +798,24 @@
         "answer": 0,
         "explanation": "Gộp nhóm và hỏi cùng nhóm đều gần như O(1)."
       }
+    ],
+    "terms": [
+      {
+        "term": "sắp xếp topo",
+        "meaning": "Xếp các việc sao cho việc phải làm trước luôn đứng trước."
+      },
+      {
+        "term": "Dijkstra",
+        "meaning": "Thuật toán tìm đường rẻ nhất khi mọi cạnh có chi phí không âm."
+      },
+      {
+        "term": "Bellman-Ford",
+        "meaning": "Thuật toán tìm đường rẻ nhất, chậm hơn Dijkstra nhưng dùng được khi có cạnh âm."
+      },
+      {
+        "term": "Union-Find",
+        "meaning": "Cấu trúc gom nhóm: gộp hai nhóm và hỏi hai phần tử có cùng nhóm không, đều gần như O(1)."
+      }
     ]
   },
   "dynamic-programming": {
@@ -754,6 +888,20 @@
         ],
         "answer": 1,
         "explanation": "Bộ nhớ từ O(nm) còn O(m), thời gian giữ nguyên."
+      }
+    ],
+    "terms": [
+      {
+        "term": "trạng thái",
+        "meaning": "Những con số đủ để mô tả một bài toán con, ví dụ \"còn i món và sức chứa w\"."
+      },
+      {
+        "term": "tham lam",
+        "meaning": "Mỗi bước chọn cái tốt nhất trước mắt và không xem lại. Nhanh nhưng không phải lúc nào cũng đúng."
+      },
+      {
+        "term": "trigram",
+        "meaning": "Mẩu ba ký tự liền nhau của một từ. Hai từ có nhiều mẩu chung thì gần giống nhau."
       }
     ]
   }

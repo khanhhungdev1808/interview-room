@@ -74,6 +74,119 @@
         "answer": 2,
         "explanation": "Interface có ích ở ranh giới với mạng, database, thời gian, hoặc khi có nhiều bản cài đặt."
       }
+    ],
+    "terms": [
+      {
+        "term": "Strategy",
+        "meaning": "Mẫu thiết kế: mỗi cách làm là một class có cùng interface, nơi gọi đổi cách làm mà không đổi code của mình."
+      },
+      {
+        "term": "setter",
+        "meaning": "Hàm chỉ để gán giá trị cho một trường, ví dụ setStatus. Mở quá nhiều setter thì ai cũng sửa được object thành sai."
+      },
+      {
+        "term": "bất biến",
+        "meaning": "Tạo xong thì không sửa được nữa, muốn khác thì tạo cái mới. Nhờ vậy đưa cho ai dùng cũng không lo bị đổi."
+      },
+      {
+        "term": "Liskov substitution",
+        "meaning": "Chữ L trong SOLID: chỗ nào dùng class cha thì đưa class con vào vẫn phải chạy đúng."
+      }
+    ]
+  },
+  "design-pattern": {
+    "goal": "Ghép được vài pattern để giải bài toán thật, và biết pattern nào framework đã làm giúp.",
+    "parts": [
+      {
+        "title": "State: khi hành vi đổi theo trạng thái",
+        "text": "Đơn hàng chờ thì huỷ được, đã giao thì không, đang giao thì chỉ đổi địa chỉ một lần. Viết if theo trạng thái ở mười hàm thì sớm muộn sót. Gom luật vào một chỗ: từ trạng thái nào được sang trạng thái nào. Bảng chuyển trạng thái đơn giản thường đủ, chỉ tách thành class khi mỗi trạng thái có nhiều hành vi riêng.",
+        "code": {
+          "language": "php",
+          "text": "enum OrderStatus: string {\n    case Pending = 'pending';\n    case Shipping = 'shipping';\n    case Delivered = 'delivered';\n    case Cancelled = 'cancelled';\n\n    /** @return list<self> */\n    private function next(): array {\n        return match ($this) {\n            self::Pending => [self::Shipping, self::Cancelled],\n            self::Shipping => [self::Delivered],\n            self::Delivered, self::Cancelled => [],\n        };\n    }\n    public function to(self $target): self {\n        if (! in_array($target, $this->next(), true)) {\n            throw new DomainException(\"Không thể chuyển từ {$this->value} sang {$target->value}\");\n        }\n        return $target;\n    }\n}"
+        }
+      },
+      {
+        "title": "Chain of Responsibility: middleware là một ví dụ",
+        "text": "Một yêu cầu đi qua chuỗi các bước, mỗi bước làm phần của mình rồi chuyển tiếp hoặc dừng lại. Bước nào cũng độc lập, thêm bớt và đổi thứ tự được. Middleware của Laravel, Express, bộ lọc của Spring đều như vậy. Bạn tự dùng được cho việc duyệt giảm giá hay kiểm tra đơn.",
+        "code": {
+          "language": "javascript",
+          "text": "const pipeline = (steps) => (input) => steps.reduceRight((next, step) => (x) => step(x, next), (x) => x)(input)\n\nconst minimum = (order, next) => (order.total < 50_000 ? { ...order, error: 'Đơn quá nhỏ' } : next(order))\nconst memberDiscount = (order, next) => next(order.member ? { ...order, total: order.total * 0.95 } : order)\nconst rounding = (order, next) => next({ ...order, total: Math.round(order.total / 1000) * 1000 })\n\nconst price = pipeline([minimum, memberDiscount, rounding])\nconsole.log(price({ total: 199_000, member: true }).total) // 189000"
+        }
+      },
+      {
+        "title": "Command: biến hành động thành dữ liệu",
+        "text": "Gói một việc cần làm thành object: loại việc và tham số. Khi đó xếp hàng được, ghi lại được, chạy lại được, hoàn tác được. Job trong queue của Laravel là một command. Nút hoàn tác trong trình soạn thảo cũng vậy: mỗi command biết cách làm và cách làm ngược."
+      }
+    ],
+    "case": {
+      "title": "Hàm gửi thông báo có 14 tham số và 9 chỗ if",
+      "situation": "Mỗi lần thêm kênh hay thêm loại khách lại chèn vào giữa.",
+      "steps": [
+        "Tách ba câu hỏi đang trộn: gửi cho ai, nội dung gì, qua kênh nào.",
+        "Kênh thành Strategy, chọn bằng một factory đọc cấu hình của người nhận.",
+        "Thử lại và giới hạn tốc độ là Decorator bọc quanh kênh, kênh nào cũng dùng chung.",
+        "14 tham số gom thành một object thông báo có tên trường rõ ràng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Repository trong dự án đã có ORM, nên hay không?",
+        "answer": "Mình hỏi nó thêm được gì. Nếu mỗi hàm chỉ gọi lại đúng một hàm của ORM thì thừa. Đáng khi truy vấn dài lặp lại nhiều nơi, khi cần đổi nguồn dữ liệu, hoặc nghiệp vụ muốn test mà không cần database. Trong Laravel, mình hay dùng query scope hoặc class truy vấn riêng cho những câu phức tạp."
+      },
+      {
+        "question": "Observer có nhược điểm gì?",
+        "answer": "Nhìn vào chỗ phát sự kiện không biết điều gì xảy ra sau đó, nên khó lần theo. Thứ tự các bên nghe không nên dựa vào. Một bên lỗi có thể làm hỏng cả chuỗi nếu chạy cùng lúc. Vì vậy việc bắt buộc phải xảy ra thì mình gọi thẳng, còn việc phụ như gửi mail, thống kê thì mới phát sự kiện."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Đơn đã giao mà vẫn có chỗ trong code cho huỷ. Cách sửa gốc?",
+        "options": [
+          "Thêm if kiểm tra ở chỗ vừa tìm ra",
+          "Gom luật chuyển trạng thái vào một nơi duy nhất",
+          "Ẩn nút Huỷ trên giao diện với đơn đã giao"
+        ],
+        "answer": 1,
+        "explanation": "Mọi đường đổi trạng thái đều phải đi qua cùng một luật."
+      },
+      {
+        "question": "Middleware trong Laravel là ví dụ của pattern nào?",
+        "options": [
+          "Chain of Responsibility",
+          "Abstract Factory",
+          "Singleton"
+        ],
+        "answer": 0,
+        "explanation": "Request đi qua chuỗi các bước, mỗi bước chuyển tiếp hoặc dừng lại."
+      },
+      {
+        "question": "Việc nào nên phát sự kiện thay vì gọi thẳng?",
+        "options": [
+          "Trừ tiền trong ví khi đặt hàng",
+          "Trừ kho trước khi xác nhận đơn",
+          "Gửi mail cảm ơn sau khi đặt hàng"
+        ],
+        "answer": 2,
+        "explanation": "Việc bắt buộc và cần kết quả ngay thì gọi thẳng cho rõ ràng."
+      }
+    ],
+    "terms": [
+      {
+        "term": "State",
+        "meaning": "Pattern gom hành vi theo từng trạng thái, và luật được chuyển từ trạng thái nào sang trạng thái nào."
+      },
+      {
+        "term": "Chain of Responsibility",
+        "meaning": "Chuỗi các bước, mỗi bước xử lý phần của mình rồi chuyển tiếp hoặc dừng lại."
+      },
+      {
+        "term": "Command",
+        "meaning": "Gói một việc cần làm thành object để xếp hàng, ghi lại hoặc hoàn tác được."
+      },
+      {
+        "term": "query scope",
+        "meaning": "Đoạn điều kiện truy vấn đặt tên sẵn trong model của Laravel."
+      }
     ]
   },
   "data-structures": {
@@ -146,6 +259,20 @@
         ],
         "answer": 2,
         "explanation": "Map để tìm theo khoá, danh sách để biết mục nào lâu chưa dùng nhất."
+      }
+    ],
+    "terms": [
+      {
+        "term": "chi phí trung bình dồn",
+        "meaning": "Lấy tổng chi phí của nhiều lần làm rồi chia đều. Thỉnh thoảng một lần đắt nhưng hiếm thì trung bình vẫn rẻ."
+      },
+      {
+        "term": "hash map",
+        "meaning": "Cấu trúc lưu theo cặp khoá và giá trị, tìm theo khoá trung bình O(1). JavaScript có Map, Java có HashMap."
+      },
+      {
+        "term": "LRU",
+        "meaning": "Cách bỏ bớt cache: đầy thì bỏ mục lâu nhất chưa ai dùng tới (least recently used)."
       }
     ]
   }

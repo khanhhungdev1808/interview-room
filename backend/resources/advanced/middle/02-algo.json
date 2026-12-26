@@ -70,6 +70,24 @@
         "answer": 0,
         "explanation": "Trung vị luôn nằm ở đỉnh của hai heap."
       }
+    ],
+    "terms": [
+      {
+        "term": "KMP",
+        "meaning": "Thuật toán tìm chuỗi không bao giờ phải lùi lại trong văn bản."
+      },
+      {
+        "term": "Rabin-Karp",
+        "meaning": "Tìm chuỗi bằng cách so mã băm của từng đoạn, mã đoạn sau tính nhanh từ đoạn trước."
+      },
+      {
+        "term": "MinHash",
+        "meaning": "Chữ ký ngắn của một văn bản. Hai văn bản giống nhau thì chữ ký giống nhau nhiều."
+      },
+      {
+        "term": "reservoir sampling",
+        "meaning": "Lấy mẫu công bằng từ một luồng không biết trước dài bao nhiêu."
+      }
     ]
   },
   "hash-table": {
@@ -142,6 +160,24 @@
         ],
         "answer": 0,
         "explanation": "Một khoá luôn rơi vào một chỗ, phải chia nhỏ chính khoá đó."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Argon2",
+        "meaning": "Hàm băm mật khẩu cố tình chậm và tốn bộ nhớ, để kẻ xấu khó thử hàng loạt."
+      },
+      {
+        "term": "SHA-256",
+        "meaning": "Hàm băm dùng để kiểm tra nội dung có bị đổi không. Quá nhanh nên không dùng trần cho mật khẩu."
+      },
+      {
+        "term": "sharding",
+        "meaning": "Chia dữ liệu của một database ra nhiều máy theo một khoá."
+      },
+      {
+        "term": "shard",
+        "meaning": "Một phần dữ liệu nằm trên một máy sau khi chia."
       }
     ]
   },
@@ -216,6 +252,24 @@
         "answer": 1,
         "explanation": "Có luồng khác vừa đổi thì thất bại, và mình thử lại."
       }
+    ],
+    "terms": [
+      {
+        "term": "Skip list",
+        "meaning": "Danh sách đã sắp có thêm vài tầng đường tắt, tìm trung bình O(log n)."
+      },
+      {
+        "term": "compare-and-swap",
+        "meaning": "Lệnh của CPU: chỉ đổi giá trị nếu nó vẫn như lúc vừa đọc."
+      },
+      {
+        "term": "sorted set",
+        "meaning": "Kiểu dữ liệu của Redis giữ các phần tử theo điểm, hay dùng cho bảng xếp hạng."
+      },
+      {
+        "term": "Immer",
+        "meaning": "Thư viện cho viết như đang sửa trực tiếp nhưng thật ra tạo bản mới."
+      }
     ]
   },
   "stack-queue": {
@@ -288,6 +342,20 @@
         ],
         "answer": 1,
         "explanation": "Xếp mức quan trọng từ trước để lúc sự cố có cái mà bỏ."
+      }
+    ],
+    "terms": [
+      {
+        "term": "load shedding",
+        "meaning": "Quá tải thì từ chối sớm một phần yêu cầu để phần còn lại vẫn nhanh."
+      },
+      {
+        "term": "fair queueing",
+        "meaning": "Mỗi khách một hàng, lấy luân phiên, để một khách gửi nhiều không làm khách khác chờ."
+      },
+      {
+        "term": "worker",
+        "meaning": "Tiến trình chạy nền, chuyên lấy việc từ hàng đợi ra làm."
       }
     ]
   },
@@ -362,6 +430,24 @@
         "answer": 1,
         "explanation": "Dữ liệu lồng quá sâu có thể làm tràn stack của máy chủ."
       }
+    ],
+    "terms": [
+      {
+        "term": "fork-join",
+        "meaning": "Chia việc đôi cho nhiều luồng làm, rồi gộp kết quả lại."
+      },
+      {
+        "term": "MapReduce",
+        "meaning": "Cách xử lý dữ liệu trên nhiều máy: mỗi máy tính phần của mình, rồi gộp theo khoá."
+      },
+      {
+        "term": "định luật Amdahl",
+        "meaning": "Phần phải làm tuần tự quyết định nhanh được tối đa bao nhiêu, dù thêm bao nhiêu máy."
+      },
+      {
+        "term": "OR-Tools",
+        "meaning": "Thư viện của Google giải các bài xếp lịch, chia việc, tìm đường."
+      }
     ]
   },
   "binary-search": {
@@ -434,6 +520,20 @@
         ],
         "answer": 2,
         "explanation": "Tăng cộng giảm nhân giúp thoát quá tải nhanh mà vẫn dò được mức tốt."
+      }
+    ],
+    "terms": [
+      {
+        "term": "index thưa",
+        "meaning": "Chỉ ghi khoá đầu của mỗi khối, đủ để biết cần đọc khối nào."
+      },
+      {
+        "term": "p99",
+        "meaning": "99% request nhanh hơn con số này, 1% còn lại chậm hơn."
+      },
+      {
+        "term": "nội suy",
+        "meaning": "Đoán vị trí theo tỷ lệ giá trị, như mở từ điển ở gần cuối khi tìm chữ V."
       }
     ]
   },
@@ -508,6 +608,16 @@
         "answer": 1,
         "explanation": "Món đáng đứng đầu có thể đang nằm ở trang khác."
       }
+    ],
+    "terms": [
+      {
+        "term": "shuffle",
+        "meaning": "Bước chuyển dữ liệu giữa các máy để những dòng cùng khoá về một chỗ."
+      },
+      {
+        "term": "con trỏ",
+        "meaning": "Ở đây là dấu ghi dòng cuối đã xem, lần sau lấy tiếp từ đó."
+      }
     ]
   },
   "tree-heap": {
@@ -580,6 +690,24 @@
         ],
         "answer": 2,
         "explanation": "Index phụ lưu kèm khoá chính trong từng mục."
+      }
+    ],
+    "terms": [
+      {
+        "term": "closure table",
+        "meaning": "Bảng ghi mọi cặp tổ tiên và con cháu, nhờ đó lấy cả nhánh trong một câu truy vấn."
+      },
+      {
+        "term": "cây Merkle",
+        "meaning": "Cây mà mỗi nút là mã băm của các con. So gốc là biết hai bên có giống nhau không."
+      },
+      {
+        "term": "trie",
+        "meaning": "Cây tiền tố: mỗi cạnh là một ký tự, các từ cùng đầu nằm chung nhánh."
+      },
+      {
+        "term": "InnoDB",
+        "meaning": "Bộ lưu trữ mặc định của MySQL."
       }
     ]
   },
@@ -654,6 +782,20 @@
         "answer": 1,
         "explanation": "Một hai bước thì JOIN là đủ."
       }
+    ],
+    "terms": [
+      {
+        "term": "CTE đệ quy",
+        "meaning": "Câu SQL tự lặp lại để đi theo quan hệ nhiều bước, ví dụ cha rồi ông."
+      },
+      {
+        "term": "cụm liên thông",
+        "meaning": "Nhóm các nút đi tới được nhau."
+      },
+      {
+        "term": "ma trận thời gian",
+        "meaning": "Bảng ghi thời gian đi giữa mọi cặp điểm."
+      }
     ]
   },
   "dynamic-programming": {
@@ -726,6 +868,20 @@
         ],
         "answer": 1,
         "explanation": "Và ghi lại để biết lời giải thường kém bao nhiêu."
+      }
+    ],
+    "terms": [
+      {
+        "term": "beam search",
+        "meaning": "Mỗi bước chỉ giữ vài trạng thái tốt nhất, bỏ phần còn lại. Nhanh nhưng có thể sót lời giải tốt nhất."
+      },
+      {
+        "term": "bài cái túi",
+        "meaning": "Chọn các món sao cho tổng giá trị lớn nhất mà không vượt sức chứa."
+      },
+      {
+        "term": "Bazel",
+        "meaning": "Công cụ build nhớ kết quả từng phần và chỉ build lại phần đổi."
       }
     ]
   }

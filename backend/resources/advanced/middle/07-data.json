@@ -70,6 +70,28 @@
         "answer": 0,
         "explanation": "Chia nhiều máy làm mất JOIN và transaction xuyên máy, nên để cuối cùng."
       }
+    ],
+    "terms": [
+      {
+        "term": "split brain",
+        "meaning": "Hai máy cùng tưởng mình là máy chính và cùng nhận ghi."
+      },
+      {
+        "term": "WAL",
+        "meaning": "Nhật ký ghi mọi thay đổi trước khi sửa dữ liệu, dùng để khôi phục và sao chép."
+      },
+      {
+        "term": "Patroni",
+        "meaning": "Công cụ tự chuyển máy chính khi PostgreSQL hỏng."
+      },
+      {
+        "term": "replication slot",
+        "meaning": "Dấu giữ lại nhật ký cho một bản sao. Bỏ quên thì đĩa đầy dần."
+      },
+      {
+        "term": "UUID v7",
+        "meaning": "Mã duy nhất có phần đầu là thời gian, nên chèn vào index gần nhau."
+      }
     ]
   },
   "index": {
@@ -147,6 +169,24 @@
         "answer": 2,
         "explanation": "Khai thống kê cho nhóm cột để nó biết chúng liên quan."
       }
+    ],
+    "terms": [
+      {
+        "term": "histogram",
+        "meaning": "Bảng thống kê giá trị phân bố thế nào, giúp bộ tối ưu ước số dòng."
+      },
+      {
+        "term": "BRIN",
+        "meaning": "Index rất nhỏ, chỉ ghi giá trị nhỏ nhất và lớn nhất của từng nhóm trang."
+      },
+      {
+        "term": "GiST",
+        "meaning": "Index cho vị trí địa lý và các khoảng đè nhau."
+      },
+      {
+        "term": "bộ tối ưu",
+        "meaning": "Phần của database chọn cách chạy một câu truy vấn."
+      }
     ]
   },
   "transaction": {
@@ -220,6 +260,24 @@
         "answer": 2,
         "explanation": "Thiếu một vế là tổng lệch ngay."
       }
+    ],
+    "terms": [
+      {
+        "term": "Saga",
+        "meaning": "Chuỗi transaction nhỏ ở nhiều dịch vụ, mỗi bước có hành động bù khi phải lùi lại."
+      },
+      {
+        "term": "SKIP LOCKED",
+        "meaning": "Bỏ qua những dòng người khác đang khoá thay vì chờ."
+      },
+      {
+        "term": "2PC",
+        "meaning": "Hai pha cam kết: hỏi mọi bên sẵn sàng chưa, rồi mới cùng ghi."
+      },
+      {
+        "term": "sổ kép",
+        "meaning": "Mỗi lần tiền chuyển ghi hai dòng, tổng luôn bằng 0."
+      }
     ]
   },
   "redis": {
@@ -249,7 +307,7 @@
         "Cụm không chia được một khoá. Phải giảm số lượt đọc tới Redis.",
         "Mỗi máy ứng dụng giữ bản riêng trong bộ nhớ 1 giây, 50 máy thì Redis chỉ còn 50 lượt mỗi giây cho khoá đó.",
         "Hoặc nhân khoá thành 20 bản có hậu tố, đọc ngẫu nhiên một bản, ghi thì ghi cả 20.",
-        "Dùng redis-cli --hotkeys hoặc theo dõi phía ứng dụng để phát hiện sớm."
+        "Phát hiện sớm bằng lệnh HOTKEYS (Redis 8.6), bản cũ thì redis-cli --hotkeys nhưng phải bật chính sách LFU, hoặc đếm ở phía ứng dụng."
       ]
     },
     "questions": [
@@ -292,6 +350,24 @@
         ],
         "answer": 2,
         "explanation": "Điều không được phép mất thì phải ghi vào database."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Redis Cluster",
+        "meaning": "Nhiều máy Redis chia nhau giữ các khoá."
+      },
+      {
+        "term": "AOF",
+        "meaning": "Cách lưu bền của Redis: ghi lại từng lệnh thay đổi ra file."
+      },
+      {
+        "term": "Valkey",
+        "meaning": "Bản mã nguồn mở tách ra từ Redis năm 2024, dùng gần như giống hệt."
+      },
+      {
+        "term": "thùng token",
+        "meaning": "Cách giới hạn tốc độ: thùng đầy dần theo thời gian, mỗi lượt gọi lấy một token."
       }
     ]
   },
@@ -370,6 +446,24 @@
         "answer": 1,
         "explanation": "Khi không còn vừa bộ nhớ, mỗi lần đọc phải xuống đĩa."
       }
+    ],
+    "terms": [
+      {
+        "term": "Shard key",
+        "meaning": "Trường quyết định document nằm ở máy nào."
+      },
+      {
+        "term": "chunk",
+        "meaning": "Một khoảng giá trị của shard key, được giao cho một shard."
+      },
+      {
+        "term": "WiredTiger",
+        "meaning": "Bộ lưu trữ mặc định của MongoDB."
+      },
+      {
+        "term": "TTL index",
+        "meaning": "Index tự xoá document khi quá hạn."
+      }
     ]
   },
   "elasticsearch": {
@@ -442,6 +536,28 @@
         ],
         "answer": 2,
         "explanation": "Đi qua nhật ký thay đổi hoặc outbox để chắc chắn được gửi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "nDCG",
+        "meaning": "Điểm từ 0 tới 1 cho biết thứ tự kết quả tốt tới đâu so với thứ tự lý tưởng."
+      },
+      {
+        "term": "HNSW",
+        "meaning": "Cấu trúc đồ thị để tìm nhanh những vector gần nhau."
+      },
+      {
+        "term": "RRF",
+        "meaning": "Cách gộp nhiều danh sách kết quả dựa vào thứ hạng."
+      },
+      {
+        "term": "ILM",
+        "meaning": "Quy tắc tự chuyển dữ liệu cũ sang máy rẻ rồi xoá khi quá hạn."
+      },
+      {
+        "term": "Debezium",
+        "meaning": "Công cụ đọc nhật ký thay đổi của database và phát thành sự kiện."
       }
     ]
   }

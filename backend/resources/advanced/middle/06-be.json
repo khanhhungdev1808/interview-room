@@ -70,6 +70,20 @@
         "answer": 1,
         "explanation": "Đây là dấu hiệu sớm của rò bộ nhớ."
       }
+    ],
+    "terms": [
+      {
+        "term": "AsyncLocalStorage",
+        "meaning": "Chỗ giữ một giá trị đi theo suốt một request mà không phải truyền tay qua từng hàm."
+      },
+      {
+        "term": "listener",
+        "meaning": "Hàm chờ được gọi khi có sự kiện. Gắn mà không gỡ thì rò bộ nhớ."
+      },
+      {
+        "term": "heap",
+        "meaning": "Vùng nhớ chứa các object của chương trình."
+      }
     ]
   },
   "spring-boot": {
@@ -142,6 +156,28 @@
         ],
         "answer": 2,
         "explanation": "Ranh giới được kiểm tra bằng test chứ không chỉ bằng lời hứa."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Spring Modulith",
+        "meaning": "Công cụ chia ứng dụng Spring thành module và kiểm tra ranh giới giữa chúng."
+      },
+      {
+        "term": "Testcontainers",
+        "meaning": "Thư viện bật database thật trong Docker cho lúc chạy test."
+      },
+      {
+        "term": "contract test",
+        "meaning": "Test bảo đảm bên cung cấp API vẫn trả đúng thứ mà bên gọi cần."
+      },
+      {
+        "term": "WebFlux",
+        "meaning": "Kiểu viết Spring bất đồng bộ, ít luồng phục vụ nhiều kết nối."
+      },
+      {
+        "term": "graceful shutdown",
+        "meaning": "Tắt êm: ngừng nhận request mới, làm nốt việc dở rồi mới dừng."
       }
     ]
   },
@@ -216,6 +252,28 @@
         "answer": 1,
         "explanation": "Nghiệp vụ dựa vào observer sẽ bị bỏ qua ở chỗ này."
       }
+    ],
+    "terms": [
+      {
+        "term": "global scope",
+        "meaning": "Điều kiện tự thêm vào mọi truy vấn Eloquent của một model."
+      },
+      {
+        "term": "Horizon",
+        "meaning": "Trang quản lý queue của Laravel chạy trên Redis."
+      },
+      {
+        "term": "gh-ost",
+        "meaning": "Công cụ đổi cấu trúc bảng MySQL lớn mà không khoá bảng."
+      },
+      {
+        "term": "Observer",
+        "meaning": "Class nghe các sự kiện của model như created, updated."
+      },
+      {
+        "term": "Pest",
+        "meaning": "Bộ công cụ viết test cho PHP, có cả test kiến trúc."
+      }
     ]
   },
   "aspnet-core": {
@@ -289,6 +347,24 @@
         "answer": 0,
         "explanation": "Nó còn có thêm một tầng trong bộ nhớ của máy."
       }
+    ],
+    "terms": [
+      {
+        "term": "HybridCache",
+        "meaning": "Cache hai tầng của .NET: bộ nhớ của máy và Redis."
+      },
+      {
+        "term": "Data Protection",
+        "meaning": "Phần của ASP.NET Core lo mã hoá cookie. Nhiều máy thì phải dùng chung khoá."
+      },
+      {
+        "term": "lát dọc",
+        "meaning": "Gom mọi thứ của một tính năng vào một chỗ thay vì chia theo tầng."
+      },
+      {
+        "term": "Clean Architecture",
+        "meaning": "Cách chia tầng để nghiệp vụ không phụ thuộc vào framework hay database."
+      }
     ]
   },
   "fastapi": {
@@ -361,6 +437,20 @@
         ],
         "answer": 2,
         "explanation": "Không có thông tin đó thì không so được trước và sau khi đổi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "PgBouncer",
+        "meaning": "Lớp đứng giữa ứng dụng và PostgreSQL, dùng chung ít kết nối cho nhiều bên."
+      },
+      {
+        "term": "suy luận",
+        "meaning": "Lúc mô hình học máy nhận dữ liệu và đưa ra kết quả, khác với lúc huấn luyện."
+      },
+      {
+        "term": "prepared statement",
+        "meaning": "Câu SQL gửi trước cho database chuẩn bị, sau đó chỉ gửi tham số."
       }
     ]
   }

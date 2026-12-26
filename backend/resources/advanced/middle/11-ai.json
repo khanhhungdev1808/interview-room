@@ -11,7 +11,7 @@
         "text": "Agent làm tốt trong repo mà người mới cũng làm tốt: lệnh test một dòng và nhanh, lỗi nói rõ, kiểu chặt, module có ranh giới. Đầu tư vào những thứ này lợi cả hai. Cho nó cách tự kiểm tra kết quả, như chạy test hay chụp màn hình, thì chất lượng tăng nhiều hơn là viết lời nhắc dài.",
         "code": {
           "language": "yaml",
-          "text": "# Kiểm tra tự động cho mọi pull request, ai viết cũng như nhau\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    permissions: { contents: read }\n    steps:\n      - uses: actions/checkout@v4\n        with: { fetch-depth: 0 }\n      - run: make lint typecheck test\n      - run: ./scripts/diff-size.sh --max 400      # quá lớn thì phải tách\n      - run: ./scripts/changed-lines-covered.sh 80 # dòng mới phải có test chạy qua\n      - run: ./scripts/no-new-dependencies.sh      # thêm gói thì cần người duyệt"
+          "text": "# Kiểm tra tự động cho mọi pull request, ai viết cũng như nhau\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    permissions: { contents: read }\n    steps:\n      - uses: actions/checkout@v7\n        with: { fetch-depth: 0 }\n      - run: make lint typecheck test\n      - run: ./scripts/diff-size.sh --max 400      # quá lớn thì phải tách\n      - run: ./scripts/changed-lines-covered.sh 80 # dòng mới phải có test chạy qua\n      - run: ./scripts/no-new-dependencies.sh      # thêm gói thì cần người duyệt"
         }
       },
       {
@@ -69,6 +69,16 @@
         ],
         "answer": 2,
         "explanation": "Chạy cách ly, quyền tối thiểu, và người duyệt trước khi có tác động."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Công cụ AI tự làm nhiều bước: đọc code, sửa, chạy lệnh, xem kết quả rồi làm tiếp."
+      },
+      {
+        "term": "bị chèn lệnh",
+        "meaning": "Kẻ xấu giấu câu lệnh trong nội dung mà AI sẽ đọc, để lừa nó làm việc khác."
       }
     ]
   },
@@ -143,6 +153,20 @@
         "answer": 1,
         "explanation": "Bản mới giỏi hơn nói chung vẫn có thể kém ở việc của bạn."
       }
+    ],
+    "terms": [
+      {
+        "term": "streaming",
+        "meaning": "Trả câu trả lời dần từng chữ thay vì chờ xong hết."
+      },
+      {
+        "term": "đã ghim",
+        "meaning": "Gọi đúng một phiên bản cố định, không dùng tên trỏ tới bản mới nhất."
+      },
+      {
+        "term": "bộ đánh giá",
+        "meaning": "Tập câu hỏi có đáp án mong muốn, chạy lại mỗi khi đổi lời nhắc hay mô hình."
+      }
     ]
   },
   "rag": {
@@ -216,6 +240,20 @@
         "answer": 1,
         "explanation": "Quyền trong kho tìm kiếm phải theo kịp quyền ở nguồn."
       }
+    ],
+    "terms": [
+      {
+        "term": "vector",
+        "meaning": "Dãy số đại diện cho nghĩa của một đoạn văn."
+      },
+      {
+        "term": "recall",
+        "meaning": "Tỷ lệ thứ đúng mà bước tìm kiếm lấy ra được."
+      },
+      {
+        "term": "mã băm",
+        "meaning": "Con số tính từ nội dung. Nội dung đổi thì mã đổi, nhờ đó biết đoạn nào cần tính lại."
+      }
     ]
   },
   "ai-agent": {
@@ -288,6 +326,16 @@
         ],
         "answer": 0,
         "explanation": "Lời tóm tắt có thể sai hoặc bị lừa, lệnh thật thì không."
+      }
+    ],
+    "terms": [
+      {
+        "term": "hộp cát",
+        "meaning": "Môi trường tách biệt để chạy code lạ, không có mạng và không đụng được dữ liệu thật."
+      },
+      {
+        "term": "mã chống trùng",
+        "meaning": "Mã gửi kèm để làm hai lần vẫn chỉ tính một lần."
       }
     ]
   }

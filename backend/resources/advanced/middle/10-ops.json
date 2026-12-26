@@ -1,4 +1,99 @@
 {
+  "linux": {
+    "goal": "Đọc được hành vi của hệ thống ở mức nhân, và quản lý nhiều máy như một.",
+    "parts": [
+      {
+        "title": "Phương pháp USE",
+        "text": "Với mỗi tài nguyên xem ba thứ: mức sử dụng, mức bão hoà (có hàng chờ không), và lỗi. Đi hết CPU, bộ nhớ, đĩa, mạng, số file mở, là không bỏ sót. Từ Linux 4.20 có PSI cho biết thẳng bao nhiêu phần trăm thời gian công việc phải chờ, đáng tin hơn tải trung bình.",
+        "code": {
+          "language": "bash",
+          "text": "cat /proc/pressure/cpu /proc/pressure/io /proc/pressure/memory\niostat -xz 1 3          # aqu-sz: độ dài hàng chờ, await: thời gian chờ của đĩa\nss -s                   # tổng số kết nối theo trạng thái\nss -ltn                 # Recv-Q lớn ở cổng đang nghe: ứng dụng nhận kết nối không kịp"
+        }
+      },
+      {
+        "title": "Giới hạn hay gặp dưới tải cao",
+        "text": "Too many open files: tăng LimitNOFILE của dịch vụ. Hết cổng khi gọi ra ngoài nhiều: dùng lại kết nối trước, rồi mới chỉnh dải cổng. Kết nối mới bị rơi: hàng chờ accept quá ngắn, phải tăng cả somaxconn lẫn backlog của ứng dụng. Đổi tham số nhân thì đổi từng cái, đo, và ghi vào cấu hình, không gõ tay rồi quên."
+      },
+      {
+        "title": "Máy chủ là gia súc, không phải thú cưng",
+        "text": "Máy sửa tay suốt ba năm thì không ai dựng lại được. Cấu hình bằng Ansible hoặc dựng sẵn image bằng Packer, hỏng thì thay máy mới. Vá bảo mật tự động, khởi động lại theo từng nhóm. Vào máy bằng danh tính cá nhân có nhật ký, không dùng chung tài khoản root.",
+        "code": {
+          "language": "ini",
+          "text": "# /etc/systemd/system/shop.service\n[Service]\nUser=shop\nExecStart=/srv/shop/bin/server\nRestart=on-failure\nRestartSec=2\nLimitNOFILE=65536\nMemoryMax=1G\nNoNewPrivileges=true\nProtectSystem=strict\nReadWritePaths=/var/lib/shop\nPrivateTmp=true"
+        }
+      }
+    ],
+    "case": {
+      "title": "p99 tăng vọt mỗi 30 giây, đều như đồng hồ",
+      "situation": "CPU, bộ nhớ trung bình đều đẹp.",
+      "steps": [
+        "Trung bình một phút che mất đợt ngắn, lấy số đo mỗi giây.",
+        "Thấy đĩa bận 100% trong hai giây, đúng chu kỳ nhân ghi dồn dữ liệu bẩn xuống đĩa.",
+        "Dùng công cụ eBPF như biosnoop hoặc biolatency để biết tiến trình nào ghi: log của một dịch vụ bên cạnh.",
+        "Chuyển log sang đĩa khác, giảm ngưỡng ghi dồn để ghi đều hơn, và đo lại p99."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Ứng dụng đứng yên, không tốn CPU, không ghi log. Bạn tìm thế nào?",
+        "answer": "Xem trạng thái tiến trình: S là ngủ chờ, D là kẹt chờ đĩa hoặc mạng gắn ổ. Đọc /proc/PID/wchan và stack để biết nhân đang chờ gì, strace -p để thấy lời gọi hệ thống nó đang đứng. Rồi lấy thread dump của ngôn ngữ. Thường là chờ khoá, chờ kết nối không có timeout, hoặc hỏi DNS không trả lời."
+      },
+      {
+        "question": "Chọn bản phân phối nào cho máy chủ công ty?",
+        "answer": "Mình chọn bản hỗ trợ dài hạn mà đội quen: Debian hoặc Ubuntu LTS, hay họ RHEL nếu cần chứng nhận của nhà cung cấp phần mềm. Điều quan trọng là cả công ty dùng một họ, có lịch nâng cấp trước khi hết hỗ trợ, và ứng dụng nằm trong container để ít phụ thuộc vào máy."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "PSI cho biết điều gì mà tải trung bình không nói rõ?",
+        "options": [
+          "Tên tiến trình đang tốn CPU nhất",
+          "Bao nhiêu thời gian công việc phải chờ tài nguyên",
+          "Nhiệt độ của CPU theo từng nhân"
+        ],
+        "answer": 1,
+        "explanation": "Tải trung bình trộn việc đang chạy với việc chờ nhiều lý do khác nhau."
+      },
+      {
+        "question": "Recv-Q của cổng đang nghe tăng cao. Nghĩa là gì?",
+        "options": [
+          "Ứng dụng nhận kết nối mới không kịp",
+          "Đĩa đã hết chỗ để ghi log",
+          "Tường lửa đang chặn cổng đó"
+        ],
+        "answer": 0,
+        "explanation": "Kết nối đã bắt tay xong nhưng còn xếp hàng chờ ứng dụng nhận."
+      },
+      {
+        "question": "Vì sao cấu hình máy nên nằm trong code thay vì sửa tay?",
+        "options": [
+          "Vì sửa tay không có tác dụng trên Linux",
+          "Vì máy chạy nhanh hơn khi cấu hình bằng code",
+          "Vì dựng lại được máy y hệt và biết ai đã đổi gì"
+        ],
+        "answer": 2,
+        "explanation": "Máy hỏng thì thay máy mới trong vài phút."
+      }
+    ],
+    "terms": [
+      {
+        "term": "PSI",
+        "meaning": "Số liệu của Linux cho biết công việc phải chờ CPU, bộ nhớ, đĩa bao nhiêu phần trăm thời gian."
+      },
+      {
+        "term": "eBPF",
+        "meaning": "Cơ chế quan sát hệ thống từ trong nhân mà không sửa ứng dụng."
+      },
+      {
+        "term": "Ansible",
+        "meaning": "Công cụ cấu hình nhiều máy cùng lúc bằng file khai báo."
+      },
+      {
+        "term": "strace",
+        "meaning": "Lệnh xem một chương trình đang gọi hệ điều hành làm gì."
+      }
+    ]
+  },
   "docker": {
     "goal": "Quản lý image như sản phẩm: chuỗi cung ứng an toàn, chạy được nhiều kiến trúc, và chẩn đoán sâu.",
     "parts": [
@@ -69,6 +164,111 @@
         ],
         "answer": 2,
         "explanation": "Cần thêm lớp cách ly như gVisor hoặc máy ảo nhỏ."
+      }
+    ],
+    "terms": [
+      {
+        "term": "gVisor",
+        "meaning": "Lớp cách ly thêm giữa container và nhân hệ điều hành."
+      },
+      {
+        "term": "buildx",
+        "meaning": "Phần mở rộng của Docker để build cho nhiều loại CPU."
+      },
+      {
+        "term": "cgroup",
+        "meaning": "Cơ chế của Linux giới hạn CPU và bộ nhớ cho một nhóm tiến trình."
+      },
+      {
+        "term": "nr_throttled",
+        "meaning": "Số lần tiến trình bị chặn vì dùng hết phần CPU được chia."
+      }
+    ]
+  },
+  "testing": {
+    "goal": "Thiết kế chiến lược kiểm thử cho cả hệ thống, và tin được vào nó khi phát hành nhiều lần mỗi ngày.",
+    "parts": [
+      {
+        "title": "Đặt test ở nơi rẻ nhất mà vẫn bắt được lỗi",
+        "text": "Lấy danh sách lỗi sáu tháng qua, hỏi từng lỗi: loại test nào bắt được sớm nhất. Nếu phần lớn là sai lệch giữa hai dịch vụ thì thêm contract test, không phải thêm unit test. Nếu là cấu hình thì kiểm tra lúc khởi động. Tháp kiểm thử là gợi ý, còn lỗi thật của bạn mới quyết định hình dạng."
+      },
+      {
+        "title": "Kiểm tra chính bộ test",
+        "text": "Mutation testing cố tình sửa hỏng code, đổi > thành >=, rồi xem có test nào đỏ không. Không cái nào đỏ nghĩa là dòng đó được chạy nhưng không ai kiểm tra. Chạy cho phần quan trọng như tính tiền, phân quyền, vì chạy cả dự án rất lâu. Công cụ: Stryker cho JavaScript, Infection cho PHP, PIT cho Java.",
+        "code": {
+          "language": "javascript",
+          "text": "// Code: miễn phí từ 500.000\nconst fee = (total) => (total >= 500_000 ? 0 : 30_000)\n\n// Hai test này phủ 100% dòng, nhưng đổi >= thành > thì vẫn xanh\n// expect(fee(600_000)).toBe(0)\n// expect(fee(100_000)).toBe(30_000)\n\n// Thêm đúng ranh giới thì bắt được\n// expect(fee(500_000)).toBe(0)\n// expect(fee(499_999)).toBe(30_000)"
+        }
+      },
+      {
+        "title": "Test trên hệ thống thật",
+        "text": "Không môi trường thử nào giống thật hoàn toàn. Chạy vài kịch bản giả lập người dùng mỗi phút trên hệ thống thật, dùng tài khoản đánh dấu riêng. Phát hành cho một phần nhỏ và so số đo. Diễn tập hỏng có kiểm soát: tắt một máy trong giờ làm việc, xem hệ thống và con người phản ứng ra sao."
+      }
+    ],
+    "case": {
+      "title": "Hai dịch vụ đều xanh nhưng ghép lại thì hỏng, tháng nào cũng gặp",
+      "situation": "Mỗi đội tự viết bản giả của dịch vụ kia, và bản giả đã cũ.",
+      "steps": [
+        "Bên gọi viết ra điều mình cần: gọi thế này, mong nhận những trường này (consumer-driven contract).",
+        "Bên cung cấp chạy các hợp đồng đó trong CI của họ, vỡ thì không gộp được.",
+        "Trước khi phát hành, hỏi: phiên bản này có hợp với những phiên bản đang chạy thật không.",
+        "Bỏ bớt test xuyên suốt đã trùng, vì chúng chậm và hay chập chờn."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Đội có 15% coverage và sắp thay đổi lớn. Bạn bắt đầu từ đâu?",
+        "answer": "Không đuổi theo con số. Mình lấy các luồng kiếm tiền và phần sắp đổi, viết test ở mức ngoài cùng để ghi lại hành vi hiện tại, kể cả hành vi lạ. Đặt luật: code mới phải có test, sửa lỗi phải có test tái hiện. Con số tự tăng theo. Đồng thời làm bộ test chạy nhanh, vì chậm thì không ai chạy."
+      },
+      {
+        "question": "Ai chịu trách nhiệm chất lượng, lập trình viên hay QA?",
+        "answer": "Người viết code chịu trách nhiệm phần mình đúng, gồm cả test tự động. QA giỏi giúp ở chỗ khác: tìm trường hợp không ai nghĩ tới, thử khám phá, và cải thiện quy trình. Ném code sang cho QA rồi chờ thì vừa chậm vừa làm mất phản hồi. Mình mời QA vào từ lúc bàn yêu cầu, vì nhiều lỗi nằm ngay ở đó."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mutation testing trả lời câu hỏi gì?",
+        "options": [
+          "Code có chạy đủ nhanh hay không",
+          "Test có thật sự phát hiện khi code sai không",
+          "Bao nhiêu dòng code chưa được chạy"
+        ],
+        "answer": 1,
+        "explanation": "Nó cố tình làm hỏng code để thử chính bộ test."
+      },
+      {
+        "question": "Hai dịch vụ xanh riêng nhưng hỏng khi ghép. Loại test nào nhắm đúng chỗ đó?",
+        "options": [
+          "Thêm unit test ở cả hai bên",
+          "Tăng coverage của bên gọi lên 100%",
+          "Contract test giữa hai bên"
+        ],
+        "answer": 2,
+        "explanation": "Bản giả tự viết dần lệch với dịch vụ thật."
+      },
+      {
+        "question": "Dự án ít test, sắp sửa lớn. Nên viết test nào trước?",
+        "options": [
+          "Test mức ngoài cùng cho luồng sắp bị đụng tới",
+          "Unit test cho mọi hàm theo thứ tự chữ cái",
+          "Test cho những hàm ngắn để tăng số nhanh"
+        ],
+        "answer": 0,
+        "explanation": "Ghi lại hành vi hiện tại để biết lúc nào mình làm nó khác đi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Mutation testing",
+        "meaning": "Cố tình làm hỏng code để xem bộ test có phát hiện không."
+      },
+      {
+        "term": "contract test",
+        "meaning": "Test bảo đảm bên cung cấp vẫn trả đúng thứ mà bên gọi cần."
+      },
+      {
+        "term": "thử khám phá",
+        "meaning": "Người thử vừa dùng vừa nghĩ ra trường hợp mới, không theo kịch bản sẵn."
       }
     ]
   },
@@ -143,6 +343,16 @@
         "answer": 1,
         "explanation": "Tổng thời gian do chuỗi việc dài nhất quyết định."
       }
+    ],
+    "terms": [
+      {
+        "term": "Argo Rollouts",
+        "meaning": "Công cụ phát hành dần trên Kubernetes, tự quay lại khi số đo xấu."
+      },
+      {
+        "term": "chứng thực nguồn gốc",
+        "meaning": "Bằng chứng có chữ ký cho biết bản build từ commit nào, bởi quy trình nào."
+      }
     ]
   },
   "aws": {
@@ -215,6 +425,28 @@
         ],
         "answer": 0,
         "explanation": "Điều tra sự cố cần nhật ký còn nguyên vẹn."
+      }
+    ],
+    "terms": [
+      {
+        "term": "SCP",
+        "meaning": "Luật đặt ở mức tổ chức, không tài khoản nào vượt qua được."
+      },
+      {
+        "term": "RPO",
+        "meaning": "Được mất tối đa bao nhiêu phút dữ liệu."
+      },
+      {
+        "term": "RTO",
+        "meaning": "Phải chạy lại được trong bao lâu."
+      },
+      {
+        "term": "CloudTrail",
+        "meaning": "Nhật ký mọi việc ai đã làm trên AWS."
+      },
+      {
+        "term": "máy spot",
+        "meaning": "Máy dư thừa cho thuê rất rẻ, nhưng có thể bị lấy lại bất cứ lúc nào."
       }
     ]
   },
@@ -289,6 +521,32 @@
         "answer": 0,
         "explanation": "Pod bị chiếm cũng khó đi lang thang trong cụm."
       }
+    ],
+    "terms": [
+      {
+        "term": "NetworkPolicy",
+        "meaning": "Luật cho phép pod nào được nói chuyện với pod nào."
+      },
+      {
+        "term": "Admission policy",
+        "meaning": "Luật kiểm tra cấu hình ngay lúc gửi lên, sai thì từ chối."
+      },
+      {
+        "term": "CoreDNS",
+        "meaning": "Dịch vụ phân giải tên miền bên trong cụm."
+      },
+      {
+        "term": "GitOps",
+        "meaning": "Trạng thái mong muốn nằm trong Git, công cụ tự đưa hệ thống về đúng như vậy."
+      },
+      {
+        "term": "Helm",
+        "meaning": "Công cụ đóng gói cấu hình Kubernetes thành khuôn có tham số."
+      },
+      {
+        "term": "operator",
+        "meaning": "Chương trình chạy trong cụm, biết cách vận hành một phần mềm như database."
+      }
     ]
   },
   "terraform": {
@@ -361,6 +619,20 @@
         ],
         "answer": 2,
         "explanation": "Mỗi phần nhỏ chạy nhanh và sai thì ảnh hưởng ít."
+      }
+    ],
+    "terms": [
+      {
+        "term": "OPA",
+        "meaning": "Công cụ viết luật kiểm tra bằng code, ví dụ cấm bucket công khai."
+      },
+      {
+        "term": "OpenTofu",
+        "meaning": "Bản mã nguồn mở tách ra từ Terraform, cùng cú pháp."
+      },
+      {
+        "term": "create_before_destroy",
+        "meaning": "Tạo cái mới xong rồi mới xoá cái cũ."
       }
     ]
   },
@@ -435,6 +707,20 @@
         "answer": 1,
         "explanation": "Quyết định ở cuối thì đã biết trace nào đáng giữ."
       }
+    ],
+    "terms": [
+      {
+        "term": "SLO",
+        "meaning": "Mục tiêu cam kết, ví dụ 99,9% request thành công trong 30 ngày."
+      },
+      {
+        "term": "ngân sách lỗi",
+        "meaning": "Phần được phép hỏng theo SLO."
+      },
+      {
+        "term": "trace",
+        "meaning": "Dấu vết một request đi qua những dịch vụ nào, mỗi chặng mất bao lâu."
+      }
     ]
   },
   "vscode": {
@@ -507,6 +793,20 @@
         ],
         "answer": 2,
         "explanation": "Nó thử hàng nghìn tổ hợp và thu về ca nhỏ nhất gây lỗi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Dev Container",
+        "meaning": "Môi trường làm việc khai trong repo, chạy trong Docker, ai mở lên cũng giống nhau."
+      },
+      {
+        "term": "eBPF",
+        "meaning": "Cơ chế của Linux để quan sát hệ thống từ trong nhân mà không sửa ứng dụng."
+      },
+      {
+        "term": "property-based",
+        "meaning": "Kiểu test nêu một điều luôn đúng, công cụ tự sinh hàng nghìn dữ liệu để thử phá."
       }
     ]
   }

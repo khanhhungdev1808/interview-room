@@ -232,7 +232,7 @@ export const api: typeof serverApi = {
     savePractice(key, { ...(code !== undefined && { code }), solved: solved || Boolean(practiced.get(key)?.solved) })
   },
 
-  glossary: async () => ({ ...words, lessons: lessons.map(({ slug, title, what, does, role, terms }) => ({ slug, title, what, does, role, terms })) }),
+  glossary: async () => ({ ...words, lessons: lessons.map(({ slug, title, what, does, role, terms }) => ({ slug, title, what, does, role, terms, deep_terms: deepOf(slug).flatMap(([, d]) => d.terms) })) }),
   explanations: async (lesson) => (await loaded(), structuredClone([...asks.values()].filter((a) => a.lesson === (lesson ?? null)).slice(-20))),
   explanation: async (id) => structuredClone(asks.get(id) ?? fail('Không tìm thấy câu này.', 404)),
   explain: async ({ lesson, passage, question }) => {

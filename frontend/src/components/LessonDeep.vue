@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import LessonSection from './LessonSection.vue'
 import RichText from './RichText.vue'
+import SectionIcon from './SectionIcon.vue'
 import { glossary, split, type Entry } from '@/glossary'
 import { askTutor } from '@/help'
 import type { DeepLesson } from '@/types'
@@ -26,6 +27,7 @@ watch(() => props.deep, () => {
 </script>
 
 <template>
+  <div class="layout">
   <div class="deep">
     <LessonSection v-for="(p, i) in rich.parts" :key="p.title" :title="p.title" :lesson="lesson" :passage="`${p.text}\n${p.code?.text ?? ''}`">
       <p class="text"><RichText :parts="rich.parts[i]!.rich" :lesson="lesson" /></p>
@@ -35,7 +37,10 @@ watch(() => props.deep, () => {
     <div class="job">
       <LessonSection icon="work" :title="`Tình huống: ${deep.case.title}`" :lesson="lesson" :passage="`${deep.case.title}\n${deep.case.situation}\n${deep.case.steps.join('\n')}`">
         <p><RichText :parts="rich.situation" :lesson="lesson" /></p>
-        <p v-if="!tried"><button type="button" class="go" @click="tried = true">Mình đã nghĩ xong, xem cách xử lý</button> <span class="mut">Thử tự trả lời: bạn sẽ làm gì trước?</span></p>
+        <template v-if="!tried">
+          <p class="mut">Thử tự trả lời trước: bạn sẽ làm gì đầu tiên?</p>
+          <p><button type="button" class="go" @click="tried = true">Mình đã nghĩ xong, xem cách xử lý</button></p>
+        </template>
         <ol v-else><li v-for="(step, i) in rich.steps" :key="i"><RichText :parts="step" :lesson="lesson" /></li></ol>
       </LessonSection>
     </div>
@@ -53,10 +58,23 @@ watch(() => props.deep, () => {
       </div>
     </section>
   </div>
+  <aside>
+    <h2><SectionIcon name="words" />Từ mới ở phần này</h2>
+    <dl><div v-for="t in deep.terms" :key="t.term"><dt>{{ t.term }}</dt><dd>{{ t.meaning }}</dd></div></dl>
+  </aside>
+  </div>
 </template>
 
 <style scoped>
-.deep { display: grid; gap: 34px; max-width: 820px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 36px clamp(28px, 5vw, 72px); }
+.deep { display: grid; gap: 34px; align-content: start; }
+aside { position: sticky; top: 24px; align-self: start; }
+aside h2 { display: flex; align-items: center; gap: 12px; }
+dl { margin: 0; }
+dl div { border-top: 1px solid var(--line); }
+dt { font-weight: 600; padding-top: 10px; }
+dd { margin: 2px 0 12px; color: var(--mut); }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
 .deep p { max-width: 72ch; }
 .text { white-space: pre-line; }
 pre { margin: 12px 0 0; padding: 14px 18px; overflow-x: auto; border-radius: 16px; background: #062825; color: #e9f3ef; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }

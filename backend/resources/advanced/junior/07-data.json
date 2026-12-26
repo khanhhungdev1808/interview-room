@@ -74,6 +74,28 @@
         "answer": 2,
         "explanation": "VACUUM phải giữ lại các bản mà giao dịch đó có thể còn cần đọc."
       }
+    ],
+    "terms": [
+      {
+        "term": "MVCC",
+        "meaning": "Giữ nhiều phiên bản của một dòng, nhờ đó người đọc và người ghi không chặn nhau."
+      },
+      {
+        "term": "VACUUM",
+        "meaning": "Việc dọn các bản cũ của dòng không còn ai cần, để dùng lại chỗ trống."
+      },
+      {
+        "term": "CONCURRENTLY",
+        "meaning": "Tuỳ chọn tạo index mà không chặn người khác ghi vào bảng."
+      },
+      {
+        "term": "lock_timeout",
+        "meaning": "Thời gian tối đa chờ khoá, quá thì bỏ cuộc và báo lỗi."
+      },
+      {
+        "term": "GIN index",
+        "meaning": "Loại index để tìm bên trong jsonb, mảng hoặc văn bản."
+      }
     ]
   },
   "index": {
@@ -151,6 +173,24 @@
         "answer": 0,
         "explanation": "Index nhiều cột dùng được từ cột ngoài cùng bên trái."
       }
+    ],
+    "terms": [
+      {
+        "term": "EXPLAIN ANALYZE",
+        "meaning": "Chạy thật câu truy vấn và cho biết từng bước mất bao lâu, đọc bao nhiêu dòng."
+      },
+      {
+        "term": "OFFSET",
+        "meaning": "Bỏ qua bao nhiêu dòng đầu. Database vẫn phải đi qua chừng đó dòng."
+      },
+      {
+        "term": "phân trang theo con trỏ",
+        "meaning": "Nhớ dòng cuối của trang trước rồi lấy tiếp từ đó, trang nào cũng nhanh như nhau."
+      },
+      {
+        "term": "partial index",
+        "meaning": "Index chỉ chứa những dòng thoả một điều kiện, nên rất nhỏ."
+      }
     ]
   },
   "transaction": {
@@ -224,6 +264,24 @@
         "answer": 1,
         "explanation": "Cần trạng thái chờ và bước đối chiếu với cổng thanh toán."
       }
+    ],
+    "terms": [
+      {
+        "term": "write skew",
+        "meaning": "Hai transaction cùng đọc rồi mỗi bên sửa một dòng khác nhau, riêng thì đúng mà gộp lại thì phá luật chung."
+      },
+      {
+        "term": "idempotency key",
+        "meaning": "Mã gửi kèm để làm hai lần vẫn chỉ tính một lần."
+      },
+      {
+        "term": "SERIALIZABLE",
+        "meaning": "Mức cách ly cao nhất: kết quả như thể các transaction chạy lần lượt."
+      },
+      {
+        "term": "FOR UPDATE",
+        "meaning": "Đọc và khoá luôn dòng đó, người khác muốn sửa phải chờ."
+      }
     ]
   },
   "redis": {
@@ -296,6 +354,28 @@
         ],
         "answer": 0,
         "explanation": "Mỗi loại cần một chính sách bỏ khoá khác nhau."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Lua",
+        "meaning": "Ngôn ngữ kịch bản nhỏ. Redis chạy trọn cả script rồi mới nhận lệnh khác."
+      },
+      {
+        "term": "Pipeline",
+        "meaning": "Gửi nhiều lệnh trong một lần để bớt thời gian chờ mạng."
+      },
+      {
+        "term": "TTL",
+        "meaning": "Thời gian sống của một khoá, hết thì tự xoá."
+      },
+      {
+        "term": "AOF",
+        "meaning": "Cách lưu bền của Redis: ghi lại từng lệnh thay đổi ra file."
+      },
+      {
+        "term": "noeviction",
+        "meaning": "Chính sách khi đầy bộ nhớ thì báo lỗi thay vì tự bỏ khoá."
       }
     ]
   },
@@ -374,6 +454,20 @@
         "answer": 2,
         "explanation": "So bằng trước, sắp xếp sau, khoảng cuối cùng."
       }
+    ],
+    "terms": [
+      {
+        "term": "document",
+        "meaning": "Một bản ghi của MongoDB, dạng giống JSON."
+      },
+      {
+        "term": "collection",
+        "meaning": "Nhóm các document, tương tự một bảng."
+      },
+      {
+        "term": "majority",
+        "meaning": "Chỉ báo ghi xong khi đa số máy đã nhận."
+      }
     ]
   },
   "elasticsearch": {
@@ -450,6 +544,28 @@
         ],
         "answer": 1,
         "explanation": "Kiểu của trường đã có không sửa tại chỗ được."
+      }
+    ],
+    "terms": [
+      {
+        "term": "BM25",
+        "meaning": "Công thức tính điểm phù hợp mặc định: từ hiếm đáng giá hơn, trường ngắn được ưu tiên."
+      },
+      {
+        "term": "alias",
+        "meaning": "Tên giả trỏ tới index thật, đổi chỗ trỏ mà ứng dụng không phải sửa."
+      },
+      {
+        "term": "reindex",
+        "meaning": "Chép dữ liệu từ index này sang index khác."
+      },
+      {
+        "term": "mapping",
+        "meaning": "Khai báo mỗi trường thuộc kiểu gì trong Elasticsearch."
+      },
+      {
+        "term": "asciifolding",
+        "meaning": "Bộ lọc bỏ dấu, biến \"khoác\" thành \"khoac\" để tìm không dấu."
       }
     ]
   }

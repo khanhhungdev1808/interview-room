@@ -70,6 +70,28 @@
         "answer": 1,
         "explanation": "Cần số đo từ người dùng thật để biết chính xác."
       }
+    ],
+    "terms": [
+      {
+        "term": "INP",
+        "meaning": "Chỉ số đo từ lúc người dùng tương tác tới lúc trang vẽ phản hồi. Dưới 200 mili giây là tốt."
+      },
+      {
+        "term": "Web Worker",
+        "meaning": "Luồng riêng của trình duyệt để tính toán mà không làm đứng giao diện."
+      },
+      {
+        "term": "tree shaking",
+        "meaning": "Bỏ khỏi gói những đoạn code không ai dùng khi build."
+      },
+      {
+        "term": "WebAssembly",
+        "meaning": "Định dạng mã chạy nhanh trong trình duyệt, thường dịch từ C hoặc Rust."
+      },
+      {
+        "term": "V8",
+        "meaning": "Bộ máy chạy JavaScript trong Chrome và Node."
+      }
     ]
   },
   "typescript": {
@@ -146,6 +168,24 @@
         ],
         "answer": 1,
         "explanation": "Sửa dần mà không để phát sinh thêm lỗi mới."
+      }
+    ],
+    "terms": [
+      {
+        "term": "branded type",
+        "meaning": "Kiểu gắn thêm nhãn để hai loại cùng là số nhưng không thay nhau được."
+      },
+      {
+        "term": "codemod",
+        "meaning": "Script tự sửa code hàng loạt theo một quy tắc."
+      },
+      {
+        "term": "project references",
+        "meaning": "Cách chia dự án TypeScript thành phần nhỏ để chỉ kiểm tra phần thay đổi."
+      },
+      {
+        "term": "strictNullChecks",
+        "meaning": "Bắt buộc xử lý trường hợp null và undefined."
       }
     ]
   },
@@ -224,6 +264,24 @@
         "answer": 1,
         "explanation": "Đó là công việc lặp lại vô ích, bỏ đi là được lợi nhiều nhất."
       }
+    ],
+    "terms": [
+      {
+        "term": "py-spy",
+        "meaning": "Công cụ xem chương trình Python đang chạy tốn thời gian ở đâu mà không phải sửa code."
+      },
+      {
+        "term": "NumPy",
+        "meaning": "Thư viện tính trên cả mảng số, phần nặng chạy bằng C nên rất nhanh."
+      },
+      {
+        "term": "Airflow",
+        "meaning": "Hệ thống chạy các dây chuyền dữ liệu theo lịch, chạy lại được cho ngày cũ."
+      },
+      {
+        "term": "Celery",
+        "meaning": "Hàng đợi việc nền phổ biến của Python."
+      }
     ]
   },
   "java": {
@@ -296,6 +354,32 @@
         ],
         "answer": 0,
         "explanation": "Sự cố đã qua thì không tái hiện lại được để đo."
+      }
+    ],
+    "terms": [
+      {
+        "term": "G1",
+        "meaning": "Bộ dọn rác mặc định của Java trên máy đủ lớn, cân bằng lưu lượng và thời gian dừng."
+      },
+      {
+        "term": "ZGC",
+        "meaning": "Bộ dọn rác giữ thời gian dừng dưới một mili giây kể cả khi bộ nhớ rất lớn."
+      },
+      {
+        "term": "metaspace",
+        "meaning": "Vùng nhớ ngoài heap chứa thông tin các class đã nạp."
+      },
+      {
+        "term": "Java Flight Recorder",
+        "meaning": "Công cụ ghi lại hoạt động của JVM với chi phí thấp, bật sẵn được trên máy thật."
+      },
+      {
+        "term": "GraalVM native image",
+        "meaning": "Dịch ứng dụng Java thành file chạy thẳng, khởi động rất nhanh."
+      },
+      {
+        "term": "JIT",
+        "meaning": "Trình biên dịch lúc chạy: đoạn nào chạy nhiều thì dịch sang mã máy tối ưu."
       }
     ]
   },
@@ -370,6 +454,24 @@
         "answer": 1,
         "explanation": "Dữ liệu được gửi dần thay vì nạp hết vào bộ nhớ."
       }
+    ],
+    "terms": [
+      {
+        "term": "Channel",
+        "meaning": "Hàng đợi trong bộ nhớ của .NET, nối bên tạo việc với bên làm việc."
+      },
+      {
+        "term": "OpenTelemetry",
+        "meaning": "Bộ chuẩn chung để thu log, số đo và trace."
+      },
+      {
+        "term": "IAsyncEnumerable",
+        "meaning": "Dãy dữ liệu nhận dần từng phần bằng await foreach."
+      },
+      {
+        "term": "Native AOT",
+        "meaning": "Dịch ứng dụng .NET thành mã máy từ lúc build, khởi động tức thì."
+      }
     ]
   },
   "php": {
@@ -442,6 +544,24 @@
         ],
         "answer": 0,
         "explanation": "Có mốc so sánh thì mới biết lúc nào mình làm khác đi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "định luật Little",
+        "meaning": "Số việc đang làm bằng tốc độ tới nhân thời gian xử lý mỗi việc."
+      },
+      {
+        "term": "Rector",
+        "meaning": "Công cụ tự nâng cú pháp PHP cũ lên phiên bản mới."
+      },
+      {
+        "term": "PHPStan",
+        "meaning": "Công cụ đọc code để tìm lỗi kiểu mà không cần chạy."
+      },
+      {
+        "term": "FrankenPHP",
+        "meaning": "Máy chủ PHP hiện đại, chạy được kiểu thường trú."
       }
     ]
   },
@@ -520,6 +640,24 @@
         "answer": 2,
         "explanation": "Bỏ cả một phần rẻ hơn nhiều so với DELETE hàng triệu dòng."
       }
+    ],
+    "terms": [
+      {
+        "term": "kho dữ liệu",
+        "meaning": "Database dành cho phân tích, lưu theo cột nên quét vài cột của hàng tỷ dòng rất nhanh."
+      },
+      {
+        "term": "partition",
+        "meaning": "Chia một bảng lớn thành nhiều phần, thường theo tháng."
+      },
+      {
+        "term": "bản sao đọc",
+        "meaning": "Máy chép dữ liệu từ máy chính, chỉ dùng để đọc."
+      },
+      {
+        "term": "DECIMAL",
+        "meaning": "Kiểu số thập phân chính xác, dùng cho tiền."
+      }
     ]
   },
   "go-rust": {
@@ -592,6 +730,24 @@
         ],
         "answer": 0,
         "explanation": "Các goroutine tới sau chờ và nhận chung kết quả."
+      }
+    ],
+    "terms": [
+      {
+        "term": "errgroup",
+        "meaning": "Thư viện Go chạy một nhóm goroutine, một cái lỗi thì báo các cái khác dừng."
+      },
+      {
+        "term": "singleflight",
+        "meaning": "Nhiều nơi cùng hỏi một thứ thì chỉ làm một lần rồi chia kết quả."
+      },
+      {
+        "term": "GOMEMLIMIT",
+        "meaning": "Mức bộ nhớ mà bộ dọn rác của Go cố giữ bên dưới."
+      },
+      {
+        "term": "pprof",
+        "meaning": "Công cụ đo có sẵn của Go: CPU, bộ nhớ, khoá, goroutine."
       }
     ]
   }

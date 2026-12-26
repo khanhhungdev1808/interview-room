@@ -70,6 +70,16 @@
         "answer": 0,
         "explanation": "Tên gần giống là chiêu quen thuộc để cài mã độc."
       }
+    ],
+    "terms": [
+      {
+        "term": "quy ước",
+        "meaning": "Cách làm mà cả nhóm thống nhất, như đặt tên hay chỗ để file. Công cụ AI không tự biết nếu không viết ra."
+      },
+      {
+        "term": "file hướng dẫn",
+        "meaning": "File trong repo ghi quy ước và lệnh cần chạy, để công cụ AI và người mới đọc trước."
+      }
     ]
   },
   "llm-api": {
@@ -142,6 +152,20 @@
         ],
         "answer": 0,
         "explanation": "Cache so từ đầu lời nhắc, khác ở đâu là hết trúng từ đó."
+      }
+    ],
+    "terms": [
+      {
+        "term": "cache lời nhắc",
+        "meaning": "Phần đầu lời nhắc giống hệt lần trước thì nhà cung cấp tính rẻ hơn."
+      },
+      {
+        "term": "fine-tune",
+        "meaning": "Huấn luyện thêm một mô hình có sẵn bằng ví dụ của bạn."
+      },
+      {
+        "term": "gửi theo lô",
+        "meaning": "Gửi nhiều yêu cầu không gấp cùng lúc, nhận kết quả sau, giá rẻ hơn."
       }
     ]
   },
@@ -220,6 +244,20 @@
         "answer": 0,
         "explanation": "Đã đưa vào lời nhắc thì luôn có cách moi ra."
       }
+    ],
+    "terms": [
+      {
+        "term": "recall@5",
+        "meaning": "Tỷ lệ câu hỏi mà đoạn đúng nằm trong 5 kết quả đầu."
+      },
+      {
+        "term": "reranker",
+        "meaning": "Mô hình đọc kỹ từng cặp câu hỏi và đoạn văn để xếp lại thứ tự."
+      },
+      {
+        "term": "tìm theo nghĩa",
+        "meaning": "Biến câu chữ thành dãy số rồi tìm những đoạn có dãy số gần nhau."
+      }
     ]
   },
   "ai-agent": {
@@ -292,6 +330,16 @@
         ],
         "answer": 1,
         "explanation": "Bỏ bớt một trong ba, hoặc bắt người xác nhận khi gửi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "agent con",
+        "meaning": "Agent được giao một phần việc riêng, chỉ trả về kết luận."
+      },
+      {
+        "term": "cửa sổ ngữ cảnh",
+        "meaning": "Lượng chữ tối đa mô hình đọc được trong một lần."
       }
     ]
   }

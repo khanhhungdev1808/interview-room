@@ -78,6 +78,28 @@
         "answer": 2,
         "explanation": "pipe để lại stream còn mở, gây rò file và bộ nhớ."
       }
+    ],
+    "terms": [
+      {
+        "term": "worker thread",
+        "meaning": "Luồng phụ chạy JavaScript riêng, dùng cho việc tính toán nặng."
+      },
+      {
+        "term": "SIGTERM",
+        "meaning": "Tín hiệu hệ điều hành gửi để báo chương trình hãy tự dừng."
+      },
+      {
+        "term": "Stream",
+        "meaning": "Dữ liệu chảy qua từng khúc nhỏ thay vì nạp hết vào bộ nhớ."
+      },
+      {
+        "term": "backpressure",
+        "meaning": "Bên nhận chưa kịp thì bên gửi tự chậm lại."
+      },
+      {
+        "term": "cluster",
+        "meaning": "Cách chạy nhiều tiến trình Node cùng nghe một cổng để dùng hết các nhân CPU."
+      }
     ]
   },
   "spring-boot": {
@@ -154,6 +176,28 @@
         ],
         "answer": 1,
         "explanation": "Muốn rollback thì khai rollbackFor hoặc dùng RuntimeException."
+      }
+    ],
+    "terms": [
+      {
+        "term": "JOIN FETCH",
+        "meaning": "Viết trong truy vấn JPA để lấy luôn dữ liệu liên quan trong cùng một câu, tránh N+1."
+      },
+      {
+        "term": "DTO",
+        "meaning": "Object chỉ chứa đúng dữ liệu cần gửi đi hoặc nhận vào, tách khỏi bảng trong database."
+      },
+      {
+        "term": "HikariPool",
+        "meaning": "Nhóm kết nối database mặc định của Spring Boot, mở sẵn để dùng lại."
+      },
+      {
+        "term": "TransactionTemplate",
+        "meaning": "Cách mở transaction bằng code thay vì bằng @Transactional."
+      },
+      {
+        "term": "RuntimeException",
+        "meaning": "Loại lỗi không bắt buộc phải khai báo. Mặc định Spring chỉ rollback với loại này và Error."
       }
     ]
   },
@@ -232,6 +276,28 @@
         "answer": 2,
         "explanation": "retry_after phải lớn hơn timeout của job dài nhất."
       }
+    ],
+    "terms": [
+      {
+        "term": "N+1",
+        "meaning": "Lấy một danh sách bằng một câu, rồi với mỗi dòng lại hỏi thêm một câu nữa."
+      },
+      {
+        "term": "chunkById",
+        "meaning": "Duyệt bảng lớn theo từng đợt dựa trên id, không bỏ sót dòng khi dữ liệu đổi trong lúc duyệt."
+      },
+      {
+        "term": "retry_after",
+        "meaning": "Số giây queue chờ trước khi cho rằng job đã chết và giao cho worker khác."
+      },
+      {
+        "term": "afterCommit",
+        "meaning": "Chỉ đẩy job đi sau khi transaction đã lưu xong."
+      },
+      {
+        "term": "artisan",
+        "meaning": "Công cụ dòng lệnh của Laravel."
+      }
     ]
   },
   "aspnet-core": {
@@ -309,6 +375,28 @@
         "answer": 0,
         "explanation": "Mỗi việc song song cần một DbContext riêng."
       }
+    ],
+    "terms": [
+      {
+        "term": "Singleton",
+        "meaning": "Đăng ký dịch vụ một bản duy nhất, sống suốt thời gian chạy ứng dụng."
+      },
+      {
+        "term": "Scoped",
+        "meaning": "Đăng ký dịch vụ mỗi request một bản, dùng xong thì bỏ."
+      },
+      {
+        "term": "DbContext",
+        "meaning": "Lớp của EF Core đại diện cho một phiên làm việc với database."
+      },
+      {
+        "term": "AsNoTracking",
+        "meaning": "Bảo EF Core chỉ đọc, không ghi nhớ object để theo dõi thay đổi."
+      },
+      {
+        "term": "ProblemDetails",
+        "meaning": "Định dạng JSON chuẩn để trả lỗi từ API."
+      }
     ]
   },
   "fastapi": {
@@ -385,6 +473,28 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy không vô tình trả về mật khẩu đã băm."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Depends",
+        "meaning": "Cách khai một hàm cần cái gì, FastAPI tự chuẩn bị và truyền vào."
+      },
+      {
+        "term": "lifespan",
+        "meaning": "Hàm chạy lúc ứng dụng bật và tắt, dùng để mở và đóng kết nối."
+      },
+      {
+        "term": "BackgroundTasks",
+        "meaning": "Việc chạy sau khi đã trả lời, ngay trong tiến trình web."
+      },
+      {
+        "term": "Celery",
+        "meaning": "Hàng đợi việc nền phổ biến của Python."
+      },
+      {
+        "term": "Locust",
+        "meaning": "Công cụ giả lập nhiều người dùng để đo tải."
       }
     ]
   }

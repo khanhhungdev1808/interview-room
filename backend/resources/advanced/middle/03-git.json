@@ -74,6 +74,24 @@
         "answer": 1,
         "explanation": "Máy đó vẫn còn commit cũ, chỉ cần đặt nhánh vào lại."
       }
+    ],
+    "terms": [
+      {
+        "term": "Conventional Commits",
+        "meaning": "Quy ước viết lời mô tả commit như fix(...): hay feat(...):, để máy đọc được."
+      },
+      {
+        "term": "Sparse checkout",
+        "meaning": "Chỉ hiện ra những thư mục bạn cần trong repo lớn."
+      },
+      {
+        "term": "Submodule",
+        "meaning": "Cách nhúng một repo khác vào repo của mình, ghim ở một commit."
+      },
+      {
+        "term": "git blame",
+        "meaning": "Lệnh cho biết mỗi dòng do ai sửa, trong commit nào."
+      }
     ]
   },
   "github-repo": {
@@ -146,6 +164,20 @@
         ],
         "answer": 2,
         "explanation": "Quyền lẻ tích lại theo năm tháng và không ai dám gỡ."
+      }
+    ],
+    "terms": [
+      {
+        "term": "CODEOWNERS",
+        "meaning": "File khai thư mục nào do ai phụ trách, để GitHub tự mời đúng người duyệt."
+      },
+      {
+        "term": "SBOM",
+        "meaning": "Danh sách mọi thành phần có trong một bản phần mềm."
+      },
+      {
+        "term": "production",
+        "meaning": "Môi trường đang phục vụ khách thật."
       }
     ]
   },
@@ -220,6 +252,20 @@
         "answer": 0,
         "explanation": "Main luôn chạy được và mỗi bước đều quay lại được."
       }
+    ],
+    "terms": [
+      {
+        "term": "branch by abstraction",
+        "meaning": "Thay phần lõi mà vẫn làm trên nhánh chính: đặt lớp trung gian, chuyển dần sang phần mới."
+      },
+      {
+        "term": "cherry-pick",
+        "meaning": "Lấy đúng một commit từ nhánh khác đặt vào nhánh đang đứng."
+      },
+      {
+        "term": "công tắc tính năng",
+        "meaning": "Biến bật tắt một tính năng mà không phải phát hành lại."
+      }
     ]
   },
   "git-conflict": {
@@ -292,6 +338,16 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy lịch sử từng dòng vẫn chỉ về đúng người viết."
+      }
+    ],
+    "terms": [
+      {
+        "term": "merge queue",
+        "meaning": "Hàng đợi gộp: thử từng pull request trên đúng kết quả sẽ gộp rồi mới vào nhánh chính."
+      },
+      {
+        "term": ".git-blame-ignore-revs",
+        "meaning": "File liệt kê những commit mà git blame nên bỏ qua, như commit chỉ đổi định dạng."
       }
     ]
   },
@@ -366,6 +422,16 @@
         "answer": 2,
         "explanation": "Chỉ có khôi phục thật mới chứng minh được."
       }
+    ],
+    "terms": [
+      {
+        "term": "filter-repo",
+        "meaning": "Công cụ viết lại lịch sử repo để bỏ hẳn một file hay một chuỗi bí mật."
+      },
+      {
+        "term": "fork",
+        "meaning": "Bản sao của repo nằm ở tài khoản khác."
+      }
     ]
   },
   "pull-request": {
@@ -439,6 +505,16 @@
         "answer": 1,
         "explanation": "Code cho biết làm gì, ADR cho biết vì sao."
       }
+    ],
+    "terms": [
+      {
+        "term": "ADR",
+        "meaning": "Ghi chép ngắn về một quyết định kiến trúc: bối cảnh, các cách đã cân nhắc, vì sao chọn."
+      },
+      {
+        "term": "lập trình cặp",
+        "meaning": "Hai người cùng làm trên một màn hình: một người gõ, một người nghĩ và soát."
+      }
     ]
   },
   "github-actions": {
@@ -511,6 +587,24 @@
         ],
         "answer": 0,
         "explanation": "Công cụ thấy cấu hình đổi thì tự đưa hệ thống về đúng bản đó."
+      }
+    ],
+    "terms": [
+      {
+        "term": "reusable workflow",
+        "meaning": "Quy trình viết một lần, repo khác gọi lại và truyền tham số."
+      },
+      {
+        "term": "Runner",
+        "meaning": "Máy chạy các bước của quy trình."
+      },
+      {
+        "term": "OIDC",
+        "meaning": "Cách chứng minh danh tính để nhận quyền tạm thời, không cần cất khoá."
+      },
+      {
+        "term": "Argo CD",
+        "meaning": "Công cụ kéo cấu hình từ Git về và giữ cho cụm máy luôn khớp với nó."
       }
     ]
   }

@@ -74,6 +74,20 @@
         "answer": 1,
         "explanation": "Lệnh này hỏi từng mẩu có đưa vào vùng chuẩn bị không."
       }
+    ],
+    "terms": [
+      {
+        "term": "ảnh chụp",
+        "meaning": "Mỗi commit ghi lại toàn bộ dự án tại lúc đó, không chỉ ghi phần khác biệt."
+      },
+      {
+        "term": "git bisect",
+        "meaning": "Lệnh tìm commit gây lỗi bằng cách thử commit ở giữa, mỗi lần loại được một nửa."
+      },
+      {
+        "term": "Git LFS",
+        "meaning": "Phần mở rộng để cất file lớn ở chỗ riêng, repo chỉ giữ một dòng trỏ tới."
+      }
     ]
   },
   "github-repo": {
@@ -146,6 +160,24 @@
         ],
         "answer": 0,
         "explanation": "Không có nó, mỗi máy có thể nhận bản vá khác nhau."
+      }
+    ],
+    "terms": [
+      {
+        "term": "fine-grained token",
+        "meaning": "Khoá truy cập GitHub chỉ có quyền trên repo và việc bạn chọn, có ngày hết hạn."
+      },
+      {
+        "term": "file lock",
+        "meaning": "File ghi chính xác phiên bản của từng thư viện đã cài, như package-lock.json hay composer.lock."
+      },
+      {
+        "term": "push protection",
+        "meaning": "Tính năng của GitHub chặn lần đẩy lên nếu thấy trong đó có khoá hoặc mật khẩu."
+      },
+      {
+        "term": "monorepo",
+        "meaning": "Nhiều dự án để chung trong một repo."
       }
     ]
   },
@@ -220,6 +252,24 @@
         "answer": 0,
         "explanation": "Quên thì lần phát hành kế tiếp lỗi cũ xuất hiện lại."
       }
+    ],
+    "terms": [
+      {
+        "term": "trunk-based",
+        "meaning": "Cách làm việc mà mọi người gộp vào nhánh chính mỗi ngày, nhánh riêng chỉ sống một hai ngày."
+      },
+      {
+        "term": "feature flag",
+        "meaning": "Công tắc trong code để bật tắt một tính năng mà không phải phát hành lại."
+      },
+      {
+        "term": "hotfix",
+        "meaning": "Bản vá gấp cho lỗi đang ảnh hưởng tới khách."
+      },
+      {
+        "term": "tag",
+        "meaning": "Cái tên cố định gắn vào một commit, thường để đánh dấu phiên bản đã phát hành."
+      }
     ]
   },
   "git-conflict": {
@@ -292,6 +342,20 @@
         ],
         "answer": 1,
         "explanation": "Rebase đứng trên main rồi đặt từng commit của mình lên."
+      }
+    ],
+    "terms": [
+      {
+        "term": "merge queue",
+        "meaning": "Hàng đợi gộp: từng pull request được thử trên đúng kết quả sẽ gộp rồi mới vào nhánh chính."
+      },
+      {
+        "term": "zdiff3",
+        "meaning": "Kiểu hiển thị conflict có kèm bản gốc chung, để thấy mỗi bên đã đổi gì."
+      },
+      {
+        "term": "migration",
+        "meaning": "File mô tả một lần thay đổi cấu trúc database, chạy theo thứ tự."
       }
     ]
   },
@@ -366,6 +430,20 @@
         "answer": 1,
         "explanation": "Phải revert chính commit revert để lấy thay đổi trở lại."
       }
+    ],
+    "terms": [
+      {
+        "term": "reflog",
+        "meaning": "Nhật ký trên máy bạn ghi mọi vị trí HEAD từng đứng, dùng để tìm lại commit tưởng đã mất."
+      },
+      {
+        "term": "filter-repo",
+        "meaning": "Công cụ viết lại lịch sử repo, ví dụ để bỏ hẳn một file."
+      },
+      {
+        "term": "HEAD",
+        "meaning": "Dấu cho biết bạn đang đứng ở commit nào."
+      }
     ]
   },
   "pull-request": {
@@ -439,6 +517,16 @@
         "answer": 0,
         "explanation": "Không phân loại thì mọi góp ý đều bị coi là phải sửa."
       }
+    ],
+    "terms": [
+      {
+        "term": "quy tắc bảo vệ nhánh",
+        "meaning": "Cài đặt trên GitHub bắt buộc phải có người duyệt và CI đạt thì mới gộp được."
+      },
+      {
+        "term": "CI",
+        "meaning": "Hệ thống tự chạy kiểm tra mỗi khi có code mới."
+      }
     ]
   },
   "github-actions": {
@@ -449,7 +537,7 @@
         "text": "Nhớ lại thư viện đã tải giữa các lần chạy (cache), chạy song song những việc không chờ nhau, và huỷ lần chạy cũ khi có commit mới. Chỉ chạy phần bị ảnh hưởng: sửa tài liệu thì không cần build lại cả ứng dụng.",
         "code": {
           "language": "yaml",
-          "text": "name: CI\non:\n  pull_request:\n    paths-ignore: ['docs/**', '*.md']\nconcurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: true\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: { node: [20, 22] }\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: '${{ matrix.node }}', cache: npm }\n      - run: npm ci\n      - run: npm test"
+          "text": "name: CI\non:\n  pull_request:\n    paths-ignore: ['docs/**', '*.md']\nconcurrency:\n  group: ci-${{ github.ref }}\n  cancel-in-progress: true\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix: { node: [22, 24] }\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with: { node-version: '${{ matrix.node }}', cache: npm }\n      - run: npm ci\n      - run: npm test"
         }
       },
       {
@@ -474,7 +562,7 @@
     "questions": [
       {
         "question": "pull_request và pull_request_target khác gì, vì sao phải cẩn thận?",
-        "answer": "pull_request chạy code của người gửi, với bản fork thì không có secret và token chỉ đọc. pull_request_target chạy theo quy trình của nhánh đích và có secret. Nếu trong đó lại lấy code của người lạ về chạy thì họ đọc được secret. Mình chỉ dùng nó cho việc không chạy code của họ, như gắn nhãn."
+        "answer": "pull_request chạy code của người gửi, với bản fork thì không có secret và token chỉ đọc. pull_request_target chạy quy trình của nhánh mặc định và có secret. Nếu trong đó lại lấy code của người lạ về chạy thì họ đọc được secret. Vì bị lợi dụng quá nhiều, từ tháng 12/2026 GitHub chặn nó theo mặc định ở repo công khai. Cần thật thì chỉ dùng cho việc không chạy code của họ, như gắn nhãn."
       },
       {
         "question": "Test lúc đạt lúc không trên CI thì xử lý thế nào?",
@@ -511,6 +599,24 @@
         ],
         "answer": 2,
         "explanation": "Không có khoá nằm sẵn thì không có gì để lộ."
+      }
+    ],
+    "terms": [
+      {
+        "term": "action",
+        "meaning": "Một bước làm sẵn do người khác viết, gọi lại bằng uses trong quy trình."
+      },
+      {
+        "term": "fork",
+        "meaning": "Bản sao của repo nằm trong tài khoản khác, thường dùng để góp code cho dự án mở."
+      },
+      {
+        "term": "OIDC",
+        "meaning": "Cách để GitHub chứng minh danh tính với AWS và nhận quyền tạm thời, không cần cất khoá."
+      },
+      {
+        "term": "secret",
+        "meaning": "Giá trị bí mật lưu trong cài đặt của repo, chỉ đưa cho quy trình lúc chạy."
       }
     ]
   }

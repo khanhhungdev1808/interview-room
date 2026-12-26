@@ -74,6 +74,24 @@
         "answer": 1,
         "explanation": "Nhờ vậy khỏi xếp hàng chờ trong giới hạn sáu kết nối."
       }
+    ],
+    "terms": [
+      {
+        "term": "ETag",
+        "meaning": "Mã đại diện cho phiên bản của nội dung. Trình duyệt gửi lại mã này để hỏi có gì đổi chưa."
+      },
+      {
+        "term": "QUIC",
+        "meaning": "Giao thức truyền dữ liệu chạy trên UDP, nền của HTTP/3."
+      },
+      {
+        "term": "TLS",
+        "meaning": "Lớp mã hoá của HTTPS."
+      },
+      {
+        "term": "no-store",
+        "meaning": "Cấm lưu nội dung ở bất cứ đâu."
+      }
     ]
   },
   "rest": {
@@ -151,6 +169,24 @@
         "answer": 0,
         "explanation": "Giữ kết nối lâu dễ bị các máy trung gian cắt."
       }
+    ],
+    "terms": [
+      {
+        "term": "mã chống trùng",
+        "meaning": "Mã do người gọi tạo, gửi kèm request. Máy chủ gặp lại mã cũ thì trả kết quả cũ thay vì làm lần nữa."
+      },
+      {
+        "term": "OWASP",
+        "meaning": "Tổ chức công bố danh sách những lỗi bảo mật web và API hay gặp nhất."
+      },
+      {
+        "term": "webhook",
+        "meaning": "Máy chủ này chủ động gọi vào địa chỉ của bạn khi có sự kiện."
+      },
+      {
+        "term": "If-Match",
+        "meaning": "Header nói \"chỉ sửa nếu bản hiện tại vẫn là bản này\", chống hai người đè nhau."
+      }
     ]
   },
   "auth": {
@@ -224,6 +260,123 @@
         "answer": 2,
         "explanation": "Không huỷ thì kẻ đã vào được vẫn còn ở trong."
       }
+    ],
+    "terms": [
+      {
+        "term": "token làm mới",
+        "meaning": "Khoá sống lâu, chỉ dùng để xin token ngắn hạn mới khi hết hạn."
+      },
+      {
+        "term": "XSS",
+        "meaning": "Lỗi để kẻ xấu chèn được JavaScript vào trang của bạn."
+      },
+      {
+        "term": "CSRF",
+        "meaning": "Lừa trình duyệt của người đã đăng nhập gửi một request mà họ không muốn."
+      },
+      {
+        "term": "PKCE",
+        "meaning": "Bước bổ sung của OAuth để mã đăng nhập bị lấy cắp giữa đường cũng vô dụng."
+      },
+      {
+        "term": "Policy",
+        "meaning": "Class của Laravel gom luật ai được làm gì với một loại dữ liệu."
+      }
+    ]
+  },
+  "web-security": {
+    "goal": "Nghĩ như kẻ tấn công để tìm lỗ hổng trong API của mình, và đặt nhiều lớp chặn.",
+    "parts": [
+      {
+        "title": "SSRF: mượn máy chủ của bạn để đi vào trong",
+        "text": "Tính năng \"nhập link ảnh để tải về\" cho phép người dùng quyết định máy chủ của bạn gọi đi đâu. Họ nhập địa chỉ nội bộ hoặc 169.254.169.254, nơi máy trên cloud trả về khoá tạm. Chặn bằng danh sách tên miền cho phép, kiểm tra địa chỉ IP sau khi phân giải tên, không tự đi theo chuyển hướng, và giới hạn mạng đi ra của máy chủ.",
+        "code": {
+          "language": "javascript",
+          "text": "import { lookup } from 'node:dns/promises'\nimport { BlockList, isIP } from 'node:net'\n\nconst internal = new BlockList()\nfor (const [net, bits] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16], ['127.0.0.0', 8], ['169.254.0.0', 16], ['0.0.0.0', 8]]) {\n  internal.addSubnet(net, bits)\n}\nexport async function assertPublic(raw) {\n  const url = new URL(raw)\n  if (url.protocol !== 'https:') throw new Error('Chỉ nhận https')\n  const { address } = await lookup(url.hostname, { family: 4 })\n  if (!isIP(address) || internal.check(address)) throw new Error('Địa chỉ không được phép')\n  return address // gọi thẳng tới địa chỉ này, đừng phân giải tên lần nữa\n}"
+        }
+      },
+      {
+        "title": "Header bảo vệ trong trình duyệt",
+        "text": "Content-Security-Policy chỉ cho chạy script từ nơi bạn khai, nên lỡ có XSS thì script lạ vẫn không chạy. Bật ở chế độ chỉ báo cáo trước để xem cái gì bị chặn. HSTS bắt trình duyệt luôn dùng HTTPS. nosniff cấm đoán kiểu file. frame-ancestors chặn trang khác nhúng trang của bạn để lừa bấm.",
+        "code": {
+          "language": "http",
+          "text": "Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\nStrict-Transport-Security: max-age=31536000; includeSubDomains\nX-Content-Type-Options: nosniff\nReferrer-Policy: strict-origin-when-cross-origin"
+        }
+      },
+      {
+        "title": "Lỗi logic không công cụ nào tìm thấy",
+        "text": "Đặt số lượng âm để được trừ tiền. Dùng một mã giảm giá trong mười request cùng lúc. Sửa giá trong request vì backend tin giá do giao diện gửi. Bỏ qua bước thanh toán bằng cách gọi thẳng API hoàn tất. Với mỗi API, hãy hỏi: nếu gọi sai thứ tự, gọi hai lần, gửi số lạ thì sao."
+      }
+    ],
+    "case": {
+      "title": "Nhật ký cho thấy hàng nghìn lần đăng nhập từ nhiều IP, vài tài khoản đã bị vào",
+      "situation": "Không phải dò mật khẩu ngẫu nhiên: mỗi tài khoản chỉ bị thử một lần và đúng ngay.",
+      "steps": [
+        "Đó là dùng danh sách mật khẩu lộ từ trang khác (credential stuffing).",
+        "Bắt các tài khoản đã bị vào đổi mật khẩu, huỷ phiên, báo cho chủ.",
+        "Giới hạn theo IP là chưa đủ: thêm giới hạn tổng số lần đăng nhập thất bại, thử thách khi bất thường, chặn mật khẩu đã lộ.",
+        "Khuyến khích xác thực hai lớp, bắt buộc với tài khoản quản trị."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn review một API mới về mặt bảo mật thế nào?",
+        "answer": "Mình đi theo dữ liệu. Vào từ đâu, có kiểm tra kiểu và giới hạn không. Ai được gọi, kiểm tra trên bản ghi nào. Ghép vào câu lệnh, đường dẫn file hay URL nào không. Trả ra có thừa trường nhạy cảm không. Gọi dồn dập thì sao. Lỗi có lộ chi tiết không. Rồi thử bằng tài khoản thứ hai."
+      },
+      {
+        "question": "JWT để trong cookie thì có cần lo CSRF không?",
+        "answer": "Có. Trình duyệt tự gửi cookie nên trang lạ gửi request được. Mình đặt SameSite=Lax hoặc Strict, kiểm tra header Origin, và thêm token CSRF cho thao tác thay đổi. SameSite không đủ khi có tên miền con không đáng tin. Để token trong header thì hết CSRF nhưng lại lo XSS đọc được."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Tính năng tải ảnh từ link do người dùng nhập. Rủi ro lớn nhất?",
+        "options": [
+          "Ảnh có bản quyền của người khác",
+          "Máy chủ bị dùng để gọi vào địa chỉ nội bộ",
+          "Ảnh quá lớn làm đầy ổ đĩa của khách"
+        ],
+        "answer": 1,
+        "explanation": "Đó là SSRF, có thể lộ khoá tạm của máy trên cloud."
+      },
+      {
+        "question": "Content-Security-Policy giúp gì khi lỡ có lỗi XSS?",
+        "options": [
+          "Chặn script không đến từ nơi đã khai",
+          "Tự xoá đoạn script khỏi database",
+          "Mã hoá cookie để script không đọc được"
+        ],
+        "answer": 0,
+        "explanation": "Nó là lớp chặn thứ hai, không thay cho việc escape."
+      },
+      {
+        "question": "Mỗi tài khoản bị thử đúng một lần và nhiều cái vào được ngay. Đây là gì?",
+        "options": [
+          "Dò mật khẩu bằng cách thử lần lượt",
+          "Lỗi SQL injection ở form đăng nhập",
+          "Dùng lại mật khẩu đã lộ từ trang khác"
+        ],
+        "answer": 2,
+        "explanation": "Người dùng đặt cùng một mật khẩu ở nhiều nơi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "SSRF",
+        "meaning": "Lừa máy chủ của bạn gọi vào địa chỉ nội bộ mà người ngoài không vào được."
+      },
+      {
+        "term": "Content-Security-Policy",
+        "meaning": "Header khai trang được chạy script và tải tài nguyên từ đâu."
+      },
+      {
+        "term": "HSTS",
+        "meaning": "Header bắt trình duyệt luôn dùng HTTPS với trang của bạn."
+      },
+      {
+        "term": "credential stuffing",
+        "meaning": "Dùng danh sách tài khoản lộ từ trang khác để thử đăng nhập vào trang của bạn."
+      }
     ]
   },
   "websocket": {
@@ -296,6 +449,20 @@
         ],
         "answer": 2,
         "explanation": "Họ nối lại và nhận bù, máy chủ không bị hết bộ nhớ."
+      }
+    ],
+    "terms": [
+      {
+        "term": "ping",
+        "meaning": "Tin nhỏ gửi định kỳ để biết đầu kia còn sống."
+      },
+      {
+        "term": "SSE",
+        "meaning": "Kết nối một chiều từ máy chủ xuống trình duyệt, chạy trên HTTP thường và tự nối lại."
+      },
+      {
+        "term": "Pub/Sub",
+        "meaning": "Kiểu gửi tin: ai đang nghe kênh thì nhận, không ai nghe thì tin mất."
       }
     ]
   },
@@ -374,6 +541,20 @@
         "answer": 0,
         "explanation": "Vì trường đó không được phép null nên lỗi lan lên trên."
       }
+    ],
+    "terms": [
+      {
+        "term": "DataLoader",
+        "meaning": "Công cụ gom nhiều yêu cầu lấy từng bản ghi thành một câu truy vấn."
+      },
+      {
+        "term": "persisted query",
+        "meaning": "Truy vấn đã đăng ký trước với máy chủ, app chỉ gửi mã của nó."
+      },
+      {
+        "term": "resolver",
+        "meaning": "Hàm lấy dữ liệu cho một trường trong GraphQL."
+      }
     ]
   },
   "grpc": {
@@ -450,6 +631,28 @@
         ],
         "answer": 2,
         "explanation": "Vì vậy thử lại phải kèm mã chống trùng."
+      }
+    ],
+    "terms": [
+      {
+        "term": "round_robin",
+        "meaning": "Chia lần lượt từng lời gọi cho các máy."
+      },
+      {
+        "term": "Envoy",
+        "meaning": "Proxy hiểu HTTP/2 và gRPC, hay dùng trong hệ thống nhiều dịch vụ."
+      },
+      {
+        "term": "headless service",
+        "meaning": "Loại Service của Kubernetes trả về địa chỉ của từng pod thay vì một địa chỉ chung."
+      },
+      {
+        "term": "service mesh",
+        "meaning": "Lớp proxy đứng cạnh mỗi dịch vụ, lo việc gọi nhau: chia tải, mã hoá, thử lại."
+      },
+      {
+        "term": "reserved",
+        "meaning": "Từ khoá trong .proto để giữ chỗ số trường đã bỏ, không cho dùng lại."
       }
     ]
   }

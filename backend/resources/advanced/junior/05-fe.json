@@ -1,4 +1,103 @@
 {
+  "html-css": {
+    "goal": "Viết CSS không vỡ khi dự án lớn dần, hiểu trình duyệt vẽ trang ra sao, và làm form dùng được bằng bàn phím.",
+    "parts": [
+      {
+        "title": "Trình duyệt vẽ trang qua ba bước",
+        "text": "Tính bố cục (layout), tô màu (paint), rồi ghép các lớp (composite). Đổi width hay top thì phải làm lại cả ba. Đổi transform và opacity thường chỉ cần bước cuối, nên hoạt ảnh mượt. Đọc offsetHeight ngay sau khi sửa kiểu sẽ ép trình duyệt tính bố cục lại lập tức, làm trong vòng lặp thì trang giật.",
+        "code": {
+          "language": "css",
+          "text": "/* Mượt: chỉ ghép lại lớp đã vẽ */\n.menu { transform: translateX(-100%); transition: transform 0.2s; }\n.menu.open { transform: none; }\n\n/* Tôn trọng người đã tắt hiệu ứng trong hệ điều hành */\n@media (prefers-reduced-motion: reduce) {\n  .menu { transition: none; }\n}"
+        }
+      },
+      {
+        "title": "Biến CSS và chế độ tối",
+        "text": "Màu, khoảng cách, cỡ chữ đặt thành biến ở một chỗ. Đổi biến là cả trang đổi theo. Đặt tên theo vai trò như --text, --surface, đừng đặt theo màu như --gray-500, vì ở chế độ tối thì vai trò giữ nguyên còn màu thì đổi. clamp() cho cỡ chữ co theo màn hình mà không cần nhiều media query.",
+        "code": {
+          "language": "css",
+          "text": ":root {\n  color-scheme: light dark;\n  --surface: light-dark(#ffffff, #10201d);\n  --text: light-dark(#0f211d, #e9f3ef);\n  --space: 16px;\n}\nbody { background: var(--surface); color: var(--text); }\nh1 { font-size: clamp(28px, 5vw, 48px); }"
+        }
+      },
+      {
+        "title": "Component tự biết mình rộng bao nhiêu",
+        "text": "Thẻ sản phẩm nằm ở cột rộng và cột hẹp cần hai cách trình bày, mà media query chỉ biết bề rộng màn hình. Container query xét bề rộng của khung chứa, nên cùng một thẻ đặt ở đâu cũng đúng. :has() cho phép đổi kiểu của cha dựa vào con, như tô đỏ cả nhóm khi ô bên trong sai.",
+        "code": {
+          "language": "css",
+          "text": ".card-box { container-type: inline-size; }\n@container (min-width: 420px) {\n  .card { grid-template-columns: 140px 1fr; }\n}\n.field:has(input:user-invalid) { color: #b3261e; }"
+        }
+      }
+    ],
+    "case": {
+      "title": "Trang bị nhảy khi đang đọc, bấm nhầm sang nút khác",
+      "situation": "Khách trên điện thoại than phiền, máy tính mạng nhanh thì không thấy.",
+      "steps": [
+        "Ảnh và quảng cáo không có kích thước, tải xong mới đẩy nội dung xuống. Chỉ số đo việc này là CLS.",
+        "Đặt width và height cho mọi ảnh, trình duyệt sẽ giữ chỗ trước theo tỷ lệ.",
+        "Vùng tải sau thì đặt min-height hoặc khung chờ đúng cỡ. Thông báo thì phủ lên trên, không chèn vào giữa.",
+        "Font chữ tải chậm cũng làm nhảy: dùng font-display và font dự phòng có cỡ gần giống."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Vì sao z-index 9999 mà vẫn nằm dưới phần khác?",
+        "answer": "Vì z-index chỉ so trong cùng một nhóm xếp chồng. Cha có transform, opacity dưới 1, hay position kèm z-index thì tạo ra nhóm mới, con có số lớn cỡ nào cũng không vượt ra ngoài cha. Mình tìm cha nào tạo nhóm bằng DevTools, rồi đưa phần tử ra ngoài, hoặc dùng thẻ dialog vì nó nằm ở lớp trên cùng."
+      },
+      {
+        "question": "Bạn chọn Tailwind, CSS Modules hay viết CSS thường?",
+        "answer": "Mình xem dự án có sẵn gì. Tailwind nhanh, không phải nghĩ tên, kích thước nhất quán, nhưng HTML dài và phải học. CSS Modules hay scoped của Vue giữ CSS thường mà không đụng tên nhau. Quan trọng hơn là có bộ biến chung và component dùng lại, thiếu hai thứ đó thì cách nào cũng loạn."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hoạt ảnh trượt menu bị giật khi đổi thuộc tính left. Đổi sang gì?",
+        "options": [
+          "margin-left, vì ít ảnh hưởng tới phần tử khác",
+          "transform: translateX, vì thường không phải tính lại bố cục",
+          "width, vì trình duyệt tối ưu sẵn cho nó"
+        ],
+        "answer": 1,
+        "explanation": "transform và opacity thường chỉ cần ghép lại lớp."
+      },
+      {
+        "question": "Cùng một thẻ sản phẩm nằm ở cột chính và cột bên, cần hai kiểu trình bày. Dùng gì?",
+        "options": [
+          "Media query theo bề rộng màn hình",
+          "Hai component viết riêng cho hai nơi",
+          "Container query theo bề rộng khung chứa"
+        ],
+        "answer": 2,
+        "explanation": "Trên cùng một màn hình, hai cột có bề rộng khác nhau."
+      },
+      {
+        "question": "Nội dung bị đẩy xuống khi ảnh tải xong. Cách sửa đơn giản nhất?",
+        "options": [
+          "Khai width và height cho ảnh",
+          "Tải ảnh bằng JavaScript sau cùng",
+          "Đặt ảnh làm nền bằng background-image"
+        ],
+        "answer": 0,
+        "explanation": "Có tỷ lệ thì trình duyệt giữ chỗ trước khi ảnh về."
+      }
+    ],
+    "terms": [
+      {
+        "term": "CLS",
+        "meaning": "Chỉ số đo nội dung bị nhảy vị trí trong lúc trang đang tải."
+      },
+      {
+        "term": "Container query",
+        "meaning": "Luật CSS xét bề rộng của khung chứa thay vì của cả màn hình."
+      },
+      {
+        "term": "clamp()",
+        "meaning": "Hàm CSS cho một giá trị co giãn giữa mức nhỏ nhất và lớn nhất."
+      },
+      {
+        "term": "nhóm xếp chồng",
+        "meaning": "Nhóm phần tử được so z-index với nhau. Con không vượt ra ngoài nhóm của cha."
+      }
+    ]
+  },
   "react": {
     "goal": "Tìm đúng nguyên nhân render thừa, dùng effect đúng chỗ, và quản lý dữ liệu từ server.",
     "parts": [
@@ -73,6 +172,28 @@
         ],
         "answer": 2,
         "explanation": "Vì vậy đừng để dữ liệu đổi liên tục vào một Context lớn."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Profiler",
+        "meaning": "Phần trong React DevTools cho biết component nào chạy lại và tốn bao lâu."
+      },
+      {
+        "term": "TanStack Query",
+        "meaning": "Thư viện tải và nhớ dữ liệu từ máy chủ: lo sẵn trạng thái tải, lỗi, thử lại và làm mới."
+      },
+      {
+        "term": "useDeferredValue",
+        "meaning": "Hook cho phép phần nặng cập nhật chậm hơn, để ô nhập luôn phản hồi ngay."
+      },
+      {
+        "term": "React Compiler",
+        "meaning": "Công cụ tự thêm việc nhớ kết quả lúc build, nên ít phải viết useMemo bằng tay."
+      },
+      {
+        "term": "Zustand",
+        "meaning": "Thư viện nhỏ để giữ state dùng chung nhiều nơi."
       }
     ]
   },
@@ -151,6 +272,24 @@
         "answer": 1,
         "explanation": "Mọi thứ file đó import đều trở thành code phía trình duyệt."
       }
+    ],
+    "terms": [
+      {
+        "term": "Suspense",
+        "meaning": "Thành phần của React: hiện nội dung thay thế trong lúc phần bên trong còn đang tải."
+      },
+      {
+        "term": "Server Action",
+        "meaning": "Hàm chạy ở máy chủ mà giao diện gọi được như hàm thường. Thực chất là một API."
+      },
+      {
+        "term": "revalidatePath",
+        "meaning": "Lệnh báo Next.js rằng trang này đã cũ, lần sau dựng lại."
+      },
+      {
+        "term": "CDN",
+        "meaning": "Mạng máy chủ đặt ở nhiều nơi, giữ sẵn nội dung gần người dùng."
+      }
     ]
   },
   "vue": {
@@ -228,6 +367,28 @@
         "answer": 1,
         "explanation": "Như vậy Vue không phải bọc Proxy cho từng dòng."
       }
+    ],
+    "terms": [
+      {
+        "term": "Proxy",
+        "meaning": "Lớp bọc quanh object trong JavaScript, chặn được mỗi lần đọc và ghi. Vue dùng nó để biết dữ liệu đổi."
+      },
+      {
+        "term": "destructure",
+        "meaning": "Lấy thuộc tính ra thành biến riêng, như const { a } = obj."
+      },
+      {
+        "term": "shallowRef",
+        "meaning": "Ref chỉ theo dõi việc thay cả giá trị, không theo dõi bên trong. Hợp với danh sách lớn chỉ để đọc."
+      },
+      {
+        "term": "Composable",
+        "meaning": "Hàm dùng lại logic có trạng thái, tên thường bắt đầu bằng use."
+      },
+      {
+        "term": "Pinia",
+        "meaning": "Thư viện chính thức của Vue để giữ state dùng chung nhiều trang."
+      }
     ]
   },
   "angular": {
@@ -304,6 +465,28 @@
         ],
         "answer": 1,
         "explanation": "Angular chỉ kiểm tra khi input, sự kiện hoặc signal liên quan thay đổi."
+      }
+    ],
+    "terms": [
+      {
+        "term": "OnPush",
+        "meaning": "Chế độ chỉ kiểm tra lại component khi input, sự kiện hoặc signal của nó đổi."
+      },
+      {
+        "term": "switchMap",
+        "meaning": "Có việc mới thì huỷ việc cũ. Hợp với ô tìm kiếm."
+      },
+      {
+        "term": "exhaustMap",
+        "meaning": "Đang bận thì bỏ qua việc mới. Hợp với nút gửi đơn."
+      },
+      {
+        "term": "catchError",
+        "meaning": "Bắt lỗi trong một luồng RxJS và thay bằng giá trị khác."
+      },
+      {
+        "term": "@defer",
+        "meaning": "Khối trong template chỉ tải code của phần đó khi cần tới."
       }
     ]
   }

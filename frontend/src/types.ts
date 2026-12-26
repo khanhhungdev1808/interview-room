@@ -135,6 +135,8 @@ export interface DeepLesson {
   parts: { title: string; text: string; code?: { language: string; text: string } }[]
   case: { title: string; situation: string; steps: string[] }
   questions: { question: string; answer: string }[]
+  /** Từ mới gặp ở mức này. */
+  terms: { term: string; meaning: string }[]
   quiz: { question: string; options: string[] }[]
   completed: boolean
 }
@@ -187,7 +189,7 @@ export interface GlossaryData {
   names: Record<string, string[]>
   /** Thuật ngữ trong bài đủ riêng để nhận ra ở mọi nơi. */
   everywhere: string[]
-  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: LessonTerm[] }[]
+  lessons: { slug: string; title: string; what: string; does: string; role: string; terms: LessonTerm[]; deep_terms?: { term: string; meaning: string }[] }[]
 }
 
 export interface Explanation {

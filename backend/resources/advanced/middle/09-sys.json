@@ -70,6 +70,16 @@
         "answer": 2,
         "explanation": "Lúc quyết định thì phải đọc và trừ ở nguồn gốc."
       }
+    ],
+    "terms": [
+      {
+        "term": "nhật ký thay đổi",
+        "meaning": "Danh sách mọi thay đổi database ghi lại theo thứ tự, công cụ khác đọc được."
+      },
+      {
+        "term": "làm nóng",
+        "meaning": "Nạp sẵn dữ liệu hay dùng vào cache trước khi đón người dùng."
+      }
     ]
   },
   "message-queue": {
@@ -142,6 +152,24 @@
         ],
         "answer": 1,
         "explanation": "Dồn tất cả một lúc có thể làm sập chính dịch vụ vừa sửa."
+      }
+    ],
+    "terms": [
+      {
+        "term": "Temporal",
+        "meaning": "Hệ thống chạy quy trình dài nhiều bước, máy tắt thì chạy tiếp từ bước dở."
+      },
+      {
+        "term": "SQS",
+        "meaning": "Dịch vụ hàng đợi có sẵn của AWS."
+      },
+      {
+        "term": "SKIP LOCKED",
+        "meaning": "Bỏ qua dòng người khác đang khoá, nhờ đó nhiều worker lấy việc không giẫm nhau."
+      },
+      {
+        "term": "trace",
+        "meaning": "Dấu vết một việc đi qua những dịch vụ nào."
       }
     ]
   },
@@ -216,6 +244,28 @@
         "answer": 0,
         "explanation": "Hai nhóm có vị trí đọc độc lập nhau."
       }
+    ],
+    "terms": [
+      {
+        "term": "Watermark",
+        "meaning": "Mốc thời gian coi như đã nhận đủ tin tới lúc đó."
+      },
+      {
+        "term": "event sourcing",
+        "meaning": "Lưu mọi sự kiện đã xảy ra và tính ra trạng thái từ chúng."
+      },
+      {
+        "term": "KRaft",
+        "meaning": "Cách Kafka tự quản lý cụm mà không cần ZooKeeper."
+      },
+      {
+        "term": "min.insync.replicas",
+        "meaning": "Số bản sao tối thiểu phải nhận được thì mới báo ghi xong."
+      },
+      {
+        "term": "Flink",
+        "meaning": "Hệ thống xử lý luồng dữ liệu lớn, có trạng thái và cửa sổ thời gian."
+      }
     ]
   },
   "microservices": {
@@ -289,6 +339,16 @@
         "answer": 0,
         "explanation": "Ranh giới đang cắt ngang qua một việc trọn vẹn."
       }
+    ],
+    "terms": [
+      {
+        "term": "định luật Conway",
+        "meaning": "Hệ thống thường có hình dạng giống cách các đội trao đổi với nhau."
+      },
+      {
+        "term": "contract test",
+        "meaning": "Test bảo đảm bên cung cấp vẫn trả đúng thứ mà bên gọi cần."
+      }
     ]
   },
   "nginx": {
@@ -361,6 +421,111 @@
         ],
         "answer": 1,
         "explanation": "Gói tin đã làm nghẽn đường trước khi Nginx kịp từ chối."
+      }
+    ],
+    "terms": [
+      {
+        "term": "least_conn",
+        "meaning": "Gửi request mới tới máy đang giữ ít kết nối nhất."
+      },
+      {
+        "term": "keepalived",
+        "meaning": "Phần mềm cho hai máy dùng chung một IP, máy này chết thì máy kia nhận."
+      },
+      {
+        "term": "API gateway",
+        "meaning": "Cửa vào chung của nhiều API: kiểm tra khoá, hạn mức, ghi log."
+      },
+      {
+        "term": "ACME",
+        "meaning": "Giao thức xin và gia hạn chứng chỉ TLS tự động, Let's Encrypt dùng nó."
+      }
+    ]
+  },
+  "system-design": {
+    "goal": "Dẫn dắt một thiết kế từ mơ hồ tới vận hành: định lượng, chọn đánh đổi, và lên đường đi từng bước.",
+    "parts": [
+      {
+        "title": "Yêu cầu phi chức năng phải có số",
+        "text": "\"Nhanh\" và \"ổn định\" không thiết kế được. Đổi thành: p95 dưới 300 mili giây, sống 99,9%, mất tối đa 5 phút dữ liệu, chi phí dưới 2.000 đô la mỗi tháng. Mỗi con số loại bỏ nhiều phương án. 99,99% cho phép hỏng 4 phút mỗi tháng, tức là con người không kịp xử lý, mọi thứ phải tự hồi phục. Hỏi xem khách có cần tới mức đó không.",
+        "code": {
+          "language": "text",
+          "text": "Đường đi của một lần đặt hàng, ngân sách p95 là 300 ms\n  CDN và TLS            40\n  Chia tải               5\n  Kiểm tra quyền        10   (cache 30 giây)\n  Đọc giỏ và giá        25   (Redis)\n  Trừ kho, ghi đơn      60   (một transaction)\n  Tạo thanh toán       120   (bên ngoài, timeout 2 s, hỏng thì chuyển sang chờ)\n  Còn dư                40"
+        }
+      },
+      {
+        "title": "Thiết kế cho lúc hỏng",
+        "text": "Chia người dùng thành từng ô độc lập (cell), mỗi ô có máy và database riêng. Lỗi ở một ô chỉ ảnh hưởng vài phần trăm khách, và bản mới đưa lên từng ô. Phần phụ hỏng thì phần chính vẫn chạy: không có gợi ý thì hiện hàng bán chạy. Xếp sẵn thứ gì được tắt trước khi quá tải."
+      },
+      {
+        "title": "Đi từ hệ thống hiện tại tới đích",
+        "text": "Thiết kế đẹp mà không có đường tới thì vô dụng. Chia thành các bước, mỗi bước chạy được và có lợi riêng, có cách quay lại. Ghi song song, so sánh, chuyển dần, dọn dẹp. Bước dọn dẹp hay bị bỏ, nên phải nằm trong kế hoạch ngay từ đầu, kèm người chịu trách nhiệm."
+      }
+    ],
+    "case": {
+      "title": "Thiết kế hệ thống thông báo cho 30 triệu người, có kênh push, mail, SMS",
+      "situation": "Trước đây một chiến dịch làm trễ cả mã đăng nhập.",
+      "steps": [
+        "Tách hai đường hoàn toàn: việc gấp như mã đăng nhập, và chiến dịch. Hàng đợi, worker, hạn mức nhà cung cấp đều riêng.",
+        "Nhận yêu cầu thì lưu và trả lời ngay. Bước sau lo: lọc theo lựa chọn người dùng, giờ yên tĩnh, gộp trùng, chọn kênh.",
+        "Gửi 30 triệu trong 2 giờ là khoảng 4.200 mỗi giây, chia theo hạn mức từng nhà cung cấp, có nhà dự phòng.",
+        "Mỗi tin có mã chống trùng và trạng thái: đã gửi, đã tới, đã mở. Chiến dịch dừng được giữa chừng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn trình bày một thiết kế cho người không làm kỹ thuật thế nào?",
+        "answer": "Bắt đầu bằng vấn đề của họ và điều gì sẽ khác đi. Đưa hai ba phương án với chi phí, thời gian, rủi ro bằng ngôn ngữ của họ, và nói mình khuyên phương án nào. Nêu điều chưa biết. Hình vẽ ít ô. Chi tiết để ở phụ lục cho đội kỹ thuật. Kết thúc bằng quyết định mình cần họ đưa ra."
+      },
+      {
+        "question": "Khi nào nên viết lại từ đầu?",
+        "answer": "Rất hiếm. Khi công nghệ nền không còn được hỗ trợ, hoặc yêu cầu đã khác hẳn tới mức cách cũ không uốn được. Hệ thống cũ chứa nhiều năm sửa lỗi mà không ai ghi lại. Mình thử thay từng phần trước, đo tiến độ bằng phần trăm lưu lượng đã chuyển. Nếu vẫn phải viết lại thì đóng băng phạm vi và cho khách dùng phần nhỏ thật sớm."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mục tiêu 99,99% mỗi tháng đòi hỏi điều gì?",
+        "options": [
+          "Có người trực 24 giờ là đủ",
+          "Hệ thống phải tự hồi phục, không chờ người",
+          "Mỗi tháng được bảo trì một giờ"
+        ],
+        "answer": 1,
+        "explanation": "Chỉ được hỏng khoảng 4 phút, ít hơn thời gian một người kịp mở máy."
+      },
+      {
+        "question": "Chia người dùng thành các ô độc lập để được gì?",
+        "options": [
+          "Một lỗi chỉ ảnh hưởng một phần nhỏ khách",
+          "Mỗi request chạy nhanh gấp nhiều lần",
+          "Không cần sao lưu từng ô nữa"
+        ],
+        "answer": 0,
+        "explanation": "Bản mới cũng được đưa lên từng ô nên lỗi bị chặn sớm."
+      },
+      {
+        "question": "Chiến dịch 30 triệu tin làm trễ mã đăng nhập. Sửa kiến trúc thế nào?",
+        "options": [
+          "Gửi chiến dịch vào ban đêm",
+          "Tăng gấp đôi số worker dùng chung",
+          "Tách hẳn hai đường, từ hàng đợi tới hạn mức"
+        ],
+        "answer": 2,
+        "explanation": "Dùng chung bất kỳ khâu nào thì khâu đó vẫn nghẽn chung."
+      }
+    ],
+    "terms": [
+      {
+        "term": "p95",
+        "meaning": "95% request nhanh hơn con số này."
+      },
+      {
+        "term": "cell",
+        "meaning": "Ô độc lập có máy và database riêng, phục vụ một phần người dùng."
+      },
+      {
+        "term": "phi chức năng",
+        "meaning": "Yêu cầu về tốc độ, độ ổn định, chi phí, bảo mật, khác với chức năng người dùng bấm được."
       }
     ]
   }
