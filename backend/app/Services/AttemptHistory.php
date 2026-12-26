@@ -7,7 +7,7 @@ use App\Enums\SessionStatus;
 use App\Models\SessionQuestion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 /** Những câu người dùng đã trả lời trong các buổi đã kết thúc. */
 class AttemptHistory
@@ -22,11 +22,27 @@ class AttemptHistory
     public function latest(User $user): Collection
     {
         // keyBy giữ phần tử sau cùng khi trùng khoá, nên xếp cũ trước mới sau.
-        return $this->finished($user)->with(['answer', 'question'])->orderBy('id')->get()->keyBy(fn (SessionQuestion $q) => $q->key());
+        // Chỉ lấy điểm. Phần nhận xét của AI rất nặng, nạp hết thì người luyện lâu sẽ tốn hàng chục MB mỗi lần mở trang.
+        return $this->finished($user)->with('answer:id,session_question_id,score')->orderBy('id')->get()->keyBy(fn (SessionQuestion $q) => $q->key());
+    }
+
+    /**
+     * Những câu dưới điểm đạt, yếu nhất trước, kèm câu gốc trong ngân hàng để hỏi lại.
+     *
+     * @return Collection<int, SessionQuestion>
+     */
+    public function weak(User $user, int $count): Collection
+    {
+        return $this->weakest($user)->take($count)->load('question');
+    }
+
+    public function weakCount(User $user): int
+    {
+        return $this->weakest($user)->count();
     }
 
     /** @return Collection<int, SessionQuestion> */
-    public function weak(User $user): Collection
+    private function weakest(User $user): Collection
     {
         return $this->latest($user)
             ->filter(fn (SessionQuestion $q) => (int) $q->answer?->score < self::WEAK_BELOW)

@@ -43,7 +43,7 @@ class StatsService
             ]),
             'activity' => $this->activity->for($user),
             'due_count' => $this->reviews->due($user)->count(),
-            'weak_count' => $this->history->weak($user)->count(),
+            'weak_count' => $this->history->weakCount($user),
         ];
     }
 }
