@@ -148,6 +148,14 @@ class InterviewService
         return $session;
     }
 
+    public function delete(InterviewSession $session): void
+    {
+        DB::transaction(function () use ($session) {
+            $this->reviews->detach($session);
+            $session->delete();
+        });
+    }
+
     /** Tạo link xem kết quả; gọi lại vẫn trả về link cũ. */
     public function share(InterviewSession $session): InterviewSession
     {

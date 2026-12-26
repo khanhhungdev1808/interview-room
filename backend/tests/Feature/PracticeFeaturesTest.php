@@ -80,6 +80,46 @@ class PracticeFeaturesTest extends TestCase
         $this->assertDatabaseCount('review_cards', 3);
     }
 
+    public function test_deleting_a_session_keeps_the_schedule_of_questions_seen_elsewhere(): void
+    {
+        $first = $this->start();
+        $this->finish($first, [9, 9, 9]);
+        $second = $this->start();
+        $this->finish($second, [9, 9, 3]);
+        $boxes = $this->user->reviewCards()->orderBy('question_key')->pluck('box', 'question_key')->all();
+
+        $this->deleteJson("/api/sessions/{$second['id']}")->assertNoContent();
+
+        $this->assertSame($boxes, $this->user->reviewCards()->orderBy('question_key')->pluck('box', 'question_key')->all());
+        // Thẻ phải trỏ về câu còn tồn tại, không thì đến hạn sẽ không mở được.
+        $this->travelTo(now()->addDays(60));
+        $this->assertCount(3, $this->start(['source' => 'review'])['questions']);
+    }
+
+    public function test_deleting_the_only_session_of_a_question_drops_its_card(): void
+    {
+        $session = $this->start();
+        $this->finish($session, [9, 9, 9]);
+
+        $this->deleteJson("/api/sessions/{$session['id']}")->assertNoContent();
+
+        $this->assertDatabaseCount('review_cards', 0);
+    }
+
+    public function test_deleting_a_session_keeps_cards_of_ai_written_questions(): void
+    {
+        $body = ['source' => 'job_description', 'level' => 2, 'question_count' => 3, 'job_description' => str_repeat('Cần biết Laravel. ', 5)];
+        $first = $this->postJson('/api/sessions', $body)->assertCreated()->json('data');
+        $second = $this->postJson('/api/sessions', $body)->assertCreated()->json('data');
+        $this->finish($this->getJson("/api/sessions/{$first['id']}")->json('data'), [9, 9, 9]);
+        $this->finish($this->getJson("/api/sessions/{$second['id']}")->json('data'), [9, 9, 9]);
+        $this->assertDatabaseCount('review_cards', 3);
+
+        $this->deleteJson("/api/sessions/{$second['id']}")->assertNoContent();
+
+        $this->assertDatabaseCount('review_cards', 3);
+    }
+
     public function test_completing_twice_does_not_move_cards_twice(): void
     {
         $session = $this->start();

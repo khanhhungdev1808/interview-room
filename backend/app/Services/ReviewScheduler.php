@@ -22,7 +22,10 @@ class ReviewScheduler
 
     private const PASS = 6;
 
-    public function __construct(private readonly LocalCalendar $calendar) {}
+    public function __construct(
+        private readonly LocalCalendar $calendar,
+        private readonly AttemptHistory $history,
+    ) {}
 
     /** Gọi khi buổi vừa kết thúc, trong cùng transaction chốt điểm. */
     public function record(InterviewSession $session): void
@@ -40,6 +43,32 @@ class ReviewScheduler
                 'box' => $box,
                 'due_on' => $this->calendar->today()->addDays(self::INTERVALS[$box])->toDateString(),
             ]);
+        }
+    }
+
+    /**
+     * Gọi trước khi xoá một buổi. Thẻ ôn trỏ vào câu của buổi đó và sẽ bị xoá theo,
+     * nên chuyển sang lần gần nhất gặp câu ấy ở buổi khác. Không còn buổi nào khác thì để nó mất.
+     */
+    public function detach(InterviewSession $session): void
+    {
+        $leaving = $session->questions()->get(['id', 'question_id', 'content']);
+        $cards = ReviewCard::query()->where('user_id', $session->user_id)->whereIn('session_question_id', $leaving->modelKeys())->get();
+        if ($cards->isEmpty()) {
+            return;
+        }
+
+        $others = $this->history->finished($session->user)
+            ->where('interview_session_id', '!=', $session->id)
+            ->where(fn ($q) => $q->whereIn('question_id', $leaving->pluck('question_id')->filter())
+                ->orWhere(fn ($q) => $q->whereNull('question_id')->whereIn('content', $leaving->whereNull('question_id')->pluck('content'))))
+            ->orderBy('id')->get(['id', 'question_id', 'content'])
+            ->keyBy(fn (SessionQuestion $q) => $q->key());
+
+        foreach ($cards as $card) {
+            if ($other = $others->get($card->question_key)) {
+                $card->update(['session_question_id' => $other->id]);
+            }
         }
     }
 

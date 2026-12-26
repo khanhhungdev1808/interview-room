@@ -57,7 +57,7 @@ class InterviewSessionController extends Controller
     public function destroy(InterviewSession $session): Response
     {
         Gate::authorize('access', $session);
-        $session->delete();
+        $this->interviews->delete($session);
 
         return response()->noContent();
     }
