@@ -54,6 +54,14 @@ class InterviewSessionController extends Controller
         return $this->detail($this->interviews->complete($session));
     }
 
+    /** Nhận xét cả buổi từng bị lỗi thì cho làm lại. */
+    public function retrySummary(InterviewSession $session): JsonResponse
+    {
+        Gate::authorize('access', $session);
+
+        return $this->detail($this->interviews->retrySummary($session))->response()->setStatusCode(202);
+    }
+
     public function destroy(InterviewSession $session): Response
     {
         Gate::authorize('access', $session);

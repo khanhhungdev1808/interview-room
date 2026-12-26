@@ -1080,6 +1080,61 @@
         }
       }
     },
+    "/sessions/{session}/summary": {
+      "post": {
+        "tags": [
+          "Phỏng vấn"
+        ],
+        "summary": "Viết lại nhận xét cả buổi sau khi bị lỗi",
+        "description": "Chỉ gọi AI khi lần trước bị lỗi. Tính vào số lượt AI trong ngày.",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Đã nhận, nhận xét viết ở nền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tồn tại hoặc không phải của bạn"
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          },
+          "429": {
+            "description": "Vượt giới hạn lượt gọi"
+          }
+        }
+      }
+    },
     "/sessions/{session}/share": {
       "post": {
         "tags": [

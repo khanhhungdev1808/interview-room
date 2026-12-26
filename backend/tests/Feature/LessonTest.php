@@ -197,4 +197,26 @@ class LessonTest extends TestCase
 
         $this->assertSame(['Đi qua middleware chung', 'Ý quản trị viên tự viết'], Question::where('code', 'laravel-01')->first()->key_points);
     }
+
+    public function test_saved_code_always_fits_the_column(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lesson = collect(app(LessonLibrary::class)->groups())->flatMap(fn (array $g) => $g['lessons'])->first(fn (array $l) => isset($l['tasks']));
+        $url = "/api/lessons/{$lesson['slug']}/practice/{$lesson['tasks'][0]['id']}";
+
+        // Mỗi biểu tượng nặng 4 byte. Bài dài nhất được nhận vẫn phải lưu được vào cột TEXT 65.535 byte của MySQL.
+        $longest = str_repeat('😀', 16000);
+        $this->assertLessThanOrEqual(65535, strlen($longest));
+        $this->putJson($url, ['code' => $longest, 'solved' => false])->assertNoContent();
+        $this->putJson($url, ['code' => $longest.'x', 'solved' => false])->assertJsonValidationErrorFor('code');
+    }
+
+    public function test_the_glossary_is_not_sent_again_when_unchanged(): void
+    {
+        $etag = $this->getJson('/api/glossary')->assertOk()->headers->get('ETag');
+        $this->assertNotNull($etag);
+
+        // Nginx nén nội dung nên đổi ETag sang dạng yếu, có W/ ở đầu.
+        $this->withHeader('If-None-Match', "W/{$etag}")->getJson('/api/glossary')->assertStatus(304);
+    }
 }

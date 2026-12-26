@@ -20,7 +20,8 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('reset-password', [PasswordResetController::class, 'reset']);
 });
 Route::get('catalog', CatalogController::class);
-Route::get('glossary', [LessonController::class, 'glossary']);
+// Bảng thuật ngữ nặng mà ít đổi: trình duyệt giữ bản cũ, chỉ hỏi lại xem có gì mới không.
+Route::get('glossary', [LessonController::class, 'glossary'])->middleware('cache.headers:private;no_cache;etag');
 Route::get('lessons', [LessonController::class, 'index']);
 Route::get('lessons/{slug}', [LessonController::class, 'show']);
 Route::post('lessons/{slug}/quiz', [LessonController::class, 'quiz'])->middleware('throttle:30,1');
@@ -46,6 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('sessions/{session}', [InterviewSessionController::class, 'show']);
     Route::delete('sessions/{session}', [InterviewSessionController::class, 'destroy']);
     Route::post('sessions/{session}/complete', [InterviewSessionController::class, 'complete']);
+    Route::post('sessions/{session}/summary', [InterviewSessionController::class, 'retrySummary'])->middleware('throttle:ai');
 
     Route::post('sessions/{session}/share', [SharedSessionController::class, 'store']);
     Route::delete('sessions/{session}/share', [SharedSessionController::class, 'destroy']);

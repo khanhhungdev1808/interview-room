@@ -120,6 +120,44 @@ class PracticeFeaturesTest extends TestCase
         $this->assertDatabaseCount('review_cards', 3);
     }
 
+    public function test_a_failed_summary_can_be_retried(): void
+    {
+        $session = $this->start();
+        $this->finish($session, [9, 9, 9]);
+        $url = "/api/sessions/{$session['id']}/summary";
+        InterviewSession::query()->whereKey($session['id'])->update(['summary' => null, 'summary_status' => 'failed']);
+
+        $this->postJson($url)->assertAccepted()->assertJsonPath('data.summary_status', 'done')->assertJsonPath('data.summary.overview', 'Nhận xét 3 câu.');
+
+        // Đã có nhận xét thì gọi lại không tốn thêm lượt AI.
+        Queue::fake();
+        $this->postJson($url)->assertAccepted();
+        Queue::assertNothingPushed();
+        $this->actingAs(User::factory()->create())->postJson($url)->assertNotFound();
+    }
+
+    public function test_an_unfinished_session_has_no_summary_to_retry(): void
+    {
+        $session = $this->start();
+
+        $this->postJson("/api/sessions/{$session['id']}/summary")->assertUnprocessable();
+    }
+
+    public function test_daily_ai_limit_only_counts_when_ai_is_on(): void
+    {
+        config(['interview.daily_limit' => 1]);
+        $session = $this->start();
+        $answer = fn (int $i) => $this->putJson("/api/sessions/{$session['id']}/questions/{$session['questions'][$i]['id']}/answer", ['content' => 'x']);
+
+        $this->interviewer->ai = false;
+        $answer(0)->assertAccepted();
+        $answer(1)->assertAccepted();
+
+        $this->interviewer->ai = true;
+        $answer(0)->assertAccepted();
+        $answer(1)->assertTooManyRequests()->assertHeader('Retry-After');
+    }
+
     public function test_completing_twice_does_not_move_cards_twice(): void
     {
         $session = $this->start();

@@ -10,7 +10,8 @@ class SavePracticeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => ['nullable', 'string', 'max:20000'],
+            // Cột TEXT của MySQL chứa 65.535 byte, mỗi ký tự nặng tối đa 4 byte.
+            'code' => ['nullable', 'string', 'max:16000'],
             'solved' => ['required', 'boolean'],
         ];
     }

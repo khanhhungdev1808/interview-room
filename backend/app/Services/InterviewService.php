@@ -50,7 +50,7 @@ class InterviewService
 
     public function startFromWeak(User $user, SessionOptions $options): InterviewSession
     {
-        return $this->start($user, SessionSource::Weak, $options, $this->repeat($this->history->weak($user)->take($options->count), $options->language));
+        return $this->start($user, SessionSource::Weak, $options, $this->repeat($this->history->weak($user, $options->count), $options->language));
     }
 
     public function startFromReview(User $user, SessionOptions $options): InterviewSession
@@ -146,6 +146,21 @@ class InterviewService
         }
 
         return $session;
+    }
+
+    public function retrySummary(InterviewSession $session): InterviewSession
+    {
+        if ($session->summary_status === null) {
+            throw ValidationException::withMessages(['session' => 'Buổi này không có phần nhận xét.']);
+        }
+        // Đổi trạng thái ngay trong câu lệnh, để bấm hai lần liền cũng chỉ gọi AI một lần.
+        $retrying = InterviewSession::query()->whereKey($session->id)->where('summary_status', SummaryStatus::Failed)
+            ->update(['summary_status' => SummaryStatus::Pending]);
+        if ($retrying) {
+            SummarizeSession::dispatch($session->id);
+        }
+
+        return $session->refresh();
     }
 
     public function delete(InterviewSession $session): void

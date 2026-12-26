@@ -16,6 +16,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -46,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
         // Ngoài production, N+1 và gán sai cột sẽ báo lỗi ngay thay vì âm thầm bỏ qua.
         Model::shouldBeStrict(! $this->app->isProduction());
 
+        Password::defaults(fn () => Password::min(8));
+
         Gate::define('admin', fn (User $user) => $user->is_admin);
 
         ResetPassword::toMailUsing(function (User $user, string $token) {
@@ -63,7 +66,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
-        $ai = fn (Request $request) => [
+        // Chưa bật AI thì chấm bằng từ khoá, không tốn tiền nên không tính vào trần trong ngày.
+        $ai = fn (Request $request) => ! $this->app->make(Interviewer::class)->isAi() ? Limit::perMinute(30)->by('offline:'.$request->user()->id) : [
             Limit::perMinute(15)->by('ai-minute:'.$request->user()->id),
             Limit::perDay(config('interview.daily_limit'))->by('ai-day:'.$request->user()->id),
         ];
