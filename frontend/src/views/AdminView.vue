@@ -19,13 +19,23 @@ const draft = ref<Draft | null>(null)
 const trackLabel = (value: string) => catalog.value?.tracks.find((t) => t.value === value)?.label ?? value
 const levelLabel = (value: number) => catalog.value?.levels.find((l) => l.value === value)?.label ?? value
 
-const load = () =>
+let stale = false
+const fetchPage = () =>
   act(async () => {
     catalog.value ??= await api.catalog()
     const page = await api.bank({ track: filter.track, search: filter.search, page: String(filter.page) })
     questions.value = page.data
     meta.value = page.meta
   })
+/** Đổi bộ lọc lúc đang tải thì tải thêm một lượt, không thì danh sách lệch với bộ lọc. */
+async function load() {
+  stale = true
+  if (busy.value) return
+  while (stale) {
+    stale = false
+    await fetchPage()
+  }
+}
 onMounted(load)
 const search = () => ((filter.page = 1), load())
 watch(() => filter.track, search)
