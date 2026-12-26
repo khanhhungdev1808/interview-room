@@ -25,6 +25,18 @@
           "language": "javascript",
           "text": "const stop = new AbortController()\nwindow.addEventListener('resize', () => {}, { signal: stop.signal })\nfetch('/api/don-hang', { signal: stop.signal }).catch(() => {})\nstop.abort() // gỡ sự kiện và huỷ request cùng lúc"
         }
+      },
+      {
+        "title": "this phụ thuộc cách gọi, không phụ thuộc nơi viết",
+        "text": "Gọi user.hello() thì this là user. Lấy hàm ra rồi gọi riêng thì this mất. Truyền user.hello vào setTimeout hay addEventListener là đúng cảnh đó. Hàm mũi tên không có this riêng, nó dùng this của chỗ bao quanh lúc được tạo ra. Vì vậy hàm mũi tên hợp làm callback, còn không hợp làm phương thức của object.",
+        "code": {
+          "language": "javascript",
+          "text": "const cart = {\n  total: 100,\n  print() { return this?.total },\n  arrow: () => typeof cart.total,\n}\nconst loose = cart.print\nconsole.log(cart.print())            // 100\nconsole.log(loose())                 // undefined, vì không còn \"cart.\" ở trước\nconsole.log(cart.print.bind(cart)()) // 100"
+        }
+      },
+      {
+        "title": "Lỗi trong code bất đồng bộ hay bị nuốt",
+        "text": "Gọi hàm async mà quên await thì lỗi trong đó không vào catch của bạn. forEach với hàm async không chờ gì cả. Promise.all dừng ngay khi một việc hỏng, nhưng các việc khác vẫn chạy tiếp. Cần kết quả của tất cả, kể cả cái hỏng, thì dùng Promise.allSettled. Bật luật no-floating-promises của ESLint để máy nhắc."
       }
     ],
     "case": {
@@ -77,8 +89,38 @@
         ],
         "answer": 0,
         "explanation": "Debounce chỉ làm lỗi hiếm hơn, huỷ request mới chặn hẳn."
+      },
+      {
+        "question": "items.forEach(async (i) => await save(i)) rồi in \"xong\". Chuyện gì xảy ra?",
+        "options": [
+          "Lưu xong tất cả rồi mới in",
+          "In \"xong\" trước khi các lần lưu hoàn tất",
+          "Báo lỗi cú pháp vì await trong forEach"
+        ],
+        "answer": 1,
+        "explanation": "forEach không chờ. Dùng for...of với await, hoặc Promise.all."
+      },
+      {
+        "question": "setTimeout(user.hello, 1000) làm this trong hello bị sai. Vì sao?",
+        "options": [
+          "setTimeout chạy hàm ở luồng khác nên không thấy user",
+          "Hàm chỉ chạy được trong một giây đầu",
+          "Hàm bị tách khỏi user nên mất đối tượng gọi"
+        ],
+        "answer": 2,
+        "explanation": "Bọc bằng hàm mũi tên: () => user.hello()."
       }
     ],
+    "task": {
+      "title": "Viết hàm gọi API dùng được cho cả dự án",
+      "text": "Bọc fetch lại thành một hàm request(url, options).",
+      "checks": [
+        "Hết giờ thì huỷ thật bằng AbortSignal, không chỉ bỏ mặc.",
+        "Thử lại tối đa ba lần, chỉ với lỗi mạng và mã 502, 503, 504, chờ lâu dần.",
+        "Không thử lại POST nếu không có khoá chống trùng.",
+        "Mã 4xx ném lỗi có kèm nội dung máy chủ trả về."
+      ]
+    },
     "terms": [
       {
         "term": "microtask",
@@ -99,6 +141,14 @@
       {
         "term": "AbortController",
         "meaning": "Công cụ của trình duyệt để huỷ một request hoặc gỡ sự kiện đang chờ."
+      },
+      {
+        "term": "AbortSignal",
+        "meaning": "Tín hiệu huỷ truyền vào fetch hoặc bộ nghe sự kiện để dừng việc đang chạy."
+      },
+      {
+        "term": "Promise.allSettled",
+        "meaning": "Chờ mọi Promise xong, trả kết quả của từng cái dù thành công hay hỏng."
       }
     ]
   },
@@ -128,6 +178,18 @@
           "language": "typescript",
           "text": "function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((item) => item[key])\n}\nconst names = pluck([{ id: 1, name: 'An' }], 'name') // string[]\n// pluck([{ id: 1 }], 'email') là lỗi biên dịch"
         }
+      },
+      {
+        "title": "Suy ra kiểu mới từ kiểu có sẵn",
+        "text": "Khai kiểu một lần, phần còn lại suy ra. Pick lấy vài trường, Omit bỏ vài trường, Partial cho phép thiếu. typeof lấy kiểu từ giá trị, keyof lấy tên các trường. Sửa ở gốc thì mọi nơi theo, không còn cảnh ba interface gần giống nhau.",
+        "code": {
+          "language": "typescript",
+          "text": "interface User { id: number; email: string; name: string; passwordHash: string }\n\ntype PublicUser = Omit<User, 'passwordHash'>\ntype NewUser = Omit<User, 'id'>\ntype UserPatch = Partial<Pick<User, 'email' | 'name'>>\n\nconst statuses = ['pending', 'paid', 'cancelled'] as const\ntype Status = (typeof statuses)[number] // 'pending' | 'paid' | 'cancelled'\n\nconst labels = { pending: 'Chờ', paid: 'Đã trả', cancelled: 'Đã huỷ' } satisfies Record<Status, string>"
+        }
+      },
+      {
+        "title": "satisfies khác khai kiểu và khác ép kiểu",
+        "text": "Viết const x: T = ... thì biến mất kiểu cụ thể, chỉ còn T. Viết as T thì trình biên dịch tin bạn dù bạn sai. satisfies T kiểm tra đúng mà vẫn giữ kiểu cụ thể. Dùng nó cho bảng cấu hình, bảng nhãn: thiếu một trạng thái là báo lỗi ngay, mà gõ labels.paid vẫn được gợi ý."
       }
     ],
     "case": {
@@ -180,8 +242,38 @@
         ],
         "answer": 2,
         "explanation": "Kiểu gõ tay vẫn y nguyên khi API đã khác."
+      },
+      {
+        "question": "Muốn bảng nhãn thiếu một trạng thái là báo lỗi, mà vẫn giữ được kiểu cụ thể. Dùng gì?",
+        "options": [
+          "satisfies Record<Status, string>",
+          "as Record<Status, string>",
+          "any"
+        ],
+        "answer": 0,
+        "explanation": "as sẽ bỏ qua một số lỗi, còn satisfies thì kiểm tra thật."
+      },
+      {
+        "question": "Có interface User. Kiểu cho form sửa hồ sơ, được phép thiếu trường, nên viết thế nào?",
+        "options": [
+          "Chép User ra rồi thêm dấu ? từng dòng",
+          "Partial<Pick<User, 'email' | 'name'>>",
+          "Dùng object và kiểm tra bằng tay"
+        ],
+        "answer": 1,
+        "explanation": "Đổi User thì kiểu của form tự đổi theo."
       }
     ],
+    "task": {
+      "title": "Kiểu cho kết quả gọi API",
+      "text": "Viết một kiểu Result và hàm load dùng nó cho mọi trang.",
+      "checks": [
+        "Bốn trạng thái: chưa tải, đang tải, lỗi, có dữ liệu. Không thể vừa lỗi vừa có dữ liệu.",
+        "Giao diện xử lý thiếu một trạng thái thì không biên dịch được.",
+        "Dữ liệu từ mạng được kiểm tra lúc chạy, không dùng as.",
+        "Không có any nào trong file."
+      ]
+    },
     "terms": [
       {
         "term": "union",
@@ -202,6 +294,14 @@
       {
         "term": "strict",
         "meaning": "Nhóm cài đặt bật mọi kiểm tra chặt của TypeScript."
+      },
+      {
+        "term": "satisfies",
+        "meaning": "Kiểm tra giá trị có đúng một kiểu không, mà vẫn giữ kiểu cụ thể của nó."
+      },
+      {
+        "term": "Partial",
+        "meaning": "Kiểu có sẵn, biến mọi trường thành không bắt buộc."
       }
     ]
   },
@@ -227,6 +327,18 @@
       {
         "title": "Kiểu dữ liệu và công cụ",
         "text": "Khai kiểu không làm Python chạy khác đi, nhưng mypy hoặc pyright đọc chúng để bắt lỗi trước khi chạy. dataclass cho object dữ liệu gọn gàng, thêm frozen=True để không ai sửa được. Ruff lo cả định dạng lẫn lỗi hay gặp. Khoá phiên bản thư viện bằng uv hoặc Poetry."
+      },
+      {
+        "title": "Dataclass, enum và with",
+        "text": "Dictionary lồng nhau dễ viết nhưng gõ sai tên khoá thì chạy tới nơi mới biết. dataclass cho kiểu rõ ràng, tự có hàm so sánh và in ra. frozen=True thì không sửa được. with bảo đảm dọn dẹp dù có lỗi, và bạn tự viết được bằng contextmanager.",
+        "code": {
+          "language": "python",
+          "text": "from contextlib import contextmanager\nfrom dataclasses import dataclass, replace\nimport time\n\n@dataclass(frozen=True)\nclass Item:\n    name: str\n    price: int\n    qty: int = 1\n\n    @property\n    def total(self) -> int:\n        return self.price * self.qty\n\n@contextmanager\ndef timed(label):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:  # chạy cả khi khối bên trong ném lỗi\n        print(f\"{label}: {time.perf_counter() - start:.3f}s\")\n\npen = Item(\"Bút\", 5000)\nwith timed(\"tính\"):\n    print(replace(pen, qty=3).total)  # 15000"
+        }
+      },
+      {
+        "title": "Bẫy giá trị mặc định",
+        "text": "def add(x, items=[]) chỉ tạo danh sách một lần lúc định nghĩa hàm. Lần gọi sau thấy cả dữ liệu lần trước. Đặt mặc định là None rồi tạo mới bên trong. Cùng họ với nó là closure trong vòng lặp: các hàm lambda tạo trong for đều thấy giá trị cuối cùng của biến."
       }
     ],
     "case": {
@@ -279,8 +391,38 @@
         ],
         "answer": 2,
         "explanation": "Phải dùng await asyncio.sleep, hoặc đẩy việc chặn sang thread."
+      },
+      {
+        "question": "def add(x, items=[]): items.append(x); return items. Gọi add(1) rồi add(2). Lần hai trả về gì?",
+        "options": [
+          "[2]",
+          "[1, 2]",
+          "Báo lỗi vì items chưa có"
+        ],
+        "answer": 1,
+        "explanation": "Danh sách mặc định chỉ được tạo một lần và dùng chung."
+      },
+      {
+        "question": "Vì sao nên mở file bằng with?",
+        "options": [
+          "Để Python đọc cả file vào bộ nhớ trong một lần",
+          "Để nhiều tiến trình cùng ghi được",
+          "Để file luôn được đóng, kể cả khi có lỗi"
+        ],
+        "answer": 2,
+        "explanation": "Khối with luôn chạy phần dọn dẹp."
       }
     ],
+    "task": {
+      "title": "Công cụ dòng lệnh đọc log",
+      "text": "Viết script nhận đường dẫn file log Nginx, in ra 10 địa chỉ chậm nhất và tỷ lệ lỗi từng giờ.",
+      "checks": [
+        "Chạy được với file lớn hơn bộ nhớ.",
+        "Dòng sai định dạng bị đếm và báo, không làm chết chương trình.",
+        "Có type hint, qua được mypy, có test bằng pytest.",
+        "Cài bằng uv hoặc pip và chạy như một lệnh."
+      ]
+    },
     "terms": [
       {
         "term": "GIL",
@@ -301,6 +443,14 @@
       {
         "term": "mypy",
         "meaning": "Công cụ đọc khai báo kiểu trong Python để tìm lỗi trước khi chạy."
+      },
+      {
+        "term": "dataclass",
+        "meaning": "Class chỉ để chứa dữ liệu, Python tự sinh hàm tạo, so sánh và in ra."
+      },
+      {
+        "term": "contextmanager",
+        "meaning": "Công cụ biến một hàm thành thứ dùng được với with, có phần mở và phần dọn."
       }
     ]
   },
@@ -326,6 +476,18 @@
           "language": "java",
           "text": "sealed interface Payment permits Cash, Card {}\nrecord Cash(long amount) implements Payment {}\nrecord Card(long amount, String lastFour) implements Payment {}\n\nclass Receipt {\n    static String print(Payment p) {\n        return switch (p) {\n            case Cash c -> \"Tiền mặt \" + c.amount();\n            case Card c -> \"Thẻ *\" + c.lastFour() + \" \" + c.amount();\n        };\n    }\n}"
         }
+      },
+      {
+        "title": "Stream: đọc như câu nói, nhưng đừng lạm dụng",
+        "text": "Stream hợp với lọc, đổi và gom nhóm. Mỗi bước nên không đụng gì bên ngoài. Sửa một biến ngoài trong forEach là mất lợi ích của nó. parallelStream dùng chung một nhóm luồng cho cả ứng dụng, nên gọi API bên trong nó có thể làm chậm mọi chỗ khác.",
+        "code": {
+          "language": "java",
+          "text": "record Order(String city, long total, boolean paid) {}\n\nMap<String, Long> revenue = orders.stream()\n    .filter(Order::paid)\n    .collect(Collectors.groupingBy(Order::city, TreeMap::new, Collectors.summingLong(Order::total)));\n\nOptional<Order> biggest = orders.stream().max(Comparator.comparingLong(Order::total));\nString city = biggest.map(Order::city).orElse(\"chưa có đơn\");"
+        }
+      },
+      {
+        "title": "Optional và null",
+        "text": "Optional dành cho giá trị trả về có thể không có. Đừng dùng nó làm trường của class hay tham số. Đừng gọi get() mà không kiểm tra, vì thế thì chẳng khác gì null. Dùng map, orElse, orElseThrow. Với danh sách thì trả về danh sách rỗng, không trả Optional và không trả null."
       }
     ],
     "case": {
@@ -378,8 +540,38 @@
         ],
         "answer": 0,
         "explanation": "Cùng thứ tự thì không thể có vòng chờ."
+      },
+      {
+        "question": "Hàm findByEmail có thể không thấy ai. Nên trả về gì?",
+        "options": [
+          "Optional<User>",
+          "null, và ghi chú trong tài liệu",
+          "Một User rỗng với mọi trường null"
+        ],
+        "answer": 0,
+        "explanation": "Kiểu trả về nhắc người gọi phải xử lý trường hợp không có."
+      },
+      {
+        "question": "Vì sao gọi API trong parallelStream là ý tồi?",
+        "options": [
+          "API không cho gọi quá một lần",
+          "Nó chiếm nhóm luồng dùng chung của cả ứng dụng",
+          "Stream song song không giữ được thứ tự các lời gọi API"
+        ],
+        "answer": 1,
+        "explanation": "Các chỗ khác dùng parallelStream sẽ phải chờ theo."
       }
     ],
+    "task": {
+      "title": "Bộ đếm lượt gọi API an toàn khi nhiều luồng",
+      "text": "Viết class RateLimiter cho phép tối đa n lần mỗi phút cho mỗi khách.",
+      "checks": [
+        "Chạy đúng khi 50 luồng cùng gọi, có test chứng minh.",
+        "Không dùng một khoá chung cho mọi khách.",
+        "Khách không hoạt động được dọn đi, bộ nhớ không tăng mãi.",
+        "Truyền Clock vào để test không phải chờ thật."
+      ]
+    },
     "terms": [
       {
         "term": "volatile",
@@ -400,6 +592,14 @@
       {
         "term": "thread dump",
         "meaning": "Danh sách mọi luồng và dòng code mỗi luồng đang đứng, dùng khi chương trình treo."
+      },
+      {
+        "term": "Optional",
+        "meaning": "Hộp chứa một giá trị có thể không có, buộc người gọi phải xử lý trường hợp trống."
+      },
+      {
+        "term": "parallelStream",
+        "meaning": "Stream tự chia việc cho nhiều luồng dùng chung của cả ứng dụng."
       }
     ]
   },
@@ -425,6 +625,18 @@
       {
         "title": "Bớt cấp phát bộ nhớ ở đoạn chạy nhiều",
         "text": "Bộ dọn rác của .NET chia object theo tuổi, object chết sớm được dọn rẻ. Object lớn từ 85.000 byte nằm ở vùng riêng, dọn tốn hơn. Ở đoạn chạy hàng nghìn lần mỗi giây, dùng lại mảng bằng ArrayPool và cắt chuỗi bằng Span để khỏi tạo bản sao. Chỉ làm khi đã đo thấy cần."
+      },
+      {
+        "title": "Nullable reference types: để trình biên dịch nhắc",
+        "text": "Bật <Nullable>enable</Nullable> thì string nghĩa là không được null, string? nghĩa là có thể null. Trình biên dịch cảnh báo chỗ bạn quên kiểm tra. Đừng dập cảnh báo bằng dấu ! trừ khi thật sự chắc chắn. Biến cảnh báo loại này thành lỗi trong dự án mới, và bật dần từng file ở dự án cũ.",
+        "code": {
+          "language": "csharp",
+          "text": "public record Customer(string Name, string? Phone);\n\nstatic string Contact(Customer customer) => customer switch\n{\n    { Phone: { Length: > 0 } phone } => $\"Gọi {phone}\",\n    { Name: var name } => $\"{name} chưa có số điện thoại\",\n};"
+        }
+      },
+      {
+        "title": "CancellationToken phải đi hết đường",
+        "text": "Người dùng đóng trang thì truy vấn dài phía sau nên dừng. ASP.NET Core đưa sẵn token vào action, việc của bạn là chuyền nó xuống tận EF Core và HttpClient. Đứt ở một hàm là phần phía sau vẫn chạy. Với việc đã ghi dữ liệu quan trọng thì đừng huỷ giữa chừng."
       }
     ],
     "case": {
@@ -477,8 +689,38 @@
         ],
         "answer": 1,
         "explanation": "CPU rảnh mà request vẫn chờ nghĩa là đang nghẽn ở chỗ chờ."
+      },
+      {
+        "question": "Bật nullable, trình biên dịch cảnh báo user có thể null. Việc nào chỉ che đi chứ không sửa?",
+        "options": [
+          "Kiểm tra null rồi trả về 404",
+          "Dùng ?? để đặt giá trị thay thế",
+          "Thêm dấu ! sau user"
+        ],
+        "answer": 2,
+        "explanation": "Dấu ! bảo trình biên dịch im lặng, lúc chạy vẫn có thể lỗi."
+      },
+      {
+        "question": "Người dùng đóng trang, truy vấn báo cáo vẫn chạy 30 giây. Thiếu gì?",
+        "options": [
+          "Chuyền CancellationToken xuống tới truy vấn",
+          "Đặt AsNoTracking để truy vấn nhẹ và dừng sớm hơn",
+          "Đăng ký DbContext là singleton"
+        ],
+        "answer": 0,
+        "explanation": "Token phải đi qua từng hàm cho tới EF Core."
       }
     ],
+    "task": {
+      "title": "Tải nhiều file có giới hạn và huỷ được",
+      "text": "Viết DownloadAllAsync(urls, folder, maxParallel, progress, token).",
+      "checks": [
+        "Không bao giờ có quá maxParallel lượt tải cùng lúc.",
+        "Huỷ thì dừng nhanh và không để lại file dở.",
+        "Một file lỗi không làm hỏng các file còn lại, cuối cùng báo danh sách lỗi.",
+        "Ghi thẳng từ mạng xuống đĩa, không giữ cả file trong bộ nhớ."
+      ]
+    },
     "terms": [
       {
         "term": "CancellationToken",
@@ -524,6 +766,18 @@
           "language": "php",
           "text": "<?php\ndeclare(strict_types=1);\n\nenum OrderStatus: string {\n    case Pending = 'pending';\n    case Paid = 'paid';\n    case Cancelled = 'cancelled';\n\n    public function canCancel(): bool {\n        return match ($this) {\n            self::Pending => true,\n            self::Paid, self::Cancelled => false,\n        };\n    }\n}\n\nfinal readonly class Order {\n    public function __construct(public int $id, public OrderStatus $status) {}\n}\n\nvar_dump((new Order(1, OrderStatus::from('paid')))->status->canCancel()); // false"
         }
+      },
+      {
+        "title": "Composer: phiên bản và tự nạp",
+        "text": "Dấu ^8.2 nghĩa là từ 8.2 tới dưới 9.0. composer.lock ghi đúng phiên bản đã cài, phải commit nó cho ứng dụng. Trên máy chủ chạy composer install, không chạy update. Lúc phát hành thêm --no-dev --optimize-autoloader cho nhẹ và nhanh hơn. composer audit báo gói có lỗ hổng đã biết.",
+        "code": {
+          "language": "bash",
+          "text": "composer install --no-dev --optimize-autoloader   # máy chủ: cài đúng theo lock\ncomposer outdated --direct                        # gói nào có bản mới\ncomposer update laravel/framework --with-dependencies\ncomposer audit                                    # lỗ hổng đã biết\ncomposer why nesbot/carbon                        # ai kéo gói này vào"
+        }
+      },
+      {
+        "title": "Kiểu chặt và so sánh",
+        "text": "Đặt declare(strict_types=1) ở đầu file để truyền \"5\" vào hàm nhận int là lỗi thay vì âm thầm đổi. Dùng === thay cho ==, vì \"1e3\" == \"1000\" là true. in_array và array_search cũng so lỏng, nhớ truyền true ở tham số thứ ba. Kiểm tra bằng Larastan hoặc PHPStan, bắt đầu ở mức thấp rồi nâng dần."
       }
     ],
     "case": {
@@ -576,8 +830,38 @@
         ],
         "answer": 0,
         "explanation": "Thiếu nhánh thì match ném lỗi thay vì lặng lẽ bỏ qua."
+      },
+      {
+        "question": "Trên máy chủ thật nên chạy lệnh nào?",
+        "options": [
+          "composer update",
+          "composer install",
+          "composer require"
+        ],
+        "answer": 1,
+        "explanation": "update có thể cài phiên bản chưa ai thử. install theo đúng file lock."
+      },
+      {
+        "question": "in_array(\"1e3\", [\"1000\"]) trả về true. Sửa thế nào?",
+        "options": [
+          "Đổi mảng thành object",
+          "Dùng array_search thay thế",
+          "Thêm tham số thứ ba là true"
+        ],
+        "answer": 2,
+        "explanation": "Tham số đó bật so sánh chặt. array_search cũng so lỏng theo mặc định."
       }
     ],
+    "task": {
+      "title": "Viết một gói Composer nhỏ",
+      "text": "Một gói đọc số tiền bằng chữ tiếng Việt, ví dụ 1.250.000 thành \"một triệu hai trăm năm mươi nghìn đồng\".",
+      "checks": [
+        "Có composer.json đúng chuẩn PSR-4, cài được từ một dự án khác trên máy.",
+        "Mọi file có strict_types, qua PHPStan mức cao nhất bạn làm được.",
+        "Test các ca khó: 1.005, 21, 15, 1.000.000.000.",
+        "README có ví dụ chạy được."
+      ]
+    },
     "terms": [
       {
         "term": "PHP-FPM",
@@ -598,6 +882,10 @@
       {
         "term": "Generator",
         "meaning": "Hàm trả ra từng giá trị bằng yield, nên xử lý dữ liệu lớn mà không tốn bộ nhớ."
+      },
+      {
+        "term": "composer.lock",
+        "meaning": "File ghi đúng phiên bản từng gói đã cài, để máy khác cài giống hệt."
       }
     ]
   },
@@ -627,6 +915,18 @@
           "language": "sql",
           "text": "WITH RECURSIVE tree AS (\n  SELECT id, name, parent_id, 1 AS depth\n  FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, c.parent_id, t.depth + 1\n  FROM categories c\n  JOIN tree t ON c.parent_id = t.id\n  WHERE t.depth < 10\n)\nSELECT id, name, depth FROM tree ORDER BY depth, name;"
         }
+      },
+      {
+        "title": "Xoay dòng thành cột bằng CASE",
+        "text": "Báo cáo hay cần mỗi trạng thái một cột. Đặt CASE bên trong hàm gộp là làm được trong một lần đọc bảng, thay vì bốn truy vấn. Cách này chạy trên mọi database.",
+        "code": {
+          "language": "sql",
+          "text": "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,\n       COUNT(*)                                             AS orders,\n       SUM(CASE WHEN status = 'paid'      THEN total ELSE 0 END) AS revenue,\n       SUM(CASE WHEN status = 'cancelled' THEN 1     ELSE 0 END) AS cancelled,\n       ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_rate\nFROM orders\nWHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'\nGROUP BY month\nORDER BY month;"
+        }
+      },
+      {
+        "title": "Khoảng ngày và NULL",
+        "text": "BETWEEN '2026-12-01' AND '2026-12-31' với cột có giờ sẽ mất gần hết ngày 31. Luôn dùng >= ngày đầu và < ngày sau ngày cuối. NULL không bằng gì cả, kể cả NULL: phải viết IS NULL. COUNT(cột) bỏ qua NULL còn COUNT(*) thì không. Điều kiện trên bảng bên phải của LEFT JOIN phải đặt trong ON, đặt ở WHERE là thành INNER JOIN."
       }
     ],
     "case": {
@@ -679,8 +979,38 @@
         ],
         "answer": 1,
         "explanation": "Đổi sang NOT EXISTS để không bị NULL ảnh hưởng."
+      },
+      {
+        "question": "WHERE created_at BETWEEN '2026-12-01' AND '2026-12-31' với cột DATETIME bỏ sót gì?",
+        "options": [
+          "Gần như cả ngày 31, trừ đúng 0 giờ",
+          "Đơn đúng 0 giờ ngày 1, vì BETWEEN không lấy đầu",
+          "Không bỏ sót gì cả"
+        ],
+        "answer": 0,
+        "explanation": "'2026-12-31' được hiểu là 00:00:00 của ngày đó."
+      },
+      {
+        "question": "LEFT JOIN orders o ON ... WHERE o.status = 'paid' làm mất khách chưa mua. Sửa thế nào?",
+        "options": [
+          "Đổi LEFT JOIN thành RIGHT JOIN và giữ nguyên WHERE",
+          "Chuyển điều kiện status vào phần ON",
+          "Thêm DISTINCT vào đầu câu"
+        ],
+        "answer": 1,
+        "explanation": "Khách chưa mua có status là NULL nên bị WHERE loại."
       }
     ],
+    "task": {
+      "title": "Bốn báo cáo cho một cửa hàng",
+      "text": "Tạo bảng customers, orders, order_items với ít nhất 10.000 đơn bằng script.",
+      "checks": [
+        "Doanh thu và tỷ lệ huỷ từng tháng, tháng không có đơn vẫn hiện số 0.",
+        "Khách quay lại mua lần hai trong 30 ngày.",
+        "Ba sản phẩm bán chạy nhất của từng danh mục.",
+        "Mỗi câu chạy dưới 200 mili giây, đọc được EXPLAIN của nó."
+      ]
+    },
     "terms": [
       {
         "term": "Window function",
@@ -697,6 +1027,10 @@
       {
         "term": "NOT EXISTS",
         "meaning": "Điều kiện \"không có dòng nào thoả\", an toàn hơn NOT IN khi dữ liệu có NULL."
+      },
+      {
+        "term": "CASE",
+        "meaning": "Biểu thức rẽ nhánh trong SQL, trả giá trị khác nhau theo điều kiện."
       }
     ]
   },
@@ -726,6 +1060,18 @@
           "language": "rust",
           "text": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    // 'a nói: kết quả chỉ dùng được khi cả hai chuỗi còn sống\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    let mut prices = vec![10, 20, 30];\n    for p in prices.iter_mut() {\n        *p += 1; // một người mượn duy nhất, được sửa\n    }\n    println!(\"{:?} {}\", prices, longest(\"kafka\", \"go\"));\n}"
         }
+      },
+      {
+        "title": "Interface nhỏ, khai ở nơi dùng",
+        "text": "Trong Go, kiểu thoả một interface mà không cần khai báo. Vì vậy bên cần dùng tự khai interface đúng một hai hàm mình cần, thay vì bên cung cấp đưa ra một interface to. Hàm nhận io.Reader dùng được cho file, mạng, và chuỗi khi test.",
+        "code": {
+          "language": "go",
+          "text": "// Khai ở gói báo cáo, chỉ gồm thứ gói này cần\ntype orderFinder interface {\n\tPaidSince(ctx context.Context, since time.Time) ([]Order, error)\n}\n\nfunc Revenue(ctx context.Context, orders orderFinder, since time.Time) (int64, error) {\n\tlist, err := orders.PaidSince(ctx, since)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"lấy đơn từ %s: %w\", since.Format(time.DateOnly), err)\n\t}\n\tvar sum int64\n\tfor _, o := range list {\n\t\tsum += o.Total\n\t}\n\treturn sum, nil\n}"
+        }
+      },
+      {
+        "title": "Test theo bảng và bắt tranh chấp",
+        "text": "Kiểu test phổ biến trong Go là một bảng các ca, chạy vòng lặp với t.Run cho từng ca. Thêm ca mới chỉ là thêm một dòng. Luôn chạy go test -race trong CI: nó phát hiện hai goroutine cùng đụng một biến mà không khoá, thứ rất khó thấy bằng mắt. Bên Rust, nhiều lỗi loại này bị chặn ngay lúc biên dịch."
       }
     ],
     "case": {
@@ -778,8 +1124,38 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy không thể có hai bên cùng sửa một dữ liệu."
+      },
+      {
+        "question": "Trong Go, interface nên được khai ở đâu là thường gặp nhất?",
+        "options": [
+          "Cạnh kiểu cài đặt nó",
+          "Ở gói cần dùng nó",
+          "Trong một gói tên interfaces"
+        ],
+        "answer": 1,
+        "explanation": "Bên dùng chỉ khai đúng những hàm mình cần."
+      },
+      {
+        "question": "go test -race dùng để làm gì?",
+        "options": [
+          "Chạy test nhanh hơn bằng nhiều nhân",
+          "Cho nhiều test chạy đua để biết test nào nhanh nhất",
+          "Phát hiện truy cập chung biến mà không khoá"
+        ],
+        "answer": 2,
+        "explanation": "Nên bật trong CI vì lỗi này hiếm khi tự lộ ra."
       }
     ],
+    "task": {
+      "title": "Kiểm tra link hỏng của một trang web",
+      "text": "Viết công cụ dòng lệnh nhận một địa chỉ, lấy mọi link trong trang và báo link nào hỏng.",
+      "checks": [
+        "Kiểm tra song song, tối đa 10 lượt cùng lúc.",
+        "Ctrl C thì dừng gọn trong một giây, không rò goroutine.",
+        "Mỗi link có hạn chờ riêng.",
+        "go test -race không báo gì."
+      ]
+    },
     "terms": [
       {
         "term": "Goroutine",
@@ -800,6 +1176,14 @@
       {
         "term": "mutex",
         "meaning": "Khoá để mỗi lúc chỉ một bên được đụng vào dữ liệu chung."
+      },
+      {
+        "term": "io.Reader",
+        "meaning": "Interface của Go cho mọi thứ đọc được: file, mạng, chuỗi."
+      },
+      {
+        "term": "tranh chấp",
+        "meaning": "Hai luồng cùng đụng một biến mà không khoá, kết quả tuỳ vào may rủi."
       }
     ]
   }

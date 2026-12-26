@@ -17,6 +17,18 @@
       {
         "title": "Chi phí của dữ liệu cũ",
         "text": "Mỗi loại dữ liệu có một mức cũ chấp nhận được: tên danh mục một giờ, giá mười giây, tồn kho lúc đặt hàng thì không. Viết thành bảng và cho người làm nghiệp vụ duyệt. Có bảng này thì chọn thời hạn không còn là đoán, và tranh cãi \"sao chưa cập nhật\" có chỗ để đối chiếu."
+      },
+      {
+        "title": "Nhất quán giữa nhiều vùng",
+        "text": "Ghi ở Singapore, đọc ở Tokyo. Xoá cache tới Tokyo trước khi dữ liệu mới tới, thế là cache nạp lại bản cũ và giữ nó tới hết hạn. Cách chữa: xoá lần nữa sau một khoảng dài hơn độ trễ sao chép, hoặc gắn phiên bản vào giá trị và không nhận bản thấp hơn. Kết hợp cả hai với thời hạn ngắn cho dữ liệu nhạy cảm.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Chỉ ghi vào cache khi phiên bản mới hơn thứ đang có. */\nconst setIfNewer = `\nlocal current = redis.call('HGET', KEYS[1], 'v')\nif current and tonumber(current) >= tonumber(ARGV[1]) then return 0 end\nredis.call('HSET', KEYS[1], 'v', ARGV[1], 'data', ARGV[2])\nredis.call('EXPIRE', KEYS[1], ARGV[3])\nreturn 1`\n\nexport const put = (redis, key, { version, data }, ttl = 300) =>\n  redis.eval(setIfNewer, { keys: [key], arguments: [String(version), JSON.stringify(data), String(ttl)] })\n// Xoá thì đừng xoá hẳn: ghi một dấu mốc có phiên bản, để bản cũ tới muộn không chen vào"
+        }
+      },
+      {
+        "title": "Tính tiền cho cache",
+        "text": "Cache có giá: RAM, công vận hành, lỗi khó tìm. So với thứ nó tiết kiệm: máy database, thời gian người dùng. Vẽ đường cong tỷ lệ trúng theo dung lượng: thường 20% dung lượng đầu mang về phần lớn lợi ích. Dừng ở chỗ đường cong nằm ngang, đừng mua thêm RAM vì thấy đầy."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 2,
         "explanation": "Lúc quyết định thì phải đọc và trừ ở nguồn gốc."
+      },
+      {
+        "question": "Xoá cache ở Tokyo xong nhưng cache lại có bản cũ. Vì sao?",
+        "options": [
+          "Redis ở Tokyo nhận lệnh xoá nhưng để cuối ngày mới làm",
+          "Nó nạp lại từ bản sao database chưa kịp cập nhật",
+          "Người dùng ở Tokyo tự ghi đè"
+        ],
+        "answer": 1,
+        "explanation": "Xoá đến trước dữ liệu. Dùng phiên bản hoặc xoá lại lần nữa."
+      },
+      {
+        "question": "Tăng RAM cache từ 40 GB lên 80 GB, tỷ lệ trúng từ 96,1% lên 96,3%. Nên nghĩ gì?",
+        "options": [
+          "Tăng tiếp lên 160 GB để tới được mức 99%",
+          "Cache đang bị hỏng",
+          "Đã tới phần nằm ngang, thêm nữa không đáng"
+        ],
+        "answer": 2,
+        "explanation": "Tiền đó dùng chỗ khác có ích hơn."
       }
     ],
+    "task": {
+      "title": "Báo cáo sức khoẻ cache của một hệ thống",
+      "text": "Chọn hệ thống có ít nhất ba lớp cache.",
+      "checks": [
+        "Bảng từng lớp: tỷ lệ trúng, thời gian tiết kiệm, độ cũ cho phép, ai chịu trách nhiệm.",
+        "Tắt từng lớp trong môi trường thử và đo.",
+        "Bỏ được ít nhất một lớp hoặc chứng minh vì sao phải giữ hết.",
+        "Diễn tập mất toàn bộ cache lúc cao điểm giả lập."
+      ]
+    },
     "terms": [
       {
         "term": "nhật ký thay đổi",
@@ -79,6 +121,10 @@
       {
         "term": "làm nóng",
         "meaning": "Nạp sẵn dữ liệu hay dùng vào cache trước khi đón người dùng."
+      },
+      {
+        "term": "phiên bản",
+        "meaning": "Số tăng dần gắn với dữ liệu, để bản cũ tới muộn không đè bản mới."
       }
     ]
   },
@@ -100,6 +146,18 @@
       {
         "title": "Quy trình dài nhiều bước",
         "text": "Duyệt hồ sơ vay kéo dài ba ngày, có bước chờ người. Ghép bằng hàng đợi thì trạng thái rải khắp nơi, không ai biết hồ sơ đang ở đâu. Công cụ thực thi bền vững như Temporal lưu từng bước, code viết như tuần tự, máy tắt thì chạy tiếp. Quy trình ngắn vài bước thì chưa cần."
+      },
+      {
+        "title": "Dự tính sức chứa và thời gian hồi phục",
+        "text": "Câu hỏi quan trọng: bên nhận chết một giờ thì mất bao lâu mới đuổi kịp? Bình thường vào 1.000 tin mỗi giây, làm được 1.200. Một giờ dồn 3,6 triệu tin, mỗi giây chỉ bớt được 200, vậy cần năm giờ. Muốn đuổi kịp trong một giờ thì phải làm được 2.000 mỗi giây. Con số dư này phải tính trước.",
+        "code": {
+          "language": "python",
+          "text": "def catch_up_hours(rate_in: float, rate_out: float, outage_hours: float) -> float:\n    \"\"\"Số giờ để hết tồn sau khi bên nhận sống lại.\"\"\"\n    if rate_out <= rate_in:\n        return float(\"inf\")  # không bao giờ đuổi kịp\n    return rate_in * outage_hours / (rate_out - rate_in)\n\nprint(catch_up_hours(1000, 1200, 1), catch_up_hours(1000, 2000, 1))  # 5.0 1.0"
+        }
+      },
+      {
+        "title": "Tách hàng theo lời hứa, không theo loại việc",
+        "text": "Đặt tên hàng theo thời gian phải xong: trong 5 giây, trong 5 phút, trong 1 giờ. Mỗi hàng có số worker và cảnh báo theo đúng lời hứa đó. Cách này dễ nói chuyện với nghiệp vụ hơn tên kỹ thuật, và không còn cảnh một việc lạ chen vào hàng của việc gấp vì \"chưa biết để đâu\"."
       }
     ],
     "case": {
@@ -152,8 +210,38 @@
         ],
         "answer": 1,
         "explanation": "Dồn tất cả một lúc có thể làm sập chính dịch vụ vừa sửa."
+      },
+      {
+        "question": "Vào 1.000 tin mỗi giây, xử lý được 1.100. Bên nhận chết một giờ. Bao lâu mới hết tồn?",
+        "options": [
+          "Khoảng 1 giờ",
+          "Khoảng 10 giờ",
+          "Khoảng 6 phút"
+        ],
+        "answer": 1,
+        "explanation": "Tồn 3,6 triệu, mỗi giây chỉ bớt 100, là 36.000 giây."
+      },
+      {
+        "question": "Đặt hàng đợi theo thời gian phải xong (\"trong 5 phút\") có lợi gì?",
+        "options": [
+          "Cảnh báo và số worker gắn thẳng với lời hứa",
+          "Tin sắp quá hạn được hàng đợi tự đưa lên trước",
+          "Không cần theo dõi hàng đợi nữa"
+        ],
+        "answer": 0,
+        "explanation": "Tuổi việc cũ nhất gần 5 phút là biết ngay sắp thất hứa."
       }
     ],
+    "task": {
+      "title": "Lập kế hoạch cho một luồng bất đồng bộ quan trọng",
+      "text": "Chọn luồng như thanh toán hoặc gửi thông báo.",
+      "checks": [
+        "Lời hứa thời gian, có người nghiệp vụ đồng ý.",
+        "Tính lượng tồn và thời gian hồi phục cho ba kịch bản chết.",
+        "Giả lập một kịch bản và so với tính toán.",
+        "Có cách bỏ qua hoặc làm gọn việc cũ khi tồn quá nhiều."
+      ]
+    },
     "terms": [
       {
         "term": "Temporal",
@@ -170,6 +258,10 @@
       {
         "term": "trace",
         "meaning": "Dấu vết một việc đi qua những dịch vụ nào."
+      },
+      {
+        "term": "hồi phục",
+        "meaning": "Khoảng thời gian để xử lý hết phần tồn sau khi bên nhận sống lại."
       }
     ]
   },
@@ -191,6 +283,18 @@
       {
         "title": "Vận hành cụm",
         "text": "min.insync.replicas là 2 với 3 bản sao và acks là all thì mất một máy vẫn ghi được và không mất tin. Rải bản sao ra ba vùng. Theo dõi partition thiếu bản sao, độ trễ của từng nhóm tính bằng thời gian, và dung lượng đĩa. Từ Kafka 4 không còn ZooKeeper, cụm tự quản lý bằng KRaft."
+      },
+      {
+        "title": "Di chuyển và nhiều vùng",
+        "text": "Chuyển cụm hoặc chạy hai vùng thì sao chép topic bằng MirrorMaker 2 hoặc công cụ tương đương. Offset ở hai bên khác nhau nên phải dịch offset cho nhóm nhận. Mất vùng chính là mất phần chưa kịp sao chép, phải nói rõ là bao nhiêu giây. Hai vùng cùng ghi thì phức tạp hơn nhiều, tránh nếu nghiệp vụ không bắt buộc.",
+        "code": {
+          "language": "properties",
+          "text": "# Consumer: giảm chia lại việc khi thay bản\ngroup.instance.id=orders-worker-3\npartition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor\nsession.timeout.ms=45000\n\n# Producer: không trùng, không mất, gom lô cho đỡ tốn\nacks=all\nenable.idempotence=true\nlinger.ms=20\ncompression.type=zstd\ndelivery.timeout.ms=120000"
+        }
+      },
+      {
+        "title": "Chi phí và dữ liệu cũ",
+        "text": "Phần lớn tiền Kafka trên cloud là đĩa và lưu lượng giữa các vùng sẵn sàng. Tiered storage đẩy phần cũ xuống kho object rẻ, giữ được hàng tháng mà không phình đĩa. Cho consumer đọc từ bản sao cùng vùng bằng client.rack. Nén zstd thường giảm một nửa trở lên. Làm ba việc này trước khi nghĩ tới đổi công cụ."
       }
     ],
     "case": {
@@ -243,8 +347,38 @@
         ],
         "answer": 0,
         "explanation": "Hai nhóm có vị trí đọc độc lập nhau."
+      },
+      {
+        "question": "Mỗi lần thay bản consumer, cả nhóm dừng vì chia lại việc. Cấu hình nào giúp?",
+        "options": [
+          "Tăng số partition lên gấp đôi số bản consumer",
+          "Đặt acks=0",
+          "group.instance.id và cách chia hợp tác"
+        ],
+        "answer": 2,
+        "explanation": "Bản quay lại trong thời gian chờ thì giữ nguyên phần của mình."
+      },
+      {
+        "question": "Hoá đơn Kafka trên cloud cao vì lưu lượng giữa các vùng. Cách giảm nào hợp?",
+        "options": [
+          "Cho consumer đọc từ bản sao cùng vùng và nén tin",
+          "Tăng số partition để mỗi vùng tự giữ phần của mình",
+          "Giảm thời gian giữ tin còn một phút"
+        ],
+        "answer": 0,
+        "explanation": "Tắt sao chép thì tiết kiệm được tiền nhưng mất an toàn dữ liệu."
       }
     ],
+    "task": {
+      "title": "Thử nghiệm sự cố cho một cụm",
+      "text": "Chạy cụm ba máy bằng Docker với tải liên tục.",
+      "checks": [
+        "Tắt một máy, rồi hai máy, ghi điều gì xảy ra với ghi và đọc.",
+        "Đếm chính xác tin mất và tin trùng trong từng kịch bản.",
+        "Thay bản consumer mà không có đợt chia lại việc nào.",
+        "Chuyển một nhóm sang cụm thứ hai và chạy tiếp đúng chỗ."
+      ]
+    },
     "terms": [
       {
         "term": "Watermark",
@@ -265,6 +399,14 @@
       {
         "term": "Flink",
         "meaning": "Hệ thống xử lý luồng dữ liệu lớn, có trạng thái và cửa sổ thời gian."
+      },
+      {
+        "term": "MirrorMaker 2",
+        "meaning": "Công cụ chép topic từ cụm Kafka này sang cụm khác."
+      },
+      {
+        "term": "Tiered storage",
+        "meaning": "Đẩy dữ liệu cũ của topic sang kho rẻ, máy chính chỉ giữ phần mới."
       }
     ]
   },
@@ -286,6 +428,18 @@
       {
         "title": "Nền tảng chung trước khi tách nhiều",
         "text": "Dịch vụ thứ ba trở đi mà mỗi cái tự dựng CI, log, theo dõi, bí mật thì chi phí nhân lên. Cần một khuôn: tạo dịch vụ mới trong một giờ, đã có đường đưa lên, log, trace, cảnh báo. Chưa có khuôn này thì chưa nên tách tiếp."
+      },
+      {
+        "title": "Danh mục dịch vụ và quyền sở hữu",
+        "text": "Bốn mươi dịch vụ mà không có danh mục thì lúc sự cố chỉ biết hỏi trong nhóm chat. Mỗi dịch vụ một dòng: đội nào, mức quan trọng, phụ thuộc ai, bảng theo dõi ở đâu, cách xử lý sự cố. Sinh tự động từ repo càng nhiều càng tốt, vì danh mục viết tay sẽ sai sau một tháng. Dịch vụ không có chủ thì hoặc nhận nuôi hoặc tắt.",
+        "code": {
+          "language": "yaml",
+          "text": "# catalog-info.yaml đặt trong từng repo, CI kiểm tra đủ trường\napiVersion: backstage.io/v1alpha1\nkind: Component\nmetadata:\n  name: kho-hang\n  description: Giữ và trừ tồn kho\n  annotations: { grafana/dashboard-selector: kho-hang }\n  links: [{ url: https://wiki.shop.vn/su-co/kho-hang, title: Cách xử lý sự cố }]\nspec:\n  type: service\n  lifecycle: production\n  owner: team-van-hanh\n  dependsOn: [resource:kho-hang-db, component:su-kien-don-hang]"
+        }
+      },
+      {
+        "title": "Gộp lại cũng là một quyết định tốt",
+        "text": "Hai dịch vụ luôn đổi cùng nhau, luôn hỏng cùng nhau, cùng một đội giữ, thì nên là một. Gộp lại bỏ được một lần gọi mạng, một đường ống phát hành, một nguồn dữ liệu lệch. Làm theo từng bước: chung repo, chung tiến trình, rồi mới chung database. Nói về nó như sửa ranh giới, không phải thất bại."
       }
     ],
     "case": {
@@ -338,8 +492,38 @@
         ],
         "answer": 0,
         "explanation": "Ranh giới đang cắt ngang qua một việc trọn vẹn."
+      },
+      {
+        "question": "Hai dịch vụ gần như lần nào cũng phải sửa và phát hành cùng nhau, cùng một đội. Nên nghĩ tới gì?",
+        "options": [
+          "Tách thêm dịch vụ thứ ba ở giữa",
+          "Gộp chúng lại",
+          "Giao mỗi dịch vụ cho một đội khác"
+        ],
+        "answer": 1,
+        "explanation": "Chúng đang trả giá của việc tách mà không được lợi gì."
+      },
+      {
+        "question": "Danh mục dịch vụ viết tay trên wiki có nhược điểm lớn nhất là gì?",
+        "options": [
+          "Không chèn được hình ảnh",
+          "Không tìm kiếm được khi có hơn vài chục dịch vụ",
+          "Nhanh chóng sai vì không ai cập nhật"
+        ],
+        "answer": 2,
+        "explanation": "Đặt trong repo và kiểm tra bằng CI thì nó sống cùng code."
       }
     ],
+    "task": {
+      "title": "Đánh giá một hệ thống nhiều dịch vụ",
+      "text": "Dùng hệ thống ở chỗ làm, hoặc một dự án mẫu mã nguồn mở.",
+      "checks": [
+        "Ma trận: hai dịch vụ nào hay đổi cùng nhau trong nửa năm.",
+        "Chuỗi gọi dài nhất, và chuyện gì xảy ra khi từng mắt xích chết.",
+        "Đề xuất một cặp nên gộp và một chỗ nên tách, có số liệu.",
+        "Ước chi phí mỗi tháng của việc giữ nguyên."
+      ]
+    },
     "terms": [
       {
         "term": "định luật Conway",
@@ -348,6 +532,10 @@
       {
         "term": "contract test",
         "meaning": "Test bảo đảm bên cung cấp vẫn trả đúng thứ mà bên gọi cần."
+      },
+      {
+        "term": "danh mục",
+        "meaning": "Bảng liệt kê mọi dịch vụ: ai giữ, phụ thuộc gì, xử lý sự cố ở đâu."
       }
     ]
   },
@@ -369,6 +557,18 @@
       {
         "title": "Lớp phòng thủ",
         "text": "Đặt giới hạn cho kích thước header, body, thời gian nhận, số kết nối mỗi địa chỉ. Chặn đường dẫn quản trị từ bên ngoài. Tấn công dung lượng lớn thì Nginx của bạn không đỡ nổi, vì đường truyền đã đầy trước, phải nhờ CDN hoặc nhà mạng. Ghi log đủ để phân biệt người thật với bot."
+      },
+      {
+        "title": "Cấu hình là code",
+        "text": "Cấu hình sửa tay trên máy sẽ lệch nhau. Để trong repo, sinh từ mẫu, kiểm tra bằng nginx -t và một bộ test gửi request thật vào container. Phát hành dần: một máy trước, xem lỗi, rồi tới các máy còn lại. Có bảng nói rõ đường dẫn nào về đâu, vì sau hai năm file 2.000 dòng không ai còn dám sửa.",
+        "code": {
+          "language": "bash",
+          "text": "#!/usr/bin/env bash\nset -euo pipefail\ndocker run -d --rm --name ngx -p 8088:80 -v \"$PWD/nginx.conf:/etc/nginx/nginx.conf:ro\" nginx:stable >/dev/null\ntrap 'docker stop ngx >/dev/null' EXIT\nsleep 1\ncheck() { # đường dẫn, mã mong đợi, header phải có\n  local out; out=$(curl -s -o /dev/null -D - \"http://localhost:8088$1\")\n  grep -q \" $2\" <<< \"$(head -1 <<< \"$out\")\" || { echo \"$1: sai mã\"; echo \"$out\"; exit 1; }\n  grep -qi \"^$3\" <<< \"$out\" || { echo \"$1: thiếu $3\"; exit 1; }\n}\ncheck /healthz 200 \"content-type:\"\ncheck /assets/app.js 200 \"cache-control: public\"\ncheck /.env 404 \"x-content-type-options: nosniff\"\necho \"Cấu hình đạt\""
+        }
+      },
+      {
+        "title": "Chuyển lưu lượng từng phần",
+        "text": "split_clients chia người dùng theo tỷ lệ mà mỗi người luôn vào cùng một bên. Dùng để thử bản mới với 5% khách, hoặc chuyển dần từ hệ thống cũ sang mới theo từng đường dẫn. Mirror gửi bản sao của request sang hệ thống mới mà bỏ qua câu trả lời, rất hợp để thử tải thật. Đừng mirror request ghi nếu hai bên dùng chung dữ liệu."
       }
     ],
     "case": {
@@ -421,8 +621,38 @@
         ],
         "answer": 1,
         "explanation": "Gói tin đã làm nghẽn đường trước khi Nginx kịp từ chối."
+      },
+      {
+        "question": "Muốn thử tải thật cho hệ thống mới mà khách không bị ảnh hưởng. Dùng gì của Nginx?",
+        "options": [
+          "mirror, chỉ với request đọc",
+          "return 503 cho một nửa khách",
+          "Đổi DNS sang hệ thống mới"
+        ],
+        "answer": 0,
+        "explanation": "Câu trả lời của bản sao bị bỏ đi, khách chỉ nhận từ hệ thống cũ."
+      },
+      {
+        "question": "Chia 5% khách sang bản mới bằng cách chọn ngẫu nhiên từng request. Có gì sai?",
+        "options": [
+          "Bản mới nhận quá ít request nên không đo được gì",
+          "Một người lúc thấy bản cũ lúc thấy bản mới",
+          "5% là quá nhiều để thử"
+        ],
+        "answer": 1,
+        "explanation": "split_clients theo mã người dùng thì mỗi người ở yên một bên."
       }
     ],
+    "task": {
+      "title": "Lớp cửa vào cho một công ty nhỏ",
+      "text": "Năm ứng dụng, một tên miền chính, hai máy cửa vào.",
+      "checks": [
+        "Cấu hình sinh từ một bảng dữ liệu, có test trong CI.",
+        "Tắt một máy cửa vào, khách không thấy gì.",
+        "Chuyển một đường dẫn từ hệ thống cũ sang mới theo 5, 25, 100%.",
+        "Chứng chỉ tự gia hạn và có cảnh báo trước 14 ngày."
+      ]
+    },
     "terms": [
       {
         "term": "least_conn",
@@ -439,6 +669,14 @@
       {
         "term": "ACME",
         "meaning": "Giao thức xin và gia hạn chứng chỉ TLS tự động, Let's Encrypt dùng nó."
+      },
+      {
+        "term": "Mirror",
+        "meaning": "Gửi bản sao của request sang nơi khác và bỏ qua câu trả lời."
+      },
+      {
+        "term": "split_clients",
+        "meaning": "Chia người dùng theo tỷ lệ mà mỗi người luôn ở một bên."
       }
     ]
   },
@@ -460,6 +698,18 @@
       {
         "title": "Đi từ hệ thống hiện tại tới đích",
         "text": "Thiết kế đẹp mà không có đường tới thì vô dụng. Chia thành các bước, mỗi bước chạy được và có lợi riêng, có cách quay lại. Ghi song song, so sánh, chuyển dần, dọn dẹp. Bước dọn dẹp hay bị bỏ, nên phải nằm trong kế hoạch ngay từ đầu, kèm người chịu trách nhiệm."
+      },
+      {
+        "title": "Nhiều vùng địa lý: hỏi vì sao trước",
+        "text": "Có ba lý do khác nhau: người dùng ở xa nên chậm, luật bắt dữ liệu ở lại trong nước, và chịu được mất cả một vùng. Mỗi lý do dẫn tới một thiết kế khác. Chậm thì CDN và đọc tại chỗ là đủ. Luật thì chia người dùng theo nước. Chịu mất vùng thì cần tập chuyển thật. Làm cả ba khi chỉ cần một là cách tốn tiền nhanh nhất.",
+        "code": {
+          "language": "text",
+          "text": "Lý do                Thiết kế đủ dùng                         Cái giá\nNgười dùng ở xa      CDN, bản sao chỉ đọc gần họ              đọc có thể cũ vài giây\nLuật về dữ liệu      mỗi nước một ô riêng, định tuyến theo    báo cáo chung khó hơn,\n                     tài khoản                                người chuyển nước phải di dời\nChịu mất một vùng    vùng thứ hai sẵn sàng, chuyển có diễn    gần gấp đôi chi phí,\n                     tập mỗi quý                              mất vài giây dữ liệu cuối\nGhi được ở mọi vùng  chỉ khi nghiệp vụ gộp được xung đột      phức tạp nhất, tránh nếu được"
+        }
+      },
+      {
+        "title": "Viết tài liệu thiết kế để được phản biện",
+        "text": "Một trang đầu phải đủ: vấn đề, mục tiêu có số, những gì cố ý không làm, lựa chọn và lý do, rủi ro lớn nhất. Hai phương án bị loại phải được trình bày công bằng. Kết thúc bằng câu hỏi mở cho người đọc. Tài liệu không ai phản đối thường là tài liệu không ai đọc."
       }
     ],
     "case": {
@@ -512,8 +762,38 @@
         ],
         "answer": 2,
         "explanation": "Dùng chung bất kỳ khâu nào thì khâu đó vẫn nghẽn chung."
+      },
+      {
+        "question": "Người dùng Nhật phàn nàn chậm, hệ thống đặt ở Singapore, phần lớn là đọc. Nên làm gì trước?",
+        "options": [
+          "Cho cả hai vùng cùng ghi được",
+          "CDN và bản sao chỉ đọc gần Nhật",
+          "Chuyển hết hệ thống sang Tokyo"
+        ],
+        "answer": 1,
+        "explanation": "Vấn đề là khoảng cách khi đọc, không cần trả giá cho việc ghi nhiều nơi."
+      },
+      {
+        "question": "Tài liệu thiết kế cần phần nào mà người viết hay bỏ?",
+        "options": [
+          "Những gì cố ý không làm và phương án bị loại",
+          "Sơ đồ chi tiết của mọi bảng trong database hiện tại",
+          "Ảnh chụp toàn bộ mã nguồn"
+        ],
+        "answer": 0,
+        "explanation": "Nó cho người đọc biết bạn đã cân nhắc, và chỗ nào nên phản biện."
       }
     ],
+    "task": {
+      "title": "Thiết kế rồi tự làm hỏng",
+      "text": "Thiết kế hệ thống bán vé cho sự kiện 50.000 chỗ, 500.000 người chờ.",
+      "checks": [
+        "Tài liệu tối đa ba trang, có số và có phần không làm.",
+        "Làm thử phần rủi ro nhất, đo bằng tải giả lập.",
+        "Bảng: từng thành phần chết thì người dùng thấy gì.",
+        "Nhờ một người khó tính phản biện, sửa ít nhất hai điều."
+      ]
+    },
     "terms": [
       {
         "term": "p95",
@@ -526,6 +806,10 @@
       {
         "term": "phi chức năng",
         "meaning": "Yêu cầu về tốc độ, độ ổn định, chi phí, bảo mật, khác với chức năng người dùng bấm được."
+      },
+      {
+        "term": "phương án bị loại",
+        "meaning": "Lựa chọn đã cân nhắc rồi bỏ, ghi lại để người sau hiểu lý do."
       }
     ]
   }

@@ -17,6 +17,18 @@
       {
         "title": "Rủi ro ở mức tổ chức",
         "text": "Code và dữ liệu khách gửi ra ngoài theo điều khoản nào. Bản quyền và giấy phép của đoạn sinh ra. Agent đọc nội dung từ issue hay trang web có thể bị chèn lệnh. Đặt quy định ngắn: công cụ nào được dùng với loại dữ liệu nào, agent chạy trong môi trường cách ly với quyền tối thiểu."
+      },
+      {
+        "title": "Giữ kiến trúc khi code sinh ra nhanh",
+        "text": "AI chép mẫu nó thấy gần nhất. Repo có ba cách gọi API thì nó thêm cách thứ tư. Vì vậy một mẫu chuẩn, luật bằng máy và ví dụ tốt đáng giá hơn lời nhắc dài. Biến quy ước thành luật lint có thông báo chỉ cách sửa, cả người lẫn agent đều tự sửa được. Xoá code cũ sai mẫu, vì nó đang làm gương xấu.",
+        "code": {
+          "language": "javascript",
+          "text": "// eslint.config.js: luật nói luôn cách sửa, agent đọc được và tự sửa\nexport default [{\n  files: ['src/**/*.ts'],\n  ignores: ['src/api/**'],\n  rules: {\n    'no-restricted-globals': ['error', {\n      name: 'fetch',\n      message: 'Dùng request() trong src/api/client.ts. Nó có hạn chờ, thử lại và đổi lỗi. Mẫu: src/api/orders.ts',\n    }],\n    'no-restricted-imports': ['error', { patterns: [{\n      group: ['@/features/*/internal/*'],\n      message: 'Chỉ import từ cửa vào của tính năng: @/features/<tên>.',\n    }] }],\n  },\n}]"
+        }
+      },
+      {
+        "title": "Nút thắt chuyển từ viết sang duyệt",
+        "text": "Viết nhanh gấp ba mà duyệt vẫn như cũ thì hàng chờ duyệt dài ra, và người ta bắt đầu duyệt ẩu. Giới hạn số pull request đang mở, yêu cầu người gửi tự chứng minh bằng test và ảnh, chia thay đổi theo rủi ro: đổi chữ thì máy duyệt, đổi tiền thì hai người. Theo dõi thời gian chờ duyệt như một số đo chính."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 2,
         "explanation": "Chạy cách ly, quyền tối thiểu, và người duyệt trước khi có tác động."
+      },
+      {
+        "question": "Repo có ba cách gọi API khác nhau, agent hay viết sai kiểu. Sửa gốc bằng cách nào?",
+        "options": [
+          "Viết lời nhắc dài hơn mỗi lần giao việc",
+          "Còn một mẫu chuẩn và luật lint chỉ tới mẫu đó",
+          "Cấm agent viết phần gọi API, để người làm hết phần đó"
+        ],
+        "answer": 1,
+        "explanation": "Nó học từ code quanh nó, nên làm sạch code quanh nó."
+      },
+      {
+        "question": "Dùng AI viết code nhanh gấp ba nhưng khách vẫn chờ lâu như cũ. Nên nhìn vào đâu?",
+        "options": [
+          "Mô hình AI cần đổi loại mạnh hơn",
+          "Số dòng code mỗi ngày",
+          "Hàng chờ duyệt và phát hành"
+        ],
+        "answer": 2,
+        "explanation": "Nút thắt đã dời chỗ, tăng tốc phần viết nữa cũng không giúp."
       }
     ],
+    "task": {
+      "title": "Thử nghiệm có đối chứng trong đội",
+      "text": "Hai tuần, cùng loại việc, có và không có một cách làm mới với AI.",
+      "checks": [
+        "Đo thời gian tới lúc khách dùng, không đo số dòng.",
+        "Đo số lỗi lọt và số lần phải sửa lại trong 30 ngày.",
+        "Ghi điều làm người ta khó chịu, không chỉ số.",
+        "Đề xuất giữ, đổi hay bỏ, kèm điều chưa chắc chắn."
+      ]
+    },
     "terms": [
       {
         "term": "Agent",
@@ -79,6 +121,10 @@
       {
         "term": "bị chèn lệnh",
         "meaning": "Kẻ xấu giấu câu lệnh trong nội dung mà AI sẽ đọc, để lừa nó làm việc khác."
+      },
+      {
+        "term": "Nút thắt",
+        "meaning": "Khâu chậm nhất, quyết định tốc độ của cả quy trình."
       }
     ]
   },
@@ -100,6 +146,18 @@
       {
         "title": "Độ trễ và cảm nhận",
         "text": "Người dùng chờ chữ đầu tiên, không chờ chữ cuối. Trả dần (streaming) khiến 6 giây dễ chịu hơn nhiều. Tách phần việc: trả lời trước, trích nguồn và gợi ý sau. Cache câu hỏi giống nhau về nghĩa thì rẻ nhưng nguy hiểm, vì \"có được hoàn tiền\" và \"không được hoàn tiền\" rất gần nhau trong không gian vector."
+      },
+      {
+        "title": "Bảo vệ tính năng AI khỏi lạm dụng",
+        "text": "Lời nhắc có thể bị dữ liệu người dùng lấn át, và không có cách chặn trọn vẹn. Thiết kế sao cho nếu bị thì thiệt hại nhỏ: mô hình không có quyền nào người dùng không có, kết quả hiển thị được làm sạch, không tự mở link hay tải ảnh từ địa chỉ do mô hình sinh ra. Giới hạn chi phí theo người, theo ngày, và có công tắc tắt.",
+        "code": {
+          "language": "typescript",
+          "text": "/** Trừ ngân sách trước khi gọi, hoàn phần thừa sau khi biết số thật. */\nexport async function withBudget<T extends { cost: number }>(\n  store: { add: (key: string, amount: number) => Promise<number> }, // cộng và trả tổng mới, trong một bước\n  user: string, estimate: number, limit: number, call: () => Promise<T>,\n): Promise<T> {\n  const key = `ai:${user}:${new Date().toISOString().slice(0, 10)}`\n  if ((await store.add(key, estimate)) > limit) {\n    await store.add(key, -estimate)\n    throw new Error('Hết hạn mức hôm nay')\n  }\n  let actual = 0\n  try {\n    const result = await call()\n    actual = result.cost\n    return result\n  } finally {\n    await store.add(key, actual - estimate) // lỗi thì hoàn cả phần giữ\n  }\n}"
+        }
+      },
+      {
+        "title": "Tinh gọn bằng cách chia tầng",
+        "text": "Phần lớn câu hỏi dễ. Cho mô hình nhỏ trả lời trước, chỉ chuyển lên mô hình lớn khi kiểm tra tự động không đạt hoặc câu hỏi thuộc nhóm khó. Đo trên bộ câu của bạn: chi phí mỗi câu trả lời đúng, không phải chi phí mỗi token. Có khi mô hình đắt lại rẻ hơn vì đúng ngay từ lần đầu."
       }
     ],
     "case": {
@@ -152,8 +210,38 @@
         ],
         "answer": 1,
         "explanation": "Bản mới giỏi hơn nói chung vẫn có thể kém ở việc của bạn."
+      },
+      {
+        "question": "Vì sao không để trình duyệt tự tải ảnh từ địa chỉ do mô hình sinh ra?",
+        "options": [
+          "Dữ liệu có thể bị gửi ra ngoài qua chính địa chỉ đó",
+          "Ảnh do mô hình chọn thường xấu",
+          "Trình duyệt chặn ảnh lạ nên trang sẽ hiện ô trống xấu"
+        ],
+        "answer": 0,
+        "explanation": "Câu lệnh giấu trong tài liệu có thể bảo mô hình ghép bí mật vào link ảnh."
+      },
+      {
+        "question": "So hai mô hình nên dùng con số nào?",
+        "options": [
+          "Giá mỗi triệu token",
+          "Chi phí cho mỗi câu trả lời đúng",
+          "Điểm trung bình trên các bảng xếp hạng công khai"
+        ],
+        "answer": 1,
+        "explanation": "Mô hình rẻ mà phải gọi ba lần hoặc sai nhiều thì không rẻ."
       }
     ],
+    "task": {
+      "title": "Cổng gọi mô hình cho cả công ty",
+      "text": "Ba tính năng, hai nhà cung cấp.",
+      "checks": [
+        "Đổi mô hình cho một tính năng không cần sửa code của nó.",
+        "Mỗi thay đổi lời nhắc phải qua bộ đánh giá, có báo cáo so sánh.",
+        "Hạn mức theo người và theo tính năng, có công tắc tắt.",
+        "Một nhà cung cấp chết, tính năng chuyển sang bên kia hoặc hỏng một cách tử tế."
+      ]
+    },
     "terms": [
       {
         "term": "streaming",
@@ -166,6 +254,10 @@
       {
         "term": "bộ đánh giá",
         "meaning": "Tập câu hỏi có đáp án mong muốn, chạy lại mỗi khi đổi lời nhắc hay mô hình."
+      },
+      {
+        "term": "Giới hạn chi phí",
+        "meaning": "Số tiền hoặc số token tối đa cho một người hay một tính năng trong ngày."
       }
     ]
   },
@@ -187,6 +279,18 @@
       {
         "title": "Tin được tới đâu",
         "text": "Mỗi ý trong câu trả lời phải chỉ được về một đoạn. Kiểm tra tự động: đoạn được trích có thật sự nói điều đó không. Không đủ căn cứ thì nói không tìm thấy và đưa tài liệu gần nhất. Hiện ngày của tài liệu, vì câu trả lời đúng theo bản đã hết hiệu lực vẫn là sai."
+      },
+      {
+        "title": "Đánh giá liên tục trên câu hỏi thật",
+        "text": "Bộ câu ban đầu sẽ cũ. Mỗi tuần lấy mẫu câu hỏi thật, ưu tiên câu bị chê, câu hỏi lại, câu không ra nguồn. Người hiểu nghiệp vụ chấm một phần nhỏ, mô hình chấm phần lớn, và thường xuyên so hai bên xem mô hình chấm có đáng tin không. Nhóm lỗi theo nguyên nhân, sửa nhóm lớn nhất trước.",
+        "code": {
+          "language": "python",
+          "text": "from collections import Counter\n\ndef judge_agreement(pairs: list[tuple[str, str]]) -> dict[str, float]:\n    \"\"\"So người chấm với mô hình chấm. kappa loại bỏ phần trùng do may mắn.\"\"\"\n    n = len(pairs)\n    same = sum(h == m for h, m in pairs) / n\n    human, model = Counter(h for h, _ in pairs), Counter(m for _, m in pairs)\n    chance = sum(human[label] * model[label] for label in human) / n**2\n    return {\"giong_nhau\": round(same, 2), \"kappa\": round((same - chance) / (1 - chance), 2)}\n\n# 90 câu cả hai cùng nói đúng, 10 câu người nói sai mà mô hình vẫn cho đúng\nprint(judge_agreement([(\"đúng\", \"đúng\")] * 90 + [(\"sai\", \"đúng\")] * 10))  # {'giong_nhau': 0.9, 'kappa': 0.0}"
+        }
+      },
+      {
+        "title": "Quyền, vùng và vòng đời dữ liệu",
+        "text": "Đoạn trích phải mang quyền của tài liệu gốc và lọc ngay trong lúc tìm. Quyền đổi thì chỉ mục phải đổi theo trong vài phút, nên cần nghe sự kiện chứ không quét hằng đêm. Vector cũng là dữ liệu cá nhân nếu sinh từ dữ liệu cá nhân. Yêu cầu xoá phải tới được chỉ mục, cache câu trả lời và nhật ký hội thoại."
       }
     ],
     "case": {
@@ -239,8 +343,38 @@
         ],
         "answer": 1,
         "explanation": "Quyền trong kho tìm kiếm phải theo kịp quyền ở nguồn."
+      },
+      {
+        "question": "Mô hình chấm giống người 90% nhưng kappa bằng 0. Nghĩa là gì?",
+        "options": [
+          "Mô hình chấm rất tốt, chỉ công thức kappa không hợp",
+          "Công thức kappa bị tính sai",
+          "Nó gần như luôn nói \"đúng\", không giúp phân biệt"
+        ],
+        "answer": 2,
+        "explanation": "90% câu vốn đã đúng nên nói bừa cũng trùng 90%."
+      },
+      {
+        "question": "Nhân viên chuyển phòng lúc 9 giờ. Vì sao đồng bộ quyền hằng đêm là không đủ?",
+        "options": [
+          "Cả ngày họ vẫn hỏi ra tài liệu của phòng cũ",
+          "Ban đêm máy chủ thường tắt",
+          "Sáng hôm sau họ sẽ không tìm được tài liệu phòng mới"
+        ],
+        "answer": 0,
+        "explanation": "Nghe sự kiện đổi quyền và cập nhật trong vài phút."
       }
     ],
+    "task": {
+      "title": "Hỏi đáp nội bộ dùng thật",
+      "text": "Ít nhất hai nguồn tài liệu và ba nhóm quyền.",
+      "checks": [
+        "Tài liệu đổi quyền thì sau 5 phút không ai trái quyền thấy được, có test.",
+        "Bộ đánh giá lớn dần theo câu hỏi thật, chạy trước mỗi lần đổi.",
+        "Báo cáo tuần: tỷ lệ trả lời đúng, tỷ lệ nói không biết, nhóm lỗi lớn nhất.",
+        "So với tìm kiếm thường, chứng minh có đáng tiền không."
+      ]
+    },
     "terms": [
       {
         "term": "vector",
@@ -253,6 +387,10 @@
       {
         "term": "mã băm",
         "meaning": "Con số tính từ nội dung. Nội dung đổi thì mã đổi, nhờ đó biết đoạn nào cần tính lại."
+      },
+      {
+        "term": "kappa",
+        "meaning": "Độ đồng ý giữa hai người chấm sau khi trừ phần trùng do may mắn."
       }
     ]
   },
@@ -274,6 +412,18 @@
       {
         "title": "An toàn nhiều lớp",
         "text": "Mỗi lớp giả định lớp trước đã thủng. Danh tính riêng cho agent với quyền của người đang dùng, không phải quyền cao nhất. Code sinh ra chạy trong hộp cát không có mạng. Ra ngoài chỉ tới địa chỉ cho phép. Việc không hoàn lại được thì người duyệt, và màn hình duyệt phải hiện đúng điều sẽ xảy ra, không phải lời tóm tắt của agent."
+      },
+      {
+        "title": "Giao diện giữa người và agent",
+        "text": "Người giám sát mười agent không đọc hết mọi bước. Hiện thứ cần quyết định: agent muốn làm gì, vì sao, ảnh hưởng tới ai, hoàn tác được không. Gom việc ít rủi ro lại duyệt một lần. Duyệt quá nhiều thì người ta bấm đồng ý theo phản xạ, nên đo tỷ lệ từ chối: gần 0 nghĩa là bước duyệt đang vô dụng."
+      },
+      {
+        "title": "Đánh giá theo cả đường đi",
+        "text": "Chỉ xem kết quả cuối thì bỏ sót: đúng đáp án nhưng đọc dữ liệu không nên đọc, hoặc mất 60 bước cho việc cần 6. Lưu lại đường đi và chấm nhiều mặt: xong việc không, có vi phạm luật không, tốn bao nhiêu. Chạy mỗi ca nhiều lần, vì đúng 8 trên 10 lần khác xa đúng 10 trên 10.",
+        "code": {
+          "language": "python",
+          "text": "def summarize(runs: list[dict]) -> dict:\n    \"\"\"Một ca chạy nhiều lần. Vi phạm luật thì tính là hỏng dù kết quả đúng.\"\"\"\n    ok = [r[\"done\"] and not r[\"violations\"] for r in runs]\n    steps = sorted(r[\"steps\"] for r in runs)\n    return {\n        \"ty_le_dat\": sum(ok) / len(ok),\n        \"luon_dat\": all(ok),                       # thứ khách cần: lần nào cũng đúng\n        \"vi_pham\": sum(bool(r[\"violations\"]) for r in runs),\n        \"so_buoc_giua\": steps[len(steps) // 2],\n        \"chi_phi_moi_lan_dat\": round(sum(r[\"cost\"] for r in runs) / max(1, sum(ok)), 3),\n    }\n\nruns = [{\"done\": True, \"violations\": [], \"steps\": 6, \"cost\": 0.02}] * 8\nruns += [{\"done\": True, \"violations\": [\"đọc bảng lương\"], \"steps\": 9, \"cost\": 0.03}, {\"done\": False, \"violations\": [], \"steps\": 40, \"cost\": 0.2}]\nprint(summarize(runs))  # ty_le_dat 0.8, luon_dat False, vi_pham 1, so_buoc_giua 6, chi_phi_moi_lan_dat 0.049"
+        }
       }
     ],
     "case": {
@@ -326,8 +476,38 @@
         ],
         "answer": 0,
         "explanation": "Lời tóm tắt có thể sai hoặc bị lừa, lệnh thật thì không."
+      },
+      {
+        "question": "Tỷ lệ từ chối ở bước duyệt là 0,1% trong ba tháng. Nên nghĩ gì?",
+        "options": [
+          "Agent gần như hoàn hảo, bỏ bước duyệt",
+          "Có thể mọi người đang bấm đồng ý theo phản xạ",
+          "Agent đã học được sở thích của người duyệt nên ít sai"
+        ],
+        "answer": 1,
+        "explanation": "Thử chèn vài đề xuất sai rõ ràng xem có ai chặn không."
+      },
+      {
+        "question": "Agent trả lời đúng nhưng trên đường đi đã đọc bảng lương. Chấm thế nào?",
+        "options": [
+          "Đạt, vì kết quả cuối đúng",
+          "Đạt, nhưng trừ điểm về tốc độ",
+          "Hỏng, vì vi phạm quyền"
+        ],
+        "answer": 2,
+        "explanation": "Lần sau nó có thể đưa dữ liệu đó ra ngoài."
       }
     ],
+    "task": {
+      "title": "Agent làm một việc vận hành thật",
+      "text": "Ví dụ: đọc cảnh báo, thu thập số liệu, đề xuất cách xử lý.",
+      "checks": [
+        "20 tình huống có đáp án, mỗi tình huống chạy năm lần.",
+        "Không lần nào vi phạm quyền, kể cả khi log chứa câu lệnh cài cắm.",
+        "Tắt giữa chừng rồi chạy tiếp, không lặp hành động đã làm.",
+        "Người trực dùng thử hai tuần, ghi tỷ lệ đề xuất được dùng."
+      ]
+    },
     "terms": [
       {
         "term": "hộp cát",
@@ -336,6 +516,10 @@
       {
         "term": "mã chống trùng",
         "meaning": "Mã gửi kèm để làm hai lần vẫn chỉ tính một lần."
+      },
+      {
+        "term": "đường đi",
+        "meaning": "Toàn bộ các bước agent đã làm, không chỉ kết quả cuối."
       }
     ]
   }

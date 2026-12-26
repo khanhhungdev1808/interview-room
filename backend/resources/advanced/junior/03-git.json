@@ -21,6 +21,18 @@
       {
         "title": "Chia nhỏ thay đổi trong một file",
         "text": "Sửa một lỗi rồi tiện tay đổi cả định dạng trong cùng file. git add -p hỏi từng mẩu thay đổi có đưa vào commit không. Nhờ đó một file ra được hai commit rõ ràng, sau này cần hoàn tác thì chỉ hoàn tác đúng một việc."
+      },
+      {
+        "title": "Cất tạm và làm hai nhánh cùng lúc",
+        "text": "git stash cất thay đổi dở để chuyển nhánh, nhưng dễ quên và dễ chồng nhiều lớp. Có việc gấp mà đang làm dở thì git worktree tiện hơn: nó mở thêm một thư mục làm việc cho nhánh khác, dùng chung lịch sử. Hai bản chạy song song, không phải cất gì cả.",
+        "code": {
+          "language": "bash",
+          "text": "git stash push -m \"dở: form thanh toán\" -u   # -u gồm cả file mới\ngit stash list\ngit stash pop\n\ngit worktree add ../shop-hotfix main          # thư mục thứ hai, đang ở nhánh main\ngit worktree list\ngit worktree remove ../shop-hotfix"
+        }
+      },
+      {
+        "title": "Tìm trong lịch sử, không chỉ xem nó",
+        "text": "git log -S \"tên hàm\" tìm commit đã thêm hoặc xoá đúng đoạn chữ đó, rất hợp khi hỏi \"hàm này biến mất từ bao giờ\". git log -p -- file xem từng lần sửa của một file. git log -L :tenHam:file.js theo dõi riêng một hàm. git blame -w bỏ qua thay đổi khoảng trắng, nên không bị một lần định dạng lại che mất người sửa thật."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 1,
         "explanation": "Lệnh này hỏi từng mẩu có đưa vào vùng chuẩn bị không."
+      },
+      {
+        "question": "Muốn biết đoạn \"applyDiscount\" bị xoá khỏi code ở commit nào. Dùng gì?",
+        "options": [
+          "git blame trên file hiện tại",
+          "git log -S \"applyDiscount\"",
+          "git status trên từng nhánh"
+        ],
+        "answer": 1,
+        "explanation": "git blame chỉ thấy những dòng đang còn."
+      },
+      {
+        "question": "Đang làm dở, cần vá gấp trên main mà không muốn cất tạm gì. Cách nào gọn?",
+        "options": [
+          "Mở thêm thư mục bằng git worktree",
+          "Chuyển nhánh bằng git switch, Git tự giữ phần đang dở",
+          "Commit phần dở thẳng vào main"
+        ],
+        "answer": 0,
+        "explanation": "Hai thư mục dùng chung lịch sử, mỗi bên một nhánh."
       }
     ],
+    "task": {
+      "title": "Trả lời ba câu hỏi về một repo mã nguồn mở",
+      "text": "Clone một repo bạn hay dùng, chỉ dùng lệnh Git để trả lời.",
+      "checks": [
+        "Một hàm bạn chọn được thêm vào ở commit nào, vì lý do gì.",
+        "File nào bị sửa nhiều nhất trong một năm qua.",
+        "Giữa hai phiên bản gần nhất có bao nhiêu commit, của bao nhiêu người.",
+        "Ghi lại câu lệnh đã dùng cho từng câu."
+      ]
+    },
     "terms": [
       {
         "term": "ảnh chụp",
@@ -87,6 +129,18 @@
       {
         "term": "Git LFS",
         "meaning": "Phần mở rộng để cất file lớn ở chỗ riêng, repo chỉ giữ một dòng trỏ tới."
+      },
+      {
+        "term": "git stash",
+        "meaning": "Lệnh cất tạm thay đổi chưa commit để lấy lại sau."
+      },
+      {
+        "term": "git worktree",
+        "meaning": "Lệnh mở thêm một thư mục làm việc cho nhánh khác, dùng chung lịch sử."
+      },
+      {
+        "term": "git blame",
+        "meaning": "Lệnh cho biết từng dòng được sửa lần cuối ở commit nào, bởi ai."
       }
     ]
   },
@@ -108,6 +162,18 @@
       {
         "title": "Repo người khác dùng được ngay",
         "text": "README trả lời ba câu: nó làm gì, chạy thế nào, test thế nào. Kèm file .env.example liệt kê các biến cần có mà không có giá trị thật. Khoá phiên bản thư viện bằng file lock và commit nó, để máy nào cài cũng ra cùng một bộ."
+      },
+      {
+        "title": "Issue viết sao để người khác làm được",
+        "text": "Issue tốt trả lời ba câu: hiện tại ra sao, mong muốn ra sao, làm sao thấy lại lỗi. Thêm phiên bản, ảnh chụp và dòng log. Một issue mơ hồ khiến người nhận mất nửa ngày hỏi lại. Đặt mẫu issue trong thư mục .github để ai mở cũng được hỏi đúng những ý này.",
+        "code": {
+          "language": "yaml",
+          "text": "# .github/ISSUE_TEMPLATE/loi.yml\nname: Báo lỗi\ndescription: Có thứ chạy không đúng\nbody:\n  - type: textarea\n    attributes: { label: Các bước để thấy lỗi, placeholder: \"1. Mở trang giỏ hàng\\n2. Bấm...\" }\n    validations: { required: true }\n  - type: textarea\n    attributes: { label: Bạn mong thấy gì, và thật ra thấy gì }\n    validations: { required: true }\n  - type: input\n    attributes: { label: Phiên bản hoặc mã commit }"
+        }
+      },
+      {
+        "title": "Phát hành có số và có ghi chú",
+        "text": "Đặt tag theo ba số: số đầu tăng khi phá vỡ cách dùng cũ, số giữa khi thêm tính năng, số cuối khi sửa lỗi. Ghi chú phát hành viết cho người dùng: có gì mới, có gì cần sửa khi nâng cấp. Danh sách commit thô không phải là ghi chú phát hành."
       }
     ],
     "case": {
@@ -160,8 +226,38 @@
         ],
         "answer": 0,
         "explanation": "Không có nó, mỗi máy có thể nhận bản vá khác nhau."
+      },
+      {
+        "question": "Thư viện đổi tên một hàm mà người khác đang gọi. Tăng số nào trong 2.4.1?",
+        "options": [
+          "Số cuối, thành 2.4.2",
+          "Số giữa, thành 2.5.0",
+          "Số đầu, thành 3.0.0"
+        ],
+        "answer": 2,
+        "explanation": "Người đang dùng sẽ bị hỏng code, nên đó là thay đổi phá vỡ."
+      },
+      {
+        "question": "Phần nào của một issue báo lỗi giúp người sửa nhiều nhất?",
+        "options": [
+          "Các bước để thấy lại lỗi",
+          "Mức độ khó chịu của người báo",
+          "Tên người từng viết đoạn code đó"
+        ],
+        "answer": 0,
+        "explanation": "Thấy lại được lỗi là xong nửa việc."
       }
     ],
+    "task": {
+      "title": "Biến một repo cũ thành repo người lạ dùng được",
+      "text": "Chọn một dự án bạn từng làm và chỉnh lại.",
+      "checks": [
+        "Người chưa từng thấy dự án làm theo README chạy được trong 10 phút. Nhờ một bạn thử thật.",
+        "Có mẫu issue, mẫu pull request và giấy phép.",
+        "Có một bản phát hành với tag và ghi chú.",
+        "Quét lịch sử bằng gitleaks, không còn bí mật nào."
+      ]
+    },
     "terms": [
       {
         "term": "fine-grained token",
@@ -178,6 +274,10 @@
       {
         "term": "monorepo",
         "meaning": "Nhiều dự án để chung trong một repo."
+      },
+      {
+        "term": "issue",
+        "meaning": "Trang ghi một lỗi hoặc một việc cần làm trong repo."
       }
     ]
   },
@@ -199,6 +299,18 @@
       {
         "title": "Merge commit có ích gì",
         "text": "Nhìn vào merge commit biết ngay cả nhánh vào lúc nào, và hoàn tác cả tính năng bằng một lệnh revert. Lịch sử thẳng thì dễ đọc và dễ bisect. Nhiều nhóm dung hoà: rebase nhánh cho gọn, rồi gộp bằng merge --no-ff để giữ dấu vết."
+      },
+      {
+        "title": "Giữ nhánh gần với main",
+        "text": "Nhánh càng sống lâu càng khó gộp. Mỗi sáng kéo main về và cập nhật nhánh của mình, conflict nhỏ và còn nhớ rõ. Nhánh chỉ mình bạn dùng thì rebase cho lịch sử thẳng. Nhánh có người khác cùng làm thì merge main vào, để không đổi commit của họ.",
+        "code": {
+          "language": "bash",
+          "text": "git config --global pull.rebase true      # git pull không đẻ thêm merge commit\ngit config --global rerere.enabled true   # nhớ cách bạn đã gỡ conflict, gặp lại thì tự làm\n\ngit fetch origin\ngit rebase origin/main\ngit push --force-with-lease               # chỉ với nhánh của riêng bạn"
+        }
+      },
+      {
+        "title": "Nhánh chồng lên nhánh",
+        "text": "Việc B cần code của việc A, mà A đang chờ duyệt. Tạo nhánh B từ nhánh A và mở pull request B nhắm vào nhánh A. Người duyệt chỉ thấy phần khác biệt của B. Khi A gộp kiểu squash, phần của A trong B có mã commit khác, nên phải chuyển B sang main bằng git rebase --onto main nhanh-A nhanh-B."
       }
     ],
     "case": {
@@ -251,8 +363,38 @@
         ],
         "answer": 0,
         "explanation": "Quên thì lần phát hành kế tiếp lỗi cũ xuất hiện lại."
+      },
+      {
+        "question": "Đồng nghiệp đang cùng đẩy lên nhánh tính năng của bạn. Cập nhật từ main bằng cách nào?",
+        "options": [
+          "Rebase rồi đẩy đè",
+          "Merge main vào nhánh đó",
+          "Xoá nhánh rồi tạo lại từ main"
+        ],
+        "answer": 1,
+        "explanation": "Rebase đổi mã commit, nhánh của đồng nghiệp sẽ lệch."
+      },
+      {
+        "question": "git rerere giúp gì?",
+        "options": [
+          "Tự chạy lại test sau mỗi lần gộp",
+          "Tự chọn bản mới hơn mỗi khi gặp một conflict",
+          "Nhớ cách gỡ một conflict để dùng lại"
+        ],
+        "answer": 2,
+        "explanation": "Có ích khi rebase nhiều lần cùng một nhánh."
       }
     ],
+    "task": {
+      "title": "Luyện rebase mà không sợ",
+      "text": "Tạo một repo thử có main và hai nhánh chồng nhau.",
+      "checks": [
+        "Rebase nhánh thứ nhất lên main khi có conflict ở hai commit liên tiếp.",
+        "Huỷ giữa chừng bằng --abort và kiểm tra mọi thứ trở lại như cũ.",
+        "Squash nhánh thứ nhất vào main rồi chuyển nhánh thứ hai bằng --onto, không lặp commit.",
+        "Vẽ lại đồ thị trước và sau bằng git log --graph --oneline --all."
+      ]
+    },
     "terms": [
       {
         "term": "trunk-based",
@@ -269,6 +411,10 @@
       {
         "term": "tag",
         "meaning": "Cái tên cố định gắn vào một commit, thường để đánh dấu phiên bản đã phát hành."
+      },
+      {
+        "term": "rerere",
+        "meaning": "Tính năng của Git nhớ cách bạn đã gỡ một conflict để tự làm lại lần sau."
       }
     ]
   },
@@ -290,6 +436,18 @@
       {
         "title": "File sinh ra bằng máy thì đừng sửa tay",
         "text": "Conflict trong package-lock.json hay composer.lock có hàng trăm dòng, gỡ tay gần như chắc chắn sai. Lấy một bản, gỡ conflict trong package.json, rồi chạy lại npm install để nó tự tạo file lock mới. Với migration trùng số thứ tự thì đổi tên file của mình cho chạy sau."
+      },
+      {
+        "title": "Gỡ theo ý, không theo dòng",
+        "text": "Đừng chọn \"giữ của tôi\" hay \"giữ của họ\" theo phản xạ. Đọc xem mỗi bên định làm gì. Một bên đổi tên biến, một bên thêm điều kiện, thì bản đúng phải có cả tên mới lẫn điều kiện mới. Gỡ xong phải chạy test, vì code gộp là bản chưa ai từng chạy.",
+        "code": {
+          "language": "text",
+          "text": "<<<<<<< HEAD (main đổi tên biến)\nconst total = items.reduce((sum, i) => sum + i.unitPrice * i.qty, 0)\n=======\nconst total = items.filter((i) => !i.gift).reduce((sum, i) => sum + i.price * i.qty, 0)\n>>>>>>> bo-qua-qua-tang (nhánh của bạn bỏ quà tặng)\n\nBản đúng có cả hai ý:\nconst total = items.filter((i) => !i.gift).reduce((sum, i) => sum + i.unitPrice * i.qty, 0)"
+        }
+      },
+      {
+        "title": "Giảm conflict từ cách viết code",
+        "text": "Mỗi phần tử một dòng, có dấu phẩy ở cuối, thì hai người thêm hai dòng khác chỗ sẽ không đụng nhau. Đừng định dạng lại cả file trong pull request sửa lỗi. Tách file có quá nhiều người cùng sửa. Báo trước trong nhóm khi sắp đổi tên hàng loạt."
       }
     ],
     "case": {
@@ -342,8 +500,37 @@
         ],
         "answer": 1,
         "explanation": "Rebase đứng trên main rồi đặt từng commit của mình lên."
+      },
+      {
+        "question": "Main đổi tên biến, nhánh của bạn thêm điều kiện lọc trên cùng dòng. Bản gộp đúng là gì?",
+        "options": [
+          "Có cả tên mới và điều kiện lọc",
+          "Lấy nguyên bản của main cho chắc",
+          "Lấy nguyên bản của mình vì mới hơn"
+        ],
+        "answer": 0,
+        "explanation": "Mỗi bên có một ý, bỏ bên nào cũng mất một thay đổi."
+      },
+      {
+        "question": "Vì sao dấu phẩy ở cuối mỗi dòng danh sách giúp ít conflict hơn?",
+        "options": [
+          "Git bỏ qua mọi dòng có dấu phẩy",
+          "Thêm dòng mới không phải sửa dòng trước đó",
+          "Git xem dấu phẩy là ranh giới nên gộp được từng phần"
+        ],
+        "answer": 1,
+        "explanation": "Không có dấu phẩy cuối thì thêm một món là chạm vào hai dòng."
       }
     ],
+    "task": {
+      "title": "Tự tạo và gỡ ba loại conflict",
+      "text": "Trong một repo thử, tạo hai nhánh sửa cùng chỗ.",
+      "checks": [
+        "Một conflict cùng dòng, một conflict bên xoá file bên sửa file, một conflict ở package-lock.json.",
+        "Một trường hợp Git gộp êm nhưng code chạy sai, và một test bắt được nó.",
+        "Với mỗi loại, viết một câu giải thích cách bạn chọn."
+      ]
+    },
     "terms": [
       {
         "term": "merge queue",
@@ -377,6 +564,18 @@
       {
         "title": "Bỏ hẳn một file khỏi lịch sử",
         "text": "Dùng công cụ git filter-repo, không làm bằng tay. Mọi mã commit từ chỗ đó về sau đều đổi, nên phải báo trước, cả nhóm clone lại, và các pull request đang mở bị ảnh hưởng. Chỉ làm khi thật cần, ví dụ file quá lớn hoặc dữ liệu cá nhân."
+      },
+      {
+        "title": "Chọn lệnh theo hai câu hỏi",
+        "text": "Đã đẩy lên chưa, và muốn giữ thay đổi hay bỏ hẳn. Chưa đẩy, muốn sửa commit cuối: commit --amend. Chưa đẩy, muốn gỡ commit nhưng giữ code: reset --soft. Đã đẩy: revert. Chỉ một file: restore. Hỏi đủ hai câu trước khi gõ thì gần như không bao giờ mất việc.",
+        "code": {
+          "language": "bash",
+          "text": "git commit --amend --no-edit        # quên một file trong commit cuối, chưa push\ngit reset --soft HEAD~2             # gỡ hai commit, code vẫn nằm trong vùng chờ\ngit revert abc1234                  # đã push: thêm commit đảo ngược\ngit restore src/cart.ts             # bỏ thay đổi chưa commit của một file, KHÔNG lấy lại được\ngit restore --staged src/cart.ts    # chỉ đưa ra khỏi vùng chờ, code còn nguyên\ngit clean -nd                       # xem thử sẽ xoá file lạ nào, chưa xoá thật"
+        }
+      },
+      {
+        "title": "Nút lùi trước khi làm việc nguy hiểm",
+        "text": "Trước một lần rebase lớn, đặt nhãn: git branch cuu-ho. Hỏng thì git reset --hard cuu-ho là về như cũ. Tốn một giây và rẻ hơn mọi cách cứu sau đó. Với lệnh xoá file lạ như git clean, luôn chạy với -n để xem trước."
       }
     ],
     "case": {
@@ -429,8 +628,38 @@
         ],
         "answer": 1,
         "explanation": "Phải revert chính commit revert để lấy thay đổi trở lại."
+      },
+      {
+        "question": "Vừa commit xong, chưa push, phát hiện quên một file. Cách gọn nhất?",
+        "options": [
+          "Tạo commit mới tên \"quên file\"",
+          "Thêm file rồi git commit --amend",
+          "Dùng git revert rồi commit lại"
+        ],
+        "answer": 1,
+        "explanation": "Chưa ai thấy commit đó nên sửa thẳng được."
+      },
+      {
+        "question": "Lệnh nào làm mất thay đổi chưa commit mà không lấy lại được?",
+        "options": [
+          "git reset --soft HEAD~1",
+          "git restore --staged file",
+          "git restore file"
+        ],
+        "answer": 2,
+        "explanation": "Thay đổi chưa từng được commit thì Git không giữ bản nào."
       }
     ],
+    "task": {
+      "title": "Diễn tập cứu dữ liệu",
+      "text": "Trong repo thử, cố ý làm hỏng rồi cứu lại.",
+      "checks": [
+        "Mất hai commit vì reset --hard, lấy lại bằng reflog.",
+        "Xoá nhầm một nhánh chưa gộp, dựng lại được.",
+        "Commit nhầm vào main, chuyển sang nhánh mới mà main sạch.",
+        "Tìm một trường hợp thật sự không cứu được, và nói vì sao."
+      ]
+    },
     "terms": [
       {
         "term": "reflog",
@@ -443,6 +672,10 @@
       {
         "term": "HEAD",
         "meaning": "Dấu cho biết bạn đang đứng ở commit nào."
+      },
+      {
+        "term": "git clean",
+        "meaning": "Lệnh xoá các file chưa được Git theo dõi. Luôn chạy thử với -n trước."
       }
     ]
   },
@@ -464,6 +697,18 @@
       {
         "title": "Để máy lo việc của máy",
         "text": "Định dạng, lỗi cú pháp, kiểu dữ liệu để công cụ kiểm tra tự động. Người chỉ nhìn những thứ máy không thấy: có đúng yêu cầu không, thiếu trường hợp nào, đặt tên có dễ hiểu không. Bật quy tắc bảo vệ nhánh main: phải có người duyệt và CI phải xanh."
+      },
+      {
+        "title": "Viết mô tả cho người không ở trong đầu bạn",
+        "text": "Người duyệt cần biết: vì sao có thay đổi này, làm theo cách nào và vì sao không chọn cách khác, kiểm tra ra sao, chỗ nào bạn còn ngại. Thay đổi giao diện thì kèm ảnh trước và sau. Chỉ đúng chỗ cần họ nhìn kỹ. Mô tả tốt làm thời gian duyệt giảm hơn mọi công cụ.",
+        "code": {
+          "language": "markdown",
+          "text": "## Vì sao\nKhách bấm Thanh toán hai lần khi mạng chậm và bị tạo hai đơn (#412).\n\n## Cách làm\nKhoá nút trong lúc gửi, và máy chủ chặn trùng theo mã yêu cầu.\nKhông dùng khoá Redis vì ràng buộc UNIQUE trong database đã đủ.\n\n## Đã kiểm tra\n- [x] Test gọi 20 lần cùng lúc, chỉ có một đơn\n- [x] Thử tay với mạng 3G chậm\n\n## Nhờ xem kỹ\nMigration thêm cột trên bảng orders (3 triệu dòng), mình chọn ALGORITHM=INSTANT."
+        }
+      },
+      {
+        "title": "Tự duyệt trước khi nhờ người khác",
+        "text": "Mở tab Files changed và đọc như thể đó là code của người lạ. Bạn sẽ thấy console.log bỏ quên, file sửa nhầm, tên biến tạm. Để lại nhận xét của chính mình ở chỗ khó hiểu, hoặc tốt hơn là sửa code cho khỏi phải giải thích."
       }
     ],
     "case": {
@@ -516,8 +761,38 @@
         ],
         "answer": 0,
         "explanation": "Không phân loại thì mọi góp ý đều bị coi là phải sửa."
+      },
+      {
+        "question": "Phần nào trong mô tả pull request người duyệt khó tự đoán ra nhất từ code?",
+        "options": [
+          "Đã sửa những file nào",
+          "Vì sao cần thay đổi và vì sao chọn cách này",
+          "Đã thêm bao nhiêu dòng code và ở những thư mục nào"
+        ],
+        "answer": 1,
+        "explanation": "File và số dòng thì GitHub đã hiện sẵn."
+      },
+      {
+        "question": "Trước khi bấm nhờ người duyệt, việc nào có lợi nhất?",
+        "options": [
+          "Tự đọc lại toàn bộ thay đổi trên trang pull request",
+          "Gộp thêm vài sửa đổi nhỏ khác cho đỡ phí",
+          "Nhắn cả nhóm rằng thay đổi này rất gấp"
+        ],
+        "answer": 0,
+        "explanation": "Đổi góc nhìn giúp thấy lỗi mà lúc viết không thấy."
       }
     ],
+    "task": {
+      "title": "Duyệt một pull request của người lạ",
+      "text": "Chọn một pull request đang mở trong một dự án mã nguồn mở và đọc như người duyệt.",
+      "checks": [
+        "Tóm tắt bằng hai câu: nó sửa gì, vì sao.",
+        "Tìm ít nhất một rủi ro hoặc một ca chưa được test.",
+        "Viết ba nhận xét lịch sự, phân biệt bắt buộc và gợi ý. Không cần gửi đi.",
+        "So với nhận xét thật của người bảo trì."
+      ]
+    },
     "terms": [
       {
         "term": "quy tắc bảo vệ nhánh",
@@ -526,6 +801,10 @@
       {
         "term": "CI",
         "meaning": "Hệ thống tự chạy kiểm tra mỗi khi có code mới."
+      },
+      {
+        "term": "Files changed",
+        "meaning": "Tab trên GitHub hiện toàn bộ thay đổi của pull request."
       }
     ]
   },
@@ -547,6 +826,18 @@
       {
         "title": "Đưa lên cloud không cần cất khoá",
         "text": "Cất khoá AWS lâu dài trong phần secret là một rủi ro. Cách tốt hơn là OIDC: GitHub chứng minh \"đây là repo này, nhánh này\", AWS tin và cấp quyền tạm trong khoảng một giờ. Không có khoá nào để lộ hay phải đổi định kỳ."
+      },
+      {
+        "title": "Dịch vụ đi kèm khi chạy test",
+        "text": "Test tích hợp cần database thật. Khai services thì GitHub mở container MySQL hoặc Redis cạnh việc của bạn. Luôn có phần kiểm tra sức khoẻ, nếu không test sẽ chạy trước khi database sẵn sàng và lúc đạt lúc không.",
+        "code": {
+          "language": "yaml",
+          "text": "jobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    services:\n      mysql:\n        image: mysql:8.4\n        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: app_test }\n        ports: ['3306:3306']\n        options: >-\n          --health-cmd=\"mysqladmin ping -proot\" --health-interval=5s\n          --health-timeout=3s --health-retries=20\n    steps:\n      - uses: actions/checkout@v7\n      - run: ./scripts/test.sh\n        env: { DB_HOST: 127.0.0.1, DB_PASSWORD: root }"
+        }
+      },
+      {
+        "title": "Tìm lỗi khi CI đỏ mà máy mình xanh",
+        "text": "So từng điểm khác nhau: phiên bản ngôn ngữ, múi giờ (CI chạy UTC), hoa thường trong tên file (Linux phân biệt, macOS và Windows thường không), biến môi trường, thứ tự chạy test. Lưu ảnh chụp và log khi hỏng bằng upload-artifact với if: failure(). Bật chi tiết bằng cách chạy lại với chế độ debug."
       }
     ],
     "case": {
@@ -599,8 +890,38 @@
         ],
         "answer": 2,
         "explanation": "Không có khoá nằm sẵn thì không có gì để lộ."
+      },
+      {
+        "question": "CI báo không tìm thấy './components/header.vue' nhưng máy Windows chạy tốt. Nghi gì trước?",
+        "options": [
+          "CI bị hết dung lượng ổ đĩa",
+          "CI dùng bản Node cũ hơn nên không hiểu đường dẫn tương đối",
+          "Tên thật là Header.vue, Linux phân biệt hoa thường"
+        ],
+        "answer": 2,
+        "explanation": "Windows và macOS thường coi hai tên này là một."
+      },
+      {
+        "question": "Test với database trên CI lúc đạt lúc lỗi \"connection refused\". Thiếu gì?",
+        "options": [
+          "Kiểm tra sức khoẻ để chờ database sẵn sàng",
+          "Thêm quyền ghi cho token của workflow",
+          "Đổi sang máy nhiều nhân hơn để database mở nhanh"
+        ],
+        "answer": 0,
+        "explanation": "Container đã mở không có nghĩa là database đã nhận kết nối."
       }
     ],
+    "task": {
+      "title": "Quy trình CI cho dự án của bạn",
+      "text": "Viết từ đầu, chạy trên mỗi pull request.",
+      "checks": [
+        "Chạy lint, kiểm tra kiểu, test đơn vị và test với database thật.",
+        "Cả quy trình dưới 5 phút, có cache thư viện.",
+        "Quyền mặc định chỉ đọc, có giới hạn thời gian cho mỗi việc.",
+        "Hỏng thì tải được log hoặc ảnh chụp để xem."
+      ]
+    },
     "terms": [
       {
         "term": "action",
@@ -617,6 +938,10 @@
       {
         "term": "secret",
         "meaning": "Giá trị bí mật lưu trong cài đặt của repo, chỉ đưa cho quy trình lúc chạy."
+      },
+      {
+        "term": "upload-artifact",
+        "meaning": "Action lưu file sinh ra trong lúc chạy, như ảnh chụp và log, để tải về xem."
       }
     ]
   }

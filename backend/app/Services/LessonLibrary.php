@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\File;
  *
  * @phpstan-type Quiz array{question: string, options: list<string>, answer: int, explanation: string}
  * @phpstan-type Lesson array{slug: string, title: string, short: string, priority: int, track: string, what: string, simple: string, does: string, role: string, say: array{vi: string, en: string}, steps: list<string>, code: ?array{language: string, text: string, notes: list<array{line: int, text: string}>}, terms: list<array{term: string, en?: string, meaning: string, example: string, does?: string, role?: string, near?: list<string>}>, parts?: list<array{title: string, text: string, code?: array{language: string, text: string}}>, caution: string, exercise: string, quiz: list<Quiz>, related: list<string>, before: list<string>, tasks?: list<array{id: string, ...}>, drills?: list<array{id: string, ...}>}
- * @phpstan-type Deep array{goal: string, terms: list<array{term: string, meaning: string}>, parts: list<array{title: string, text: string, code?: array{language: string, text: string}}>, case: array{title: string, situation: string, steps: list<string>}, questions: list<array{question: string, answer: string}>, quiz: list<Quiz>}
+ * @phpstan-type Deep array{goal: string, terms: list<array{term: string, meaning: string}>, parts: list<array{title: string, text: string, code?: array{language: string, text: string}}>, case: array{title: string, situation: string, steps: list<string>}, task: array{title: string, text: string, checks: list<string>}, questions: list<array{question: string, answer: string}>, quiz: list<Quiz>}
  * @phpstan-type Group array{key: string, label: string, lessons: list<Lesson>}
  */
 class LessonLibrary

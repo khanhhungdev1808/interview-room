@@ -5,21 +5,24 @@ import RichText from './RichText.vue'
 import SectionIcon from './SectionIcon.vue'
 import { glossary, split, type Entry } from '@/glossary'
 import { askTutor } from '@/help'
+import type { DeepLevel } from '@/levels'
+import { useChecks } from '@/composables/useChecks'
 import type { DeepLesson } from '@/types'
 
 /** Phần nâng cao của một bài: kiến thức sâu, tình huống đi làm và câu hỏi phỏng vấn. */
-const props = defineProps<{ deep: DeepLesson; lesson: string }>()
+const props = defineProps<{ deep: DeepLesson; lesson: string; level: DeepLevel }>()
 
 /** Cắt một lượt để mỗi thuật ngữ chỉ gạch chân ở lần gặp đầu tiên. */
 const rich = computed(() => {
   const seen = new Set<Entry>()
   const cut = (text: string) => split(glossary.value, text, props.lesson, seen)
-  const { parts, case: job, questions } = props.deep
-  return { parts: parts.map((p) => ({ ...p, rich: cut(p.text) })), situation: cut(job.situation), steps: job.steps.map(cut), answers: questions.map((q) => cut(q.answer)) }
+  const { parts, case: job, questions, task } = props.deep
+  return { parts: parts.map((p) => ({ ...p, rich: cut(p.text) })), situation: cut(job.situation), steps: job.steps.map(cut), answers: questions.map((q) => cut(q.answer)), task: cut(task.text), checks: task.checks.map(cut) }
 })
 /** Đáp án mẫu để khép lại, người học tự trả lời trước đã. */
 const open = ref<number[]>([])
 const tried = ref(false)
+const checked = useChecks(() => `${props.lesson}.${props.level}`)
 watch(() => props.deep, () => {
   open.value = []
   tried.value = false
@@ -57,6 +60,15 @@ watch(() => props.deep, () => {
         <p v-else><button type="button" @click="open.push(i)">Xem đáp án mẫu</button></p>
       </div>
     </section>
+
+    <LessonSection icon="make" :title="`Tự làm: ${deep.task.title}`" :lesson="lesson" :passage="`${deep.task.title}\n${deep.task.text}\n${deep.task.checks.join('\n')}`">
+      <p><RichText :parts="rich.task" :lesson="lesson" /></p>
+      <fieldset class="checks">
+        <legend>Xong khi</legend>
+        <label v-for="(c, i) in rich.checks" :key="i"><input v-model="checked" type="checkbox" :value="i" /><span><RichText :parts="c" :lesson="lesson" /></span></label>
+      </fieldset>
+      <p v-if="checked.length === deep.task.checks.length" class="mut" role="status">Đạt đủ tiêu chí. Hãy kể lại cho một người khác nghe bạn đã làm thế nào.</p>
+    </LessonSection>
   </div>
   <aside>
     <h2><SectionIcon name="words" />Từ mới ở phần này</h2>
@@ -83,6 +95,10 @@ pre { margin: 12px 0 0; padding: 14px 18px; overflow-x: auto; border-radius: 16p
 ol { margin: 14px 0 0; padding-left: 26px; display: grid; gap: 10px; max-width: 74ch; }
 ol li { margin: 0; padding-left: 4px; }
 ol li::marker { font-weight: 700; }
+.checks { border: 0; margin: 14px 0 0; padding: 0; max-width: 74ch; }
+.checks legend { font-weight: 600; padding: 0 0 4px; }
+.checks label { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 9px 0; font-weight: 400; border-top: 1px solid var(--line); cursor: pointer; }
+.checks input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--deep); }
 h2 { font-size: 22px; margin-bottom: 6px; }
 h3 { font-size: 18px; }
 .asked { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; display: grid; gap: 10px; }

@@ -17,6 +17,18 @@
       {
         "title": "Lớn lên theo thứ tự",
         "text": "Sửa truy vấn và index trước. Rồi nâng máy, vì một máy lớn chịu được nhiều hơn mọi người nghĩ. Rồi đưa việc đọc sang bản sao, dọn dữ liệu cũ bằng chia bảng theo thời gian. Tách riêng phần nặng sang database khác. Chia dữ liệu ra nhiều máy là bước cuối, vì mất JOIN và transaction xuyên máy."
+      },
+      {
+        "title": "Phân quyền ngay trong database",
+        "text": "Row level security lọc dòng theo người đang hỏi, kể cả khi code quên WHERE. Hợp với ứng dụng nhiều công ty dùng chung bảng. Phải đặt biến cho từng transaction, không phải cho kết nối, vì kết nối được dùng lại. Ứng dụng phải đăng nhập bằng tài khoản không phải chủ bảng, nếu không luật bị bỏ qua.",
+        "code": {
+          "language": "sql",
+          "text": "ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;\nCREATE POLICY same_company ON invoices\n  USING (company_id = current_setting('app.company_id')::bigint)\n  WITH CHECK (company_id = current_setting('app.company_id')::bigint);\n\n-- Chạy bằng tài khoản của ứng dụng. Chủ bảng và superuser không bị luật này lọc.\nBEGIN;\nSELECT set_config('app.company_id', '42', true); -- true: chỉ trong transaction này\nSELECT count(*) FROM invoices;                   -- chỉ thấy công ty 42\nCOMMIT;"
+        }
+      },
+      {
+        "title": "Hàng đợi, khoá và thông báo có sẵn",
+        "text": "FOR UPDATE SKIP LOCKED biến một bảng thành hàng đợi tốt cho vài nghìn việc mỗi giây. Advisory lock cho \"chỉ một bản được chạy việc này\". LISTEN và NOTIFY báo có việc mới để khỏi hỏi liên tục, nhưng không bền nên vẫn phải hỏi định kỳ. Ít hệ thống hơn là ít thứ phải trực, cho tới khi số đo nói khác."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 0,
         "explanation": "Chia nhiều máy làm mất JOIN và transaction xuyên máy, nên để cuối cùng."
+      },
+      {
+        "question": "Bật row level security mà ứng dụng vẫn thấy mọi dòng. Nguyên nhân hay gặp?",
+        "options": [
+          "Luật chỉ có tác dụng với dòng thêm sau khi bật nó",
+          "Ứng dụng đăng nhập bằng chủ sở hữu bảng",
+          "Phải khởi động lại PostgreSQL"
+        ],
+        "answer": 1,
+        "explanation": "Chủ bảng được bỏ qua luật, trừ khi đặt FORCE ROW LEVEL SECURITY."
+      },
+      {
+        "question": "Vì sao vẫn phải hỏi định kỳ dù đã dùng LISTEN và NOTIFY?",
+        "options": [
+          "Mất kết nối thì thông báo lúc đó mất luôn",
+          "NOTIFY chỉ chạy được ban ngày",
+          "LISTEN tự tắt sau mỗi thông báo nên phải đăng ký lại"
+        ],
+        "answer": 0,
+        "explanation": "Bảng mới là nguồn thật, thông báo chỉ để phản ứng nhanh."
       }
     ],
+    "task": {
+      "title": "Nâng phiên bản lớn gần như không dừng",
+      "text": "Dựng một database có tải, nâng lên bản lớn tiếp theo.",
+      "checks": [
+        "Dùng logical replication sang máy mới, đo độ trễ.",
+        "Kiểm tra sequence, extension, quyền, những thứ không được sao chép.",
+        "Chuyển ứng dụng với thời gian ngừng dưới một phút, có đo.",
+        "Có đường quay lại và đã thử nó."
+      ]
+    },
     "terms": [
       {
         "term": "split brain",
@@ -91,6 +133,14 @@
       {
         "term": "UUID v7",
         "meaning": "Mã duy nhất có phần đầu là thời gian, nên chèn vào index gần nhau."
+      },
+      {
+        "term": "Row level security",
+        "meaning": "Luật lọc dòng ngay trong database theo người đang hỏi."
+      },
+      {
+        "term": "Advisory lock",
+        "meaning": "Khoá do ứng dụng tự đặt tên, database chỉ giữ giúp."
       }
     ]
   },
@@ -116,6 +166,18 @@
       {
         "title": "Dọn index định kỳ",
         "text": "Mỗi quý xem index nào không được dùng lần nào, trên cả máy chính lẫn bản sao, và cái nào trùng tiền tố với cái khác. MySQL cho ẩn index trước (INVISIBLE), chờ vài ngày không ai kêu rồi mới xoá thật. Xoá index thừa làm việc ghi nhanh hơn ngay."
+      },
+      {
+        "title": "Index và chi phí ghi, tính cho đúng",
+        "text": "Mỗi index thêm một lần ghi cho mỗi dòng. PostgreSQL có thể cập nhật không đụng index nếu không cột nào trong index đổi và trang còn chỗ (HOT update). Vì vậy đánh index cột hay đổi như last_seen_at đắt hơn nhiều người nghĩ. Đo tỷ lệ HOT và lượng nhật ký ghi ra trước và sau khi thêm.",
+        "code": {
+          "language": "sql",
+          "text": "-- PostgreSQL: bảng nào ghi tốn vì index, index nào không ai dùng\nSELECT relname, n_tup_upd, round(100.0 * n_tup_hot_upd / nullif(n_tup_upd, 0), 1) AS hot_pct\nFROM pg_stat_user_tables ORDER BY n_tup_upd DESC LIMIT 10;\n\nSELECT s.relname, s.indexrelname, s.idx_scan, pg_size_pretty(pg_relation_size(s.indexrelid)) AS size\nFROM pg_stat_user_indexes s JOIN pg_index i USING (indexrelid)\nWHERE s.idx_scan = 0 AND NOT i.indisunique\nORDER BY pg_relation_size(s.indexrelid) DESC;\n\n-- Chừa 10% mỗi trang cho cập nhật tại chỗ\nALTER TABLE sessions SET (fillfactor = 90);"
+        }
+      },
+      {
+        "title": "Tìm theo vector và tìm theo chữ",
+        "text": "Index vector như HNSW trả lời gần đúng: nhanh, nhưng có lúc sót. Hai việc phải đo là tỷ lệ tìm trúng so với quét hết, và bộ nhớ của index. Lọc thêm điều kiện như công ty hay ngày làm số kết quả tụt, vì lọc diễn ra sau khi tìm. Cách chữa là chia index theo nhóm lọc hoặc bật chế độ tìm lặp của pgvector."
       }
     ],
     "case": {
@@ -168,8 +230,38 @@
         ],
         "answer": 2,
         "explanation": "Khai thống kê cho nhóm cột để nó biết chúng liên quan."
+      },
+      {
+        "question": "Thêm index lên cột last_seen_at, cập nhật mỗi lần mở trang. Hậu quả với PostgreSQL?",
+        "options": [
+          "Không đổi gì, index chỉ ảnh hưởng đọc",
+          "Cột đó không cập nhật được nữa",
+          "Mất HOT update, ghi nhiều hơn hẳn"
+        ],
+        "answer": 2,
+        "explanation": "Mọi index của bảng đều phải thêm mục mới cho mỗi lần cập nhật."
+      },
+      {
+        "question": "Tìm vector có lọc theo công ty nhỏ, chỉ ra 2 kết quả dù có hàng trăm. Vì sao?",
+        "options": [
+          "Lọc sau khi tìm, phần lớn ứng viên bị loại",
+          "Vector của công ty nhỏ quá giống nhau nên bị gộp lại",
+          "HNSW giới hạn mỗi công ty hai dòng"
+        ],
+        "answer": 0,
+        "explanation": "Chia index theo nhóm hoặc tìm nhiều ứng viên hơn."
       }
     ],
+    "task": {
+      "title": "Kiểm toán index của một hệ thống",
+      "text": "Dùng database có dữ liệu gần thật.",
+      "checks": [
+        "Danh sách index thừa, trùng, chưa từng dùng, kèm dung lượng.",
+        "Đo tốc độ ghi trước và sau khi bỏ chúng.",
+        "Mười truy vấn tốn nhất: cái nào cần index, cái nào cần viết lại.",
+        "Đặt cảnh báo khi một truy vấn quan trọng đổi kế hoạch."
+      ]
+    },
     "terms": [
       {
         "term": "histogram",
@@ -186,6 +278,14 @@
       {
         "term": "bộ tối ưu",
         "meaning": "Phần của database chọn cách chạy một câu truy vấn."
+      },
+      {
+        "term": "HOT update",
+        "meaning": "Cập nhật dòng ngay trong trang mà không phải đụng tới index nào."
+      },
+      {
+        "term": "HNSW",
+        "meaning": "Loại index cho vector, tìm gần đúng rất nhanh bằng đồ thị nhiều tầng."
       }
     ]
   },
@@ -207,6 +307,18 @@
       {
         "title": "Đối soát là một phần của thiết kế",
         "text": "Mọi hệ thống chạm tiền đều lệch vào một ngày nào đó. Mỗi ngày so từng giao dịch với file của ngân hàng, chia thành khớp, thiếu bên này, thiếu bên kia, lệch số tiền. Ghi sổ kép: mỗi lần tiền chuyển là hai dòng, tổng luôn bằng 0, nên sai là lộ ngay."
+      },
+      {
+        "title": "Khoá chống trùng dùng cho mọi API ghi",
+        "text": "Ý tưởng đơn giản, làm đúng thì khó. Ghi khoá trước khi làm, trong cùng transaction với việc chính. Lưu cả mã băm của nội dung, vì cùng khoá mà khác nội dung là lỗi của bên gọi. Request thứ hai tới khi request đầu chưa xong thì trả \"đang xử lý\". Lưu cả câu trả lời để lần sau trả y hệt.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE TABLE idempotency_keys (\n  user_id       BIGINT       NOT NULL,\n  idem_key      VARCHAR(64)  NOT NULL,\n  request_hash  CHAR(64)     NOT NULL,\n  status_code   SMALLINT     NULL,      -- NULL nghĩa là đang xử lý\n  response_body JSON         NULL,\n  created_at    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n  PRIMARY KEY (user_id, idem_key),\n  KEY (created_at)                      -- để dọn các khoá quá 24 giờ\n);"
+        }
+      },
+      {
+        "title": "Mức nhất quán người dùng cảm nhận được",
+        "text": "Không cần cả hệ thống mạnh, chỉ cần vài lời hứa. Đọc được điều mình vừa ghi. Không thấy dữ liệu lùi về quá khứ khi tải lại. Thấy câu trả lời thì phải thấy câu hỏi. Cách làm: gắn vị trí nhật ký của lần ghi cuối vào phiên, và chỉ đọc từ bản sao đã theo kịp vị trí đó, chưa kịp thì đọc máy chính."
       }
     ],
     "case": {
@@ -259,8 +371,38 @@
         ],
         "answer": 2,
         "explanation": "Thiếu một vế là tổng lệch ngay."
+      },
+      {
+        "question": "Cùng khoá chống trùng nhưng số tiền khác lần trước. API nên làm gì?",
+        "options": [
+          "Thực hiện lần mới vì nội dung khác",
+          "Báo lỗi, khoá đã dùng cho nội dung khác",
+          "Trả lại kết quả cũ, vì khoá đã được xử lý một lần rồi"
+        ],
+        "answer": 1,
+        "explanation": "Trả kết quả cũ sẽ khiến bên gọi tưởng số tiền mới đã được xử lý."
+      },
+      {
+        "question": "Người dùng sửa hồ sơ xong tải lại thấy bản cũ, do đọc từ bản sao trễ. Cách rẻ nhất mà đúng?",
+        "options": [
+          "Chuyển mọi lượt đọc của mọi người về máy chính",
+          "Hiện thông báo xin chờ một phút",
+          "Người vừa ghi thì đọc máy chính tới khi bản sao kịp"
+        ],
+        "answer": 2,
+        "explanation": "Chỉ người vừa ghi mới cần lời hứa này."
       }
     ],
+    "task": {
+      "title": "Sổ cái nhỏ mà chắc",
+      "text": "Ví điện tử có nạp, chuyển, rút qua một cổng ngoài hay lỗi.",
+      "checks": [
+        "Tổng tiền mọi tài khoản luôn bằng 0, kiểm tra được bất cứ lúc nào.",
+        "Giết tiến trình ở mọi bước, không mất và không thừa tiền.",
+        "Cổng ngoài trả lời \"không rõ kết quả\" thì có trạng thái riêng và cách làm rõ.",
+        "Đối soát hằng ngày tự tìm ra ba loại lệch bạn cố ý tạo."
+      ]
+    },
     "terms": [
       {
         "term": "Saga",
@@ -277,6 +419,10 @@
       {
         "term": "sổ kép",
         "meaning": "Mỗi lần tiền chuyển ghi hai dòng, tổng luôn bằng 0."
+      },
+      {
+        "term": "bản sao",
+        "meaning": "Máy database nhận dữ liệu chép từ máy chính, thường trễ một chút."
       }
     ]
   },
@@ -298,6 +444,18 @@
       {
         "title": "Bộ nhớ là tiền",
         "text": "Hash nhỏ được nén gọn, nên gom 100 trường vào một hash thường tốn ít hơn nhiều so với 100 khoá rời. Đặt tên khoá ngắn vừa phải. Dữ liệu lớn thì nén ở ứng dụng. Dùng MEMORY USAGE để đo thật. Khi fork để lưu ra đĩa, bộ nhớ có thể tăng mạnh nếu đang ghi nhiều, phải chừa chỗ."
+      },
+      {
+        "title": "Hàm và script chạy bên trong Redis",
+        "text": "Giới hạn tốc độ, giữ chỗ, hàng đợi có hạn đều cần nhiều bước thành một. Script Lua chạy trọn vẹn, không ai xen vào, nhưng cũng chặn mọi người khác trong lúc chạy. Giữ script ngắn, không lặp trên dữ liệu lớn. Khai mọi khoá qua KEYS để chạy được trên Cluster.",
+        "code": {
+          "language": "lua",
+          "text": "-- Xô chứa token: KEYS[1] là khoá, ARGV: sức chứa, số token mỗi giây, số cần lấy\nlocal capacity, rate, cost = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3])\nlocal t = redis.call('TIME')                       -- giờ của Redis, không tin giờ của từng máy\nlocal now = t[1] + t[2] / 1000000\nlocal state = redis.call('HMGET', KEYS[1], 'tokens', 'at')\nlocal tokens = tonumber(state[1]) or capacity\nlocal at = tonumber(state[2]) or now\ntokens = math.min(capacity, tokens + (now - at) * rate)\nlocal ok = tokens >= cost\nif ok then tokens = tokens - cost end\nredis.call('HSET', KEYS[1], 'tokens', tokens, 'at', now)\nredis.call('EXPIRE', KEYS[1], math.ceil(capacity / rate) * 2)\nreturn { ok and 1 or 0, tostring(ok and 0 or (cost - tokens) / rate) } -- được không, chờ bao lâu"
+        }
+      },
+      {
+        "title": "Cache phía máy ứng dụng có báo hết hạn",
+        "text": "Khoá quá nóng thì giữ bản sao trong bộ nhớ ứng dụng. Vấn đề là biết khi nào nó cũ. Từ Redis 6, máy chủ nhớ ai đã đọc khoá nào và gửi báo khi khoá đổi (client-side caching). Mất kết nối thì phải xoá hết bản sao, vì có thể đã lỡ báo. Vẫn đặt thời hạn ngắn làm lưới an toàn."
       }
     ],
     "case": {
@@ -350,8 +508,38 @@
         ],
         "answer": 2,
         "explanation": "Điều không được phép mất thì phải ghi vào database."
+      },
+      {
+        "question": "Vì sao script Lua trong Redis phải ngắn?",
+        "options": [
+          "Lua không chạy được quá mười dòng",
+          "Script dài thì Redis dừng giữa chừng và bỏ phần đã ghi",
+          "Trong lúc chạy, mọi lệnh khác phải chờ"
+        ],
+        "answer": 2,
+        "explanation": "Trọn vẹn và chặn người khác là hai mặt của một thứ."
+      },
+      {
+        "question": "Ứng dụng giữ bản sao khoá nóng và nghe báo thay đổi. Vừa mất kết nối tới Redis. Phải làm gì?",
+        "options": [
+          "Xoá hết bản sao vì có thể đã lỡ thông báo",
+          "Giữ nguyên, khi nối lại Redis sẽ gửi bù các thông báo",
+          "Ghi ngược bản sao lên Redis"
+        ],
+        "answer": 0,
+        "explanation": "Không biết điều gì đã đổi trong lúc đứt kết nối."
       }
     ],
+    "task": {
+      "title": "Dịch vụ giới hạn tốc độ",
+      "text": "Dùng chung cho nhiều API, nhiều hạng khách.",
+      "checks": [
+        "Đúng khi 50 máy cùng gọi, sai số dưới 1%.",
+        "Thêm không quá 2 mili giây ở p99.",
+        "Redis chết thì có quyết định rõ: cho qua hay chặn, theo từng loại API.",
+        "Khách thấy còn bao nhiêu lượt và lúc nào có lại."
+      ]
+    },
     "terms": [
       {
         "term": "Redis Cluster",
@@ -368,6 +556,14 @@
       {
         "term": "thùng token",
         "meaning": "Cách giới hạn tốc độ: thùng đầy dần theo thời gian, mỗi lượt gọi lấy một token."
+      },
+      {
+        "term": "Script Lua",
+        "meaning": "Đoạn mã chạy trọn vẹn bên trong Redis, không lệnh nào xen vào được."
+      },
+      {
+        "term": "client-side caching",
+        "meaning": "Ứng dụng giữ bản sao khoá, Redis báo khi khoá đó đổi."
       }
     ]
   },
@@ -393,6 +589,18 @@
       {
         "title": "Bộ nhớ làm việc",
         "text": "WiredTiger giữ phần dữ liệu và index hay dùng trong RAM. Phần đó vượt RAM thì mỗi lần đọc phải xuống đĩa, độ trễ tăng vọt chỉ sau vài phần trăm dữ liệu lớn thêm. Theo dõi tỷ lệ đọc từ đĩa và kích thước index. Dữ liệu cũ chuyển sang nơi lưu rẻ hoặc để TTL index tự xoá."
+      },
+      {
+        "title": "Dòng thay đổi và đồng bộ sang nơi khác",
+        "text": "Change stream báo từng thay đổi theo thứ tự, dựa trên oplog. Lưu resume token sau khi xử lý xong để chạy tiếp đúng chỗ. Token cũ hơn oplog thì phải chép lại từ đầu, nên theo dõi oplog giữ được bao nhiêu giờ. Hợp để cập nhật bộ tìm kiếm, xoá cache, đẩy sang kho phân tích.",
+        "code": {
+          "language": "javascript",
+          "text": "const saved = await db.collection('resume_tokens').findOne({ _id: 'search-sync' })\nconst stream = db.collection('products').watch(\n  [{ $match: { operationType: { $in: ['insert', 'update', 'replace', 'delete'] } } }],\n  { fullDocument: 'updateLookup', ...(saved && { resumeAfter: saved.token }) },\n)\nfor await (const change of stream) {\n  const id = String(change.documentKey._id)\n  if (change.fullDocument) await search.index(id, change.fullDocument) // ghi đè theo id nên chạy lại vẫn đúng\n  else await search.remove(id)\n  await db.collection('resume_tokens').updateOne({ _id: 'search-sync' }, { $set: { token: change._id } }, { upsert: true })\n}"
+        }
+      },
+      {
+        "title": "Dữ liệu theo thời gian và dữ liệu nguội",
+        "text": "Số đo cảm biến nên dùng time series collection: gộp nhiều điểm vào một khối, nén tốt, xoá theo hạn tự động. Đơn hàng ba năm trước hiếm ai mở, chuyển sang collection riêng hoặc kho rẻ. Mục tiêu là giữ phần nóng vừa RAM. Đo bằng tỷ lệ đọc phải xuống đĩa."
       }
     ],
     "case": {
@@ -445,8 +653,38 @@
         ],
         "answer": 1,
         "explanation": "Khi không còn vừa bộ nhớ, mỗi lần đọc phải xuống đĩa."
+      },
+      {
+        "question": "Bộ đồng bộ dừng ba ngày, oplog chỉ giữ 24 giờ. Chạy lại thì sao?",
+        "options": [
+          "Tiếp tục đúng chỗ, vì token đã được lưu lại cẩn thận",
+          "Token hết hiệu lực, phải chép lại từ đầu",
+          "MongoDB tự gửi bù ba ngày"
+        ],
+        "answer": 1,
+        "explanation": "Vì vậy phải theo dõi khoảng thời gian oplog giữ được."
+      },
+      {
+        "question": "Lưu resume token trước khi ghi xong sang bộ tìm kiếm. Rủi ro là gì?",
+        "options": [
+          "Bộ tìm kiếm nhận hai lần cùng một thay đổi",
+          "Change stream chạy chậm đi một nửa",
+          "Chết giữa hai bước thì mất thay đổi đó"
+        ],
+        "answer": 2,
+        "explanation": "Lưu sau thì có thể làm lại, nhưng ghi đè theo id nên không sao."
       }
     ],
+    "task": {
+      "title": "Đổi mô hình của một collection lớn",
+      "text": "100 triệu document có mảng con đang phình.",
+      "checks": [
+        "Mô hình mới dựa trên năm câu hỏi hay gặp nhất, có số lần mỗi ngày.",
+        "Chuyển dần khi hệ thống vẫn chạy, dừng và chạy tiếp được.",
+        "So ngầm kết quả hai bên trước khi chuyển đọc.",
+        "Báo cáo dung lượng, bộ nhớ làm việc và p95 trước sau."
+      ]
+    },
     "terms": [
       {
         "term": "Shard key",
@@ -463,6 +701,14 @@
       {
         "term": "TTL index",
         "meaning": "Index tự xoá document khi quá hạn."
+      },
+      {
+        "term": "Change stream",
+        "meaning": "Dòng báo từng thay đổi của dữ liệu theo đúng thứ tự."
+      },
+      {
+        "term": "resume token",
+        "meaning": "Dấu vị trí trong dòng thay đổi, để chạy tiếp đúng chỗ."
       }
     ]
   },
@@ -484,6 +730,18 @@
       {
         "title": "Vận hành cụm",
         "text": "Tách máy theo vai trò: máy điều phối cụm riêng, luôn ba máy để bầu được đa số. Dữ liệu theo thời gian thì dùng ILM: mới ở máy nhanh, cũ chuyển sang máy rẻ, quá hạn thì xoá. Giữ ổ đĩa dưới 85%, vượt mức cao hơn nữa thì index bị khoá, chỉ còn đọc được. Chụp snapshot ra S3 và thử khôi phục."
+      },
+      {
+        "title": "Đồng bộ và phiên bản của document",
+        "text": "Sự kiện có thể tới sai thứ tự: bản cũ đè bản mới. Dùng version_type external với số phiên bản hoặc thời điểm cập nhật từ database gốc, bản cũ hơn sẽ bị từ chối. Chạy đối chiếu định kỳ: đếm và so mã băm theo từng khoảng, rồi sửa phần lệch. Đừng tin rằng dòng sự kiện không bao giờ sót.",
+        "code": {
+          "language": "json",
+          "text": "POST _bulk\n{ \"index\": { \"_index\": \"products-write\", \"_id\": \"42\", \"version\": 1766800000123, \"version_type\": \"external\" } }\n{ \"name\": \"Áo khoác gió\", \"price\": 350000, \"in_stock\": true }\n\nGET products/_search\n{\n  \"size\": 0,\n  \"aggs\": { \"theo_khoang\": {\n    \"histogram\": { \"field\": \"id_number\", \"interval\": 10000 },\n    \"aggs\": { \"moi_nhat\": { \"max\": { \"field\": \"updated_at\" } } }\n  } }\n}"
+        }
+      },
+      {
+        "title": "Dữ liệu log có vòng đời",
+        "text": "Log ghi nhiều, đọc ít, càng cũ càng ít giá trị. Data stream và ILM tự chuyển: nóng trên ổ nhanh vài ngày, ấm, lạnh, rồi xoá. Gom shard nhỏ, vì hàng nghìn shard vài MB làm cụm nặng hơn cả dữ liệu. Nhắm mỗi shard khoảng 10 tới 50 GB."
       }
     ],
     "case": {
@@ -536,8 +794,38 @@
         ],
         "answer": 2,
         "explanation": "Đi qua nhật ký thay đổi hoặc outbox để chắc chắn được gửi."
+      },
+      {
+        "question": "Hai sự kiện cập nhật giá tới sai thứ tự, giá cũ đè giá mới. Phòng bằng gì?",
+        "options": [
+          "Đánh phiên bản từ nguồn và từ chối bản cũ hơn",
+          "Ghi theo thứ tự nhận được và gọi refresh sau mỗi lần",
+          "Ghi mỗi sự kiện vào một index riêng"
+        ],
+        "answer": 0,
+        "explanation": "version_type external làm đúng việc này."
+      },
+      {
+        "question": "Cụm chứa log có 8.000 shard, mỗi shard vài MB, chạy ì ạch. Hướng sửa?",
+        "options": [
+          "Thêm bản sao cho từng shard để đọc được song song",
+          "Gom lại, mỗi shard vài chục GB",
+          "Chia nhỏ shard hơn nữa"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi shard tốn bộ nhớ và công quản lý dù gần như trống."
       }
     ],
+    "task": {
+      "title": "Tìm kiếm có đo chất lượng",
+      "text": "Dùng 10.000 sản phẩm thật hoặc dữ liệu mở.",
+      "checks": [
+        "100 câu tìm có chấm độ liên quan, tính nDCG@10.",
+        "So ba phiên bản: chỉ từ khoá, chỉ vector, kết hợp.",
+        "Đối chiếu với database gốc, phát hiện được document thiếu hoặc cũ.",
+        "Đổi mapping không dừng tìm kiếm, có đường quay lại."
+      ]
+    },
     "terms": [
       {
         "term": "nDCG",
@@ -558,6 +846,10 @@
       {
         "term": "Debezium",
         "meaning": "Công cụ đọc nhật ký thay đổi của database và phát thành sự kiện."
+      },
+      {
+        "term": "Data stream",
+        "meaning": "Nhóm index ghi nối tiếp theo thời gian, dùng cho log."
       }
     ]
   }

@@ -17,6 +17,18 @@
       {
         "title": "Đo trước khi khen",
         "text": "Tỷ lệ trúng 95% nghe hay, nhưng nếu tăng lên 97,5% thì database chỉ còn chịu một nửa số lượt trượt. Theo dõi tỷ lệ trúng, thời gian khi trúng và khi trượt, số khoá bị bỏ vì hết chỗ. Tỷ lệ trúng thấp thì xem lại khoá: có đưa thứ thay đổi liên tục như thời gian vào khoá không."
+      },
+      {
+        "title": "Đặt tên khoá cho khéo",
+        "text": "Khoá phải chứa mọi thứ làm kết quả khác đi: người dùng, ngôn ngữ, trang, bộ lọc. Thêm phiên bản vào đầu khoá để khi đổi cấu trúc dữ liệu thì bản cũ tự bị bỏ qua. Sắp lại bộ lọc trước khi ghép, nếu không a=1&b=2 và b=2&a=1 thành hai khoá khác nhau.",
+        "code": {
+          "language": "javascript",
+          "text": "const VERSION = 'v3' // tăng khi đổi cấu trúc dữ liệu lưu trong cache\n\nfunction cacheKey(name, params) {\n  const parts = Object.keys(params).sort()\n    .filter((k) => params[k] !== undefined)\n    .map((k) => `${k}=${encodeURIComponent(params[k])}`)\n  return [VERSION, name, ...parts].join(':')\n}\nconsole.log(cacheKey('products', { page: 2, lang: 'vi', color: undefined })) // v3:products:lang=vi:page=2"
+        }
+      },
+      {
+        "title": "Cache HTTP trước khi nghĩ tới Redis",
+        "text": "Trang và ảnh công khai có thể để CDN hoặc trình duyệt giữ, khi đó máy chủ của bạn không tốn gì. stale-while-revalidate cho phép trả bản cũ ngay và làm mới phía sau, người dùng không bao giờ phải chờ. Chỉ dùng Redis cho thứ cần tính toán và nhiều request cùng hỏi."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 2,
         "explanation": "Lượt trượt từ 5% còn 2,5%."
+      },
+      {
+        "question": "Vừa thêm một trường vào dữ liệu cache, trang lỗi vì đọc phải bản cũ. Cách phòng gọn?",
+        "options": [
+          "Đặt phiên bản trong tên khoá và tăng nó",
+          "Rút thời hạn cache của mọi khoá xuống còn một giây",
+          "Bắt người dùng đăng nhập lại"
+        ],
+        "answer": 0,
+        "explanation": "Khoá mới thì không đọc trúng bản cũ, bản cũ tự hết hạn."
+      },
+      {
+        "question": "stale-while-revalidate cho người dùng điều gì?",
+        "options": [
+          "Dữ liệu luôn mới nhất từng giây",
+          "Nhận bản cũ ngay, bản mới được lấy ngầm",
+          "Bản cũ không bao giờ hiện ra, kể cả trong một giây"
+        ],
+        "answer": 1,
+        "explanation": "Người hỏi không phải chờ lúc cache vừa hết hạn."
       }
     ],
+    "task": {
+      "title": "Thêm cache cho một API chậm",
+      "text": "Chọn một API mất trên 300 mili giây.",
+      "checks": [
+        "Đo trước và sau: p50, p95, số truy vấn database.",
+        "Sửa dữ liệu thì người dùng thấy bản mới trong thời gian bạn đã hứa.",
+        "100 request cùng lúc khi cache trống chỉ tính lại một lần.",
+        "Tắt Redis thì API vẫn chạy, chỉ chậm hơn."
+      ]
+    },
     "terms": [
       {
         "term": "stale-while-revalidate",
@@ -108,6 +150,18 @@
       {
         "title": "Thứ tự chỉ có khi bạn giữ nó",
         "text": "Nhiều worker cùng lấy tin thì tin sau có thể xong trước. Cần thứ tự cho từng đơn hàng, không phải cho tất cả: đưa mọi tin của một đơn vào cùng một nhánh. Hoặc gắn số phiên bản vào tin và bỏ qua tin cũ hơn trạng thái hiện có."
+      },
+      {
+        "title": "Bên nhận phải chịu được tin trùng",
+        "text": "Gần như mọi hàng đợi chỉ hứa giao ít nhất một lần. Worker chết sau khi làm xong nhưng trước khi báo nhận là tin quay lại. Cách chắc: ghi mã tin vào một bảng có khoá duy nhất, trong cùng transaction với việc cần làm. Trùng thì bỏ qua. Kiểm tra trước bằng Redis rồi mới làm thì vẫn hở.",
+        "code": {
+          "language": "sql",
+          "text": "BEGIN;\nINSERT INTO processed_messages (consumer, message_id) VALUES ('points', 'evt_8f2');\n-- Trùng khoá chính thì lỗi ngay ở đây: tin đã xử lý, ROLLBACK và báo nhận\nUPDATE customers SET points = points + 120 WHERE id = 42;\nCOMMIT;"
+        }
+      },
+      {
+        "title": "Thử lại có kế hoạch",
+        "text": "Phân loại lỗi trước. Hết giờ, mất mạng thì thử lại, chờ lâu dần và lệch ngẫu nhiên. Dữ liệu sai thì thử một nghìn lần cũng vậy, chuyển thẳng sang hàng tin hỏng. Giới hạn cả số lần lẫn tổng thời gian. Mỗi tin hỏng phải kèm lý do, và phải có người được báo."
       }
     ],
     "case": {
@@ -160,8 +214,38 @@
         ],
         "answer": 1,
         "explanation": "Phải sửa chỗ nghẽn thật trước rồi mới thêm worker."
+      },
+      {
+        "question": "Worker cộng điểm xong thì chết, tin quay lại và cộng lần nữa. Cách chắc nhất?",
+        "options": [
+          "Tăng thời gian chờ báo nhận",
+          "Ghi mã tin vào Redis trước, cộng điểm xong thì xoá đi",
+          "Ghi mã tin và cộng điểm trong cùng một transaction"
+        ],
+        "answer": 2,
+        "explanation": "Hai việc cùng thành công hoặc cùng không."
+      },
+      {
+        "question": "Tin có số điện thoại sai định dạng. Nên xử lý thế nào?",
+        "options": [
+          "Chuyển sang hàng tin hỏng, kèm lý do",
+          "Thử lại với thời gian chờ tăng dần tới khi được",
+          "Xoá đi và không ghi lại gì"
+        ],
+        "answer": 0,
+        "explanation": "Thử lại không làm dữ liệu đúng lên."
       }
     ],
+    "task": {
+      "title": "Gửi mail xác nhận đơn hàng",
+      "text": "API tạo đơn đẩy việc vào hàng, worker gửi mail.",
+      "checks": [
+        "Giết worker giữa chừng nhiều lần, mỗi đơn vẫn chỉ có một mail.",
+        "Địa chỉ mail sai đi thẳng vào hàng tin hỏng, không thử lại.",
+        "Máy chủ mail chết 10 phút thì mọi mail vẫn được gửi sau đó.",
+        "Có số đo: tin đang chờ, tuổi của tin cũ nhất, tỷ lệ lỗi."
+      ]
+    },
     "terms": [
       {
         "term": "dead letter queue",
@@ -195,6 +279,18 @@
       {
         "title": "Lỗi giữa dòng",
         "text": "Kafka không bỏ riêng một tin ra khỏi hàng được. Gặp tin hỏng có ba cách: dừng lại chờ, bỏ qua sang topic tin hỏng, hoặc đưa sang topic thử lại rồi đi tiếp. Cách cuối làm mất thứ tự, nên cần thứ tự thì phải giữ luôn các tin sau cùng khoá."
+      },
+      {
+        "title": "Hợp đồng dữ liệu và schema registry",
+        "text": "Producer đổi tên một trường là mọi consumer hỏng mà không ai báo. Schema registry giữ cấu trúc của từng topic và từ chối bản mới không tương thích. Thay đổi an toàn là thêm trường có giá trị mặc định. Đặt kiểm tra này trong CI để lỗi lộ ra trước khi đưa lên.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"type\": \"record\",\n  \"name\": \"OrderPaid\",\n  \"namespace\": \"vn.shop.orders\",\n  \"fields\": [\n    { \"name\": \"orderId\", \"type\": \"string\" },\n    { \"name\": \"total\", \"type\": \"long\" },\n    { \"name\": \"paidAt\", \"type\": { \"type\": \"long\", \"logicalType\": \"timestamp-millis\" } },\n    { \"name\": \"voucher\", \"type\": [\"null\", \"string\"], \"default\": null }\n  ]\n}"
+        }
+      },
+      {
+        "title": "Giữ tin bao lâu và dọn thế nào",
+        "text": "Kafka không xoá tin sau khi đọc. Mặc định giữ bảy ngày theo thời gian. Topic chứa trạng thái mới nhất của từng khoá thì bật compact: Kafka giữ bản cuối cho mỗi khoá và bỏ các bản cũ. Gửi giá trị null để xoá một khoá. Nhờ vậy dịch vụ mới có thể đọc lại từ đầu và dựng đủ trạng thái."
       }
     ],
     "case": {
@@ -247,8 +343,38 @@
         ],
         "answer": 0,
         "explanation": "Tin cũ và tin mới của một khoá nằm ở hai partition khác nhau."
+      },
+      {
+        "question": "Thay đổi nào ở cấu trúc sự kiện thường an toàn cho consumer cũ?",
+        "options": [
+          "Đổi tên trường total thành amount",
+          "Thêm trường mới có giá trị mặc định",
+          "Đổi total từ số sang chuỗi"
+        ],
+        "answer": 1,
+        "explanation": "Consumer cũ bỏ qua trường lạ, consumer mới đọc tin cũ thì dùng mặc định."
+      },
+      {
+        "question": "Topic bật compact giữ lại gì?",
+        "options": [
+          "Chỉ các tin trong 24 giờ gần nhất",
+          "Mọi tin, nhưng được nén nhỏ lại",
+          "Bản mới nhất cho mỗi khoá"
+        ],
+        "answer": 2,
+        "explanation": "Hợp với dữ liệu dạng trạng thái như hồ sơ khách."
       }
     ],
+    "task": {
+      "title": "Dòng sự kiện đơn hàng",
+      "text": "Chạy Kafka bằng Docker, viết producer và hai consumer.",
+      "checks": [
+        "Một consumer tính doanh thu, một consumer gửi thông báo, chạy độc lập.",
+        "Tắt một consumer 10 phút rồi bật lại, không mất và không tính trùng.",
+        "Thêm một trường vào sự kiện mà consumer cũ vẫn chạy.",
+        "Xem được độ trễ của từng nhóm."
+      ]
+    },
     "terms": [
       {
         "term": "max.poll.interval.ms",
@@ -265,6 +391,14 @@
       {
         "term": "offset",
         "meaning": "Vị trí đã đọc tới đâu trong một partition."
+      },
+      {
+        "term": "schema registry",
+        "meaning": "Nơi giữ cấu trúc dữ liệu của từng topic và chặn thay đổi không tương thích."
+      },
+      {
+        "term": "compact",
+        "meaning": "Cách dọn topic chỉ giữ bản mới nhất cho mỗi khoá."
       }
     ]
   },
@@ -286,6 +420,18 @@
       {
         "title": "Tách dần từ khối có sẵn",
         "text": "Đừng viết lại tất cả. Đặt một cửa vào phía trước, chuyển từng đường dẫn sang dịch vụ mới, phần còn lại vẫn chạy ở khối cũ (strangler fig). Chọn phần ít phụ thuộc và có lý do rõ ràng để tách trước. Có thể dừng ở bất kỳ bước nào mà hệ thống vẫn chạy."
+      },
+      {
+        "title": "Gọi nhau thế nào cho đỡ dính",
+        "text": "Gọi trực tiếp thì đơn giản nhưng bên kia chết là mình chết theo. Phát sự kiện thì bên nhận chậm vài giây cũng không sao, đổi lại khó theo dõi hơn. Cần câu trả lời ngay để đi tiếp thì gọi trực tiếp. Chỉ báo rằng chuyện đã xảy ra thì phát sự kiện. Dữ liệu ít đổi thì giữ một bản sao ở dịch vụ của mình.",
+        "code": {
+          "language": "yaml",
+          "text": "# Đặt hàng: việc nào phải xong ngay, việc nào để sau\ntrong_request:\n  - Kiểm tra giá và giữ hàng        # gọi trực tiếp, hạn chờ 500 mili giây\n  - Ghi đơn và ghi outbox           # cùng một transaction trong database của mình\nsau_do_qua_su_kien_OrderPlaced:\n  - Gửi mail xác nhận\n  - Cộng điểm thưởng\n  - Cập nhật báo cáo"
+        }
+      },
+      {
+        "title": "Mỗi dịch vụ phải tự đứng được",
+        "text": "Có health check, có log mang mã theo dõi chung, có hạn chờ cho mọi lời gọi ra ngoài, có cách trả lời tạm khi bên kia hỏng. Trang sản phẩm vẫn hiện khi dịch vụ đánh giá chết, chỉ thiếu phần sao. Chạy được một mình trên máy lập trình viên, với các bên khác được giả lập."
       }
     ],
     "case": {
@@ -338,8 +484,38 @@
         ],
         "answer": 0,
         "explanation": "Nhờ vậy không chờ vô ích và bên kia có thời gian hồi phục."
+      },
+      {
+        "question": "Dịch vụ đánh giá chết. Trang sản phẩm nên thế nào?",
+        "options": [
+          "Báo lỗi 500 cho tới khi đánh giá sống lại",
+          "Vẫn hiện, chỉ thiếu phần đánh giá",
+          "Chờ tối đa 60 giây rồi mới hiện"
+        ],
+        "answer": 1,
+        "explanation": "Phần phụ hỏng không được kéo phần chính theo."
+      },
+      {
+        "question": "Đặt hàng xong cần cộng điểm thưởng. Cách nối nào hợp?",
+        "options": [
+          "Phát sự kiện để dịch vụ điểm tự xử lý",
+          "Gọi trực tiếp và chờ cộng xong mới trả lời",
+          "Ghi thẳng vào database của dịch vụ điểm"
+        ],
+        "answer": 0,
+        "explanation": "Khách không cần chờ việc cộng điểm."
       }
     ],
+    "task": {
+      "title": "Tách một phần khỏi khối có sẵn",
+      "text": "Lấy một dự án của bạn, tách phần thông báo thành dịch vụ riêng.",
+      "checks": [
+        "Hai bên không dùng chung bảng nào.",
+        "Tắt dịch vụ thông báo thì đặt hàng vẫn được, bật lại thì thông báo được gửi bù.",
+        "Một mã theo dõi xem được trong log của cả hai bên.",
+        "Viết nửa trang: được gì, mất gì, có đáng không."
+      ]
+    },
     "terms": [
       {
         "term": "strangler fig",
@@ -381,6 +557,18 @@
       {
         "title": "Cache ở Nginx",
         "text": "Trang công khai ít đổi thì để Nginx giữ vài giây cũng đỡ được phần lớn tải. proxy_cache_lock cho một request đi hỏi, các request khác chờ. proxy_cache_use_stale trả bản cũ khi ứng dụng lỗi. Đừng cache câu trả lời có Set-Cookie."
+      },
+      {
+        "title": "Location nào được chọn",
+        "text": "Nginx không đọc từ trên xuống cho mọi loại. Khớp chính xác = thắng trước. Rồi tới tiền tố dài nhất, nếu nó có ^~ thì dừng. Sau đó mới thử biểu thức chính quy theo thứ tự viết. Không cái nào khớp thì dùng lại tiền tố dài nhất. Biết luật này thì hết cảnh \"sao cấu hình không ăn\".",
+        "code": {
+          "language": "nginx",
+          "text": "server {\n    listen 80;\n    root /var/www/app;\n\n    location = /healthz { return 200 \"ok\\n\"; }          # chính xác, thắng đầu tiên\n    location ^~ /assets/ {                              # tiền tố, không thử regex nữa\n        add_header Cache-Control \"public, max-age=31536000, immutable\";\n    }\n    location /api/ {\n        proxy_pass http://127.0.0.1:3000;               # không có dấu / ở cuối: giữ nguyên /api/\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n    location / { try_files $uri $uri/ /index.html; }    # ứng dụng một trang\n}"
+        }
+      },
+      {
+        "title": "Hai cái bẫy hay gặp",
+        "text": "proxy_pass có dấu / ở cuối sẽ cắt phần tiền tố: /api/users thành /users. Không có thì giữ nguyên. Một dấu / làm hỏng cả buổi chiều. Bẫy thứ hai là add_header: khối con có add_header riêng thì mọi add_header của khối cha biến mất, kể cả header bảo mật."
       }
     ],
     "case": {
@@ -433,8 +621,38 @@
         ],
         "answer": 2,
         "explanation": "reload để tiến trình cũ làm nốt việc trước khi tắt."
+      },
+      {
+        "question": "location /api/ { proxy_pass http://app:3000/; } nhận /api/users. Ứng dụng thấy đường dẫn nào?",
+        "options": [
+          "/api/users",
+          "/users",
+          "/api//users"
+        ],
+        "answer": 1,
+        "explanation": "Dấu / ở cuối proxy_pass khiến phần /api/ bị thay bằng /."
+      },
+      {
+        "question": "Khối server có add_header bảo mật, khối location thêm một add_header khác. Kết quả ở location đó?",
+        "options": [
+          "Có cả hai nhóm header",
+          "Có cả hai, header nào khai sau thì đứng trước",
+          "Chỉ còn header khai trong location"
+        ],
+        "answer": 2,
+        "explanation": "Khai lại đủ trong location, hoặc gom vào một file rồi include."
       }
     ],
+    "task": {
+      "title": "Đặt Nginx trước một ứng dụng thật",
+      "text": "Phục vụ giao diện Vue hoặc React đã build, chuyển /api tới backend.",
+      "checks": [
+        "Tải lại trang ở đường dẫn con không bị 404.",
+        "File có mã băm được cache một năm, index.html thì luôn hỏi lại.",
+        "Header bảo mật có mặt ở mọi phản hồi, kể cả file tĩnh.",
+        "nginx -t chạy trong CI."
+      ]
+    },
     "terms": [
       {
         "term": "upstream",
@@ -451,6 +669,10 @@
       {
         "term": "reload",
         "meaning": "Nạp cấu hình mới mà không cắt các kết nối đang chạy."
+      },
+      {
+        "term": "location",
+        "meaning": "Khối cấu hình quyết định một đường dẫn được xử lý thế nào."
       }
     ]
   },
@@ -472,6 +694,18 @@
       {
         "title": "Chọn nơi lưu theo câu hỏi",
         "text": "Đơn hàng, tiền: database quan hệ. Phiên, bộ đếm: Redis. Ảnh, video: kho đối tượng như S3, database chỉ giữ đường dẫn. Tìm kiếm chữ: Elasticsearch. Số đo theo thời gian: database chuyên cho nó. Mỗi loại thêm vào là thêm việc đồng bộ và vận hành, nên bắt đầu bằng một database quan hệ và chỉ tách khi có số liệu."
+      },
+      {
+        "title": "Ước lượng nhanh trên giấy",
+        "text": "Không cần đúng tuyệt đối, chỉ cần biết là 10 hay 10.000. Một ngày có khoảng 100.000 giây, làm tròn cho dễ. Lấy số lượt mỗi ngày chia cho đó ra trung bình, nhân 3 tới 10 cho giờ cao điểm. Con số này quyết định một database có đủ không, hay phải nghĩ xa hơn.",
+        "code": {
+          "language": "text",
+          "text": "Ứng dụng 2 triệu người dùng mỗi ngày, mỗi người mở 20 lần và đăng 0,1 bài\nĐọc:   2.000.000 x 20 / 100.000  = 400 lượt mỗi giây, cao điểm khoảng 2.000\nGhi:   2.000.000 x 0,1 / 100.000 = 2 lượt mỗi giây, cao điểm khoảng 10\nChữ:   200.000 bài x 1 KB        = 200 MB mỗi ngày, khoảng 70 GB mỗi năm\nẢnh:   200.000 ảnh x 500 KB      = 100 GB mỗi ngày\nKết luận: một database dư sức ghi, cần cache cho đọc, ảnh phải ở kho riêng và CDN"
+        }
+      },
+      {
+        "title": "Vẽ đường đi của một request",
+        "text": "Sau khi có hình tổng thể, chọn một việc quan trọng nhất và kể từng bước: ai gọi ai, dữ liệu nằm đâu, bước nào có thể hỏng và khi hỏng thì sao. Người phỏng vấn học được về bạn từ phần này nhiều hơn từ mười cái hộp. Nói rõ điều bạn cố ý chưa làm và vì sao."
       }
     ],
     "case": {
@@ -524,8 +758,38 @@
         ],
         "answer": 2,
         "explanation": "Database phình to thì sao lưu và truy vấn đều chậm, còn ổ đĩa riêng thì máy khác không thấy."
+      },
+      {
+        "question": "10 triệu lượt đọc mỗi ngày là khoảng bao nhiêu mỗi giây?",
+        "options": [
+          "100",
+          "10.000",
+          "1.000.000"
+        ],
+        "answer": 0,
+        "explanation": "10 triệu chia khoảng 100.000 giây. Cao điểm thì nhân thêm vài lần."
+      },
+      {
+        "question": "Ước lượng ra 10 lượt ghi mỗi giây lúc cao điểm. Kết luận nào hợp lý?",
+        "options": [
+          "Cần chia database thành 16 phần",
+          "Một database là quá đủ cho việc ghi",
+          "Cần một hàng đợi để giảm tải ghi cho database"
+        ],
+        "answer": 1,
+        "explanation": "Một máy chủ bình thường ghi được hàng nghìn lượt mỗi giây."
       }
     ],
+    "task": {
+      "title": "Thiết kế dịch vụ rút gọn link",
+      "text": "Tự làm trong 45 phút với giấy bút, như phỏng vấn thật.",
+      "checks": [
+        "Có ước lượng số lượt đọc, ghi, dung lượng trong 5 năm.",
+        "Nêu cách tạo mã không trùng và hai cách khác đã loại.",
+        "Kể đường đi của một lượt bấm, và chuyện gì xảy ra khi cache chết.",
+        "Ghi âm lại rồi tự nghe, tìm ba chỗ nói vòng vo."
+      ]
+    },
     "terms": [
       {
         "term": "CAP",
@@ -538,6 +802,10 @@
       {
         "term": "chép sẵn",
         "meaning": "Ghi trước kết quả cho từng người lúc có thay đổi, để lúc đọc thì nhanh."
+      },
+      {
+        "term": "Ước lượng",
+        "meaning": "Tính nhẩm số lượt và dung lượng để biết cỡ hệ thống trước khi thiết kế."
       }
     ]
   }

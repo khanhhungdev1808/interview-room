@@ -17,6 +17,18 @@
       {
         "title": "Thiết kế thừa cũng là nợ",
         "text": "Ba lớp interface cho một cách cài đặt, factory tạo ra factory: người mới mất cả ngày để tìm dòng code thật sự chạy. Trùng lặp hai lần thì cứ để, lần thứ ba mới rút ra chung, vì lúc đó mới thấy phần chung là gì. Rút sai còn khó gỡ hơn lặp lại."
+      },
+      {
+        "title": "Bất biến đi qua nhiều object",
+        "text": "Có luật không nằm gọn trong một aggregate: \"một khách không có quá ba đơn chưa thanh toán\". Khoá cả khách thì chắc nhưng chậm. Để luật hơi trễ thì nhanh nhưng có lúc vượt. Hỏi người làm nghiệp vụ: vượt một lần thì thiệt hại gì? Phần lớn câu trả lời là \"nhắc khách là được\", và bạn vừa tránh được một khoá không cần thiết.",
+        "code": {
+          "language": "typescript",
+          "text": "// Luật mềm: kiểm tra trước, và có việc nền phát hiện trường hợp lọt\nclass PlaceOrder {\n  constructor(private orders: OrderRepository, private events: EventBus) {}\n\n  async run(customerId: string, lines: OrderLine[]) {\n    if ((await this.orders.countUnpaid(customerId)) >= 3) throw new TooManyUnpaidOrders(customerId)\n    const order = Order.place(customerId, lines) // luật bên trong đơn thì luôn chặt\n    await this.orders.save(order)\n    await this.events.publish(order.pullEvents()) // bên nghe đếm lại và báo nếu vượt\n  }\n}"
+        }
+      },
+      {
+        "title": "Hợp đồng của module",
+        "text": "Một module lớn nên có một cửa vào nhỏ: vài hàm, vài kiểu dữ liệu, vài sự kiện. Mọi thứ khác là riêng tư, và có công cụ chặn import vượt cửa. Đo sức khoẻ bằng hai con số: số nơi gọi vào module, và số lần đổi hợp đồng mỗi quý. Hợp đồng đổi liên tục nghĩa là ranh giới đặt sai chỗ."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 2,
         "explanation": "Nhiều cờ bật tắt là dấu hiệu đã gộp những thứ vốn khác nhau."
+      },
+      {
+        "question": "Luật \"mỗi khách tối đa ba đơn chưa trả\" bị vượt một lần mỗi tháng. Nên làm gì trước khi thêm khoá?",
+        "options": [
+          "Chuyển sang mức cô lập SERIALIZABLE cho cả hệ thống",
+          "Hỏi nghiệp vụ xem vượt như vậy gây thiệt hại gì",
+          "Gộp mọi đơn của khách vào một aggregate"
+        ],
+        "answer": 1,
+        "explanation": "Thiệt hại nhỏ thì phát hiện và nhắc lại rẻ hơn khoá."
+      },
+      {
+        "question": "Hợp đồng của một module thay đổi gần như mỗi tuần. Điều đó gợi ý gì?",
+        "options": [
+          "Module cần thêm nhiều tài liệu hơn",
+          "Module nên được viết bằng ngôn ngữ khác",
+          "Ranh giới có thể đang đặt sai chỗ"
+        ],
+        "answer": 2,
+        "explanation": "Ranh giới đúng thì thay đổi hầu hết nằm ở bên trong."
       }
     ],
+    "task": {
+      "title": "Vẽ lại ranh giới của một hệ thống",
+      "text": "Chọn một dự án từ 50 class trở lên.",
+      "checks": [
+        "Vẽ phụ thuộc thật giữa các module bằng công cụ, không vẽ theo trí nhớ.",
+        "Chỉ ra hai vòng phụ thuộc và cách gỡ từng cái.",
+        "Viết hợp đồng cho module quan trọng nhất, tối đa mười hàm.",
+        "Đặt một kiểm tra trong CI để không ai import vượt cửa."
+      ]
+    },
     "terms": [
       {
         "term": "ports and adapters",
@@ -87,6 +129,10 @@
       {
         "term": "abstraction",
         "meaning": "Phần chung được rút ra để nhiều nơi dùng, che đi chi tiết bên dưới."
+      },
+      {
+        "term": "hợp đồng",
+        "meaning": "Phần ít thay đổi mà module cam kết với bên ngoài: hàm, kiểu dữ liệu, sự kiện."
       }
     ]
   },
@@ -108,6 +154,18 @@
       {
         "title": "Gỡ pattern thừa",
         "text": "Interface có đúng một bản cài đặt suốt ba năm. Factory chỉ tạo một loại. Sự kiện chỉ có một người nghe và luôn chạy ngay. Đó là chỗ nên gộp lại. Xoá lớp trung gian cũng là refactor, và thường làm code dễ hiểu hơn thêm một pattern mới."
+      },
+      {
+        "title": "Pattern cho lỗi và cho sự chậm",
+        "text": "Ở hệ thống lớn, pattern đáng tiền nhất là loại xử lý lúc hỏng: hạn chờ, thử lại có lệch ngẫu nhiên, ngắt mạch, vách ngăn, trả lời tạm. Mỗi cái chữa một bệnh và gây một tác dụng phụ. Thứ tự lồng nhau cũng quan trọng: ngắt mạch nằm trong thử lại sẽ khác hẳn nằm ngoài.",
+        "code": {
+          "language": "typescript",
+          "text": "type Call<T> = (signal: AbortSignal) => Promise<T>\n\n/** Vách ngăn: một đối tác chậm chỉ chiếm được tối đa `max` chỗ, phần còn lại của ứng dụng vẫn sống. */\nexport function bulkhead(max: number) {\n  let running = 0\n  return async <T>(call: Call<T>, timeoutMs: number): Promise<T> => {\n    if (running >= max) throw new Error('Đối tác đang quá tải, từ chối sớm')\n    running++\n    try {\n      return await call(AbortSignal.timeout(timeoutMs))\n    } finally {\n      running--\n    }\n  }\n}"
+        }
+      },
+      {
+        "title": "Mô tả quyết định bằng lực kéo",
+        "text": "Đừng viết \"dùng Strategy\". Hãy viết các lực kéo ngược nhau: đối tác thêm mỗi quý, mỗi đối tác một cách tính, nhưng đội chỉ có hai người. Từ đó pattern là kết quả, và người sau biết khi nào nó hết đúng. Đây cũng là cách các tác giả viết sách pattern: bối cảnh, lực kéo, lời giải, hậu quả."
       }
     ],
     "case": {
@@ -160,8 +218,38 @@
         ],
         "answer": 2,
         "explanation": "Kho đọc được cập nhật sau, bằng sự kiện."
+      },
+      {
+        "question": "Đối tác giao hàng chậm làm hết luồng xử lý của cả ứng dụng. Pattern nào chữa đúng chỗ?",
+        "options": [
+          "Vách ngăn, giới hạn số chỗ cho riêng đối tác đó",
+          "Observer, để đối tác tự nghe sự kiện và xử lý khi rảnh",
+          "Singleton, để chỉ có một kết nối tới đối tác"
+        ],
+        "answer": 0,
+        "explanation": "Một bên chậm chỉ chiếm phần của nó."
+      },
+      {
+        "question": "Ghi chép nào giúp người sau biết lúc nào nên bỏ một pattern?",
+        "options": [
+          "Tên pattern và số trang trong sách",
+          "Những lực kéo đã dẫn tới lựa chọn đó",
+          "Sơ đồ lớp đầy đủ của mọi class"
+        ],
+        "answer": 1,
+        "explanation": "Lực kéo không còn thì lý do cũng hết."
       }
     ],
+    "task": {
+      "title": "Viết lại một quyết định thiết kế",
+      "text": "Chọn một chỗ trong dự án có nhiều lớp trừu tượng.",
+      "checks": [
+        "Ghi bối cảnh, ba lực kéo, hai lựa chọn khác và hậu quả đã thấy.",
+        "Kết luận giữ, đổi hay bỏ, kèm điều kiện để xem lại.",
+        "Nếu bỏ, làm bằng ba commit nhỏ mà mỗi commit đều chạy được.",
+        "Đưa cho một người chưa biết dự án đọc, họ phải hiểu trong năm phút."
+      ]
+    },
     "terms": [
       {
         "term": "Anti-corruption layer",
@@ -174,6 +262,14 @@
       {
         "term": "composition",
         "meaning": "Ghép các object nhỏ lại thay vì kế thừa."
+      },
+      {
+        "term": "Vách ngăn",
+        "meaning": "Giới hạn chỗ cho từng đối tác, để một bên chậm không chiếm hết tài nguyên (bulkhead)."
+      },
+      {
+        "term": "ngắt mạch",
+        "meaning": "Tạm ngừng gọi một dịch vụ đang hỏng để nó có thời gian hồi phục (circuit breaker)."
       }
     ]
   },
@@ -195,6 +291,18 @@
       {
         "title": "Chia dữ liệu cho nhiều máy",
         "text": "Lấy mã băm chia dư cho số máy thì thêm một máy là gần như mọi khoá đổi chỗ, cache trống sạch. Băm nhất quán (consistent hashing) xếp máy và khoá lên một vòng, thêm máy chỉ dời khoảng 1 phần n số khoá. Mỗi máy đặt nhiều điểm trên vòng để chia đều hơn."
+      },
+      {
+        "title": "Bố trí dữ liệu trong bộ nhớ",
+        "text": "Xử lý hàng triệu phần tử thì cách nằm trong bộ nhớ quan trọng hơn số phép tính. Mảng object rải rác khắp nơi làm CPU chờ. Để mỗi trường thành một mảng riêng thì dữ liệu liền nhau, tính tổng một cột nhanh hơn nhiều lần. Kho dữ liệu phân tích lưu theo cột cũng vì lý do này, và còn nén tốt hơn.",
+        "code": {
+          "language": "javascript",
+          "text": "const n = 2_000_000\n// Hai triệu object: mỗi cái một chỗ trong bộ nhớ\nconst rows = Array.from({ length: n }, (_, i) => ({ id: i, price: i % 100, qty: 1 }))\n// Theo cột: ba dải số liền nhau\nconst cols = { id: new Int32Array(n), price: new Int32Array(n), qty: new Int32Array(n) }\nfor (let i = 0; i < n; i++) { cols.id[i] = i; cols.price[i] = i % 100; cols.qty[i] = 1 }\n\nlet a = 0; for (const r of rows) a += r.price * r.qty\nlet b = 0; for (let i = 0; i < n; i++) b += cols.price[i] * cols.qty[i]\nconsole.log(a === b) // true, cách theo cột tốn bộ nhớ ít hơn hẳn"
+        }
+      },
+      {
+        "title": "Chọn cấu trúc theo cách nó hỏng",
+        "text": "Mỗi cấu trúc có một cách xuống cấp riêng. Hash map đứng hình lúc nới bảng. Cây trên đĩa phình khi chèn ngẫu nhiên. Bộ lọc xác suất đầy dần rồi sai nhiều. Danh sách trong Redis thành một khoá khổng lồ. Trước khi chọn, hỏi: sau hai năm nó trông thế nào, và lúc xấu nhất thì ai bị ảnh hưởng."
       }
     ],
     "case": {
@@ -247,8 +355,38 @@
         ],
         "answer": 1,
         "explanation": "Ghi tuần tự rẻ hơn nhiều so với ghi rải rác."
+      },
+      {
+        "question": "Tính tổng một cột trên 100 triệu dòng. Vì sao lưu theo cột nhanh hơn?",
+        "options": [
+          "Vì phép cộng được làm ít lần hơn",
+          "Vì dữ liệu cần đọc nằm liền nhau",
+          "Vì dữ liệu được sắp xếp sẵn"
+        ],
+        "answer": 1,
+        "explanation": "CPU đọc bộ nhớ theo khối liền, không phải kéo theo các trường không dùng."
+      },
+      {
+        "question": "Câu hỏi nào nên đặt thêm khi chọn cấu trúc cho hệ thống chạy lâu dài?",
+        "options": [
+          "Sau hai năm và trong lúc xấu nhất nó ra sao",
+          "Cấu trúc này ra đời năm nào",
+          "Có bao nhiêu ngôn ngữ và thư viện đã hỗ trợ sẵn nó"
+        ],
+        "answer": 0,
+        "explanation": "Trung bình đẹp không cứu được bạn vào lúc nó xuống cấp."
       }
     ],
+    "task": {
+      "title": "Đếm và xếp hạng trên dòng dữ liệu",
+      "text": "100 triệu lượt xem từ khoảng 5 triệu sản phẩm, máy chỉ có 256 MB cho việc này.",
+      "checks": [
+        "Trả lời gần đúng top 100, so với đáp án đúng và báo sai số.",
+        "Ghi bộ nhớ đỉnh và số sự kiện mỗi giây.",
+        "Giải thích cấu trúc đã chọn sai trong trường hợp nào.",
+        "Gộp được kết quả từ bốn máy."
+      ]
+    },
     "terms": [
       {
         "term": "HyperLogLog",
@@ -265,6 +403,10 @@
       {
         "term": "consistent hashing",
         "meaning": "Cách chia khoá cho các máy sao cho thêm bớt một máy chỉ dời một phần nhỏ số khoá."
+      },
+      {
+        "term": "theo cột",
+        "meaning": "Lưu các giá trị của cùng một trường cạnh nhau, đọc và nén tốt khi phân tích."
       }
     ]
   }

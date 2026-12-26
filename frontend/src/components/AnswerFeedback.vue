@@ -8,9 +8,10 @@ import { glossary, guessLesson } from '@/glossary'
 import { askTutor } from '@/help'
 import { useDraft } from '@/composables/useDraft'
 import { score } from '@/format'
+import { lessonLink, levelOfInterview, levels } from '@/levels'
 import type { Annotation, SessionQuestion } from '@/types'
 
-const props = defineProps<{ question: SessionQuestion; busy?: boolean; readonly?: boolean }>()
+const props = defineProps<{ question: SessionQuestion; level?: number; busy?: boolean; readonly?: boolean }>()
 const emit = defineEmits<{ followUp: [content: string]; edit: [quote: string] }>()
 
 const answer = computed(() => props.question.answer!)
@@ -62,9 +63,9 @@ const reply = useDraft(`draft:follow:${props.question.id}`, followUp.value?.answ
         <p class="model pre"><RichText :text="feedback.model_answer" :lesson="lesson" /></p>
         <p><button type="button" @click="askTutor({ lesson, about: question.topic, passage: `Câu hỏi phỏng vấn: ${question.content}\nCâu trả lời mẫu: ${feedback.model_answer}` })">Mình chưa hiểu chỗ này</button></p>
       </div>
-      <RouterLink v-if="review?.title" :to="`/hoc/${review.slug}`" class="learn">
+      <RouterLink v-if="review?.title" :to="lessonLink(review.slug, levelOfInterview(level))" class="learn">
         <StationArt mini :slug="review.slug" line="sys" />
-        <span><strong>Nên xem lại bài {{ review.title }}</strong><br />Giải thích từ đầu, có ví dụ đời thường.</span>
+        <span><strong>Nên xem lại bài {{ review.title }}</strong><br />{{ levelOfInterview(level) === 'basic' ? 'Giải thích từ đầu, có ví dụ đời thường.' : `Mở đúng phần ${levels[levelOfInterview(level)].label} của bài.` }}</span>
       </RouterLink>
       <div v-if="followUp && (!readonly || followUp.comment)" class="stack follow">
       <h3>Hỏi thêm: <RichText :text="followUp.question" :lesson="lesson" /></h3>

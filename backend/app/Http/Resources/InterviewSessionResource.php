@@ -15,6 +15,7 @@ class InterviewSessionResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title(),
+            'level' => $this->level->value,
             'level_label' => $this->level->label(),
             'language' => $this->language,
             'seconds_per_question' => $this->seconds_per_question,

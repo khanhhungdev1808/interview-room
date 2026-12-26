@@ -8,6 +8,7 @@ import RideTrack from './RideTrack.vue'
 import StationArt from './StationArt.vue'
 import SharePanel from './SharePanel.vue'
 import { clock, dateTime, score } from '@/format'
+import { lessonLink, levelOfInterview } from '@/levels'
 import { platform } from '@/platform'
 import { glossary, guessLesson, loadGlossary } from '@/glossary'
 import type { InterviewSession } from '@/types'
@@ -66,7 +67,7 @@ const lessons = computed(() => {
     <div class="stack">
       <h2>Học lại những bài này trước buổi sau</h2>
       <div class="cards">
-        <RouterLink v-for="l in lessons" :key="l.slug" :to="`/hoc/${l.slug}`"><StationArt mini :slug="l.slug" line="sys" /><strong>{{ l.title }}</strong></RouterLink>
+        <RouterLink v-for="l in lessons" :key="l.slug" :to="lessonLink(l.slug, levelOfInterview(session.level))"><StationArt mini :slug="l.slug" line="sys" /><strong>{{ l.title }}</strong></RouterLink>
       </div>
     </div>
   </section>
@@ -81,7 +82,7 @@ const lessons = computed(() => {
           <span class="more" aria-hidden="true" />
         </summary>
         <div class="stack body">
-          <AnswerFeedback v-if="q.answer" :question="q" readonly />
+          <AnswerFeedback :level="session.level" v-if="q.answer" :question="q" readonly />
         </div>
       </details>
     </div>

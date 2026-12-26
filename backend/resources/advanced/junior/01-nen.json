@@ -21,6 +21,18 @@
       {
         "title": "Phụ thuộc vào interface để dễ test",
         "text": "Class tự new một MailSender bên trong thì test nào cũng gửi mail thật. Nhận MailSender qua constructor thì khi test đưa vào một bản giả. Đây là ý chữ D trong SOLID, và cũng là lý do Spring, Laravel có sẵn phần tiêm phụ thuộc. Đừng tạo interface cho mọi class: chỉ cần khi có nhiều bản cài đặt, hoặc khi phía sau là mạng, database, thời gian."
+      },
+      {
+        "title": "So sánh theo giá trị hay theo danh tính",
+        "text": "Hai đơn hàng cùng nội dung vẫn là hai đơn khác nhau, vì mỗi đơn có mã riêng. Còn hai khoản 50.000 đồng thì là một. Loại thứ hai gọi là value object: so sánh bằng giá trị, tạo xong không sửa, muốn đổi thì tạo cái mới. Tiền, địa chỉ, khoảng ngày, email đều hợp với kiểu này, và nhiều lỗi biến mất vì không ai sửa trộm được chúng.",
+        "code": {
+          "language": "java",
+          "text": "record Money(long amount, String currency) {\n    Money {\n        if (amount < 0) throw new IllegalArgumentException(\"Số tiền không được âm\");\n    }\n    Money plus(Money other) {\n        if (!currency.equals(other.currency)) throw new IllegalArgumentException(\"Khác loại tiền\");\n        return new Money(amount + other.amount, currency); // trả object mới, không sửa object cũ\n    }\n}\n// new Money(50_000, \"VND\").equals(new Money(50_000, \"VND\")) là true"
+        }
+      },
+      {
+        "title": "Nhờ object làm, đừng moi dữ liệu ra",
+        "text": "Code kiểu order.getCustomer().getWallet().setBalance(...) cho thấy bên gọi biết quá nhiều về bên trong. Đổi cách lưu ví là phải sửa khắp nơi. Hãy đặt việc vào nơi giữ dữ liệu: order.payWith(wallet). Dấu hiệu dễ nhận: một hàm gọi năm, sáu getter của object khác rồi mới tính. Hàm đó nên chuyển sang object kia."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 2,
         "explanation": "Interface có ích ở ranh giới với mạng, database, thời gian, hoặc khi có nhiều bản cài đặt."
+      },
+      {
+        "question": "Hai object Money cùng 50.000 đồng nên được coi là gì?",
+        "options": [
+          "Khác nhau, vì là hai vùng nhớ khác nhau",
+          "Bằng nhau, vì chỉ giá trị mới có ý nghĩa",
+          "Tuỳ xem object nào được tạo trước"
+        ],
+        "answer": 1,
+        "explanation": "Tiền không có danh tính riêng, nên so sánh bằng giá trị."
+      },
+      {
+        "question": "Một hàm ở OrderService gọi sáu getter của Customer rồi tự tính hạng khách. Nên làm gì?",
+        "options": [
+          "Chuyển phép tính đó vào Customer",
+          "Gộp sáu getter thành một hàm trả mảng",
+          "Đổi sáu trường đó thành public"
+        ],
+        "answer": 0,
+        "explanation": "Dữ liệu ở đâu thì phép tính trên dữ liệu đó nên ở đấy."
       }
     ],
+    "task": {
+      "title": "Viết class Cart giữ được luật của chính nó",
+      "text": "Giỏ hàng có thêm món, đổi số lượng, áp mã giảm giá, tính tổng.",
+      "checks": [
+        "Không có setter nào. Bên ngoài không lấy được mảng món hàng để sửa thẳng.",
+        "Số lượng bằng 0 hoặc âm bị từ chối ngay, kèm thông báo rõ.",
+        "Thêm một kiểu giảm giá mới mà không sửa hàm tính tổng.",
+        "Có ít nhất năm test, chạy được mà không cần database."
+      ]
+    },
     "terms": [
       {
         "term": "Strategy",
@@ -91,6 +133,14 @@
       {
         "term": "Liskov substitution",
         "meaning": "Chữ L trong SOLID: chỗ nào dùng class cha thì đưa class con vào vẫn phải chạy đúng."
+      },
+      {
+        "term": "value object",
+        "meaning": "Object không có danh tính riêng, hai cái cùng giá trị thì coi là một. Tạo xong không sửa."
+      },
+      {
+        "term": "getter",
+        "meaning": "Hàm chỉ để đọc một trường bên trong object."
       }
     ]
   },
@@ -116,6 +166,18 @@
       {
         "title": "Command: biến hành động thành dữ liệu",
         "text": "Gói một việc cần làm thành object: loại việc và tham số. Khi đó xếp hàng được, ghi lại được, chạy lại được, hoàn tác được. Job trong queue của Laravel là một command. Nút hoàn tác trong trình soạn thảo cũng vậy: mỗi command biết cách làm và cách làm ngược."
+      },
+      {
+        "title": "Nhận ra pattern có sẵn trong framework",
+        "text": "Bạn đang dùng pattern mỗi ngày mà không để ý. Vòng for trên một collection là Iterator. Express và Laravel xử lý request bằng một chuỗi middleware. Vue và React cập nhật giao diện theo Observer. Axios instance có cấu hình sẵn là một dạng Factory. Nhìn ra chúng giúp đọc tài liệu nhanh hơn, và biết nên cắm code của mình vào chỗ nào."
+      },
+      {
+        "title": "Dependency Injection không cần thư viện",
+        "text": "Chỉ cần nhận thứ mình phụ thuộc qua tham số, thay vì tự tạo bên trong. Một nơi duy nhất lúc khởi động lắp mọi thứ lại với nhau. Khi test, truyền bản giả vào. Thư viện DI chỉ làm việc lắp ráp đó tự động khi số lượng lớn lên.",
+        "code": {
+          "language": "typescript",
+          "text": "export function createCheckout(deps: { pay: (amount: number) => Promise<string>; now: () => Date }) {\n  return async (amount: number) => {\n    const code = await deps.pay(amount)\n    return { code, paidAt: deps.now() }\n  }\n}\n\n// Lúc chạy thật\nconst checkout = createCheckout({ pay: (amount) => gateway.charge(amount), now: () => new Date() })\n// Lúc test: không gọi mạng, không phụ thuộc đồng hồ\nconst fake = createCheckout({ pay: async () => 'TEST-1', now: () => new Date('2026-01-01') })"
+        }
       }
     ],
     "case": {
@@ -168,8 +230,37 @@
         ],
         "answer": 2,
         "explanation": "Việc bắt buộc và cần kết quả ngay thì gọi thẳng cho rõ ràng."
+      },
+      {
+        "question": "Hàm tự gọi new Date() bên trong khiến việc gì khó?",
+        "options": [
+          "Gọi hàm đó nhiều lần liên tiếp trong cùng một giây",
+          "Viết test cho kết quả phụ thuộc thời gian",
+          "Gọi hàm đó từ một file khác"
+        ],
+        "answer": 1,
+        "explanation": "Truyền đồng hồ vào từ ngoài thì test đặt được giờ tuỳ ý."
+      },
+      {
+        "question": "Dependency Injection ở dạng đơn giản nhất là gì?",
+        "options": [
+          "Cài một thư viện quản lý object",
+          "Khai mọi thứ thành biến toàn cục",
+          "Nhận thứ cần dùng qua tham số"
+        ],
+        "answer": 2,
+        "explanation": "Thư viện chỉ giúp lắp ráp khi có rất nhiều thứ."
       }
     ],
+    "task": {
+      "title": "Tìm và gọi tên ba pattern trong dự án của bạn",
+      "text": "Mở một dự án bạn đã làm, tìm ba chỗ đang dùng pattern, kể cả do framework làm sẵn.",
+      "checks": [
+        "Mỗi chỗ ghi được: pattern tên gì, nó giải quyết vấn đề nào, nếu bỏ đi thì code ra sao.",
+        "Tìm thêm một chỗ có chuỗi if dài, và viết lại bằng Strategy hoặc State.",
+        "So hai bản và nói thật: bản mới có dễ đọc hơn không."
+      ]
+    },
     "terms": [
       {
         "term": "State",
@@ -186,6 +277,14 @@
       {
         "term": "query scope",
         "meaning": "Đoạn điều kiện truy vấn đặt tên sẵn trong model của Laravel."
+      },
+      {
+        "term": "Iterator",
+        "meaning": "Pattern cho đi qua từng phần tử mà không cần biết dữ liệu được lưu thế nào."
+      },
+      {
+        "term": "Dependency Injection",
+        "meaning": "Đưa thứ một hàm hay class cần dùng vào từ ngoài, thay vì để nó tự tạo."
       }
     ]
   },
@@ -206,6 +305,18 @@
         "code": {
           "language": "javascript",
           "text": "class LruCache {\n  constructor(limit) {\n    this.limit = limit\n    this.map = new Map()\n  }\n  get(key) {\n    if (!this.map.has(key)) return undefined\n    const value = this.map.get(key)\n    this.map.delete(key) // bỏ ra rồi thêm lại để nó thành mới nhất\n    this.map.set(key, value)\n    return value\n  }\n  set(key, value) {\n    this.map.delete(key)\n    this.map.set(key, value)\n    if (this.map.size > this.limit) this.map.delete(this.map.keys().next().value)\n  }\n}"
+        }
+      },
+      {
+        "title": "Bộ nhớ cũng phải tính",
+        "text": "Độ phức tạp về bộ nhớ hay bị quên cho tới khi máy chủ chết. Đọc 5 triệu dòng vào một mảng object trong JavaScript có thể tốn vài trăm MB tới hơn 1 GB, vì mỗi object có phần quản lý riêng. Trước khi viết, nhân nhẩm: số phần tử nhân kích thước mỗi phần tử. Nếu không vừa thì đọc từng phần, hoặc để database tính."
+      },
+      {
+        "title": "Ước lượng trước khi viết",
+        "text": "Một nhân CPU làm khoảng 100 triệu phép đơn giản mỗi giây. Với đầu vào n, nhìn giới hạn là đoán được độ phức tạp cần đạt. Đây là cách làm bài thuật toán, và cũng là cách biết trước một API có chịu nổi không.",
+        "code": {
+          "language": "text",
+          "text": "n tới 20            2^n cũng được, thử mọi tập con\nn tới 500           n³ khoảng 125 triệu\nn tới 5.000         n² khoảng 25 triệu\nn tới 1.000.000     n log n khoảng 20 triệu\nn tới 100.000.000   chỉ còn O(n), và phải nghĩ tới bộ nhớ"
         }
       }
     ],
@@ -259,8 +370,37 @@
         ],
         "answer": 2,
         "explanation": "Map để tìm theo khoá, danh sách để biết mục nào lâu chưa dùng nhất."
+      },
+      {
+        "question": "Đề cho n tới 100.000. Cách O(n²) cần khoảng bao nhiêu phép tính?",
+        "options": [
+          "Một triệu, chạy thoải mái",
+          "Một trăm triệu, chạy vừa kịp",
+          "Mười tỷ, chạy quá lâu"
+        ],
+        "answer": 2,
+        "explanation": "100.000 nhân 100.000 là 10 tỷ, mất cả phút. Cần O(n log n) hoặc O(n)."
+      },
+      {
+        "question": "API đọc 5 triệu dòng vào mảng rồi mới cộng. Vấn đề đầu tiên thường gặp là gì?",
+        "options": [
+          "Hết bộ nhớ, nhất là khi nhiều người gọi",
+          "Phép cộng số nguyên bị sai",
+          "Database từ chối trả hơn một triệu dòng"
+        ],
+        "answer": 0,
+        "explanation": "Để database tính SUM, hoặc đọc và cộng dần từng phần."
       }
     ],
+    "task": {
+      "title": "Đo ba cách kiểm tra trùng",
+      "text": "Tạo mảng 1.000, 10.000 và 100.000 số ngẫu nhiên, rồi kiểm tra có số nào trùng không.",
+      "checks": [
+        "Viết ba cách: hai vòng lặp, sắp xếp rồi so cạnh nhau, dùng Set.",
+        "Ghi thời gian từng cách ở từng cỡ, xem nó tăng gấp mấy khi n tăng 10 lần.",
+        "Giải thích được vì sao ở cỡ rất nhỏ thì cách O(n²) có khi vẫn nhanh."
+      ]
+    },
     "terms": [
       {
         "term": "chi phí trung bình dồn",

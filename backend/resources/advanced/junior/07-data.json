@@ -21,6 +21,18 @@
       {
         "title": "Biết câu nào đang tốn nhất",
         "text": "Đừng đoán câu truy vấn nào chậm. Phần mở rộng pg_stat_statements cộng dồn thời gian theo từng dạng câu. Câu chạy 5 mili giây nhưng gọi một triệu lần thường đáng sửa hơn câu chạy 2 giây mỗi đêm một lần. Xếp theo tổng thời gian, không theo thời gian của một lần."
+      },
+      {
+        "title": "Ràng buộc mạnh hơn bạn tưởng",
+        "text": "Để database giữ luật thì mọi đường ghi đều phải theo. CHECK chặn số âm. Unique có điều kiện cho phép \"mỗi khách chỉ có một địa chỉ mặc định\". EXCLUDE chặn hai lịch hẹn chồng giờ, thứ mà code ứng dụng rất khó làm đúng khi nhiều người cùng đặt.",
+        "code": {
+          "language": "sql",
+          "text": "CREATE EXTENSION IF NOT EXISTS btree_gist;\n\nCREATE TABLE bookings (\n  id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  room_id bigint NOT NULL,\n  during  tstzrange NOT NULL,\n  CHECK (NOT isempty(during)),\n  EXCLUDE USING gist (room_id WITH =, during WITH &&) -- cùng phòng thì không được chồng giờ\n);\n\n-- Mỗi khách chỉ một địa chỉ mặc định, địa chỉ thường thì bao nhiêu cũng được\nCREATE UNIQUE INDEX one_default_address ON addresses (customer_id) WHERE is_default;"
+        }
+      },
+      {
+        "title": "Thêm hoặc cập nhật trong một câu",
+        "text": "INSERT ... ON CONFLICT DO UPDATE tránh kiểu \"tìm trước, có thì sửa, không thì thêm\", vốn sai khi hai request chạy cùng lúc. RETURNING trả luôn dòng vừa ghi, khỏi hỏi lại. Lưu thời điểm bằng timestamptz: nó giữ đúng một khoảnh khắc, còn timestamp thì mất múi giờ."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 2,
         "explanation": "VACUUM phải giữ lại các bản mà giao dịch đó có thể còn cần đọc."
+      },
+      {
+        "question": "Chặn hai lịch hẹn chồng giờ trong cùng phòng, chắc chắn kể cả khi nhiều người đặt cùng lúc. Dùng gì?",
+        "options": [
+          "SELECT kiểm tra trước rồi INSERT",
+          "Ràng buộc EXCLUDE trên phòng và khoảng giờ",
+          "Index thường trên room_id và thời điểm bắt đầu đặt"
+        ],
+        "answer": 1,
+        "explanation": "Kiểm tra trước rồi mới thêm sẽ hở giữa hai bước."
+      },
+      {
+        "question": "Lưu thời điểm khách đặt hàng, công ty có người dùng ở nhiều nước. Chọn kiểu nào?",
+        "options": [
+          "timestamp",
+          "text dạng ngày tháng",
+          "timestamptz"
+        ],
+        "answer": 2,
+        "explanation": "Nó giữ đúng một khoảnh khắc và đổi sang múi giờ của người xem."
       }
     ],
+    "task": {
+      "title": "Database cho hệ thống đặt sân bóng",
+      "text": "Thiết kế bảng và viết các truy vấn chính.",
+      "checks": [
+        "Không thể đặt trùng giờ dù 50 người bấm cùng lúc, luật nằm trong database.",
+        "Truy vấn giờ trống trong tuần của một sân.",
+        "Thống kê tỷ lệ kín sân theo khung giờ.",
+        "Có EXPLAIN ANALYZE cho mỗi truy vấn với 1 triệu dòng."
+      ]
+    },
     "terms": [
       {
         "term": "MVCC",
@@ -95,6 +137,14 @@
       {
         "term": "GIN index",
         "meaning": "Loại index để tìm bên trong jsonb, mảng hoặc văn bản."
+      },
+      {
+        "term": "EXCLUDE",
+        "meaning": "Ràng buộc cấm hai dòng xung đột nhau, như hai lịch hẹn chồng giờ."
+      },
+      {
+        "term": "timestamptz",
+        "meaning": "Kiểu thời gian giữ đúng một khoảnh khắc, đổi được sang mọi múi giờ."
       }
     ]
   },
@@ -120,6 +170,18 @@
       {
         "title": "Index có giá của nó",
         "text": "Mỗi index là một cấu trúc phải cập nhật khi ghi, và chiếm bộ nhớ đáng lẽ dành cho dữ liệu. Index (a, b) đã phục vụ được truy vấn theo a, nên index riêng cho a thường thừa. Tìm và bỏ index không ai dùng. Khoá chính ngẫu nhiên như UUID v4 làm MySQL chèn vào giữa liên tục; UUID v7 tăng dần nên đỡ hơn nhiều."
+      },
+      {
+        "title": "Index che đủ câu hỏi",
+        "text": "Bình thường database tìm trong index rồi quay lại bảng lấy cột còn thiếu. Nếu index có sẵn mọi cột câu hỏi cần thì khỏi quay lại, nhanh hơn nhiều khi trả nhiều dòng. EXPLAIN của MySQL ghi \"Using index\", PostgreSQL ghi \"Index Only Scan\". Đây là một lý do nữa để không SELECT *.",
+        "code": {
+          "language": "sql",
+          "text": "-- Câu hỏi chỉ cần customer_id, created_at, total\nCREATE INDEX orders_customer_cover ON orders (customer_id, created_at, total);\n\nEXPLAIN SELECT created_at, total\nFROM orders\nWHERE customer_id = 42 AND created_at >= '2026-01-01';\n-- MySQL, cột Extra: Using where; Using index"
+        }
+      },
+      {
+        "title": "Khi nào index không dùng được",
+        "text": "Bọc cột trong hàm: WHERE DATE(created_at) = ... thì index trên created_at vô dụng, viết lại thành khoảng. So cột chữ với số: phone = 905123456 buộc MySQL đổi kiểu từng dòng. Tìm LIKE '%abc' không biết bắt đầu từ đâu. Cần hàm thật thì tạo index trên chính biểu thức đó."
       }
     ],
     "case": {
@@ -172,8 +234,38 @@
         ],
         "answer": 0,
         "explanation": "Index nhiều cột dùng được từ cột ngoài cùng bên trái."
+      },
+      {
+        "question": "WHERE DATE(created_at) = '2026-12-01' chạy chậm dù đã có index. Sửa thế nào?",
+        "options": [
+          "Viết thành khoảng: >= ngày 1 và < ngày 2",
+          "Giữ nguyên câu, thêm index thứ hai trên cùng cột đó",
+          "Đổi SELECT thành SELECT DISTINCT"
+        ],
+        "answer": 0,
+        "explanation": "Hàm bọc ngoài cột khiến index theo giá trị gốc không dùng được."
+      },
+      {
+        "question": "EXPLAIN của MySQL hiện \"Using index\" ở cột Extra. Nghĩa là gì?",
+        "options": [
+          "Index đang bị hỏng, cần tạo lại",
+          "Lấy đủ dữ liệu ngay từ index, không đọc bảng",
+          "Dùng index để tìm dòng, rồi đọc phần còn lại từ bảng"
+        ],
+        "answer": 1,
+        "explanation": "Index chứa đủ mọi cột câu hỏi cần."
       }
     ],
+    "task": {
+      "title": "Chữa năm truy vấn chậm",
+      "text": "Tạo bảng 1 triệu đơn hàng rồi viết năm câu hay gặp: theo khách, theo ngày, theo trạng thái mới nhất, tìm số điện thoại, đếm theo tháng.",
+      "checks": [
+        "Ghi thời gian và EXPLAIN trước khi sửa.",
+        "Chỉ thêm tối đa ba index cho cả năm câu.",
+        "Ghi lại sau khi sửa, và thời gian thêm 10.000 dòng tăng bao nhiêu.",
+        "Có ít nhất một câu chỉ cần viết lại, không cần index mới."
+      ]
+    },
     "terms": [
       {
         "term": "EXPLAIN ANALYZE",
@@ -190,6 +282,10 @@
       {
         "term": "partial index",
         "meaning": "Index chỉ chứa những dòng thoả một điều kiện, nên rất nhỏ."
+      },
+      {
+        "term": "Index che đủ",
+        "meaning": "Index chứa sẵn mọi cột câu hỏi cần, nên không phải quay lại đọc bảng."
       }
     ]
   },
@@ -211,6 +307,18 @@
       {
         "title": "Gọi bên ngoài thì không có rollback",
         "text": "Trừ tiền qua cổng thanh toán xong mà database lỗi thì ROLLBACK không trả lại tiền. Vì vậy: lưu trạng thái chờ trước, gọi cổng kèm mã chống trùng (idempotency key), rồi lưu kết quả. Có một việc chạy định kỳ đối chiếu các giao dịch còn treo với cổng thanh toán."
+      },
+      {
+        "title": "Mức cô lập, nhìn từ lỗi nó cho phép",
+        "text": "READ COMMITTED: mỗi câu thấy dữ liệu mới nhất đã commit, nên hai lần đọc trong cùng transaction có thể khác nhau. REPEATABLE READ: cả transaction nhìn một ảnh chụp. SERIALIZABLE: kết quả như thể chạy lần lượt, đổi lại phải sẵn sàng thử lại. PostgreSQL mặc định mức đầu, MySQL InnoDB mặc định mức thứ hai, nên cùng đoạn code có thể chạy khác nhau.",
+        "code": {
+          "language": "text",
+          "text": "                    đọc lại thấy khác   mất cập nhật            luật trên nhiều dòng bị phá\nREAD COMMITTED      có thể              có thể                  có thể\nREPEATABLE READ     không               PostgreSQL báo lỗi,     có thể\n                                        MySQL vẫn có thể\nSERIALIZABLE        không               không                   không"
+        }
+      },
+      {
+        "title": "Deadlock là chuyện bình thường, phải biết thử lại",
+        "text": "Hai transaction chờ khoá của nhau thì database chọn một bên để huỷ. Giảm bằng cách luôn khoá theo cùng thứ tự, ví dụ theo id tăng dần, và giữ transaction ngắn. Nhưng không thể hết hẳn, nên code phải thử lại vài lần. Khi thử lại phải chạy lại cả transaction từ đầu, vì dữ liệu đã đọc có thể cũ."
       }
     ],
     "case": {
@@ -263,8 +371,38 @@
         ],
         "answer": 1,
         "explanation": "Cần trạng thái chờ và bước đối chiếu với cổng thanh toán."
+      },
+      {
+        "question": "Hai luồng chuyển tiền ngược chiều nhau hay bị deadlock. Cách giảm hiệu quả?",
+        "options": [
+          "Tăng thời gian chờ khoá lên 5 phút",
+          "Tắt transaction cho nhanh",
+          "Luôn khoá tài khoản có id nhỏ trước"
+        ],
+        "answer": 2,
+        "explanation": "Cùng thứ tự thì không thể chờ vòng tròn."
+      },
+      {
+        "question": "Transaction bị huỷ vì deadlock. Thử lại thế nào cho đúng?",
+        "options": [
+          "Chạy lại toàn bộ từ bước đọc đầu tiên",
+          "Chỉ chạy lại câu lệnh vừa bị database báo lỗi",
+          "Bỏ qua và báo thành công"
+        ],
+        "answer": 0,
+        "explanation": "Dữ liệu đọc trước đó có thể đã bị bên kia đổi."
       }
     ],
+    "task": {
+      "title": "Chuyển tiền chịu được mọi va chạm",
+      "text": "Viết hàm transfer(from, to, amount) và bộ test tấn công nó.",
+      "checks": [
+        "100 lượt chuyển qua lại giữa hai tài khoản chạy song song, tổng tiền không đổi.",
+        "Số dư không bao giờ âm.",
+        "Deadlock được thử lại tối đa ba lần, có ghi log.",
+        "Gọi hai lần cùng một mã yêu cầu chỉ chuyển một lần."
+      ]
+    },
     "terms": [
       {
         "term": "write skew",
@@ -281,6 +419,18 @@
       {
         "term": "FOR UPDATE",
         "meaning": "Đọc và khoá luôn dòng đó, người khác muốn sửa phải chờ."
+      },
+      {
+        "term": "READ COMMITTED",
+        "meaning": "Mức cô lập mà mỗi câu lệnh thấy dữ liệu mới nhất đã được commit."
+      },
+      {
+        "term": "REPEATABLE READ",
+        "meaning": "Mức cô lập mà cả transaction nhìn cùng một ảnh chụp dữ liệu."
+      },
+      {
+        "term": "Deadlock",
+        "meaning": "Hai transaction giữ khoá của nhau và chờ nhau, database phải huỷ một bên."
       }
     ]
   },
@@ -302,6 +452,18 @@
       {
         "title": "Mất Redis thì sao",
         "text": "Phải quyết trước. Dùng làm cache thì khi Redis hỏng, ứng dụng vẫn đọc được database, nhưng coi chừng database chịu không nổi khi mọi lượt đọc đổ về. Dùng để giữ phiên đăng nhập hay hàng đợi thì mất Redis là mất việc thật, nên bật AOF và có bản sao tự thay."
+      },
+      {
+        "title": "Chọn đúng kiểu dữ liệu",
+        "text": "Nhiều người chỉ dùng chuỗi. Hash hợp với object có nhiều trường, sửa một trường không phải ghi lại cả khối. Sorted set hợp với bảng xếp hạng và hẹn giờ. Set hợp với \"ai đã xem\". HyperLogLog đếm số khác nhau với khoảng 12 KB dù có hàng triệu người, sai số dưới 1%.",
+        "code": {
+          "language": "bash",
+          "text": "ZADD leaderboard 1500 an 2300 binh 1800 chi\nZRANGE leaderboard 0 2 REV WITHSCORES    # ba người cao nhất\nZREVRANK leaderboard chi                 # chi đứng thứ mấy, tính từ 0\n\nHSET cart:42 sku1 2 sku7 1\nHINCRBY cart:42 sku1 1                   # tăng một món, không đụng món khác\n\nPFADD visitors:2026-12-27 user1 user2 user1\nPFCOUNT visitors:2026-12-27              # 2"
+        }
+      },
+      {
+        "title": "Gom lệnh lại để bớt đi về",
+        "text": "Mỗi lệnh là một lượt đi về qua mạng, khoảng nửa mili giây. Gọi 200 lệnh lần lượt là mất 100 mili giây dù Redis gần như không làm gì. Dùng pipeline để gửi một lượt, hoặc MGET khi chỉ đọc. Pipeline không phải transaction: lệnh của người khác vẫn có thể xen vào giữa."
       }
     ],
     "case": {
@@ -354,8 +516,38 @@
         ],
         "answer": 0,
         "explanation": "Mỗi loại cần một chính sách bỏ khoá khác nhau."
+      },
+      {
+        "question": "Trang chủ gọi 200 lệnh GET lần lượt, mất 100 mili giây. Sửa gì trước?",
+        "options": [
+          "Tăng RAM cho Redis",
+          "Gom thành một lượt bằng MGET hoặc pipeline",
+          "Chạy 200 lệnh đó trong một transaction MULTI từng lệnh"
+        ],
+        "answer": 1,
+        "explanation": "Thời gian mất ở đường mạng chứ không ở Redis."
+      },
+      {
+        "question": "Cần top 100 người điểm cao nhất, cập nhật liên tục. Kiểu nào?",
+        "options": [
+          "List",
+          "Hash",
+          "Sorted set"
+        ],
+        "answer": 2,
+        "explanation": "Nó giữ thứ tự theo điểm, lấy một khoảng hạng rất nhanh."
       }
     ],
+    "task": {
+      "title": "Bảng xếp hạng tuần",
+      "text": "API ghi điểm, xem top 100, xem hạng của mình và năm người quanh mình.",
+      "checks": [
+        "Mỗi API dưới 10 mili giây với 100.000 người chơi.",
+        "Sang tuần mới thì bảng cũ còn xem được 30 ngày rồi tự hết hạn.",
+        "Bằng điểm thì ai đạt trước đứng trên.",
+        "Redis trống thì dựng lại được từ database."
+      ]
+    },
     "terms": [
       {
         "term": "Lua",
@@ -376,6 +568,14 @@
       {
         "term": "noeviction",
         "meaning": "Chính sách khi đầy bộ nhớ thì báo lỗi thay vì tự bỏ khoá."
+      },
+      {
+        "term": "Sorted set",
+        "meaning": "Kiểu dữ liệu giữ phần tử theo điểm, lấy thứ hạng rất nhanh."
+      },
+      {
+        "term": "HyperLogLog",
+        "meaning": "Cấu trúc đếm số phần tử khác nhau với rất ít bộ nhớ, sai số nhỏ."
       }
     ]
   },
@@ -401,6 +601,18 @@
       {
         "title": "Đọc ghi khi có nhiều bản sao",
         "text": "Ghi với w: \"majority\" chỉ báo xong khi đa số máy đã nhận, nên máy chính hỏng vẫn không mất. Đọc từ máy phụ nhanh cho báo cáo, nhưng dữ liệu có thể trễ. Người vừa sửa hồ sơ rồi đọc từ máy phụ sẽ tưởng chưa lưu được."
+      },
+      {
+        "title": "Aggregation: xử lý theo từng chặng",
+        "text": "Dữ liệu chảy qua các chặng: lọc, nối, gom, sắp. Đặt $match đầu tiên để dùng được index và bớt dữ liệu cho các chặng sau. $lookup nối collection nhưng tốn kém, nếu trang nào cũng cần nối thì mô hình dữ liệu nên xem lại. $facet trả nhiều kết quả trong một lượt, hợp với trang vừa có danh sách vừa có tổng số.",
+        "code": {
+          "language": "javascript",
+          "text": "db.orders.aggregate([\n  { $match: { status: 'paid', createdAt: { $gte: ISODate('2026-12-01') } } }, // lọc trước, dùng index\n  { $unwind: '$items' },\n  { $group: { _id: '$items.sku', sold: { $sum: '$items.qty' }, revenue: { $sum: { $multiply: ['$items.qty', '$items.price'] } } } },\n  { $sort: { revenue: -1 } },\n  { $limit: 10 },\n])"
+        }
+      },
+      {
+        "title": "Vẫn cần luật cho dữ liệu",
+        "text": "Không bắt buộc cấu trúc không có nghĩa là không cần. Đặt $jsonSchema cho collection để chặn dữ liệu sai kiểu, bắt đầu với validationAction là warn rồi chuyển sang error. Tạo unique index cho thứ không được trùng. Dùng explain('executionStats') và so số document đã xem với số trả về."
       }
     ],
     "case": {
@@ -453,8 +665,38 @@
         ],
         "answer": 2,
         "explanation": "So bằng trước, sắp xếp sau, khoảng cuối cùng."
+      },
+      {
+        "question": "Trong aggregation, $match nên đứng ở đâu?",
+        "options": [
+          "Càng sớm càng tốt",
+          "Sau $group để lọc cho đúng",
+          "Ngay trước $limit"
+        ],
+        "answer": 0,
+        "explanation": "Đứng đầu thì dùng được index và các chặng sau nhẹ hơn. Lọc theo kết quả gộp mới phải để sau."
+      },
+      {
+        "question": "explain cho thấy xem 900.000 document để trả về 20. Nghĩa là gì?",
+        "options": [
+          "MongoDB đang chạy bình thường",
+          "Thiếu index phù hợp cho truy vấn này",
+          "Collection cần được chia shard ngay"
+        ],
+        "answer": 1,
+        "explanation": "Tỷ lệ tốt là hai số này gần bằng nhau."
       }
     ],
+    "task": {
+      "title": "Kho sản phẩm có thuộc tính khác nhau",
+      "text": "Áo có size và màu, laptop có RAM và chip, sách có tác giả.",
+      "checks": [
+        "Một collection, có $jsonSchema cho phần chung.",
+        "Lọc theo thuộc tính bất kỳ dùng được index.",
+        "Báo cáo doanh thu theo danh mục bằng aggregation.",
+        "explain cho thấy số document đã xem gần bằng số trả về."
+      ]
+    },
     "terms": [
       {
         "term": "document",
@@ -467,6 +709,14 @@
       {
         "term": "majority",
         "meaning": "Chỉ báo ghi xong khi đa số máy đã nhận."
+      },
+      {
+        "term": "Aggregation",
+        "meaning": "Xử lý dữ liệu qua nhiều chặng nối nhau: lọc, gom, sắp."
+      },
+      {
+        "term": "$jsonSchema",
+        "meaning": "Luật cấu trúc đặt cho collection để chặn dữ liệu sai kiểu."
       }
     ]
   },
@@ -492,6 +742,18 @@
       {
         "title": "Phân trang sâu và số shard",
         "text": "from cộng size vượt 10.000 bị từ chối, vì mỗi shard phải đưa ra từng ấy kết quả để gộp. Duyệt sâu thì dùng search_after. Số shard chính chọn lúc tạo index. Quá nhiều shard nhỏ thì tốn bộ nhớ quản lý; mức hay dùng là 10 tới 50 GB mỗi shard."
+      },
+      {
+        "title": "Bộ phân tích quyết định tìm ra hay không",
+        "text": "Chữ được cắt và đổi lúc ghi, và câu tìm cũng được đổi theo cách của nó. Hai bên phải gặp nhau ở cùng một dạng. Gõ _analyze để xem chính xác chữ biến thành gì, đó là bước đầu tiên khi \"sao tìm không ra\". Tiếng Việt thường cần bỏ dấu ở một trường phụ, và một bộ tách từ như ICU hoặc coccoc nếu muốn chính xác hơn.",
+        "code": {
+          "language": "json",
+          "text": "POST products/_analyze\n{ \"field\": \"name\", \"text\": \"Áo Khoác Gió\" }\n\nPUT products\n{\n  \"settings\": { \"analysis\": { \"analyzer\": {\n    \"khong_dau\": { \"tokenizer\": \"standard\", \"filter\": [\"lowercase\", \"asciifolding\"] }\n  } } },\n  \"mappings\": { \"properties\": {\n    \"name\": { \"type\": \"text\", \"fields\": {\n      \"khong_dau\": { \"type\": \"text\", \"analyzer\": \"khong_dau\" },\n      \"raw\": { \"type\": \"keyword\" }\n    } }\n  } }\n}"
+        }
+      },
+      {
+        "title": "Bộ lọc bên trái trang và số đếm",
+        "text": "Danh mục (12), Màu đỏ (5) lấy từ aggregation. Khi khách đã chọn màu đỏ, vẫn nên hiện số của các màu khác. Muốn vậy đặt điều kiện màu vào post_filter, để nó lọc danh sách mà không ảnh hưởng số đếm. Sắp xếp và gom nhóm phải dùng trường keyword hoặc số, không dùng text."
       }
     ],
     "case": {
@@ -544,8 +806,38 @@
         ],
         "answer": 1,
         "explanation": "Kiểu của trường đã có không sửa tại chỗ được."
+      },
+      {
+        "question": "Khách tìm một từ chắc chắn có mà không ra. Bước kiểm tra đầu tiên?",
+        "options": [
+          "Khởi động lại cụm",
+          "Tăng số shard để tìm được trên nhiều máy hơn",
+          "Dùng _analyze xem chữ được cắt thành gì"
+        ],
+        "answer": 2,
+        "explanation": "Phần lớn là do lúc ghi và lúc tìm ra hai dạng khác nhau."
+      },
+      {
+        "question": "Đã chọn màu đỏ mà vẫn muốn thấy số lượng của các màu khác. Đặt điều kiện màu ở đâu?",
+        "options": [
+          "post_filter",
+          "must trong bool query",
+          "settings của index"
+        ],
+        "answer": 0,
+        "explanation": "post_filter chạy sau khi đã đếm xong."
       }
     ],
+    "task": {
+      "title": "Trang tìm kiếm sản phẩm",
+      "text": "Tìm theo tên, lọc theo danh mục, giá, màu, có số đếm.",
+      "checks": [
+        "\"ao khoac\" và \"áo khoác\" ra cùng kết quả, có dấu đúng thì đứng trên.",
+        "Gõ sai một chữ vẫn ra.",
+        "Số đếm đúng khi chọn nhiều bộ lọc.",
+        "Dựng lại index mà trang tìm vẫn chạy."
+      ]
+    },
     "terms": [
       {
         "term": "BM25",
@@ -566,6 +858,14 @@
       {
         "term": "asciifolding",
         "meaning": "Bộ lọc bỏ dấu, biến \"khoác\" thành \"khoac\" để tìm không dấu."
+      },
+      {
+        "term": "_analyze",
+        "meaning": "API cho xem một câu chữ được cắt và đổi thành những từ nào."
+      },
+      {
+        "term": "post_filter",
+        "meaning": "Điều kiện lọc áp dụng sau khi đã đếm xong, không ảnh hưởng số đếm."
       }
     ]
   }

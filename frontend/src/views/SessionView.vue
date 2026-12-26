@@ -179,7 +179,7 @@ const retrySummary = () =>
         <article class="paper">
           <p class="mut">Câu {{ index + 1 }} trên {{ questions.length }}, {{ current.topic }}</p>
           <h1 ref="asked" class="asked" tabindex="-1" :lang="session.language"><RichText :text="current.content" :lesson="current.lesson ?? undefined" /></h1>
-          <AnswerFeedback :key="current.id" :question="current" :busy="busy" @follow-up="followUp" @edit="redo" />
+          <AnswerFeedback :key="current.id" :question="current" :level="session.level" :busy="busy" @follow-up="followUp" @edit="redo" />
           <p v-if="error" class="error" role="alert">{{ error }}</p>
         </article>
         <div class="row actions">

@@ -21,6 +21,18 @@
           "language": "bash",
           "text": "curl -s -o /dev/null -w 'dns %{time_namelookup}\\nket noi %{time_connect}\\ntls %{time_appconnect}\\nbyte dau %{time_starttransfer}\\ntong %{time_total}\\n' https://example.com"
         }
+      },
+      {
+        "title": "CORS: trình duyệt hỏi, máy chủ trả lời",
+        "text": "Trang ở shop.vn gọi API ở api.vn thì trình duyệt hỏi trước bằng OPTIONS với những request không đơn giản. Máy chủ trả lời cho phép nguồn nào, phương thức nào. CORS không bảo vệ máy chủ, nó nới luật của trình duyệt. Postman không bị chặn vì nó không phải trình duyệt. Gửi kèm cookie thì phải ghi rõ nguồn, không dùng dấu * được.",
+        "code": {
+          "language": "http",
+          "text": "OPTIONS /orders HTTP/1.1\nOrigin: https://shop.vn\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: content-type\n\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://shop.vn\nAccess-Control-Allow-Methods: GET, POST\nAccess-Control-Allow-Headers: content-type\nAccess-Control-Allow-Credentials: true\nAccess-Control-Max-Age: 600\nVary: Origin"
+        }
+      },
+      {
+        "title": "Tự đọc một lần gọi chậm",
+        "text": "curl cho biết thời gian mất ở đâu: tra tên miền, bắt tay TCP, bắt tay TLS, hay chờ máy chủ. Trong trình duyệt là tab Timing của Network. Chờ máy chủ lâu thì xem code và database. Tải nội dung lâu thì xem kích thước. Bắt tay lâu thì xem khoảng cách và việc dùng lại kết nối."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 1,
         "explanation": "Nhờ vậy khỏi xếp hàng chờ trong giới hạn sáu kết nối."
+      },
+      {
+        "question": "API chạy tốt trên Postman nhưng trình duyệt báo lỗi CORS. Vì sao?",
+        "options": [
+          "Postman gửi request nhanh hơn",
+          "Chỉ trình duyệt mới áp dụng luật CORS",
+          "API chỉ nhận request từ ứng dụng cài đặt"
+        ],
+        "answer": 1,
+        "explanation": "Sửa ở máy chủ: trả header cho phép đúng nguồn."
+      },
+      {
+        "question": "Gọi API kèm cookie từ tên miền khác. Access-Control-Allow-Origin phải thế nào?",
+        "options": [
+          "Đặt dấu *, vì mọi nguồn đều cần được phép",
+          "Bỏ trống",
+          "Ghi đúng nguồn, ví dụ https://shop.vn"
+        ],
+        "answer": 2,
+        "explanation": "Trình duyệt từ chối dấu * khi có kèm thông tin đăng nhập."
       }
     ],
+    "task": {
+      "title": "Chẩn đoán năm trang web",
+      "text": "Chọn năm trang bạn hay vào, dùng curl và DevTools.",
+      "checks": [
+        "Ghi thời gian từng chặng: DNS, TCP, TLS, chờ máy chủ, tải về.",
+        "Cho biết trang nào dùng HTTP/2, HTTP/3, có CDN không và nhận ra bằng header nào.",
+        "Xem Cache-Control của HTML, CSS, ảnh và nhận xét.",
+        "Tự dựng một API nhỏ rồi cố ý gây lỗi CORS và sửa."
+      ]
+    },
     "terms": [
       {
         "term": "ETag",
@@ -91,6 +133,10 @@
       {
         "term": "no-store",
         "meaning": "Cấm lưu nội dung ở bất cứ đâu."
+      },
+      {
+        "term": "CORS",
+        "meaning": "Luật của trình duyệt về việc trang ở tên miền này đọc API ở tên miền khác."
       }
     ]
   },
@@ -116,6 +162,18 @@
       {
         "title": "Việc lâu thì đừng bắt chờ",
         "text": "Xuất báo cáo mất hai phút thì trả ngay 202 kèm địa chỉ để hỏi tình trạng. App hỏi lại sau mỗi vài giây, hoặc nhận webhook khi xong. Nếu bạn gửi webhook cho người khác thì phải ký nội dung, gửi lại khi lỗi, và báo trước rằng có thể gửi trùng."
+      },
+      {
+        "title": "Lỗi cũng cần thiết kế",
+        "text": "Bên gọi cần ba thứ: mã HTTP đúng loại, một mã chữ ổn định để code xử lý, và câu cho người đọc. Đừng bắt họ so chuỗi thông báo, vì bạn sẽ sửa câu đó. Lỗi dữ liệu thì liệt kê hết các ô sai trong một lần, đừng bắt sửa từng ô rồi gửi lại.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"type\": \"https://api.shop.vn/loi/du-lieu-khong-hop-le\",\n  \"title\": \"Dữ liệu không hợp lệ\",\n  \"status\": 422,\n  \"code\": \"VALIDATION_FAILED\",\n  \"errors\": {\n    \"phone\": [\"Số điện thoại phải có 10 số.\"],\n    \"items.0.quantity\": [\"Số lượng phải từ 1 trở lên.\"]\n  },\n  \"traceId\": \"4bf92f3577b34da6\"\n}"
+        }
+      },
+      {
+        "title": "Phân trang theo con trỏ",
+        "text": "page=500 buộc database đếm qua mọi dòng trước đó, và dữ liệu mới chen vào làm lặp hoặc sót. Con trỏ nói \"tiếp theo sau dòng này\", nhanh như nhau ở mọi trang. Đổi lại không nhảy thẳng tới trang 37 được. Con trỏ nên là chuỗi khó đoán, để sau này đổi cách làm mà bên gọi không biết."
       }
     ],
     "case": {
@@ -168,8 +226,38 @@
         ],
         "answer": 0,
         "explanation": "Giữ kết nối lâu dễ bị các máy trung gian cắt."
+      },
+      {
+        "question": "Bên gọi cần xử lý riêng trường hợp hết hàng. API nên đưa ra gì cho họ dựa vào?",
+        "options": [
+          "Một mã chữ cố định như OUT_OF_STOCK",
+          "Câu thông báo tiếng Việt đầy đủ để họ so chuỗi",
+          "Độ dài của nội dung trả về"
+        ],
+        "answer": 0,
+        "explanation": "Câu thông báo sẽ thay đổi, mã thì không."
+      },
+      {
+        "question": "Danh sách cập nhật liên tục, cuộn xuống hay bị lặp mục. Đổi sang gì?",
+        "options": [
+          "Tăng số mục mỗi trang lên 500",
+          "Sắp xếp ngẫu nhiên",
+          "Phân trang theo con trỏ"
+        ],
+        "answer": 2,
+        "explanation": "Con trỏ bám vào một dòng cụ thể, dữ liệu mới chen vào không ảnh hưởng."
       }
     ],
+    "task": {
+      "title": "Thiết kế API cho ứng dụng đặt đồ ăn",
+      "text": "Viết file OpenAPI trước, chưa code.",
+      "checks": [
+        "Đủ các luồng: xem quán, giỏ hàng, đặt, theo dõi, huỷ, đánh giá.",
+        "Mỗi API có ví dụ thành công và ít nhất một ví dụ lỗi.",
+        "Danh sách phân trang theo con trỏ, tạo đơn chống được gửi trùng.",
+        "Nhờ một bạn làm giao diện đọc và chỉ ra chỗ thiếu."
+      ]
+    },
     "terms": [
       {
         "term": "mã chống trùng",
@@ -186,6 +274,10 @@
       {
         "term": "If-Match",
         "meaning": "Header nói \"chỉ sửa nếu bản hiện tại vẫn là bản này\", chống hai người đè nhau."
+      },
+      {
+        "term": "con trỏ",
+        "meaning": "Chuỗi đánh dấu dòng cuối đã xem, để xin tiếp phần sau."
       }
     ]
   },
@@ -207,6 +299,18 @@
       {
         "title": "Phân quyền theo vai trò chưa đủ",
         "text": "Vai trò trả lời \"nhân viên có được sửa đơn không\". Nhưng luật thật là \"nhân viên được sửa đơn của chi nhánh mình, khi đơn chưa giao\". Đặt luật đó ở một chỗ, như Policy của Laravel, và gọi ở mọi đường vào: API, việc nền, trang quản trị. Mặc định là từ chối."
+      },
+      {
+        "title": "Lưu mật khẩu và quên mật khẩu",
+        "text": "Băm bằng Argon2id hoặc bcrypt, có muối tự động, cố ý chậm. Luồng quên mật khẩu hay hở: mã phải ngẫu nhiên đủ dài, dùng một lần, hết hạn nhanh, và lưu trong database ở dạng đã băm. Trang quên mật khẩu trả lời giống nhau dù email có tồn tại hay không, để người ngoài không dò được ai có tài khoản.",
+        "code": {
+          "language": "javascript",
+          "text": "import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'\n\nconst hash = (token) => createHash('sha256').update(token).digest()\n\nexport function issueReset(now = Date.now()) {\n  const token = randomBytes(32).toString('base64url') // gửi qua mail, không lưu lại\n  return { token, stored: { hash: hash(token), expiresAt: now + 30 * 60_000 } }\n}\nexport function checkReset(stored, token, now = Date.now()) {\n  return now < stored.expiresAt && timingSafeEqual(stored.hash, hash(token))\n}"
+        }
+      },
+      {
+        "title": "Chống dò mật khẩu mà không khoá nhầm người thật",
+        "text": "Chỉ giới hạn theo IP thì kẻ xấu đổi IP. Chỉ khoá theo tài khoản thì ai cũng khoá được tài khoản của người khác. Kết hợp: giới hạn theo cặp tài khoản và IP, thêm một ngưỡng cao hơn cho riêng tài khoản, rồi hỏi thêm bước xác minh thay vì khoá cứng. Báo cho chủ tài khoản khi có đăng nhập từ thiết bị lạ."
       }
     ],
     "case": {
@@ -259,8 +363,38 @@
         ],
         "answer": 2,
         "explanation": "Không huỷ thì kẻ đã vào được vẫn còn ở trong."
+      },
+      {
+        "question": "Trang quên mật khẩu báo \"Email này chưa đăng ký\". Vấn đề là gì?",
+        "options": [
+          "Người dùng sẽ thấy khó chịu",
+          "Người ngoài dò được email nào có tài khoản",
+          "Người dùng gõ sai email sẽ không biết đường sửa lại"
+        ],
+        "answer": 1,
+        "explanation": "Trả lời giống nhau cho mọi trường hợp."
+      },
+      {
+        "question": "Vì sao lưu mã đặt lại mật khẩu ở dạng đã băm?",
+        "options": [
+          "Database lộ thì mã vẫn không dùng được",
+          "Để mã ngắn hơn khi gửi mail",
+          "Để database tìm mã nhanh hơn nhờ độ dài cố định"
+        ],
+        "answer": 0,
+        "explanation": "Mã đó có giá trị như một mật khẩu tạm."
       }
     ],
+    "task": {
+      "title": "Hệ thống tài khoản đầy đủ",
+      "text": "Đăng ký, đăng nhập, quên mật khẩu, xem và đăng xuất từng thiết bị.",
+      "checks": [
+        "Mã đặt lại dùng một lần, hết hạn sau 30 phút, trong database chỉ có bản băm.",
+        "Đổi mật khẩu thì mọi phiên khác bị đăng xuất.",
+        "Trang quên mật khẩu không cho biết email có tồn tại.",
+        "Test cho thấy thử sai 20 lần thì bị chặn."
+      ]
+    },
     "terms": [
       {
         "term": "token làm mới",
@@ -281,6 +415,10 @@
       {
         "term": "Policy",
         "meaning": "Class của Laravel gom luật ai được làm gì với một loại dữ liệu."
+      },
+      {
+        "term": "Argon2id",
+        "meaning": "Thuật toán băm mật khẩu cố ý chậm và tốn bộ nhớ, được khuyên dùng hiện nay."
       }
     ]
   },
@@ -306,6 +444,18 @@
       {
         "title": "Lỗi logic không công cụ nào tìm thấy",
         "text": "Đặt số lượng âm để được trừ tiền. Dùng một mã giảm giá trong mười request cùng lúc. Sửa giá trong request vì backend tin giá do giao diện gửi. Bỏ qua bước thanh toán bằng cách gọi thẳng API hoàn tất. Với mỗi API, hãy hỏi: nếu gọi sai thứ tự, gọi hai lần, gửi số lạ thì sao."
+      },
+      {
+        "title": "Dữ liệu người dùng không bao giờ là lệnh",
+        "text": "SQL injection, XSS, chèn lệnh hệ điều hành cùng một gốc: chữ của người dùng được ghép vào một câu mà máy sẽ chạy. Cách chữa cũng cùng một ý: tách dữ liệu khỏi câu lệnh. SQL thì dùng tham số, lệnh hệ thống thì truyền mảng tham số, HTML thì để framework tự mã hoá.",
+        "code": {
+          "language": "javascript",
+          "text": "import { execFile } from 'node:child_process'\n\n// SAI: name là \"a.png; rm -rf /\" thì shell chạy cả hai lệnh\n// exec(`convert ${name} out.webp`)\n\n// ĐÚNG: không qua shell, mỗi phần tử là một tham số riêng\n// uploadPath do máy chủ tự đặt, nên không thể bắt đầu bằng dấu - để giả làm tuỳ chọn\nexecFile('convert', [uploadPath, 'out.webp'], { timeout: 10_000 }, done)\n\n// Tên cột không truyền bằng tham số SQL được, nên chỉ nhận từ danh sách cho phép\nconst sortable = { name: 'name', price: 'price', newest: 'created_at' }\nconst column = Object.hasOwn(sortable, sort) ? sortable[sort] : 'created_at'"
+        }
+      },
+      {
+        "title": "Nhận file từ người lạ",
+        "text": "Đừng tin tên file, đuôi file hay Content-Type. Tự đặt tên mới, kiểm tra nội dung thật, giới hạn dung lượng ngay ở máy chủ web. Lưu ngoài thư mục web hoặc trên kho riêng, phục vụ từ tên miền khác. SVG là file chạy được script, nên chặn hoặc làm sạch. Ảnh thì vẽ lại bằng thư viện để bỏ dữ liệu ẩn."
       }
     ],
     "case": {
@@ -358,8 +508,38 @@
         ],
         "answer": 2,
         "explanation": "Người dùng đặt cùng một mật khẩu ở nhiều nơi."
+      },
+      {
+        "question": "Cho người dùng chọn cột sắp xếp trong ORDER BY. Cách an toàn?",
+        "options": [
+          "Truyền tên cột bằng dấu ? như giá trị",
+          "Bỏ các dấu nháy trong tên cột",
+          "Đối chiếu với danh sách cột cho phép"
+        ],
+        "answer": 2,
+        "explanation": "Tham số SQL chỉ dùng cho giá trị, không dùng cho tên cột."
+      },
+      {
+        "question": "Người dùng tải lên ảnh đại diện là file SVG. Rủi ro là gì?",
+        "options": [
+          "SVG có thể chứa JavaScript chạy trong trang",
+          "SVG phóng to vô hạn nên làm treo trình duyệt người xem",
+          "Database không lưu được SVG"
+        ],
+        "answer": 0,
+        "explanation": "Chỉ nhận định dạng ảnh điểm, hoặc phục vụ từ tên miền riêng."
       }
     ],
+    "task": {
+      "title": "Tấn công ứng dụng của chính bạn",
+      "text": "Dựng OWASP Juice Shop trên máy, hoặc dùng một dự án cũ của bạn.",
+      "checks": [
+        "Khai thác được: SQL injection, XSS lưu trữ, xem đơn của người khác.",
+        "Với mỗi lỗi, viết bản sửa và một test chứng minh đã vá.",
+        "Tải lên một file SVG có script, xem chuyện gì xảy ra rồi chặn.",
+        "Chỉ làm trên máy của mình, không thử lên trang của người khác."
+      ]
+    },
     "terms": [
       {
         "term": "SSRF",
@@ -376,6 +556,10 @@
       {
         "term": "credential stuffing",
         "meaning": "Dùng danh sách tài khoản lộ từ trang khác để thử đăng nhập vào trang của bạn."
+      },
+      {
+        "term": "injection",
+        "meaning": "Dữ liệu người dùng bị ghép vào câu lệnh và được chạy như lệnh."
       }
     ]
   },
@@ -397,6 +581,18 @@
       {
         "title": "Khởi động lại mà không dội bom chính mình",
         "text": "Tắt một máy đang giữ 50.000 kết nối thì cả 50.000 người nối lại cùng lúc. Cho máy cũ ngừng nhận kết nối mới, rồi đóng dần từng nhóm. Phía trình duyệt chờ một khoảng ngẫu nhiên trước khi nối lại."
+      },
+      {
+        "title": "Đăng nhập và phân quyền cho kết nối dài",
+        "text": "Bắt tay WebSocket là một request HTTP, nên cookie được gửi kèm. Phải kiểm tra Origin, nếu không trang lạ có thể mở kết nối bằng cookie của người dùng. Token hết hạn sau 15 phút mà kết nối sống cả ngày, nên cần kiểm tra lại định kỳ. Mỗi lần tham gia phòng cũng phải kiểm tra quyền, đừng tin tên phòng do trình duyệt gửi.",
+        "code": {
+          "language": "javascript",
+          "text": "import { WebSocketServer } from 'ws'\n\nconst allowed = new Set(['https://shop.vn'])\nconst wss = new WebSocketServer({\n  port: 8080,\n  maxPayload: 64 * 1024, // tin dài hơn 64 KB thì cắt kết nối\n  verifyClient: ({ origin }) => allowed.has(origin),\n})\nwss.on('connection', (ws) => {\n  ws.isAlive = true\n  ws.on('pong', () => { ws.isAlive = true })\n})\nsetInterval(() => {\n  for (const ws of wss.clients) {\n    if (!ws.isAlive) { ws.terminate(); continue } // lần trước không trả lời\n    ws.isAlive = false\n    ws.ping()\n  }\n}, 30_000)"
+        }
+      },
+      {
+        "title": "Định dạng tin nhắn",
+        "text": "Mỗi tin nên có loại, mã và phiên bản. Trình duyệt cũ mở cả tuần không tải lại vẫn nói chuyện với máy chủ mới, nên gặp loại tin lạ thì bỏ qua chứ đừng lỗi. Kiểm tra cấu trúc tin nhận được như kiểm tra dữ liệu của một API thường. Giới hạn số tin mỗi giây cho từng kết nối."
       }
     ],
     "case": {
@@ -449,8 +645,38 @@
         ],
         "answer": 2,
         "explanation": "Họ nối lại và nhận bù, máy chủ không bị hết bộ nhớ."
+      },
+      {
+        "question": "Vì sao máy chủ WebSocket phải kiểm tra Origin?",
+        "options": [
+          "Để trình duyệt áp dụng đúng luật CORS cho kết nối đó",
+          "Để trang lạ không mở kết nối bằng cookie của người dùng",
+          "Để nén tin nhắn cho nhẹ hơn"
+        ],
+        "answer": 1,
+        "explanation": "Trình duyệt không áp dụng CORS cho WebSocket, nên máy chủ phải tự chặn."
+      },
+      {
+        "question": "Máy chủ mới thêm một loại tin, trình duyệt cũ chưa biết loại đó. Trình duyệt nên làm gì?",
+        "options": [
+          "Ngắt kết nối và báo lỗi",
+          "Tải lại trang ngay lập tức",
+          "Bỏ qua tin đó và chạy tiếp"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ vậy máy chủ thêm loại tin mới mà không làm hỏng ai."
       }
     ],
+    "task": {
+      "title": "Phòng chat không mất tin",
+      "text": "Nhiều phòng, có danh sách người đang online và trạng thái đang gõ.",
+      "checks": [
+        "Rút mạng 20 giây rồi cắm lại, không thiếu và không trùng tin.",
+        "Người không thuộc phòng không vào được dù biết tên phòng.",
+        "Chạy hai máy chủ sau một bộ chia tải vẫn đúng.",
+        "Gửi 100 tin mỗi giây thì bị chặn, người khác không bị ảnh hưởng."
+      ]
+    },
     "terms": [
       {
         "term": "ping",
@@ -463,6 +689,10 @@
       {
         "term": "Pub/Sub",
         "meaning": "Kiểu gửi tin: ai đang nghe kênh thì nhận, không ai nghe thì tin mất."
+      },
+      {
+        "term": "Origin",
+        "meaning": "Header trình duyệt tự gửi, cho biết trang nào đang mở kết nối."
       }
     ]
   },
@@ -488,6 +718,18 @@
           "language": "graphql",
           "text": "type User {\n  id: ID!\n  fullName: String!\n  name: String @deprecated(reason: \"Dùng fullName\")\n  avatar: String\n}"
         }
+      },
+      {
+        "title": "Phân trang theo connection",
+        "text": "Trả thẳng danh sách thì sau này không thêm được thông tin trang mà không phá schema. Kiểu connection có edges, node, cursor và pageInfo là quy ước chung, thư viện như Apollo và Relay hiểu sẵn. Luôn bắt buộc có first và đặt trần, đừng để ai hỏi một triệu dòng.",
+        "code": {
+          "language": "graphql",
+          "text": "type Query {\n  orders(first: Int!, after: String): OrderConnection!\n}\ntype OrderConnection {\n  edges: [OrderEdge!]!\n  pageInfo: PageInfo!\n}\ntype OrderEdge { cursor: String!  node: Order! }\ntype PageInfo { hasNextPage: Boolean!  endCursor: String }\n\nquery {\n  orders(first: 20, after: \"b3JkZXI6NDI=\") {\n    edges { node { id total customer { name } } }\n    pageInfo { hasNextPage endCursor }\n  }\n}"
+        }
+      },
+      {
+        "title": "Lỗi nghiệp vụ là dữ liệu",
+        "text": "Mảng errors dành cho chuyện bất thường. Hết hàng, mã giảm giá hết hạn là kết quả bình thường, nên đưa vào schema bằng union hoặc trường userErrors. Bên gọi thấy ngay phải xử lý những trường hợp nào, và có kiểu đầy đủ, thay vì dò chữ trong thông báo."
       }
     ],
     "case": {
@@ -540,8 +782,38 @@
         ],
         "answer": 0,
         "explanation": "Vì trường đó không được phép null nên lỗi lan lên trên."
+      },
+      {
+        "question": "Đặt hàng mà hết hàng. Trong GraphQL nên trả thế nào?",
+        "options": [
+          "Một kiểu kết quả riêng trong schema",
+          "Mã HTTP 500 kèm thông báo",
+          "Trường order là null, không nói gì thêm"
+        ],
+        "answer": 0,
+        "explanation": "Hết hàng là chuyện bình thường, bên gọi cần kiểu rõ ràng để xử lý."
+      },
+      {
+        "question": "Vì sao nên trả connection thay vì trả thẳng mảng?",
+        "options": [
+          "Mảng không dùng được trong GraphQL",
+          "Connection giúp database chỉ đọc đúng số dòng cần lấy",
+          "Có chỗ cho con trỏ và thông tin trang về sau"
+        ],
+        "answer": 2,
+        "explanation": "Đổi từ mảng sang connection sau này là phá vỡ schema."
       }
     ],
+    "task": {
+      "title": "GraphQL cho trang tin tức",
+      "text": "Bài viết, tác giả, bình luận lồng nhau.",
+      "checks": [
+        "Danh sách 20 bài kèm tác giả và số bình luận dùng tối đa ba câu SQL.",
+        "Phân trang kiểu connection, có trần 50.",
+        "Đăng bình luận trả lỗi nghiệp vụ có kiểu.",
+        "Truy vấn lồng 10 tầng bị từ chối."
+      ]
+    },
     "terms": [
       {
         "term": "DataLoader",
@@ -554,6 +826,10 @@
       {
         "term": "resolver",
         "meaning": "Hàm lấy dữ liệu cho một trường trong GraphQL."
+      },
+      {
+        "term": "connection",
+        "meaning": "Quy ước trả danh sách kèm con trỏ và thông tin trang."
       }
     ]
   },
@@ -579,6 +855,18 @@
           "language": "protobuf",
           "text": "message Product {\n  reserved 3;\n  reserved \"old_price\";\n  int64 id = 1;\n  string name = 2;\n  int64 price = 4;\n}"
         }
+      },
+      {
+        "title": "Mã lỗi và thông tin kèm theo",
+        "text": "gRPC có bộ mã riêng. INVALID_ARGUMENT là dữ liệu sai. NOT_FOUND là không có. FAILED_PRECONDITION là trạng thái chưa cho phép. UNAVAILABLE là tạm thời, thử lại được. Trả UNKNOWN hay INTERNAL cho mọi thứ thì bên gọi không biết có nên thử lại không. Chi tiết thêm thì gắn bằng google.rpc.ErrorInfo thay vì nhét vào chuỗi.",
+        "code": {
+          "language": "go",
+          "text": "func (s *server) Reserve(ctx context.Context, req *pb.ReserveRequest) (*pb.ReserveReply, error) {\n\tif req.GetQuantity() <= 0 {\n\t\treturn nil, status.Error(codes.InvalidArgument, \"quantity phải lớn hơn 0\")\n\t}\n\tid, err := s.stock.Reserve(ctx, req.GetSku(), req.GetQuantity())\n\tswitch {\n\tcase errors.Is(err, stock.ErrNotEnough):\n\t\treturn nil, status.Error(codes.FailedPrecondition, \"không đủ hàng\") // thử lại cũng vậy\n\tcase err != nil:\n\t\treturn nil, status.Error(codes.Unavailable, \"kho tạm thời không trả lời\") // nên thử lại\n\t}\n\treturn &pb.ReserveReply{ReservationId: id}, nil\n}"
+        }
+      },
+      {
+        "title": "Interceptor cho việc lặp lại",
+        "text": "Ghi log, đo thời gian, kiểm tra token, bắt panic đều đặt trong interceptor, một lần cho mọi hàm. Bật thêm dịch vụ health check chuẩn để Kubernetes hỏi được, và reflection ở môi trường thử để grpcurl gọi được mà không cần file proto."
       }
     ],
     "case": {
@@ -631,8 +919,38 @@
         ],
         "answer": 2,
         "explanation": "Vì vậy thử lại phải kèm mã chống trùng."
+      },
+      {
+        "question": "Kho báo không đủ hàng. Mã gRPC nào hợp?",
+        "options": [
+          "UNAVAILABLE, vì hàng tạm hết",
+          "FAILED_PRECONDITION",
+          "UNKNOWN"
+        ],
+        "answer": 1,
+        "explanation": "UNAVAILABLE khiến bên gọi thử lại vô ích."
+      },
+      {
+        "question": "Muốn ghi thời gian cho mọi hàm gRPC mà không sửa từng hàm. Dùng gì?",
+        "options": [
+          "Thêm trường time vào mọi message",
+          "Viết lại file proto",
+          "Interceptor"
+        ],
+        "answer": 2,
+        "explanation": "Nó bao quanh mọi lời gọi, giống middleware của HTTP."
       }
     ],
+    "task": {
+      "title": "Hai dịch vụ nói chuyện bằng gRPC",
+      "text": "Dịch vụ đơn hàng gọi dịch vụ kho để giữ hàng.",
+      "checks": [
+        "Mỗi trường hợp lỗi có mã đúng, bên gọi chỉ thử lại khi nên thử.",
+        "Có hạn chót đi xuyên cả hai dịch vụ.",
+        "Interceptor ghi thời gian và mã kết quả của mọi lời gọi.",
+        "Gọi thử được bằng grpcurl."
+      ]
+    },
     "terms": [
       {
         "term": "round_robin",
@@ -653,6 +971,14 @@
       {
         "term": "reserved",
         "meaning": "Từ khoá trong .proto để giữ chỗ số trường đã bỏ, không cho dùng lại."
+      },
+      {
+        "term": "FAILED_PRECONDITION",
+        "meaning": "Mã lỗi gRPC cho biết trạng thái chưa cho phép, thử lại ngay cũng vô ích."
+      },
+      {
+        "term": "reflection",
+        "meaning": "Tính năng cho công cụ hỏi máy chủ gRPC có những hàm nào mà không cần file proto."
       }
     ]
   }

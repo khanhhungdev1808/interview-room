@@ -25,6 +25,18 @@
           "language": "javascript",
           "text": "function maxSubarray(nums) {\n  let here = nums[0]\n  let best = nums[0]\n  for (let i = 1; i < nums.length; i++) {\n    here = Math.max(nums[i], here + nums[i])\n    best = Math.max(best, here)\n  }\n  return best\n}"
         }
+      },
+      {
+        "title": "Sửa tại chỗ bằng hai con trỏ",
+        "text": "Nhiều bài yêu cầu không dùng thêm mảng. Mẹo là một con trỏ đọc và một con trỏ ghi cùng đi từ đầu. Con đọc xem từng phần tử, chỉ phần tử cần giữ mới được chép vào chỗ con ghi. Con ghi không bao giờ vượt con đọc nên không đè mất dữ liệu chưa xem.",
+        "code": {
+          "language": "javascript",
+          "text": "function removeDuplicates(sorted) {\n  let write = 0\n  for (const value of sorted) {\n    if (write === 0 || value !== sorted[write - 1]) sorted[write++] = value\n  }\n  sorted.length = write // cắt phần thừa phía sau\n  return sorted\n}\nconsole.log(removeDuplicates([1, 1, 2, 2, 2, 5])) // [1, 2, 5]"
+        }
+      },
+      {
+        "title": "Chuỗi tiếng Việt không đơn giản như bạn nghĩ",
+        "text": "Chữ \"ế\" có thể lưu bằng một mã, hoặc bằng ba mã ghép lại: e, dấu mũ, dấu sắc. Nhìn giống hệt nhau nhưng so sánh bằng === lại khác. Dữ liệu từ máy Mac hay file PDF hay gặp cảnh này. Gọi normalize('NFC') khi nhận dữ liệu, trước khi lưu và so sánh. Biểu tượng cảm xúc cũng dài hơn một đơn vị, nên cắt chuỗi theo length có thể làm hỏng ký tự."
       }
     ],
     "case": {
@@ -77,8 +89,38 @@
         ],
         "answer": 1,
         "explanation": "Dùng tổng tích luỹ kèm hash map đếm các tổng đã gặp."
+      },
+      {
+        "question": "Hai chuỗi \"Huế\" nhìn giống hệt nhưng === ra false. Nguyên nhân hay gặp?",
+        "options": [
+          "Một chuỗi có dấu cách ẩn, vì === luôn đúng với tiếng Việt",
+          "Một bên lưu chữ có dấu bằng nhiều mã ghép lại",
+          "JavaScript không so sánh được tiếng Việt"
+        ],
+        "answer": 1,
+        "explanation": "Gọi normalize('NFC') cho cả hai trước khi so sánh."
+      },
+      {
+        "question": "Khi sửa mảng tại chỗ bằng con trỏ đọc và con trỏ ghi, vì sao không mất dữ liệu?",
+        "options": [
+          "Vì mảng JavaScript tự chép lại trước mỗi lần ghi",
+          "Vì con ghi luôn chạy trước con đọc",
+          "Vì con ghi không bao giờ vượt con đọc"
+        ],
+        "answer": 2,
+        "explanation": "Chỗ bị ghi đè luôn là chỗ đã xem xong."
       }
     ],
+    "task": {
+      "title": "Hàm tạo đường dẫn từ tiêu đề tiếng Việt",
+      "text": "Biến \"Đà Nẵng: 5 quán cà phê đẹp!\" thành \"da-nang-5-quan-ca-phe-dep\".",
+      "checks": [
+        "Chạy đúng với cả chuỗi NFC và NFD.",
+        "Chữ đ và Đ được đổi đúng, vì normalize không tự tách chữ này.",
+        "Không có dấu gạch thừa ở đầu, cuối, hay hai gạch liền nhau.",
+        "Có test cho chuỗi rỗng và chuỗi chỉ có ký hiệu."
+      ]
+    },
     "terms": [
       {
         "term": "tổng tích luỹ",
@@ -95,6 +137,14 @@
       {
         "term": "StringBuilder",
         "meaning": "Công cụ của Java để ghép nhiều mẩu chữ mà không chép lại cả chuỗi mỗi lần."
+      },
+      {
+        "term": "NFC",
+        "meaning": "Cách lưu chữ có dấu bằng một mã duy nhất, nên hai chuỗi giống nhau thì so ra bằng nhau."
+      },
+      {
+        "term": "con trỏ ghi",
+        "meaning": "Vị trí tiếp theo sẽ được ghi khi sửa mảng tại chỗ."
       }
     ]
   },
@@ -120,6 +170,18 @@
           "language": "javascript",
           "text": "function countSubarrays(nums, k) {\n  const seen = new Map([[0, 1]])\n  let sum = 0\n  let count = 0\n  for (const n of nums) {\n    sum += n\n    count += seen.get(sum - k) ?? 0\n    seen.set(sum, (seen.get(sum) ?? 0) + 1)\n  }\n  return count\n}"
         }
+      },
+      {
+        "title": "Gom nhóm bằng khoá tự đặt",
+        "text": "Nhiều bài khó trở nên dễ khi chọn đúng khoá. Nhóm các từ cùng chữ cái thì khoá là từ đó sau khi sắp chữ. Tìm khách trùng thì khoá là số điện thoại đã chuẩn hoá. Gộp dữ liệu theo tháng thì khoá là \"2026-12\". Hỏi: hai phần tử thuộc cùng nhóm thì thứ gì của chúng giống nhau? Thứ đó là khoá.",
+        "code": {
+          "language": "javascript",
+          "text": "function groupAnagrams(words) {\n  const groups = new Map()\n  for (const word of words) {\n    const key = [...word].sort().join('')\n    if (!groups.has(key)) groups.set(key, [])\n    groups.get(key).push(word)\n  }\n  return [...groups.values()]\n}\nconsole.log(groupAnagrams(['tea', 'ate', 'tan', 'eat', 'nat'])) // [['tea','ate','eat'], ['tan','nat']]"
+        }
+      },
+      {
+        "title": "Object, Map và Set trong JavaScript",
+        "text": "Object biến mọi khoá thành chuỗi, và có sẵn vài khoá thừa hưởng như constructor. Dữ liệu người dùng dùng làm khoá mà gặp chữ \"constructor\" là lỗi. Map giữ nguyên kiểu khoá, có size, giữ thứ tự thêm vào, và nhanh hơn khi thêm xoá nhiều. Dùng object cho cấu trúc cố định, dùng Map khi khoá đến từ dữ liệu, dùng Set khi chỉ cần biết có hay không."
       }
     ],
     "case": {
@@ -172,8 +234,38 @@
         ],
         "answer": 2,
         "explanation": "Tìm theo khoảng cần dữ liệu có thứ tự, như cây hoặc mảng đã sắp."
+      },
+      {
+        "question": "Đếm số lần xuất hiện của từ do người dùng nhập, dùng object {}. Từ nào dễ gây lỗi?",
+        "options": [
+          "constructor",
+          "xin chào",
+          "12345"
+        ],
+        "answer": 0,
+        "explanation": "Object có sẵn khoá này do thừa hưởng. Dùng Map thì không bị."
+      },
+      {
+        "question": "Cần nhóm các từ có cùng bộ chữ cái. Khoá nào đúng?",
+        "options": [
+          "Độ dài của từ",
+          "Chữ cái đầu tiên và độ dài của từ ghép lại",
+          "Từ đó sau khi sắp lại chữ cái"
+        ],
+        "answer": 2,
+        "explanation": "Hai từ cùng bộ chữ thì sắp xong ra cùng một chuỗi."
       }
     ],
+    "task": {
+      "title": "Tìm khách hàng trùng trong file CSV",
+      "text": "Có 100.000 dòng gồm tên, số điện thoại, email. Hãy tìm các dòng là cùng một người.",
+      "checks": [
+        "\"0905 123 456\", \"+84905123456\" và \"0905.123.456\" được coi là một số.",
+        "Email so không phân biệt hoa thường.",
+        "Chạy dưới hai giây, không có vòng lặp lồng nhau trên toàn bộ dữ liệu.",
+        "In ra từng nhóm kèm số dòng để người khác kiểm tra lại được."
+      ]
+    },
     "terms": [
       {
         "term": "mã băm",
@@ -186,6 +278,10 @@
       {
         "term": "LRU",
         "meaning": "Cách bỏ bớt cache: đầy thì bỏ mục lâu nhất chưa ai dùng tới."
+      },
+      {
+        "term": "Set",
+        "meaning": "Tập hợp chỉ ghi nhớ một giá trị có mặt hay không, không có phần tử trùng."
       }
     ]
   },
@@ -211,6 +307,18 @@
       {
         "title": "Danh sách hai chiều đứng sau cache",
         "text": "Mỗi nút biết cả nút trước và nút sau, nên khi đã cầm nút trong tay thì gỡ ra và đưa lên đầu chỉ là đổi vài con trỏ, O(1). Cache LRU dùng đúng tính chất này. Nếu là danh sách một chiều, muốn gỡ một nút phải đi từ đầu để tìm nút đứng trước nó."
+      },
+      {
+        "title": "Đảo danh sách mà không rối",
+        "text": "Bài này hỏi nhiều vì nó kiểm tra bạn có giữ được con trỏ không. Luôn có ba tên: nút trước, nút đang xét, nút kế. Thứ tự làm cố định: nhớ nút kế, quay mũi tên về nút trước, rồi dịch cả hai lên một bước. Quên nhớ nút kế là mất phần còn lại của danh sách.",
+        "code": {
+          "language": "javascript",
+          "text": "function reverse(head) {\n  let prev = null\n  while (head) {\n    const next = head.next // nhớ trước khi cắt\n    head.next = prev\n    prev = head\n    head = next\n  }\n  return prev\n}\nconst list = { v: 1, next: { v: 2, next: { v: 3, next: null } } }\nlet node = reverse(list); const out = []\nwhile (node) { out.push(node.v); node = node.next }\nconsole.log(out) // [3, 2, 1]"
+        }
+      },
+      {
+        "title": "Vẽ ra giấy và thử bốn trường hợp",
+        "text": "Lỗi trong bài danh sách gần như luôn nằm ở biên. Trước khi nói xong, hãy tự chạy tay với: danh sách rỗng, một nút, hai nút, và thao tác trúng nút đầu hoặc nút cuối. Trong buổi phỏng vấn, việc tự nêu ra bốn trường hợp này được đánh giá cao hơn viết nhanh."
       }
     ],
     "case": {
@@ -263,8 +371,38 @@
         ],
         "answer": 2,
         "explanation": "Muốn gỡ thì phải biết nút đứng trước, danh sách hai chiều có sẵn thông tin đó."
+      },
+      {
+        "question": "Khi đảo danh sách, vì sao phải nhớ nút kế trước tiên?",
+        "options": [
+          "Để đếm xem còn bao nhiêu nút",
+          "Vì quay mũi tên xong là mất đường đi tiếp",
+          "Để bộ dọn rác kịp giải phóng bộ nhớ của nút cũ"
+        ],
+        "answer": 1,
+        "explanation": "head.next bị ghi đè, không nhớ thì phần sau không còn ai trỏ tới."
+      },
+      {
+        "question": "Viết xong hàm trên danh sách liên kết, nên tự thử trường hợp nào trước?",
+        "options": [
+          "Danh sách có một triệu nút để đo xem có đủ nhanh",
+          "Danh sách chứa toàn số âm",
+          "Danh sách rỗng và danh sách một nút"
+        ],
+        "answer": 2,
+        "explanation": "Phần lớn lỗi con trỏ lộ ra ở biên."
       }
     ],
+    "task": {
+      "title": "Viết cache LRU từ đầu",
+      "text": "Có get(key) và put(key, value), giữ tối đa n phần tử, đầy thì bỏ cái lâu nhất không dùng.",
+      "checks": [
+        "Cả hai hàm chạy O(1), dùng Map và danh sách hai chiều tự viết.",
+        "get cũng tính là vừa dùng.",
+        "put lên khoá đã có thì cập nhật, không làm tăng số phần tử.",
+        "Test với sức chứa bằng 1."
+      ]
+    },
     "terms": [
       {
         "term": "dummy node",
@@ -298,6 +436,18 @@
       {
         "title": "Hàng đợi thật phải có giới hạn",
         "text": "Người gửi nhanh hơn người xử lý thì hàng đợi dài mãi, bộ nhớ hết và mọi việc đều trễ. Hệ thống tốt đặt giới hạn, và chọn trước sẽ làm gì khi đầy: bắt bên gửi chờ, từ chối, hoặc bỏ bớt việc cũ. Việc báo ngược cho bên gửi chậm lại gọi là backpressure."
+      },
+      {
+        "title": "Dấu ngoặc, biểu thức và lịch sử",
+        "text": "Stack hợp với mọi thứ lồng nhau: thứ mở sau phải đóng trước. Kiểm tra ngoặc, thẻ HTML, tính biểu thức, hoàn tác đều là một ý. Với biểu thức, dùng một stack cho số và một cho phép toán, gặp phép yếu hơn thì tính phần đang chờ trước.",
+        "code": {
+          "language": "javascript",
+          "text": "function balanced(text) {\n  const pair = { ')': '(', ']': '[', '}': '{' }\n  const open = []\n  for (const c of text) {\n    if ('([{'.includes(c)) open.push(c)\n    else if (pair[c] && open.pop() !== pair[c]) return false\n  }\n  return open.length === 0 // còn dư ngoặc mở cũng là sai\n}\nconsole.log(balanced('{a[(1)]}'), balanced('(]'), balanced('((')) // true false false"
+        }
+      },
+      {
+        "title": "Hàng đợi ưu tiên khác hàng đợi thường",
+        "text": "Queue thường phục vụ theo thứ tự đến. Hàng đợi ưu tiên phục vụ việc quan trọng nhất trước, bên trong thường là heap. Cẩn thận chuyện việc ưu tiên thấp chờ mãi không tới lượt: tăng dần mức ưu tiên theo thời gian chờ, hoặc dành riêng một phần worker cho nhóm thấp."
       }
     ],
     "case": {
@@ -350,8 +500,38 @@
         ],
         "answer": 1,
         "explanation": "Việc gấp và việc nền không nên xếp chung một hàng."
+      },
+      {
+        "question": "Hàm kiểm tra ngoặc chạy hết chuỗi \"((\" mà không gặp sai. Vì sao vẫn phải trả về false?",
+        "options": [
+          "Vì chuỗi quá ngắn để kiểm tra",
+          "Vì stack còn ngoặc mở chưa được đóng",
+          "Vì hai ngoặc giống nhau không được đứng cạnh"
+        ],
+        "answer": 1,
+        "explanation": "Cuối cùng stack phải rỗng."
+      },
+      {
+        "question": "Hàng đợi ưu tiên luôn có việc gấp mới. Việc ưu tiên thấp gặp rủi ro gì?",
+        "options": [
+          "Chờ mãi không bao giờ được làm",
+          "Bị làm hai lần liên tiếp",
+          "Tự chuyển thành việc gấp sau một thời gian chờ"
+        ],
+        "answer": 0,
+        "explanation": "Nên tăng mức ưu tiên theo thời gian chờ."
       }
     ],
+    "task": {
+      "title": "Bộ hoàn tác và làm lại",
+      "text": "Viết class giữ lịch sử cho một ô soạn thảo: ghi, hoàn tác, làm lại.",
+      "checks": [
+        "Dùng hai stack, giải thích được mỗi stack giữ gì.",
+        "Gõ mới sau khi hoàn tác thì phần làm lại phải bị xoá.",
+        "Giới hạn 100 bước, vượt thì bỏ bước cũ nhất.",
+        "Hoàn tác khi không còn gì thì không lỗi."
+      ]
+    },
     "terms": [
       {
         "term": "stack đơn điệu",
@@ -364,6 +544,10 @@
       {
         "term": "worker",
         "meaning": "Tiến trình chạy nền, chuyên lấy việc từ hàng đợi ra làm."
+      },
+      {
+        "term": "Hàng đợi ưu tiên",
+        "meaning": "Hàng đợi lấy ra việc quan trọng nhất trước, không phải việc đến trước."
       }
     ]
   },
@@ -389,6 +573,18 @@
       {
         "title": "Tính độ phức tạp của đệ quy",
         "text": "Hỏi hai điều: mỗi lần gọi đẻ ra mấy lời gọi, và mỗi lần giảm bài toán đi bao nhiêu. Gọi hai lần, mỗi lần bớt 1 là O(2ⁿ). Gọi hai lần trên nửa dữ liệu, cộng thêm O(n) để gộp là O(n log n), như merge sort. Bộ nhớ thì tính theo độ sâu nhất của chuỗi gọi."
+      },
+      {
+        "title": "Tin vào lời gọi con",
+        "text": "Người mới hay cố hình dung cả chuỗi gọi trong đầu và bị rối. Cách nghĩ dễ hơn: giả sử hàm đã đúng với phần nhỏ hơn, vậy chỉ cần nói cách ghép kết quả nhỏ thành kết quả lớn. Độ sâu của cây bằng 1 cộng với độ sâu lớn hơn trong hai cây con. Viết đúng câu đó thành code là xong.",
+        "code": {
+          "language": "javascript",
+          "text": "const depth = (node) => (node ? 1 + Math.max(depth(node.left), depth(node.right)) : 0)\n\n/** Trải phẳng dữ liệu lồng nhau, giữ lại đường đi tới từng giá trị. */\nfunction flatten(value, path = '') {\n  if (value === null || typeof value !== 'object') return { [path]: value }\n  return Object.entries(value).reduce((all, [key, child]) => ({ ...all, ...flatten(child, path ? `${path}.${key}` : key) }), {})\n}\nconsole.log(flatten({ user: { name: 'An', tags: ['a', 'b'] } }))\n// { 'user.name': 'An', 'user.tags.0': 'a', 'user.tags.1': 'b' }"
+        }
+      },
+      {
+        "title": "Dữ liệu có thể quay vòng",
+        "text": "Danh mục cha trỏ nhầm về con, hai người theo dõi nhau, object tham chiếu lẫn nhau: đệ quy sẽ chạy mãi. Mang theo tập những thứ đã đi qua và dừng khi gặp lại. JSON.stringify báo lỗi \"circular structure\" chính là vì chuyện này."
       }
     ],
     "case": {
@@ -441,8 +637,37 @@
         ],
         "answer": 0,
         "explanation": "Cắt một nhánh ở gần gốc là bớt được cả một cây con."
+      },
+      {
+        "question": "Cách nghĩ nào giúp viết đệ quy dễ nhất?",
+        "options": [
+          "Hình dung toàn bộ chuỗi gọi từ đầu tới cuối",
+          "Giả sử lời gọi con đã đúng, chỉ lo ghép lại",
+          "Viết vòng lặp trước rồi đổi tên thành đệ quy"
+        ],
+        "answer": 1,
+        "explanation": "Thêm điểm dừng nữa là đủ hai mảnh của lời giải."
+      },
+      {
+        "question": "Duyệt cây danh mục mà có dòng cha trỏ nhầm về con. Chuyện gì xảy ra với đệ quy không phòng bị?",
+        "options": [
+          "Bỏ qua dòng sai và chạy tiếp",
+          "Trả về danh sách rỗng",
+          "Gọi mãi tới khi tràn stack"
+        ],
+        "answer": 2,
+        "explanation": "Giữ tập các nút đã đi qua để dừng lại."
       }
     ],
+    "task": {
+      "title": "So sánh hai object lồng nhau",
+      "text": "Viết deepEqual(a, b) và diff(a, b) trả về danh sách đường dẫn khác nhau.",
+      "checks": [
+        "Đúng với mảng, null, ngày tháng, và khoá có giá trị undefined.",
+        "Không treo khi object tham chiếu vòng.",
+        "Kết quả diff đọc được, ví dụ \"user.address.city: Huế → Đà Nẵng\"."
+      ]
+    },
     "terms": [
       {
         "term": "backtracking",
@@ -455,6 +680,10 @@
       {
         "term": "merge sort",
         "meaning": "Cách sắp xếp chia đôi dãy, sắp từng nửa rồi trộn lại."
+      },
+      {
+        "term": "circular structure",
+        "meaning": "Object trỏ vòng về chính nó, nên không thể đổi thẳng ra JSON."
       }
     ]
   },
@@ -480,6 +709,18 @@
       {
         "title": "Mảng bị xoay",
         "text": "Mảng [6, 8, 1, 3, 5] là mảng tăng bị cắt và nối lại. Ở mọi điểm giữa, ít nhất một nửa vẫn tăng đều. Xem số cần tìm có nằm trong nửa tăng đó không, có thì tìm ở đó, không thì sang nửa kia. Vẫn O(log n) khi các số khác nhau."
+      },
+      {
+        "title": "Hai kiểu viết, chọn một và thuộc nó",
+        "text": "Lỗi hay gặp là trộn hai kiểu. Kiểu đóng: low và high đều là vị trí có thật, lặp khi low <= high, luôn dịch qua mid. Kiểu nửa mở: high là vị trí ngay sau cuối, lặp khi low < high, high gán bằng mid. Kiểu nửa mở hợp với bài \"vị trí đầu tiên thoả điều kiện\" và ít phải nghĩ về biên hơn.",
+        "code": {
+          "language": "javascript",
+          "text": "// Kiểu nửa mở [low, high): dùng được cho hầu hết các bài\nfunction firstTrue(low, high, ok) {\n  while (low < high) {\n    const mid = low + Math.floor((high - low) / 2)\n    if (ok(mid)) high = mid // mid vẫn có thể là đáp án\n    else low = mid + 1 // mid chắc chắn không phải\n  }\n  return low // bằng high ban đầu nghĩa là không có\n}\nconst prices = [10, 20, 20, 35]\nconst from = firstTrue(0, prices.length, (i) => prices[i] >= 20)\nconst to = firstTrue(0, prices.length, (i) => prices[i] > 20)\nconsole.log(from, to - from) // 1 2: bắt đầu ở vị trí 1, có 2 phần tử bằng 20"
+        }
+      },
+      {
+        "title": "Thư viện đã có sẵn",
+        "text": "Python có bisect_left và bisect_right. Java có Arrays.binarySearch và TreeMap.ceilingKey. C++ có lower_bound. Trong SQL, index làm việc này cho bạn. Khi đi làm, dùng hàm có sẵn. Khi phỏng vấn, viết được bằng tay và nói thêm rằng thực tế sẽ dùng thư viện."
       }
     ],
     "case": {
@@ -532,8 +773,37 @@
         ],
         "answer": 0,
         "explanation": "Tính một chiều cho phép bỏ hẳn một nửa khoảng tìm."
+      },
+      {
+        "question": "Viết kiểu nửa mở mà lại lặp khi low <= high và gán high = mid thì sao?",
+        "options": [
+          "Có thể lặp vô hạn khi low bằng high",
+          "Chạy đúng nhưng chậm gấp đôi",
+          "Bỏ sót phần tử đầu tiên khi mảng có một phần tử"
+        ],
+        "answer": 0,
+        "explanation": "Khi low bằng high, mid bằng high, gán lại không đổi gì. Đừng trộn hai kiểu."
+      },
+      {
+        "question": "Mảng đã sắp có nhiều số trùng. Đếm số lần xuất hiện của 20 trong O(log n) thế nào?",
+        "options": [
+          "Tìm một vị trí rồi đếm lan sang hai bên",
+          "Lấy vị trí đầu tiên > 20 trừ vị trí đầu tiên >= 20",
+          "Đếm bằng Map trong một vòng lặp"
+        ],
+        "answer": 1,
+        "explanation": "Đếm lan có thể thành O(n) khi có rất nhiều số trùng."
       }
     ],
+    "task": {
+      "title": "Tìm bậc giá theo số lượng mua",
+      "text": "Có bảng: từ 1 cái giá 100, từ 10 cái giá 90, từ 100 cái giá 75, từ 1.000 cái giá 60.",
+      "checks": [
+        "Hàm priceFor(quantity) chạy O(log n), đúng tại đúng mốc 10 và 100.",
+        "Số lượng 0 hoặc âm bị từ chối.",
+        "So kết quả với cách duyệt thường cho mọi số từ 1 tới 2.000."
+      ]
+    },
     "terms": [
       {
         "term": "git bisect",
@@ -542,6 +812,10 @@
       {
         "term": "tính một chiều",
         "meaning": "Khi một giá trị đã đạt thì mọi giá trị lớn hơn cũng đạt. Có tính chất này mới nhị phân được."
+      },
+      {
+        "term": "nửa mở",
+        "meaning": "Khoảng tính cả đầu trái mà không tính đầu phải, viết là [low, high)."
       }
     ]
   },
@@ -563,6 +837,18 @@
       {
         "title": "Dữ liệu lớn hơn bộ nhớ",
         "text": "File 50 GB trên máy có 8 GB RAM: đọc từng khúc vừa bộ nhớ, sắp từng khúc rồi ghi ra đĩa, sau đó gộp các khúc bằng một heap, mỗi lần lấy phần tử nhỏ nhất trong các đầu khúc. Đây là sắp xếp ngoài (external merge sort). Database cũng làm vậy khi ORDER BY quá nhiều dòng."
+      },
+      {
+        "title": "Sắp ổn định và sắp theo nhiều cột",
+        "text": "Sắp ổn định nghĩa là hai phần tử bằng nhau giữ nguyên thứ tự cũ. Nhờ vậy, muốn sắp theo phòng ban rồi theo tên thì có thể sắp theo tên trước, sắp theo phòng ban sau. JavaScript bảo đảm ổn định từ ES2019, Python luôn ổn định. Gọn hơn là viết một hàm so sánh nhiều tầng: tầng đầu bằng nhau thì xét tầng sau.",
+        "code": {
+          "language": "javascript",
+          "text": "const by = (...keys) => (a, b) => {\n  for (const key of keys) {\n    const x = key(a), y = key(b)\n    const order = typeof x === 'string' ? x.localeCompare(y, 'vi') : x - y\n    if (order !== 0) return order\n  }\n  return 0\n}\nconst staff = [{ team: 'Web', name: 'Đức' }, { team: 'App', name: 'Ân' }, { team: 'Web', name: 'An' }]\nstaff.sort(by((s) => s.team, (s) => s.name))\nconsole.log(staff.map((s) => s.name)) // ['Ân', 'An', 'Đức']"
+        }
+      },
+      {
+        "title": "Sắp tiếng Việt cho đúng",
+        "text": "So sánh chuỗi thường xếp theo mã ký tự, nên \"Đức\" đứng sau \"Zung\" và chữ hoa đứng trước chữ thường. Dùng localeCompare với 'vi', hoặc tạo một Intl.Collator dùng lại khi mảng lớn vì nó nhanh hơn nhiều. Trong database, thứ tự này do collation của cột quyết định, và nó ảnh hưởng cả ORDER BY lẫn index."
       }
     ],
     "case": {
@@ -615,8 +901,38 @@
         ],
         "answer": 2,
         "explanation": "O(n log 10), và chỉ cần bộ nhớ cho 10 số."
+      },
+      {
+        "question": "names.sort() đặt \"Đức\" sau \"Zung\". Vì sao?",
+        "options": [
+          "Vì sort bị lỗi với mảng có dấu",
+          "Vì nó so theo mã ký tự, mã của Đ lớn hơn Z",
+          "Vì sort bỏ dấu trước nên Đức thành một chữ đứng sau Z"
+        ],
+        "answer": 1,
+        "explanation": "Dùng localeCompare(b, 'vi') hoặc Intl.Collator."
+      },
+      {
+        "question": "Sắp theo tên trước, rồi sắp theo phòng ban bằng thuật toán ổn định. Kết quả?",
+        "options": [
+          "Chỉ còn đúng thứ tự phòng ban",
+          "Theo phòng ban, còn tên trong mỗi phòng thì ngẫu nhiên",
+          "Theo phòng ban, trong mỗi phòng theo tên"
+        ],
+        "answer": 2,
+        "explanation": "Những người cùng phòng giữ nguyên thứ tự tên đã sắp."
       }
     ],
+    "task": {
+      "title": "Bảng nhân viên sắp được theo nhiều cột",
+      "text": "Bấm tiêu đề cột để sắp, giữ Shift bấm cột thứ hai để thêm tiêu chí.",
+      "checks": [
+        "Tên tiếng Việt đứng đúng thứ tự từ điển.",
+        "Giá trị trống luôn nằm cuối, dù sắp tăng hay giảm.",
+        "Không làm thay đổi mảng gốc.",
+        "Cột số sắp theo số, không theo chữ."
+      ]
+    },
     "terms": [
       {
         "term": "quickselect",
@@ -633,6 +949,14 @@
       {
         "term": "sắp xếp ngoài",
         "meaning": "Sắp dữ liệu lớn hơn RAM: sắp từng khúc, ghi ra đĩa, rồi trộn các khúc."
+      },
+      {
+        "term": "Sắp ổn định",
+        "meaning": "Hai phần tử bằng nhau giữ nguyên thứ tự trước khi sắp."
+      },
+      {
+        "term": "collation",
+        "meaning": "Luật so sánh chữ của database, quyết định có phân biệt hoa thường và dấu hay không."
       }
     ]
   },
@@ -654,6 +978,18 @@
       {
         "title": "Heap để gộp nhiều danh sách đã sắp",
         "text": "Có k danh sách đã sắp, mỗi lần cần số nhỏ nhất trong k đầu danh sách. Dò cả k đầu thì O(nk). Bỏ k đầu vào min heap thì mỗi lần lấy chỉ O(log k), tổng O(n log k). Bảng tin gộp bài của nhiều người bạn theo thời gian là đúng bài này."
+      },
+      {
+        "title": "Chọn kiểu duyệt theo thứ cần biết",
+        "text": "Duyệt trước dùng khi cần xử lý cha rồi mới tới con, như in mục lục hay sao chép cây. Duyệt sau dùng khi kết quả của cha phụ thuộc con, như tính dung lượng thư mục. Duyệt giữa cây tìm kiếm cho ra dãy tăng dần. Duyệt theo tầng dùng hàng đợi, hợp với bài hỏi về khoảng cách hay về từng mức.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Duyệt sau: dung lượng thư mục bằng tổng của các con cộng file của chính nó. */\nfunction folderSize(folder) {\n  return folder.files.reduce((sum, f) => sum + f, 0) + folder.children.reduce((sum, c) => sum + folderSize(c), 0)\n}\n/** Duyệt theo tầng: gom tên theo từng mức. */\nfunction levels(root) {\n  const out = []\n  let row = [root]\n  while (row.length) {\n    out.push(row.map((n) => n.name))\n    row = row.flatMap((n) => n.children)\n  }\n  return out\n}\nconst tree = { name: 'src', files: [5], children: [{ name: 'api', files: [10, 20], children: [] }, { name: 'ui', files: [7], children: [] }] }\nconsole.log(folderSize(tree), levels(tree)) // 42 [['src'], ['api', 'ui']]"
+        }
+      },
+      {
+        "title": "Dựng cây từ danh sách phẳng",
+        "text": "Database trả danh mục dạng danh sách có parent_id. Cách ngây thơ là với mỗi dòng lại tìm con trong cả danh sách, thành O(n²). Cách đúng: một lượt đưa tất cả vào Map theo id, lượt thứ hai gắn mỗi dòng vào cha của nó. Nhớ xử lý dòng có cha đã bị xoá, nếu không cả nhánh sẽ biến mất mà không ai biết."
       }
     ],
     "case": {
@@ -706,8 +1042,38 @@
         ],
         "answer": 1,
         "explanation": "Cây thấp nên chỉ cần vài lần đọc cho hàng triệu dòng."
+      },
+      {
+        "question": "Tính tổng dung lượng của một thư mục gồm mọi thư mục con. Nên duyệt kiểu nào?",
+        "options": [
+          "Duyệt trước, tính cha rồi tới con",
+          "Duyệt sau, có kết quả của con rồi mới tính cha",
+          "Duyệt theo tầng từ trên xuống, cộng dần từng tầng một"
+        ],
+        "answer": 1,
+        "explanation": "Kết quả của cha phụ thuộc vào con."
+      },
+      {
+        "question": "Dựng cây từ 50.000 dòng có parent_id. Cách nào O(n)?",
+        "options": [
+          "Đưa hết vào Map theo id, rồi gắn từng dòng vào cha",
+          "Với mỗi dòng, lọc cả danh sách để tìm con",
+          "Gọi database một lần cho mỗi danh mục"
+        ],
+        "answer": 0,
+        "explanation": "Lọc cho từng dòng là 2,5 tỷ phép so sánh."
       }
     ],
+    "task": {
+      "title": "Cây bình luận có đếm số trả lời",
+      "text": "Nhận danh sách phẳng {id, parentId, text, createdAt}, trả về cây để hiển thị.",
+      "checks": [
+        "Dựng cây trong O(n), thử với 50.000 bình luận.",
+        "Mỗi nút có tổng số trả lời ở mọi mức bên dưới.",
+        "Bình luận có cha đã bị xoá vẫn hiện ở mức gốc.",
+        "Trong cùng một mức, mới nhất đứng trước."
+      ]
+    },
     "terms": [
       {
         "term": "cây đỏ đen",
@@ -720,6 +1086,10 @@
       {
         "term": "B+tree",
         "meaning": "Biến thể của B-tree: dữ liệu nằm hết ở lá và các lá nối nhau, nên tìm theo khoảng rất nhanh."
+      },
+      {
+        "term": "parent_id",
+        "meaning": "Cột ghi id của dòng cha, cách phổ biến để lưu cây trong bảng."
       }
     ]
   },
@@ -745,6 +1115,18 @@
           "language": "javascript",
           "text": "class Groups {\n  parent = new Map()\n  find(x) {\n    if (!this.parent.has(x)) this.parent.set(x, x)\n    const p = this.parent.get(x)\n    if (p === x) return x\n    const root = this.find(p)\n    this.parent.set(x, root) // lần sau đi thẳng tới đại diện\n    return root\n  }\n  join(a, b) {\n    this.parent.set(this.find(a), this.find(b))\n  }\n}"
         }
+      },
+      {
+        "title": "Lưới ô vuông cũng là đồ thị",
+        "text": "Bản đồ, mê cung, ảnh: mỗi ô là một nút, bốn ô kề là hàng xóm. Không cần dựng danh sách kề, chỉ cần một hàm trả hàng xóm hợp lệ. Bài đếm đảo, tô màu, tìm đường ngắn nhất trong mê cung đều dùng chung khung này.",
+        "code": {
+          "language": "javascript",
+          "text": "function shortestPath(grid, start, end) {\n  const key = ([r, c]) => `${r},${c}`\n  const steps = new Map([[key(start), 0]])\n  const queue = [start]\n  for (let i = 0; i < queue.length; i++) {\n    const [r, c] = queue[i]\n    if (r === end[0] && c === end[1]) return steps.get(key(end))\n    for (const next of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n      if (grid[next[0]]?.[next[1]] !== 0 || steps.has(key(next))) continue // ngoài lưới, tường, hoặc đã tới\n      steps.set(key(next), steps.get(key([r, c])) + 1)\n      queue.push(next)\n    }\n  }\n  return -1\n}\nconsole.log(shortestPath([[0, 0, 0], [1, 1, 0], [0, 0, 0]], [0, 0], [2, 0])) // 6"
+        }
+      },
+      {
+        "title": "Đánh dấu lúc cho vào hàng, không phải lúc lấy ra",
+        "text": "Lỗi hay gặp nhất với BFS là đánh dấu đã đi khi lấy nút ra khỏi hàng. Trong lúc nút đó đang chờ, nhiều hàng xóm khác lại thêm nó vào. Hàng đợi phình lên rất lớn và chương trình chậm khó hiểu. Đánh dấu ngay lúc đưa vào thì mỗi nút chỉ vào hàng đúng một lần."
       }
     ],
     "case": {
@@ -797,8 +1179,38 @@
         ],
         "answer": 0,
         "explanation": "Gộp nhóm và hỏi cùng nhóm đều gần như O(1)."
+      },
+      {
+        "question": "BFS chạy đúng nhưng hàng đợi phình to bất thường. Nguyên nhân hay gặp?",
+        "options": [
+          "Dùng mảng thay cho danh sách liên kết",
+          "Dùng shift() nên các phần tử cũ không được xoá khỏi hàng",
+          "Đánh dấu nút lúc lấy ra thay vì lúc cho vào"
+        ],
+        "answer": 2,
+        "explanation": "Một nút bị nhiều hàng xóm thêm vào nhiều lần."
+      },
+      {
+        "question": "Tìm đường ngắn nhất trong mê cung, mỗi bước đi tốn như nhau. Dùng gì là đủ?",
+        "options": [
+          "BFS",
+          "DFS",
+          "Thử mọi đường rồi so"
+        ],
+        "answer": 0,
+        "explanation": "Các cạnh bằng nhau thì BFS tới đích lần đầu đã là ngắn nhất."
       }
     ],
+    "task": {
+      "title": "Gợi ý bạn bè",
+      "text": "Cho danh sách các cặp bạn bè, gợi ý cho một người những ai họ có thể quen.",
+      "checks": [
+        "Chỉ gợi ý bạn của bạn, bỏ người đã là bạn và chính họ.",
+        "Xếp theo số bạn chung, nhiều hơn đứng trước.",
+        "Trả lời được: hai người bất kỳ cách nhau mấy bước.",
+        "Có test cho người không có bạn nào."
+      ]
+    },
     "terms": [
       {
         "term": "sắp xếp topo",
@@ -836,6 +1248,18 @@
       {
         "title": "Bớt bộ nhớ",
         "text": "Nếu mỗi hàng chỉ dùng hàng ngay trước thì giữ hai hàng là đủ, từ O(nm) xuống O(m) như đoạn code trên. Đổi lại, không lần ngược để biết đã chọn những gì được nữa. Bài cái túi với mỗi món dùng một lần thì duyệt sức chứa từ lớn xuống nhỏ, để không dùng cùng một món hai lần."
+      },
+      {
+        "title": "Bài cái túi: khung của rất nhiều bài",
+        "text": "Có sức chứa giới hạn, mỗi món có cân nặng và giá trị, chọn sao cho giá trị lớn nhất. Đổi tên đi là ra bài chia ngân sách quảng cáo, chọn việc trong tuần, xếp hàng lên xe. Trạng thái là \"với sức chứa c thì giá trị tốt nhất là bao nhiêu\". Mỗi món dùng một lần thì duyệt sức chứa từ lớn xuống nhỏ. Dùng nhiều lần được thì duyệt từ nhỏ lên.",
+        "code": {
+          "language": "javascript",
+          "text": "function knapsack(items, capacity) {\n  const best = Array(capacity + 1).fill(0)\n  for (const { weight, value } of items)\n    for (let c = capacity; c >= weight; c--) // từ lớn xuống để mỗi món chỉ dùng một lần\n      best[c] = Math.max(best[c], best[c - weight] + value)\n  return best[capacity]\n}\nconsole.log(knapsack([{ weight: 3, value: 40 }, { weight: 4, value: 50 }, { weight: 5, value: 70 }], 8)) // 110"
+        }
+      },
+      {
+        "title": "Lấy lại được cách chọn, không chỉ con số",
+        "text": "Đáp án 110 thì tốt, nhưng người dùng cần biết chọn món nào. Lưu thêm tại mỗi ô quyết định đã đưa tới nó, rồi đi ngược từ ô cuối về đầu. Khi đã nén bảng còn một hàng thì mất thông tin này, nên nếu cần truy vết hãy giữ bảng đầy đủ."
       }
     ],
     "case": {
@@ -888,8 +1312,37 @@
         ],
         "answer": 1,
         "explanation": "Bộ nhớ từ O(nm) còn O(m), thời gian giữ nguyên."
+      },
+      {
+        "question": "Bài cái túi dùng bảng một chiều, mỗi món chỉ được lấy một lần. Duyệt sức chứa theo chiều nào?",
+        "options": [
+          "Từ nhỏ lên lớn",
+          "Từ lớn xuống nhỏ",
+          "Chiều nào cũng cho cùng kết quả"
+        ],
+        "answer": 1,
+        "explanation": "Từ nhỏ lên thì ô sau dùng lại chính món vừa thêm, thành lấy nhiều lần."
+      },
+      {
+        "question": "Tính ra giá trị tốt nhất rồi, muốn biết đã chọn những món nào thì cần gì?",
+        "options": [
+          "Chạy lại thuật toán với đầu vào đảo ngược",
+          "Sắp các món theo giá trị rồi lấy từ trên",
+          "Lưu quyết định ở mỗi ô rồi lần ngược lại"
+        ],
+        "answer": 2,
+        "explanation": "Nén bảng còn một hàng thì không lần ngược được nữa."
       }
     ],
+    "task": {
+      "title": "Chọn việc cho một tuần",
+      "text": "Có 40 giờ và danh sách việc, mỗi việc có số giờ và mức giá trị. Chọn nhóm việc đáng làm nhất.",
+      "checks": [
+        "In ra cả danh sách việc được chọn, không chỉ tổng giá trị.",
+        "So với cách tham lam (giá trị chia cho giờ), tìm một ví dụ tham lam thua.",
+        "Kiểm tra lại bằng cách thử mọi tổ hợp với 15 việc."
+      ]
+    },
     "terms": [
       {
         "term": "trạng thái",
@@ -902,6 +1355,10 @@
       {
         "term": "trigram",
         "meaning": "Mẩu ba ký tự liền nhau của một từ. Hai từ có nhiều mẩu chung thì gần giống nhau."
+      },
+      {
+        "term": "sức chứa",
+        "meaning": "Giới hạn tổng cân nặng hoặc tổng thời gian được phép dùng trong bài cái túi."
       }
     ]
   }

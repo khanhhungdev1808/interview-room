@@ -17,6 +17,18 @@
       {
         "title": "Phụ thuộc là bề mặt tấn công",
         "text": "Gói npm chạy với đủ quyền của ứng dụng. Cài trong CI bằng npm ci, chặn script lúc cài khi không cần, chờ vài ngày trước khi nhận bản mới ra. Node có chế độ giới hạn quyền đọc file và mạng, dùng được cho việc nhỏ. Và ít gói hơn vẫn là cách tốt nhất."
+      },
+      {
+        "title": "Theo dõi từ bên trong",
+        "text": "Đo độ trễ vòng lặp sự kiện, đó là số quan trọng nhất của Node. Dùng OpenTelemetry để có vết đi qua HTTP, database, hàng đợi mà gần như không sửa code. Ghi profile CPU ngay trên máy thật bằng tín hiệu, không cần khởi động lại. Khi gần hết bộ nhớ thì tự chụp heap một lần, vì lúc tiến trình chết là mất bằng chứng.",
+        "code": {
+          "language": "javascript",
+          "text": "import { monitorEventLoopDelay } from 'node:perf_hooks'\nimport inspector from 'node:inspector/promises'\nimport { writeFile } from 'node:fs/promises'\n\nconst delay = monitorEventLoopDelay({ resolution: 20 })\ndelay.enable()\nsetInterval(() => {\n  console.log(JSON.stringify({ event: 'loop', p99_ms: delay.percentile(99) / 1e6 }))\n  delay.reset()\n}, 10_000).unref()\n\nprocess.on('SIGUSR2', async () => { // kill -USR2 <pid> để ghi 15 giây CPU\n  const session = new inspector.Session()\n  session.connect()\n  await session.post('Profiler.enable')\n  await session.post('Profiler.start')\n  await new Promise((done) => setTimeout(done, 15_000))\n  const { profile } = await session.post('Profiler.stop')\n  await writeFile(`/tmp/cpu-${Date.now()}.cpuprofile`, JSON.stringify(profile))\n  session.disconnect()\n})"
+        }
+      },
+      {
+        "title": "Chia dịch vụ Node theo loại việc",
+        "text": "Việc tính nặng và API nhẹ không nên chung tiến trình. Tách cùng code thành nhiều vai: web, worker, lịch, mỗi vai co giãn theo số đo riêng. Web theo số request, worker theo tuổi của việc cũ nhất. Vẫn một repo, một image, chỉ khác lệnh khởi động, nên không phải trả giá của microservices."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 1,
         "explanation": "Đây là dấu hiệu sớm của rò bộ nhớ."
+      },
+      {
+        "question": "Số đo nào nói rõ nhất rằng tiến trình Node đang bị chặn?",
+        "options": [
+          "Số kết nối đang mở",
+          "Độ trễ của vòng lặp sự kiện",
+          "Dung lượng ổ đĩa còn trống"
+        ],
+        "answer": 1,
+        "explanation": "Nó tăng khi có đoạn code đồng bộ chạy lâu."
+      },
+      {
+        "question": "Worker xử lý ảnh nên co giãn theo số đo nào?",
+        "options": [
+          "Tuổi của việc cũ nhất trong hàng",
+          "Phần trăm CPU của các máy đang chạy worker",
+          "Số dòng log mỗi phút"
+        ],
+        "answer": 0,
+        "explanation": "Nó cho biết trực tiếp người dùng đang chờ bao lâu."
       }
     ],
+    "task": {
+      "title": "Giữ p99 dưới 200 mili giây",
+      "text": "Một API Node có trang chậm và có xuất file.",
+      "checks": [
+        "Bài tải lặp lại được, gồm cả lúc có người xuất file.",
+        "Biểu đồ độ trễ vòng lặp đặt cạnh p99.",
+        "Tìm ba lần chặn dài nhất bằng profile lấy từ máy đang chạy.",
+        "Tách việc nặng ra và chứng minh API không còn bị kéo theo."
+      ]
+    },
     "terms": [
       {
         "term": "AsyncLocalStorage",
@@ -83,6 +125,10 @@
       {
         "term": "heap",
         "meaning": "Vùng nhớ chứa các object của chương trình."
+      },
+      {
+        "term": "độ trễ vòng lặp sự kiện",
+        "meaning": "Khoảng thời gian một việc phải chờ vì tiến trình Node đang bận."
       }
     ]
   },
@@ -104,6 +150,18 @@
       {
         "title": "Kiểm thử đúng tầng",
         "text": "Nghiệp vụ thuần test không cần Spring, chạy vài mili giây. Truy vấn test với database thật bằng Testcontainers, vì H2 không giống MySQL. Ít test nạp đủ ứng dụng, vì mỗi cấu hình khác nhau là một lần khởi động. Hợp đồng giữa hai dịch vụ thì dùng contract test thay vì dựng cả hệ thống."
+      },
+      {
+        "title": "Sự kiện trong ứng dụng và outbox",
+        "text": "@TransactionalEventListener chạy sau khi commit, nên không gửi mail cho đơn bị rollback. Nhưng ứng dụng chết ngay sau commit thì sự kiện mất. Spring Modulith ghi sự kiện vào bảng trong cùng transaction và phát lại cái chưa xong. Đây là outbox có sẵn, đủ dùng rất lâu trước khi cần Kafka.",
+        "code": {
+          "language": "java",
+          "text": "@Service\nclass OrderService {\n    private final OrderRepository orders;\n    private final ApplicationEventPublisher events;\n    OrderService(OrderRepository orders, ApplicationEventPublisher events) { this.orders = orders; this.events = events; }\n\n    @Transactional\n    public Order pay(long id) {\n        var order = orders.findById(id).orElseThrow();\n        order.markPaid();\n        events.publishEvent(new OrderPaid(order.getId(), order.getTotal())); // Modulith ghi vào bảng trong cùng transaction\n        return order;\n    }\n}\n\n@Component\nclass Points {\n    @ApplicationModuleListener // chạy sau commit, transaction riêng, hỏng thì còn trong bảng để chạy lại\n    void on(OrderPaid event) { /* phải chịu được việc chạy hai lần */ }\n}"
+        }
+      },
+      {
+        "title": "Nâng cấp lớn mà không dừng phát triển",
+        "text": "Từ Spring Boot 3 lên 4 đổi cả nền Jakarta và Jackson. Đi theo thứ tự: lên bản 3.x cuối cùng, dọn hết cảnh báo sắp bỏ, chạy OpenRewrite để sửa phần máy làm được, rồi mới đổi số lớn. Làm trên nhánh ngắn, từng module. Test tích hợp là thứ quyết định bạn dám hay không, nên viết trước."
       }
     ],
     "case": {
@@ -156,8 +214,38 @@
         ],
         "answer": 2,
         "explanation": "Ranh giới được kiểm tra bằng test chứ không chỉ bằng lời hứa."
+      },
+      {
+        "question": "@TransactionalEventListener gửi mail sau commit, ứng dụng chết ngay lúc đó. Mail thế nào?",
+        "options": [
+          "Được gửi lại khi khởi động, vì transaction đã commit",
+          "Transaction sẽ tự rollback",
+          "Mất, vì sự kiện chỉ nằm trong bộ nhớ"
+        ],
+        "answer": 2,
+        "explanation": "Ghi sự kiện vào bảng trong cùng transaction thì phát lại được."
+      },
+      {
+        "question": "Bước nào nên làm đầu tiên khi nâng Spring Boot lên bản lớn mới?",
+        "options": [
+          "Lên bản cuối của dòng hiện tại và dọn cảnh báo",
+          "Đổi thẳng số phiên bản rồi sửa lỗi biên dịch",
+          "Viết lại dịch vụ bằng framework khác"
+        ],
+        "answer": 0,
+        "explanation": "Phần lớn thứ sắp bị bỏ được báo trước ở bản cuối."
       }
     ],
+    "task": {
+      "title": "Chuyển một khối thành các module có luật",
+      "text": "Dùng dự án Spring Boot có từ 30 bảng.",
+      "checks": [
+        "Vẽ module bằng Spring Modulith, chỉ ra mọi vi phạm hiện có.",
+        "Bỏ hết vòng phụ thuộc, test xác nhận trong CI.",
+        "Đổi hai lời gọi trực tiếp sang sự kiện, tắt máy giữa chừng vẫn không mất.",
+        "Có số đo cho từng module: thời gian, lỗi, số sự kiện chờ."
+      ]
+    },
     "terms": [
       {
         "term": "Spring Modulith",
@@ -178,6 +266,14 @@
       {
         "term": "graceful shutdown",
         "meaning": "Tắt êm: ngừng nhận request mới, làm nốt việc dở rồi mới dừng."
+      },
+      {
+        "term": "@TransactionalEventListener",
+        "meaning": "Hàm nghe sự kiện, chỉ chạy sau khi transaction đã commit."
+      },
+      {
+        "term": "OpenRewrite",
+        "meaning": "Công cụ tự sửa code hàng loạt khi nâng phiên bản."
       }
     ]
   },
@@ -199,6 +295,18 @@
       {
         "title": "Queue ở quy mô lớn",
         "text": "Tách hàng theo mức gấp và theo loại tài nguyên, đặt số worker riêng bằng Horizon. Job lớn thì chia nhỏ bằng batch, có middleware chặn chạy trùng và giới hạn tốc độ gọi API ngoài. Theo dõi thời gian chờ của từng hàng, không chỉ số job hỏng."
+      },
+      {
+        "title": "Theo dõi và giữ ổn định khi lớn lên",
+        "text": "Laravel Pulse cho thấy ngay truy vấn chậm, job chậm, khách dùng nhiều. Horizon lo hàng đợi. Gắn mã theo dõi vào Context để log của request và mọi job sinh ra từ nó có chung một mã. Cảnh báo theo tuổi của job cũ nhất, không theo số job, vì 10.000 job nhỏ có khi chỉ mất vài giây.",
+        "code": {
+          "language": "php",
+          "text": "// Middleware: một mã đi theo request, log và cả job được đẩy ra từ đó\nContext::add('trace_id', $request->header('X-Request-Id') ?? (string) Str::uuid());\nContext::add('tenant_id', $request->user()?->company_id);\n\n// Hàng đợi dùng driver database. Mỗi phút báo một lần nếu việc cũ nhất chờ quá 5 phút\nSchedule::call(function () {\n    $oldest = DB::table('jobs')->where('queue', 'default')->whereNull('reserved_at')->min('available_at');\n    if ($oldest !== null && now()->timestamp - $oldest > 300) {\n        Log::critical('Hàng đợi kẹt', ['waiting_seconds' => now()->timestamp - $oldest]);\n    }\n})->name('queue-age')->everyMinute()->onOneServer();"
+        }
+      },
+      {
+        "title": "Nơi Laravel không nên làm hết",
+        "text": "Kết nối thời gian thực với hàng chục nghìn người, xử lý video, tính toán nặng nên để công cụ khác. Laravel giữ quyền, nghiệp vụ và dữ liệu gốc, rồi giao việc qua hàng đợi hoặc một API nội bộ. Reverb đủ cho phần lớn nhu cầu realtime, đừng tự dựng thêm máy chủ khi chưa đo."
       }
     ],
     "case": {
@@ -251,8 +359,38 @@
         ],
         "answer": 1,
         "explanation": "Nghiệp vụ dựa vào observer sẽ bị bỏ qua ở chỗ này."
+      },
+      {
+        "question": "Hàng đợi có 10.000 job. Đã nên báo động chưa?",
+        "options": [
+          "Rồi, 10.000 là con số quá lớn",
+          "Chưa biết, phải xem job cũ nhất chờ bao lâu",
+          "Chưa, vì hàng đợi không bao giờ gây sự cố"
+        ],
+        "answer": 1,
+        "explanation": "Job nhỏ thì vài giây là hết, job lớn thì có thể là nhiều giờ."
+      },
+      {
+        "question": "Muốn log của job tìm được theo request đã sinh ra nó. Dùng gì trong Laravel?",
+        "options": [
+          "Một biến static được đặt trong controller trước khi đẩy",
+          "Tên job có kèm ngày giờ",
+          "Context, nó đi theo job được đẩy ra"
+        ],
+        "answer": 2,
+        "explanation": "Biến static không sang được tiến trình của worker."
       }
     ],
+    "task": {
+      "title": "Chuẩn bị cho gấp mười lần khách",
+      "text": "Lấy một ứng dụng Laravel có dữ liệu giả lập lớn.",
+      "checks": [
+        "Bài tải mô phỏng hành vi thật, tìm điểm gãy đầu tiên.",
+        "Sửa lần lượt từng điểm gãy, ghi số sau mỗi lần.",
+        "Một mã theo dõi xem được từ request tới job cuối cùng.",
+        "Viết kế hoạch: tới mức nào thì phải làm gì tiếp theo."
+      ]
+    },
     "terms": [
       {
         "term": "global scope",
@@ -273,6 +411,10 @@
       {
         "term": "Pest",
         "meaning": "Bộ công cụ viết test cho PHP, có cả test kiến trúc."
+      },
+      {
+        "term": "Context",
+        "meaning": "Nơi giữ thông tin đi theo request, vào log và vào cả job được đẩy ra."
       }
     ]
   },
@@ -294,6 +436,18 @@
       {
         "title": "Đưa lên không gián đoạn",
         "text": "Migration chạy thành một bước riêng trước khi đưa code, không gọi Migrate() lúc khởi động khi có nhiều máy, vì chúng tranh nhau chạy. Khoá Data Protection phải lưu chung, nếu không mỗi máy một khoá và người dùng bị đăng xuất khi sang máy khác."
+      },
+      {
+        "title": "Quy trình dài và việc nền đáng tin",
+        "text": "BackgroundService với Task.Run thì khởi động lại là mất việc. Việc quan trọng phải nằm trong kho bền: Hangfire, Quartz với database, hoặc hàng tin. Nhiều bản cùng chạy thì phải có cách giành việc để không làm hai lần. Quy trình nhiều bước nên lưu trạng thái từng bước, để chạy tiếp thay vì chạy lại.",
+        "code": {
+          "language": "csharp",
+          "text": "public sealed class OutboxWorker(IServiceScopeFactory scopes, IPublisher publisher, ILogger<OutboxWorker> logger) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stop)\n    {\n        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));\n        while (await timer.WaitForNextTickAsync(stop))\n        {\n            try { while (await PublishBatch(stop) == 100) { } }\n            catch (Exception e) when (e is not OperationCanceledException) { logger.LogError(e, \"Outbox lỗi, sẽ thử lại\"); }\n        }\n    }\n\n    private async Task<int> PublishBatch(CancellationToken stop)\n    {\n        await using var scope = scopes.CreateAsyncScope();\n        var db = scope.ServiceProvider.GetRequiredService<AppDb>();\n        await using var tx = await db.Database.BeginTransactionAsync(stop);\n        var batch = await db.Outbox // SKIP LOCKED: hai bản chạy cùng lúc không giành cùng dòng\n            .FromSql($\"SELECT * FROM outbox WHERE sent_at IS NULL ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED\")\n            .ToListAsync(stop);\n        foreach (var m in batch) { await publisher.Publish(m.Type, m.Payload, stop); m.SentAt = DateTimeOffset.UtcNow; }\n        await db.SaveChangesAsync(stop);\n        await tx.CommitAsync(stop);\n        return batch.Count;\n    }\n}"
+        }
+      },
+      {
+        "title": "Dàn dựng nhiều dịch vụ với Aspire",
+        "text": "Máy lập trình viên phải bật database, Redis, hàng tin, ba dịch vụ. Aspire mô tả tất cả bằng C#, chạy một lệnh, có bảng xem log và vết ngay. Nó giúp lúc phát triển, còn khi chạy thật bạn vẫn quyết định hạ tầng. Phần ServiceDefaults của nó đặt sẵn theo dõi và chịu lỗi giống nhau cho mọi dịch vụ."
       }
     ],
     "case": {
@@ -346,8 +500,38 @@
         ],
         "answer": 0,
         "explanation": "Nó còn có thêm một tầng trong bộ nhớ của máy."
+      },
+      {
+        "question": "Ba bản của dịch vụ cùng đọc bảng outbox. Làm sao không gửi trùng ngay từ lúc lấy việc?",
+        "options": [
+          "FOR UPDATE SKIP LOCKED khi lấy một lô",
+          "Cho mỗi bản ngủ ngẫu nhiên vài giây",
+          "Chỉ đọc các dòng có id chẵn"
+        ],
+        "answer": 0,
+        "explanation": "Dòng đang được bản khác giữ thì bỏ qua. Bên nhận vẫn phải chịu được tin trùng."
+      },
+      {
+        "question": "Dùng Task.Run để gửi hoá đơn sau khi trả lời khách. Rủi ro chính là gì?",
+        "options": [
+          "Khách nhận hoá đơn quá nhanh",
+          "Ứng dụng khởi động lại là mất việc, không ai biết",
+          "Việc đó chạy trước cả khi khách nhận được câu trả lời"
+        ],
+        "answer": 1,
+        "explanation": "Việc quan trọng phải nằm trong kho bền."
       }
     ],
+    "task": {
+      "title": "Việc nền không bao giờ mất",
+      "text": "Xử lý thanh toán gồm bốn bước với hai dịch vụ ngoài.",
+      "checks": [
+        "Giết tiến trình ở bất cứ bước nào rồi bật lại, kết quả vẫn đúng.",
+        "Ba bản chạy song song, không bước nào chạy hai lần ở bên ngoài.",
+        "Xem được mỗi quy trình đang ở bước nào và vì sao dừng.",
+        "Thêm một bước mới khi vẫn còn quy trình cũ đang dở."
+      ]
+    },
     "terms": [
       {
         "term": "HybridCache",
@@ -364,6 +548,14 @@
       {
         "term": "Clean Architecture",
         "meaning": "Cách chia tầng để nghiệp vụ không phụ thuộc vào framework hay database."
+      },
+      {
+        "term": "BackgroundService",
+        "meaning": "Lớp chạy việc nền cùng tiến trình với ứng dụng."
+      },
+      {
+        "term": "Aspire",
+        "meaning": "Công cụ của .NET mô tả và chạy nhiều dịch vụ trên máy lập trình viên bằng một lệnh."
       }
     ]
   },
@@ -385,6 +577,18 @@
       {
         "title": "Phục vụ mô hình học máy",
         "text": "Tính toán nặng không để trong tiến trình web. Tách dịch vụ suy luận, gom nhiều request thành lô, đặt giới hạn hàng chờ. Gắn phiên bản mô hình vào mọi câu trả lời và log, để khi kết quả lạ còn biết do bản nào. Mô hình mới chạy song song để so trước khi cho người dùng thấy."
+      },
+      {
+        "title": "Theo dõi, giới hạn và tắt êm",
+        "text": "Dùng OpenTelemetry để có vết qua HTTP, SQLAlchemy, Redis. Đặt giới hạn số việc đang chạy cùng lúc để từ chối sớm thay vì chậm dần rồi chết. Lifespan mở và đóng tài nguyên. Khi nhận tín hiệu tắt, trả lời \"chưa sẵn sàng\" trước, chờ bộ chia tải ngừng gửi, rồi mới đóng.",
+        "code": {
+          "language": "python",
+          "text": "import asyncio\nfrom contextlib import asynccontextmanager\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\nMAX_RUNNING = 100\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.running = 0\n    yield\n    # Uvicorn đã ngừng nhận request mới, tới đây thì đóng pool, đẩy nốt số đo\n    await asyncio.sleep(0)\n\napp = FastAPI(lifespan=lifespan)\n\n@app.middleware(\"http\")\nasync def shed_load(request: Request, call_next):\n    if request.url.path != \"/healthz\" and app.state.running >= MAX_RUNNING:\n        return JSONResponse({\"code\": \"BUSY\"}, status_code=503, headers={\"Retry-After\": \"2\"})\n    app.state.running += 1  # một tiến trình một vòng lặp nên phép cộng này an toàn\n    try:\n        return await call_next(request)\n    finally:\n        app.state.running -= 1"
+        }
+      },
+      {
+        "title": "Hợp đồng với bên gọi",
+        "text": "OpenAPI sinh tự động từ code, nên đổi một dòng là đổi hợp đồng mà không ai để ý. Commit file openapi.json và so trong CI bằng công cụ phát hiện thay đổi phá vỡ. Đặt operation_id rõ ràng để code sinh ra cho frontend có tên đẹp. Tách schema công khai khỏi model database, để đổi cột không thành đổi API."
       }
     ],
     "case": {
@@ -437,8 +641,38 @@
         ],
         "answer": 2,
         "explanation": "Không có thông tin đó thì không so được trước và sau khi đổi."
+      },
+      {
+        "question": "API gần quá tải. Vì sao trả 503 sớm tốt hơn nhận hết?",
+        "options": [
+          "Vì trả 503 thì trình duyệt tự gửi lại ngay lập tức",
+          "Vì người dùng thích nhận lỗi hơn",
+          "Vì nhận hết sẽ làm mọi request cùng quá hạn"
+        ],
+        "answer": 2,
+        "explanation": "Phục vụ tốt một phần còn hơn hỏng tất cả."
+      },
+      {
+        "question": "Đổi tên một cột database làm ứng dụng di động hỏng. Thiếu lớp nào?",
+        "options": [
+          "Schema công khai tách khỏi model database",
+          "Một bản sao chỉ đọc giữ nguyên tên cột cũ của bảng",
+          "Một bản sao chỉ đọc"
+        ],
+        "answer": 0,
+        "explanation": "Có lớp đó thì tên cột là chuyện nội bộ."
       }
     ],
+    "task": {
+      "title": "API phục vụ mô hình có giới hạn",
+      "text": "Dự đoán mất 200 mili giây CPU mỗi lần.",
+      "checks": [
+        "Gộp nhiều request thành lô mà độ trễ thêm không quá 20 mili giây.",
+        "Quá tải thì từ chối sớm, p99 của request được nhận vẫn ổn định.",
+        "Đổi phiên bản mô hình không rớt request.",
+        "CI chặn thay đổi phá vỡ trong openapi.json."
+      ]
+    },
     "terms": [
       {
         "term": "PgBouncer",
@@ -451,6 +685,10 @@
       {
         "term": "prepared statement",
         "meaning": "Câu SQL gửi trước cho database chuẩn bị, sau đó chỉ gửi tham số."
+      },
+      {
+        "term": "OpenTelemetry",
+        "meaning": "Chuẩn chung để ghi vết, số đo và log từ mọi ngôn ngữ."
       }
     ]
   }

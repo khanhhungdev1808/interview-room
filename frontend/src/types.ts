@@ -48,6 +48,7 @@ export interface Summary { overview: string; strengths: string[]; priorities: { 
 export interface InterviewSession {
   id: number
   title: string
+  level: number
   level_label: string
   status: 'preparing' | 'in_progress' | 'completed' | 'failed'
   question_count: number
@@ -134,6 +135,8 @@ export interface DeepLesson {
   goal: string
   parts: { title: string; text: string; code?: { language: string; text: string } }[]
   case: { title: string; situation: string; steps: string[] }
+  /** Việc tự làm để biến kiến thức thành tay nghề, kèm tiêu chí tự kiểm tra. */
+  task: { title: string; text: string; checks: string[] }
   questions: { question: string; answer: string }[]
   /** Từ mới gặp ở mức này. */
   terms: { term: string; meaning: string }[]

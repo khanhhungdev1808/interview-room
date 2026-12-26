@@ -13,6 +13,8 @@ export const levels: Record<LevelName, { label: string; aim: string; interview: 
 }
 export const levelOptions = levelNames.map((value) => ({ value, label: levels[value].label }))
 
+/** Trả lời yếu ở buổi cấp nào thì xem lại đúng mức đó của bài. */
+export const levelOfInterview = (level?: number): LevelName => (level === 4 ? 'middle' : level === 3 ? 'junior' : 'basic')
 export const toLevel = (value: unknown): LevelName => levelNames.find((l) => l === value) ?? 'basic'
 export const levelAfter = (level: LevelName) => levelNames[levelNames.indexOf(level) + 1] as DeepLevel | undefined
 export const lessonLink = (slug: string, level: LevelName = 'basic') => ({ path: `/hoc/${slug}`, query: level === 'basic' ? {} : { muc: level } })

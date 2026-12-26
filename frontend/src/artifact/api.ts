@@ -57,6 +57,7 @@ const toSession = (s: StoredSession): InterviewSession =>
   structuredClone({
     id: s.at,
     title: s.name,
+    level: s.level,
     level_label: levels[s.level] ?? '',
     status: s.status ?? 'completed',
     question_count: s.count ?? s.items.length,

@@ -17,6 +17,18 @@
       {
         "title": "Đo trên dòng chảy",
         "text": "Trung vị của một luồng số thì giữ hai heap: nửa nhỏ và nửa lớn. Lấy mẫu công bằng 100 dòng từ một luồng không biết trước độ dài thì dùng lấy mẫu bể chứa (reservoir sampling): dòng thứ i được giữ với xác suất 100 chia i. Cả hai chỉ cần đi qua dữ liệu một lần."
+      },
+      {
+        "title": "Xử lý file lớn theo khối",
+        "text": "File 50 GB không vừa bộ nhớ, nhưng gần như mọi phép tính đều làm được khi đọc từng khối. Chỗ khó là phần vắt qua hai khối: một dòng bị cắt đôi, một chữ UTF-8 bị cắt giữa chừng. Luôn giữ lại phần đuôi chưa trọn để ghép với khối sau.",
+        "code": {
+          "language": "javascript",
+          "text": "export async function* lines(chunks) {\n  const decoder = new TextDecoder() // stream: true giữ lại byte dở của chữ có dấu\n  let rest = ''\n  for await (const chunk of chunks) {\n    const parts = (rest + decoder.decode(chunk, { stream: true })).split('\\n')\n    rest = parts.pop() // dòng cuối có thể chưa trọn\n    yield* parts\n  }\n  rest += decoder.decode()\n  if (rest) yield rest\n}"
+        }
+      },
+      {
+        "title": "Song song trên một mảng lớn",
+        "text": "Chia mảng cho nhiều nhân chỉ lợi khi phần tính nặng hơn phần chia và gộp. Hai nhân ghi vào hai ô cạnh nhau vẫn có thể làm chậm nhau, vì chúng nằm trên cùng một khối bộ đệm (false sharing). Cho mỗi nhân cộng vào biến riêng rồi gộp một lần ở cuối. Đo với 1, 2, 4, 8 nhân, thường tới một mức là không nhanh hơn nữa."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 0,
         "explanation": "Trung vị luôn nằm ở đỉnh của hai heap."
+      },
+      {
+        "question": "Đọc file theo khối 64 KB, chữ \"ệ\" đôi khi thành ký tự lạ. Vì sao?",
+        "options": [
+          "File được lưu bằng bảng mã khác, không phải UTF-8",
+          "Khối quá nhỏ cho tiếng Việt",
+          "Các byte của chữ bị cắt ở ranh giới khối"
+        ],
+        "answer": 2,
+        "explanation": "Giữ lại byte dở để ghép với khối sau."
+      },
+      {
+        "question": "Tám nhân cùng tăng tám ô cạnh nhau trong một mảng mà chậm hơn một nhân. Hiện tượng gì?",
+        "options": [
+          "False sharing, các nhân tranh nhau một khối bộ đệm",
+          "Deadlock, tám luồng chờ khoá của nhau theo một vòng tròn",
+          "Tràn số nguyên ở các ô"
+        ],
+        "answer": 0,
+        "explanation": "Cho mỗi nhân một biến riêng rồi gộp ở cuối."
       }
     ],
+    "task": {
+      "title": "Tìm trong 20 GB log",
+      "text": "Viết công cụ đếm số lần mỗi mã lỗi xuất hiện và 20 dòng cuối của từng mã.",
+      "checks": [
+        "Bộ nhớ không quá 200 MB, chữ có dấu không bị hỏng.",
+        "Dùng được nhiều nhân, có biểu đồ thời gian theo số nhân.",
+        "Kết quả giống hệt khi đổi kích thước khối.",
+        "So với grep và awk, giải thích vì sao nhanh hay chậm hơn."
+      ]
+    },
     "terms": [
       {
         "term": "KMP",
@@ -87,6 +129,10 @@
       {
         "term": "reservoir sampling",
         "meaning": "Lấy mẫu công bằng từ một luồng không biết trước dài bao nhiêu."
+      },
+      {
+        "term": "False sharing",
+        "meaning": "Hai nhân ghi hai biến khác nhau nhưng chung một khối bộ đệm nên làm chậm nhau."
       }
     ]
   },
@@ -108,6 +154,18 @@
       {
         "title": "Nới bảng mà không đứng hình",
         "text": "Bảng một trăm triệu mục mà chép hết trong một lần thì mọi request phải chờ. Redis giữ hai bảng cùng lúc, mỗi thao tác dời một ít sang bảng mới. Ý tưởng \"trả nợ dần\" này áp dụng được ở nhiều nơi, như chuyển dữ liệu giữa hai database trong lúc vẫn phục vụ."
+      },
+      {
+        "title": "Đổi khoá chia mà không dừng hệ thống",
+        "text": "Chọn sai khoá chia rồi thì phải chuyển. Ghi song song vào cả hai nơi, chép dữ liệu cũ theo từng đợt, so sánh kết quả đọc của hai bên trong nền, rồi mới chuyển đọc sang mới. Giữ đường quay lại tới khi yên tâm. Phần so sánh ngầm là phần hay bị bỏ và cũng là phần cứu bạn.",
+        "code": {
+          "language": "typescript",
+          "text": "async function getOrder(id: string) {\n  const old = await oldStore.get(id)\n  if (Math.random() < 0.01) {\n    // So 1% lượt đọc ở nền, không ảnh hưởng người dùng\n    newStore.get(id)\n      .then((fresh) => metrics.count(isDeepStrictEqual(old, fresh) ? 'shard.match' : 'shard.mismatch'))\n      .catch(() => metrics.count('shard.error'))\n  }\n  return old\n}"
+        }
+      },
+      {
+        "title": "Bảng băm dùng chung giữa nhiều luồng",
+        "text": "Một khoá cho cả bảng thì đúng nhưng mọi luồng xếp hàng. Chia bảng thành nhiều phần, mỗi phần một khoá, thì tranh chấp giảm mạnh. ConcurrentHashMap của Java khoá theo từng ô. Bẫy còn lại là kiểm tra rồi mới ghi bằng hai lệnh: từng lệnh an toàn nhưng cả cặp thì không. Dùng computeIfAbsent, merge."
       }
     ],
     "case": {
@@ -160,8 +218,38 @@
         ],
         "answer": 0,
         "explanation": "Một khoá luôn rơi vào một chỗ, phải chia nhỏ chính khoá đó."
+      },
+      {
+        "question": "Đang chuyển sang cách chia mới. Bước nào cho bạn bằng chứng để dám chuyển hẳn?",
+        "options": [
+          "Chép xong toàn bộ dữ liệu cũ",
+          "So ngầm kết quả đọc của hai bên",
+          "Tắt hệ thống cũ sớm để tiết kiệm"
+        ],
+        "answer": 1,
+        "explanation": "Chép xong chưa chắc đúng, so sánh mới cho biết."
+      },
+      {
+        "question": "if (!map.containsKey(k)) map.put(k, load(k)) trên ConcurrentHashMap. Có vấn đề gì?",
+        "options": [
+          "Không, vì từng lệnh đều an toàn",
+          "ConcurrentHashMap không cho gọi containsKey",
+          "Hai luồng vẫn có thể cùng tính và cùng ghi"
+        ],
+        "answer": 2,
+        "explanation": "Dùng computeIfAbsent để cả cặp thành một bước."
       }
     ],
+    "task": {
+      "title": "Mô phỏng chia dữ liệu",
+      "text": "Viết chương trình chia 10 triệu khoá cho nhiều máy.",
+      "checks": [
+        "So ba cách: chia dư, băm nhất quán có nút ảo, bảng ô cố định.",
+        "Với mỗi cách, đo độ lệch giữa các máy và phần dữ liệu phải chuyển khi thêm một máy.",
+        "Thêm một khoá chiếm 20% lượt đọc và đề xuất cách xử lý.",
+        "Viết kế hoạch chuyển từ cách này sang cách khác khi hệ thống vẫn chạy."
+      ]
+    },
     "terms": [
       {
         "term": "Argon2",
@@ -178,6 +266,10 @@
       {
         "term": "shard",
         "meaning": "Một phần dữ liệu nằm trên một máy sau khi chia."
+      },
+      {
+        "term": "ConcurrentHashMap",
+        "meaning": "Bảng băm của Java cho nhiều luồng dùng chung, chỉ khoá phần đang ghi."
       }
     ]
   },
@@ -199,6 +291,18 @@
       {
         "title": "Nhiều luồng cùng dùng một hàng",
         "text": "Hàng đợi có khoá thì các luồng xếp hàng chờ nhau. Hàng không khoá dùng một lệnh của CPU: chỉ đổi con trỏ nếu nó vẫn như lúc mình vừa đọc, không thì thử lại (compare-and-swap). Rất dễ viết sai, nên hãy dùng loại có sẵn như ConcurrentLinkedQueue thay vì tự làm."
+      },
+      {
+        "title": "Con trỏ nhảy lung tung có giá bao nhiêu",
+        "text": "Mỗi lần theo con trỏ tới chỗ xa trong RAM mất khoảng 100 nano giây, bằng vài trăm phép tính. Danh sách một triệu nút vì vậy chậm hơn mảng hàng chục lần dù cùng O(n). Cách dung hoà là danh sách các khối: mỗi nút chứa một mảng nhỏ 64 phần tử. B-tree, deque của Python đều theo ý này."
+      },
+      {
+        "title": "Bể nút: tự quản bộ nhớ khi cần",
+        "text": "Hệ thống cần độ trễ ổn định tránh xin và trả bộ nhớ liên tục. Cấp sẵn một mảng nút, dùng chỉ số thay cho con trỏ, nút trả về thì nối vào danh sách rảnh. Dọn rác không phải làm gì, và cả cấu trúc sao lưu được bằng một lần chép mảng.",
+        "code": {
+          "language": "javascript",
+          "text": "/** LRU không tạo object nào sau khi khởi động: mọi nút nằm sẵn trong hai mảng số. */\nclass IndexLru {\n  constructor(capacity) {\n    this.next = new Int32Array(capacity + 1); this.prev = new Int32Array(capacity + 1)\n    this.keys = Array(capacity + 1); this.at = new Map(); this.size = 0; this.capacity = capacity\n  } // vị trí 0 là nút giả: next[0] là mới nhất, prev[0] là cũ nhất\n  #unlink(i) { this.next[this.prev[i]] = this.next[i]; this.prev[this.next[i]] = this.prev[i] }\n  #front(i) { const f = this.next[0]; this.next[0] = i; this.prev[i] = 0; this.next[i] = f; this.prev[f] = i }\n  touch(key) {\n    let i = this.at.get(key), evicted\n    if (i !== undefined) this.#unlink(i)\n    else if (this.size < this.capacity) i = ++this.size\n    else { i = this.prev[0]; evicted = this.keys[i]; this.#unlink(i); this.at.delete(evicted) }\n    this.keys[i] = key; this.at.set(key, i); this.#front(i)\n    return evicted\n  }\n}\nconst lru = new IndexLru(2)\nconsole.log(lru.touch('a'), lru.touch('b'), lru.touch('a'), lru.touch('c')) // undefined undefined undefined b"
+        }
       }
     ],
     "case": {
@@ -251,8 +355,38 @@
         ],
         "answer": 1,
         "explanation": "Có luồng khác vừa đổi thì thất bại, và mình thử lại."
+      },
+      {
+        "question": "Duyệt danh sách liên kết 1 triệu nút chậm hơn mảng hàng chục lần dù cùng O(n). Lý do chính?",
+        "options": [
+          "Danh sách phải so sánh từng nút",
+          "Mỗi nút nằm một nơi, CPU phải chờ RAM",
+          "Danh sách có thêm một bước so sánh để biết đã tới cuối"
+        ],
+        "answer": 1,
+        "explanation": "O lớn không tính chi phí chờ bộ nhớ."
+      },
+      {
+        "question": "Dùng mảng nút cấp sẵn và chỉ số thay con trỏ giúp gì nhất?",
+        "options": [
+          "Không tạo rác, nên độ trễ ổn định hơn",
+          "Không cần giới hạn số phần tử nữa",
+          "Tìm phần tử theo giá trị nhanh hơn vì mảng liền nhau"
+        ],
+        "answer": 0,
+        "explanation": "Bộ dọn rác không phải làm việc với hàng triệu object nhỏ."
       }
     ],
+    "task": {
+      "title": "Đo cái giá của con trỏ",
+      "text": "So mảng, danh sách liên kết và danh sách khối.",
+      "checks": [
+        "Đo duyệt hết, chèn giữa, xoá đầu với 1.000 và 5 triệu phần tử.",
+        "Tìm cỡ khối tốt nhất trên máy bạn và giải thích.",
+        "Đo thời gian dọn rác của từng cách.",
+        "Viết kết luận ba câu: khi nào danh sách liên kết thật sự thắng."
+      ]
+    },
     "terms": [
       {
         "term": "Skip list",
@@ -269,6 +403,10 @@
       {
         "term": "Immer",
         "meaning": "Thư viện cho viết như đang sửa trực tiếp nhưng thật ra tạo bản mới."
+      },
+      {
+        "term": "Bể nút",
+        "meaning": "Các nút được cấp sẵn từ đầu và dùng lại, không tạo rác khi chạy."
       }
     ]
   },
@@ -290,6 +428,18 @@
       {
         "title": "Công bằng giữa các khách",
         "text": "Một khách gửi một triệu việc thì mọi khách khác chờ sau. Mỗi khách một hàng, máy xử lý lấy luân phiên mỗi hàng một việc (fair queueing). Hoặc giới hạn số việc của một khách được chạy cùng lúc. Phần mềm dùng chung cho nhiều công ty gần như luôn cần điều này."
+      },
+      {
+        "title": "Áp lực ngược đi qua nhiều tầng",
+        "text": "Một tầng chậm phải làm tầng trước chậm theo, tới tận người gọi. Nếu mỗi tầng tự có hàng đợi vô hạn thì áp lực bị giấu, và bộ nhớ là nơi nó nổ. Hàng có giới hạn, đầy thì chờ hoặc từ chối. Kéo dễ điều khiển hơn đẩy: bên nhận xin khi rảnh thì không bao giờ bị ngập.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Hàng có giới hạn: đầy thì push phải chờ, nên bên tạo việc tự chậm lại. */\nexport class BoundedQueue {\n  #items = []; #max; #putters = []; #takers = []\n  constructor(max) { this.#max = max }\n  async push(item) {\n    if (this.#takers.length) return this.#takers.shift()(item)\n    if (this.#items.length < this.#max) return void this.#items.push(item)\n    return new Promise((done) => this.#putters.push({ item, done })) // chờ tới khi có chỗ\n  }\n  async pull() {\n    if (!this.#items.length) return new Promise((take) => this.#takers.push(take))\n    const item = this.#items.shift()\n    const waiting = this.#putters.shift()\n    if (waiting) { this.#items.push(waiting.item); waiting.done() } // nhường chỗ vừa trống\n    return item\n  }\n}"
+        }
+      },
+      {
+        "title": "Bỏ việc cũ hay bỏ việc mới",
+        "text": "Khi quá tải, làm việc cũ nhất trước nghe công bằng nhưng người gửi nó có thể đã bỏ đi. Làm việc mới trước thì ít nhất có người được phục vụ kịp. Cách hay dùng: bình thường vào trước ra trước, quá tải thì đổi sang vào sau ra trước, và bỏ mọi việc đã quá hạn chờ của người gọi."
       }
     ],
     "case": {
@@ -342,8 +492,38 @@
         ],
         "answer": 1,
         "explanation": "Xếp mức quan trọng từ trước để lúc sự cố có cái mà bỏ."
+      },
+      {
+        "question": "Mỗi tầng đều có hàng đợi không giới hạn. Khi tầng cuối chậm thì sao?",
+        "options": [
+          "Các tầng trước nhận được tín hiệu và tự chậm lại",
+          "Áp lực bị giấu cho tới khi hết bộ nhớ",
+          "Việc được chuyển sang máy khác"
+        ],
+        "answer": 1,
+        "explanation": "Giới hạn làm cho sự chậm được truyền ngược lên."
+      },
+      {
+        "question": "Dịch vụ quá tải nặng, người dùng chờ tối đa 2 giây. Xử lý hàng đợi thế nào có ích nhất?",
+        "options": [
+          "Luôn làm việc cũ nhất trước",
+          "Tăng độ dài hàng lên gấp mười",
+          "Bỏ việc đã chờ quá 2 giây"
+        ],
+        "answer": 2,
+        "explanation": "Làm xong việc không còn ai chờ là phí công lúc đang thiếu sức."
       }
     ],
+    "task": {
+      "title": "Mô phỏng quá tải",
+      "text": "Viết mô phỏng một dịch vụ nhận gấp đôi sức chịu trong 60 giây.",
+      "checks": [
+        "So ba cách: hàng vô hạn, hàng có giới hạn, bỏ việc quá hạn.",
+        "Vẽ số request trả lời kịp mỗi giây, trong và sau lúc quá tải.",
+        "Cho bên gọi thử lại ba lần và xem điều gì đổi.",
+        "Chỉ ra cách nào hồi phục nhanh nhất và vì sao."
+      ]
+    },
     "terms": [
       {
         "term": "load shedding",
@@ -356,6 +536,10 @@
       {
         "term": "worker",
         "meaning": "Tiến trình chạy nền, chuyên lấy việc từ hàng đợi ra làm."
+      },
+      {
+        "term": "Áp lực ngược",
+        "meaning": "Bên nhận chậm làm bên gửi phải chậm theo, thay vì dồn việc lại (backpressure)."
       }
     ]
   },
@@ -377,6 +561,18 @@
       {
         "title": "Dữ liệu lồng nhau là một cửa tấn công",
         "text": "JSON lồng 100.000 tầng, thư mục nén chứa chính nó, truy vấn GraphQL quan hệ vòng: bộ xử lý đệ quy sẽ tràn stack hoặc hết bộ nhớ. Mọi chỗ nhận dữ liệu lồng nhau từ bên ngoài đều cần giới hạn độ sâu và tổng kích thước."
+      },
+      {
+        "title": "Đệ quy trên dữ liệu không tin được",
+        "text": "Bộ phân tích biểu thức, bộ lọc, truy vấn lồng nhau đều là đệ quy trên dữ liệu của người lạ. Ngoài độ sâu còn phải giới hạn tổng số nút và tổng thời gian. Một file nén vài KB có thể bung ra hàng GB. Đặt ngân sách chung truyền qua mọi lời gọi, hết thì dừng cả cây.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Tính bộ lọc dạng { and: [...] } | { or: [...] } | { field, op, value }, có ngân sách. */\nexport function matches(filter, row, budget = { nodes: 1000 }, depth = 0) {\n  if (--budget.nodes < 0 || depth > 20) throw new Error('Bộ lọc quá phức tạp')\n  if (filter.and) return filter.and.every((f) => matches(f, row, budget, depth + 1))\n  if (filter.or) return filter.or.some((f) => matches(f, row, budget, depth + 1))\n  const ops = { eq: (a, b) => a === b, gt: (a, b) => a > b, in: (a, b) => b.includes(a) }\n  if (!Object.hasOwn(ops, filter.op)) throw new Error(`Không có phép ${filter.op}`)\n  return ops[filter.op](row[filter.field], filter.value)\n}"
+        }
+      },
+      {
+        "title": "Tính lại phần thay đổi",
+        "text": "Cây lớn mà sửa một lá, tính lại cả cây là phí. Lưu kết quả ở mỗi nút, khi lá đổi thì chỉ đánh dấu bẩn đường lên gốc, và chỉ tính khi có người hỏi. React, Excel, công cụ build đều chạy theo ý này. Khó nhất là khai đủ phụ thuộc, thiếu một cái là kết quả sai mà không ai biết."
       }
     ],
     "case": {
@@ -429,8 +625,38 @@
         ],
         "answer": 1,
         "explanation": "Dữ liệu lồng quá sâu có thể làm tràn stack của máy chủ."
+      },
+      {
+        "question": "Đã giới hạn độ sâu 20 cho bộ lọc lồng nhau. Vì sao vẫn cần giới hạn tổng số nút?",
+        "options": [
+          "Cây nông nhưng rất rộng vẫn tốn vô hạn",
+          "Vì độ sâu không đo được trong JavaScript",
+          "Vì giới hạn độ sâu làm sai kết quả"
+        ],
+        "answer": 0,
+        "explanation": "Một phép or có một triệu nhánh chỉ sâu một tầng."
+      },
+      {
+        "question": "Sửa một lá trong cây lớn đã lưu kết quả ở mỗi nút. Cần tính lại những nút nào?",
+        "options": [
+          "Lá đó và tất cả các nút nằm cùng tầng với nó",
+          "Các nút trên đường từ lá lên gốc",
+          "Toàn bộ cây để cho chắc"
+        ],
+        "answer": 1,
+        "explanation": "Các nhánh khác không phụ thuộc vào lá đó."
       }
     ],
+    "task": {
+      "title": "Bảng tính thu nhỏ",
+      "text": "Ô có số hoặc công thức như =A1+B2*2.",
+      "checks": [
+        "Sửa một ô chỉ tính lại những ô phụ thuộc, có số đếm chứng minh.",
+        "Phát hiện vòng và báo đúng các ô trong vòng.",
+        "Công thức lồng 10.000 dấu ngoặc bị từ chối gọn gàng.",
+        "100.000 ô, sửa một ô phản hồi dưới 16 mili giây."
+      ]
+    },
     "terms": [
       {
         "term": "fork-join",
@@ -468,6 +694,18 @@
       {
         "title": "Kết quả đo có nhiễu",
         "text": "Nhị phân giả định kiểm tra luôn trả lời đúng. Test lúc đạt lúc không, hay số đo dao động, sẽ dẫn sang nhầm nửa và không quay lại được. Phải lặp lại mỗi bước vài lần, hoặc quét thưa cả khoảng trước để chắc rằng dữ liệu thật sự một chiều."
+      },
+      {
+        "title": "Tìm mà gần như không có rẽ nhánh",
+        "text": "CPU đoán trước nhánh if. Trong nhị phân, mỗi lần so là 50-50 nên đoán sai một nửa, mỗi lần sai mất hơn chục chu kỳ. Với mảng lớn, phần chờ RAM còn tốn hơn. Vì vậy thư viện tối ưu bằng cách bỏ if, hoặc xếp lại mảng thành cây nhiều nhánh vừa khít khối bộ đệm. Bạn hiếm khi viết, nhưng nó giải thích vì sao B-tree có hàng trăm nhánh."
+      },
+      {
+        "title": "Tìm theo thời gian trong dữ liệu đang ghi",
+        "text": "Log và số đo ghi thêm liên tục, chia thành từng khúc theo giờ. Mỗi khúc giữ thời điểm nhỏ nhất và lớn nhất. Câu hỏi \"từ 14:00 tới 14:05\" bỏ qua ngay các khúc không giao, rồi mới nhị phân trong khúc còn lại. Sự kiện tới muộn làm khúc chồng nhau, nên phải tìm tất cả khúc giao chứ không chỉ một.",
+        "code": {
+          "language": "javascript",
+          "text": "/** segments sắp theo min. Trả về các khúc có giao với [from, to). */\nexport function overlapping(segments, from, to) {\n  let low = 0, high = segments.length\n  while (low < high) { // vị trí đầu tiên có min >= to\n    const mid = (low + high) >> 1\n    if (segments[mid].min >= to) high = mid\n    else low = mid + 1\n  }\n  return segments.slice(0, low).filter((s) => s.max >= from) // khúc cũ vẫn có thể chứa tin tới muộn\n}\nconst segs = [{ min: 0, max: 100 }, { min: 90, max: 200 }, { min: 200, max: 300 }]\nconsole.log(overlapping(segs, 95, 150).length) // 2"
+        }
       }
     ],
     "case": {
@@ -520,8 +758,38 @@
         ],
         "answer": 2,
         "explanation": "Tăng cộng giảm nhân giúp thoát quá tải nhanh mà vẫn dò được mức tốt."
+      },
+      {
+        "question": "Vì sao B-tree dùng hàng trăm nhánh mỗi nút thay vì hai?",
+        "options": [
+          "Để code dễ viết hơn",
+          "Để số lần đọc đĩa hoặc RAM ít đi",
+          "Để mỗi nút nhỏ lại và chứa được nhiều dữ liệu hơn"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi lần đọc lấy được cả khối, nên dùng hết khối đó."
+      },
+      {
+        "question": "Kho số đo chia khúc theo giờ, có tin tới muộn. Tìm khoảng 14:00 tới 14:05 thế nào cho đủ?",
+        "options": [
+          "Chỉ mở khúc 14 giờ, vì khúc được đặt tên theo giờ ghi",
+          "Mở mọi khúc trong ngày",
+          "Mở mọi khúc có khoảng thời gian giao với nó"
+        ],
+        "answer": 2,
+        "explanation": "Tin tới muộn có thể nằm trong khúc ghi sau đó."
       }
     ],
+    "task": {
+      "title": "Kho số đo thu nhỏ",
+      "text": "Ghi được một triệu điểm mỗi phút, hỏi theo khoảng thời gian.",
+      "checks": [
+        "Dữ liệu nằm trên đĩa theo khúc, có mục lục thưa.",
+        "Trả lời một khoảng 5 phút trong một năm dữ liệu dưới 50 mili giây.",
+        "Đúng khi có điểm tới muộn 10 phút.",
+        "Gộp khúc nhỏ thành khúc lớn mà vẫn đọc được trong lúc gộp."
+      ]
+    },
     "terms": [
       {
         "term": "index thưa",
@@ -555,6 +823,18 @@
       {
         "title": "Sắp theo nhiều tiêu chí",
         "text": "Trộn độ liên quan, giá, đánh giá, còn hàng thành một điểm thì phải đưa về cùng thang và chọn trọng số. Đánh giá 5 sao từ 1 người không nên đứng trên 4,8 sao từ 2.000 người: kéo điểm về trung bình chung khi ít lượt. Trọng số phải thử bằng số liệu thật, không tranh luận theo cảm giác."
+      },
+      {
+        "title": "Khi so sánh là phần đắt nhất",
+        "text": "Sắp 100.000 chuỗi tiếng Việt bằng localeCompare gọi hàng triệu lần so theo luật ngôn ngữ. Tính sẵn một khoá cho mỗi phần tử rồi so khoá thì nhanh hơn nhiều. Với ICU, khoá đó gọi là sort key, database cũng lưu nó trong index của cột có collation. Quy tắc: việc nặng làm n lần, đừng làm n log n lần.",
+        "code": {
+          "language": "python",
+          "text": "import unicodedata\n\nORDER = \"aàảãáạăằẳẵắặâầẩẫấậbcdđeèẻẽéẹêềểễếệfghiìỉĩíịjklmnoòỏõóọôồổỗốộơờởỡớợpqrstuùủũúụưừửữứựvwxyỳỷỹýỵz\"\nRANK = {c: i for i, c in enumerate(ORDER)}\n\ndef vi_key(text: str) -> tuple[int, ...]:\n    \"\"\"Tính một lần cho mỗi tên, sau đó chỉ so các bộ số.\"\"\"\n    return tuple(RANK.get(c, -1) for c in unicodedata.normalize(\"NFC\", text).lower())\n\nprint(sorted([\"Đức\", \"Zung\", \"Ân\", \"An\", \"Ăn\"], key=vi_key))  # ['An', 'Ăn', 'Ân', 'Đức', 'Zung']"
+        }
+      },
+      {
+        "title": "Xếp hạng là một quyết định sản phẩm",
+        "text": "\"Liên quan nhất\" trộn nhiều tín hiệu: khớp chữ, độ mới, lượt bán, còn hàng. Đưa mỗi tín hiệu về cùng thang rồi mới nhân trọng số. Trọng số phải đổi được mà không cần đưa code lên, và phải thử nghiệm trên một phần người dùng. Giải thích được vì sao một mục đứng đầu, nếu không bạn sẽ không trả lời được người bán hàng."
       }
     ],
     "case": {
@@ -607,8 +887,38 @@
         ],
         "answer": 1,
         "explanation": "Món đáng đứng đầu có thể đang nằm ở trang khác."
+      },
+      {
+        "question": "Sắp 100.000 tên bằng localeCompare rất chậm. Cách nào giảm nhiều nhất?",
+        "options": [
+          "Tính sẵn khoá cho mỗi tên rồi so khoá",
+          "Sắp hai lần cho chắc thứ tự",
+          "Đổi sang bubble sort để ít bộ nhớ"
+        ],
+        "answer": 0,
+        "explanation": "Việc nặng làm 100.000 lần thay vì gần hai triệu lần."
+      },
+      {
+        "question": "Trộn lượt bán (0 tới 50.000) với điểm sao (1 tới 5) bằng cách cộng thẳng. Hậu quả?",
+        "options": [
+          "Điểm sao quyết định gần hết thứ hạng",
+          "Lượt bán nuốt hết, điểm sao gần như vô nghĩa",
+          "Hai tín hiệu tự cân bằng khi có đủ nhiều sản phẩm"
+        ],
+        "answer": 1,
+        "explanation": "Phải đưa về cùng thang trước khi nhân trọng số."
       }
     ],
+    "task": {
+      "title": "Bảng xếp hạng sản phẩm có giải thích",
+      "text": "Trộn lượt bán, đánh giá, độ mới và tồn kho.",
+      "checks": [
+        "Mỗi sản phẩm xem được từng phần điểm.",
+        "Sản phẩm mới có cơ hội được thấy, không bị hàng cũ đè mãi.",
+        "Đổi trọng số không cần đưa bản mới lên.",
+        "Phân trang ổn định dù điểm đổi liên tục."
+      ]
+    },
     "terms": [
       {
         "term": "shuffle",
@@ -617,6 +927,10 @@
       {
         "term": "con trỏ",
         "meaning": "Ở đây là dấu ghi dòng cuối đã xem, lần sau lấy tiếp từ đó."
+      },
+      {
+        "term": "sort key",
+        "meaning": "Dãy byte tính sẵn từ một chuỗi, so dãy này cho đúng thứ tự ngôn ngữ mà rất nhanh."
       }
     ]
   },
@@ -638,6 +952,18 @@
       {
         "title": "Tìm theo tiền tố",
         "text": "Gợi ý khi gõ dùng cây tiền tố (trie): mỗi cạnh là một ký tự, mọi từ cùng đầu nằm chung nhánh. Lưu sẵn 10 gợi ý tốt nhất tại mỗi nút thì trả lời gần như tức thì. Bảng định tuyến của mạng và của nhiều web framework cũng dùng cây dạng này."
+      },
+      {
+        "title": "Cây trên đĩa và chỗ ghi",
+        "text": "Mỗi lần sửa một dòng, B+tree có thể phải ghi lại cả trang 8 hoặc 16 KB. Khoá chính ngẫu nhiên khiến mỗi lần chèn rơi vào một trang khác, trang nửa đầy, bộ nhớ đệm kém hiệu quả. Khoá tăng dần thì chỉ ghi ở cuối. UUID phiên bản 7 bắt đầu bằng thời gian nên vừa không trùng giữa các máy vừa gần như tăng dần."
+      },
+      {
+        "title": "Hẹn giờ cho hàng triệu việc",
+        "text": "Heap cho mỗi lần thêm O(log n), ổn tới vài triệu. Khi có hàng chục triệu hạn chờ ngắn, phần lớn bị huỷ trước giờ, người ta dùng bánh xe thời gian: một mảng ô, mỗi ô là danh sách việc của một khoảng. Thêm và huỷ đều O(1), đổi lại độ chính xác bằng cỡ ô. Kafka và Netty dùng cách này.",
+        "code": {
+          "language": "javascript",
+          "text": "class TimerWheel {\n  constructor(slots = 512, tickMs = 100) {\n    this.slots = Array.from({ length: slots }, () => new Set()); this.tickMs = tickMs; this.now = 0\n  }\n  schedule(delayMs, run) {\n    const ticks = Math.max(1, Math.ceil(delayMs / this.tickMs))\n    const slot = this.slots[(this.now + ticks) % this.slots.length]\n    const job = { rounds: Math.floor((ticks - 1) / this.slots.length), run }\n    slot.add(job)\n    return () => slot.delete(job) // huỷ O(1)\n  }\n  tick() {\n    const slot = this.slots[++this.now % this.slots.length]\n    for (const job of slot) if (job.rounds-- === 0) { slot.delete(job); job.run() }\n  }\n}\nconst wheel = new TimerWheel(4, 100); const log = []\nwheel.schedule(100, () => log.push('a')); wheel.schedule(500, () => log.push('b')); wheel.schedule(300, () => log.push('c'))()\nfor (let i = 0; i < 5; i++) wheel.tick()\nconsole.log(log) // ['a', 'b'], việc c đã bị huỷ"
+        }
       }
     ],
     "case": {
@@ -690,8 +1016,38 @@
         ],
         "answer": 2,
         "explanation": "Index phụ lưu kèm khoá chính trong từng mục."
+      },
+      {
+        "question": "Vì sao UUID phiên bản 7 hợp làm khoá chính hơn phiên bản 4?",
+        "options": [
+          "Ngắn hơn một nửa",
+          "Không thể bị trùng, còn bản 4 thì có",
+          "Gần như tăng dần nên chèn vào cuối cây"
+        ],
+        "answer": 2,
+        "explanation": "Bản 4 ngẫu nhiên nên mỗi lần chèn rơi vào một trang khác."
+      },
+      {
+        "question": "20 triệu hạn chờ ngắn, phần lớn bị huỷ trước giờ. Cấu trúc nào hợp?",
+        "options": [
+          "Bánh xe thời gian",
+          "Cây tìm kiếm nhị phân",
+          "Mảng sắp lại sau mỗi lần thêm"
+        ],
+        "answer": 0,
+        "explanation": "Thêm và huỷ đều O(1), chấp nhận sai lệch bằng một ô."
       }
     ],
+    "task": {
+      "title": "Dịch vụ nhắc việc",
+      "text": "Người dùng hẹn giờ, tới giờ thì gửi thông báo, 10 triệu lịch hẹn.",
+      "checks": [
+        "Khởi động lại không mất lịch và không gửi hai lần.",
+        "Chạy ba bản cùng lúc, mỗi việc chỉ một bản làm.",
+        "Trễ tối đa một giây khi có 50.000 việc cùng một phút.",
+        "Huỷ và dời lịch được, xử lý đúng khi đổi múi giờ."
+      ]
+    },
     "terms": [
       {
         "term": "closure table",
@@ -708,6 +1064,10 @@
       {
         "term": "InnoDB",
         "meaning": "Bộ lưu trữ mặc định của MySQL."
+      },
+      {
+        "term": "bánh xe thời gian",
+        "meaning": "Vòng các ô theo thời gian, thêm và huỷ hẹn giờ đều O(1) (timing wheel)."
       }
     ]
   },
@@ -729,6 +1089,18 @@
       {
         "title": "Khi nào cần database đồ thị",
         "text": "Hỏi quan hệ một hai bước thì bảng quan hệ và JOIN là đủ. Khi câu hỏi có số bước không biết trước, như tìm đường tiền chảy qua nhiều tài khoản, database đồ thị viết ngắn và chạy nhanh hơn. Đổi lại thêm một hệ thống phải vận hành và đồng bộ. CTE đệ quy thường đủ cho cỡ vừa."
+      },
+      {
+        "title": "Đồ thị phụ thuộc trong công việc hằng ngày",
+        "text": "Hệ thống build, quy trình dữ liệu, thứ tự khởi động dịch vụ, tính lại báo cáo đều là đồ thị có hướng không vòng. Ba câu hỏi luôn lặp lại: làm gì trước, cái gì chạy song song được, và sửa chỗ này thì ảnh hưởng tới đâu. Đường dài nhất trong đồ thị (đường găng) quyết định thời gian ngắn nhất có thể đạt.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Đường găng: dù có vô số máy cũng không nhanh hơn con số này. */\nexport function criticalPath(tasks) {\n  const memo = new Map()\n  const finish = (name) => {\n    if (memo.get(name) === null) throw new Error(`Vòng phụ thuộc ở ${name}`)\n    if (!memo.has(name)) {\n      memo.set(name, null) // đang tính, gặp lại là có vòng\n      const { minutes, needs } = tasks[name]\n      memo.set(name, minutes + Math.max(0, ...needs.map(finish)))\n    }\n    return memo.get(name)\n  }\n  return Math.max(...Object.keys(tasks).map(finish))\n}\nconsole.log(criticalPath({\n  install: { minutes: 2, needs: [] }, lint: { minutes: 1, needs: ['install'] },\n  test: { minutes: 6, needs: ['install'] }, build: { minutes: 3, needs: ['install'] },\n  deploy: { minutes: 1, needs: ['lint', 'test', 'build'] },\n})) // 9"
+        }
+      },
+      {
+        "title": "Đồ thị thay đổi theo thời gian",
+        "text": "Quan hệ có lúc bắt đầu và kết thúc: ai quản lý ai vào tháng 3, tài khoản nào dùng chung máy trong tuần gian lận. Lưu cạnh kèm khoảng hiệu lực, đừng ghi đè. Câu hỏi \"lúc đó\" sẽ trả lời được khi điều tra. Đường đi trong đồ thị kiểu này phải đi đúng chiều thời gian, nếu không sẽ ra kết luận vô lý."
       }
     ],
     "case": {
@@ -781,8 +1153,38 @@
         ],
         "answer": 1,
         "explanation": "Một hai bước thì JOIN là đủ."
+      },
+      {
+        "question": "CI có 20 việc chạy song song tối đa mà vẫn 9 phút. Muốn nhanh hơn phải làm gì?",
+        "options": [
+          "Thêm máy chạy song song",
+          "Rút ngắn việc nằm trên đường găng",
+          "Sắp lại tên các việc theo bảng chữ cái"
+        ],
+        "answer": 1,
+        "explanation": "Đường dài nhất quyết định tổng thời gian."
+      },
+      {
+        "question": "Điều tra gian lận tháng 3 mà bảng quan hệ chỉ lưu trạng thái hiện tại. Thiếu gì?",
+        "options": [
+          "Trọng số của từng cạnh",
+          "Một database đồ thị riêng để đi theo nhiều quan hệ",
+          "Khoảng thời gian hiệu lực của mỗi cạnh"
+        ],
+        "answer": 2,
+        "explanation": "Ghi đè là mất câu trả lời cho \"lúc đó thì sao\"."
       }
     ],
+    "task": {
+      "title": "Phân tích phụ thuộc của một repo",
+      "text": "Đọc import của một dự án thật và dựng đồ thị.",
+      "checks": [
+        "Liệt kê mọi vòng phụ thuộc, đề xuất cạnh nên cắt.",
+        "Cho một danh sách file đã sửa, trả về các test cần chạy.",
+        "Tính đường găng của quy trình CI và mức nhanh nhất có thể đạt.",
+        "Tìm mười file mà sửa vào là ảnh hưởng rộng nhất."
+      ]
+    },
     "terms": [
       {
         "term": "CTE đệ quy",
@@ -795,6 +1197,10 @@
       {
         "term": "ma trận thời gian",
         "meaning": "Bảng ghi thời gian đi giữa mọi cặp điểm."
+      },
+      {
+        "term": "đường găng",
+        "meaning": "Chuỗi việc phụ thuộc dài nhất, quyết định thời gian ngắn nhất để xong cả dự án."
       }
     ]
   },
@@ -816,6 +1222,18 @@
       {
         "title": "Nhớ kết quả ở cỡ hệ thống",
         "text": "Build tăng dần của Turborepo hay Bazel cũng là nhớ kết quả bài con: khoá là mã băm của mọi đầu vào, giá trị là kết quả. Quên khai một đầu vào, như biến môi trường, thì nhận kết quả cũ sai. Đây chính là lỗi trạng thái thiếu thông tin."
+      },
+      {
+        "title": "Quyết định khi tương lai không chắc",
+        "text": "Nhập bao nhiêu hàng khi chưa biết sẽ bán bao nhiêu? Vẫn là quy hoạch động, nhưng tính giá trị trung bình theo xác suất. Trạng thái là tồn kho và ngày còn lại, mỗi ngày chọn lượng nhập, rồi nhân với khả năng của từng mức bán. Kết quả không phải một con số mà là một bảng chính sách: tồn bao nhiêu thì nhập bao nhiêu.",
+        "code": {
+          "language": "python",
+          "text": "from functools import lru_cache\n\nDEMAND = {0: 0.2, 1: 0.5, 2: 0.3}  # xác suất bán được 0, 1, 2 cái mỗi ngày\nCOST, PRICE, HOLD, MAX = 60, 100, 5, 6\n\n@lru_cache(maxsize=None)\ndef best(day: int, stock: int) -> tuple[float, int]:\n    \"\"\"Lợi nhuận kỳ vọng tốt nhất và lượng nên nhập.\"\"\"\n    if day == 0:\n        return 0.0, 0\n    options = []\n    for buy in range(MAX - stock + 1):\n        have, value = stock + buy, -COST * buy\n        for want, chance in DEMAND.items():\n            sold = min(have, want)\n            value += chance * (PRICE * sold - HOLD * (have - sold) + best(day - 1, have - sold)[0])\n        options.append((value, buy))\n    return max(options)\n\nprint([best(5, stock)[1] for stock in range(4)])  # [2, 1, 0, 0]: tồn 0 thì nhập 2, tồn 1 thì nhập 1"
+        }
+      },
+      {
+        "title": "Dạng của lời giải nói lên cách làm nhanh",
+        "text": "Nhiều bài có điểm tối ưu dịch dần theo một chiều. Nhận ra điều đó thì từ O(n²) xuống O(n log n). Trước khi học các mẹo có tên, hãy in bảng quyết định ra và nhìn. Trong công việc, thường chỉ cần cách đơn giản hơn: gộp trạng thái gần giống nhau, chấp nhận sai số nhỏ."
       }
     ],
     "case": {
@@ -868,8 +1286,38 @@
         ],
         "answer": 1,
         "explanation": "Và ghi lại để biết lời giải thường kém bao nhiêu."
+      },
+      {
+        "question": "Bài nhập hàng khi nhu cầu không chắc. Lời giải nên có dạng gì?",
+        "options": [
+          "Một bảng: tồn bao nhiêu thì nhập bao nhiêu",
+          "Một con số nhập cố định cho mọi ngày",
+          "Lịch nhập chính xác từng ngày, tính một lần cho cả năm"
+        ],
+        "answer": 0,
+        "explanation": "Tình hình mỗi ngày khác nhau nên cần chính sách, không cần kế hoạch cứng."
+      },
+      {
+        "question": "Tối ưu trên dữ liệu 6 tháng ra kết quả rất đẹp. Kiểm tra thêm thế nào trước khi tin?",
+        "options": [
+          "Chạy lại nhiều lần trên chính 6 tháng đó xem có ổn định",
+          "Thử trên khoảng thời gian chưa dùng để tính",
+          "Tăng số chữ số thập phân"
+        ],
+        "answer": 1,
+        "explanation": "Khớp với quá khứ đã nhìn thấy thì chưa chứng minh gì."
       }
     ],
+    "task": {
+      "title": "Chính sách nhập hàng",
+      "text": "Dùng dữ liệu bán của 20 mặt hàng trong 6 tháng, tự tạo cũng được.",
+      "checks": [
+        "Tính chính sách tối ưu và so với luật \"dưới 10 thì nhập 50\".",
+        "Chạy lại trên một tháng chưa dùng để tính, không khoe kết quả trên dữ liệu cũ.",
+        "Thêm thời gian giao hàng hai ngày và xem gì thay đổi.",
+        "Viết nửa trang cho chủ cửa hàng, không dùng từ kỹ thuật."
+      ]
+    },
     "terms": [
       {
         "term": "beam search",
@@ -882,6 +1330,10 @@
       {
         "term": "Bazel",
         "meaning": "Công cụ build nhớ kết quả từng phần và chỉ build lại phần đổi."
+      },
+      {
+        "term": "chính sách",
+        "meaning": "Bảng nói rõ ở mỗi tình trạng thì nên làm gì, thay cho một kế hoạch cố định."
       }
     ]
   }

@@ -139,7 +139,7 @@ function passed() {
       </nav>
     </section>
 
-    <section v-if="deep" class="band"><div ref="article"><LessonDeep :deep="deep" :lesson="slug" /></div></section>
+    <section v-if="deep && level !== 'basic'" class="band"><div ref="article"><LessonDeep :deep="deep" :lesson="slug" :level="level" /></div></section>
 
     <section v-else class="band">
       <div class="layout">

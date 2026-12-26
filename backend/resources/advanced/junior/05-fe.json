@@ -25,6 +25,18 @@
           "language": "css",
           "text": ".card-box { container-type: inline-size; }\n@container (min-width: 420px) {\n  .card { grid-template-columns: 140px 1fr; }\n}\n.field:has(input:user-invalid) { color: #b3261e; }"
         }
+      },
+      {
+        "title": "Form tử tế là HTML đúng loại",
+        "text": "type=\"email\", inputmode=\"numeric\" cho bàn phím điện thoại đúng loại. autocomplete=\"one-time-code\" giúp điền mã từ tin nhắn. label gắn với ô nhập thì bấm vào chữ cũng chọn được ô. Báo lỗi bằng chữ cạnh ô, nối bằng aria-describedby, không chỉ tô đỏ. Phần lớn việc này không cần dòng JavaScript nào.",
+        "code": {
+          "language": "html",
+          "text": "<label for=\"phone\">Số điện thoại</label>\n<input id=\"phone\" name=\"phone\" type=\"tel\" autocomplete=\"tel\" required\n       pattern=\"0[0-9]{9}\" aria-describedby=\"phone-help\">\n<p id=\"phone-help\">10 số, bắt đầu bằng 0.</p>\n\n<style>\n  /* Chỉ báo sai sau khi người dùng đã gõ xong, không đỏ ngay từ đầu */\n  input:user-invalid { border-color: #c0392b; }\n</style>"
+        }
+      },
+      {
+        "title": "Ảnh đúng cỡ, đúng lúc",
+        "text": "Điện thoại rộng 400 điểm không cần tải ảnh 3000 điểm. srcset đưa nhiều cỡ để trình duyệt chọn. Ảnh lớn nhất ở đầu trang nên có fetchpriority=\"high\" và không lazy. Ảnh phía dưới thì loading=\"lazy\". Luôn ghi width và height để giữ chỗ. Định dạng AVIF hoặc WebP thường nhẹ hơn JPEG rõ rệt."
       }
     ],
     "case": {
@@ -77,8 +89,38 @@
         ],
         "answer": 0,
         "explanation": "Có tỷ lệ thì trình duyệt giữ chỗ trước khi ảnh về."
+      },
+      {
+        "question": "Ảnh lớn nhất ở đầu trang đặt loading=\"lazy\" thì sao?",
+        "options": [
+          "Hiện chậm hơn, vì trình duyệt chờ tính vị trí rồi mới tải",
+          "Tải nhanh hơn vì được xếp ưu tiên",
+          "Không đổi gì, trình duyệt bỏ qua lazy với ảnh trong màn hình"
+        ],
+        "answer": 0,
+        "explanation": "Ảnh nhìn thấy ngay thì tải ngay. Lazy dành cho ảnh ở dưới."
+      },
+      {
+        "question": "Vì sao dùng :user-invalid thay cho :invalid để tô đỏ ô nhập?",
+        "options": [
+          "Vì :invalid không chạy trên điện thoại",
+          "Vì :invalid đỏ ngay cả khi chưa ai gõ gì",
+          "Vì :user-invalid tự gửi lỗi về máy chủ"
+        ],
+        "answer": 1,
+        "explanation": "Ô bắt buộc mà đang trống thì đã là invalid từ lúc mở trang."
       }
     ],
+    "task": {
+      "title": "Trang sản phẩm chỉ bằng HTML và CSS",
+      "text": "Dựng một trang có ảnh, giá, mô tả, form đặt hàng và danh sách sản phẩm liên quan.",
+      "checks": [
+        "Dùng tốt từ 320 tới 1920 điểm, không có thanh cuộn ngang.",
+        "Đi hết trang và gửi được form chỉ bằng bàn phím, luôn thấy đang ở đâu.",
+        "Lighthouse phần Accessibility từ 95 trở lên.",
+        "Phóng chữ 200% mà không vỡ."
+      ]
+    },
     "terms": [
       {
         "term": "CLS",
@@ -95,6 +137,14 @@
       {
         "term": "nhóm xếp chồng",
         "meaning": "Nhóm phần tử được so z-index với nhau. Con không vượt ra ngoài nhóm của cha."
+      },
+      {
+        "term": "srcset",
+        "meaning": "Danh sách nhiều cỡ của một ảnh để trình duyệt chọn cỡ vừa đủ."
+      },
+      {
+        "term": "aria-describedby",
+        "meaning": "Thuộc tính nối một ô nhập với đoạn chữ mô tả hoặc báo lỗi của nó."
       }
     ]
   },
@@ -120,6 +170,18 @@
       {
         "title": "Dữ liệu từ server là một loại state riêng",
         "text": "Danh sách sản phẩm không thuộc về trình duyệt, nó chỉ là bản sao có thể đã cũ. Tự lo thì phải viết: đang tải, lỗi, thử lại, tránh gọi trùng, làm mới. Thư viện như TanStack Query lo sẵn những việc đó. State thật sự của giao diện khi đó còn rất ít."
+      },
+      {
+        "title": "Key quyết định component nào được giữ lại",
+        "text": "React nhận ra phần tử trong danh sách bằng key. Dùng chỉ số mảng làm key thì khi xoá dòng đầu, dữ liệu trong ô nhập nhảy sang dòng khác. Dùng id thật. Ngược lại, đổi key là cách chính thống để bắt component làm lại từ đầu, ví dụ form sửa khi chuyển sang người khác.",
+        "code": {
+          "language": "jsx",
+          "text": "{rows.map((row) => <Row key={row.id} row={row} />)}\n\n// Đổi người thì form được tạo mới, không cần useEffect để xoá state cũ\n<ProfileForm key={user.id} user={user} />"
+        }
+      },
+      {
+        "title": "Test thứ người dùng thấy",
+        "text": "Đừng test state bên trong. Tìm phần tử theo vai trò và chữ hiển thị, bấm như người thật, rồi kiểm tra màn hình. Test kiểu này vẫn đúng khi bạn đổi cách viết bên trong, và nhắc bạn làm giao diện có nhãn đàng hoàng. Giả lập mạng ở tầng HTTP bằng MSW thay vì giả từng hàm."
       }
     ],
     "case": {
@@ -172,8 +234,38 @@
         ],
         "answer": 2,
         "explanation": "Vì vậy đừng để dữ liệu đổi liên tục vào một Context lớn."
+      },
+      {
+        "question": "Danh sách ô nhập dùng key là chỉ số mảng. Xoá dòng đầu thì gặp gì?",
+        "options": [
+          "React báo lỗi và dừng render",
+          "Mọi dòng bị tạo lại nên chữ đã gõ mất hết",
+          "Chữ đã gõ nằm nhầm sang dòng khác"
+        ],
+        "answer": 2,
+        "explanation": "React tưởng dòng 0 vẫn là dòng 0 nên giữ lại state của nó."
+      },
+      {
+        "question": "Chuyển từ khách A sang khách B mà form còn dữ liệu của A. Cách gọn nhất?",
+        "options": [
+          "Đặt key={customer.id} cho form",
+          "Gọi window.location.reload()",
+          "Bọc form trong useMemo"
+        ],
+        "answer": 0,
+        "explanation": "Key đổi thì React bỏ component cũ và tạo cái mới."
       }
     ],
+    "task": {
+      "title": "Bảng có tìm kiếm, sắp xếp và sửa tại chỗ",
+      "text": "Hiện 1.000 sản phẩm lấy từ API, sửa giá ngay trong bảng.",
+      "checks": [
+        "Bộ lọc và trang hiện tại nằm trên URL, tải lại vẫn còn.",
+        "Gõ tìm kiếm không giật, kết quả cũ không đè kết quả mới.",
+        "Sửa lỗi thì giá trở về như cũ và có thông báo.",
+        "Có test bằng Testing Library cho luồng sửa giá."
+      ]
+    },
     "terms": [
       {
         "term": "Profiler",
@@ -194,6 +286,14 @@
       {
         "term": "Zustand",
         "meaning": "Thư viện nhỏ để giữ state dùng chung nhiều nơi."
+      },
+      {
+        "term": "MSW",
+        "meaning": "Thư viện giả câu trả lời của API ở tầng mạng khi chạy test."
+      },
+      {
+        "term": "key",
+        "meaning": "Dấu hiệu giúp React nhận ra phần tử nào là phần tử nào giữa hai lần render."
       }
     ]
   },
@@ -219,6 +319,18 @@
       {
         "title": "Server Action là một API công khai",
         "text": "Hàm có 'use server' được gọi qua mạng, ai cũng gửi được dữ liệu tuỳ ý vào. Phải kiểm tra đăng nhập, quyền và dữ liệu ngay trong hàm, y như một API. Ẩn nút trên giao diện hoặc chặn ở proxy (tên cũ là middleware) là chưa đủ."
+      },
+      {
+        "title": "Bốn file đặc biệt của mỗi đường dẫn",
+        "text": "loading.tsx hiện ngay khi chuyển trang. error.tsx bắt lỗi của phần đó mà không làm hỏng cả trang, và phải là Client Component. not-found.tsx hiện khi gọi notFound(). layout.tsx không render lại khi chuyển giữa các trang con. Đặt đủ bốn file thì phần lớn trạng thái khó chịu đã được lo.",
+        "code": {
+          "language": "tsx",
+          "text": "// app/orders/[id]/page.tsx\nimport { notFound } from 'next/navigation'\nimport type { Metadata } from 'next'\n\ntype Props = { params: Promise<{ id: string }> }\n\nexport async function generateMetadata({ params }: Props): Promise<Metadata> {\n  const { id } = await params\n  return { title: `Đơn ${id}` }\n}\n\nexport default async function OrderPage({ params }: Props) {\n  const { id } = await params // params là Promise từ Next.js 15\n  const order = await getOrder(id)\n  if (!order) notFound()\n  return <h1>Đơn {order.code}</h1>\n}"
+        }
+      },
+      {
+        "title": "Hydration lệch",
+        "text": "Máy chủ vẽ ra HTML, trình duyệt vẽ lại và so. Hai bên khác nhau thì React báo lỗi hydration. Thủ phạm quen thuộc: giờ hiện tại, số ngẫu nhiên, đọc localStorage lúc render, và tiện ích trình duyệt chèn thêm thẻ. Đưa phần đó vào useEffect, hoặc để nó chỉ render ở trình duyệt."
       }
     ],
     "case": {
@@ -271,8 +383,38 @@
         ],
         "answer": 1,
         "explanation": "Mọi thứ file đó import đều trở thành code phía trình duyệt."
+      },
+      {
+        "question": "Trang hiện new Date().toLocaleTimeString() và báo lỗi hydration. Vì sao?",
+        "options": [
+          "Next.js không hỗ trợ Date trong JSX",
+          "Giờ ở máy chủ và giờ ở trình duyệt khác nhau",
+          "Phần tử hiện giờ thiếu key nên React không so được"
+        ],
+        "answer": 1,
+        "explanation": "Hai bên vẽ ra chữ khác nhau. Hiện giờ sau khi trang đã chạy ở trình duyệt."
+      },
+      {
+        "question": "Một phần trang lỗi mà muốn phần còn lại vẫn dùng được. Dùng file nào?",
+        "options": [
+          "loading.tsx",
+          "layout.tsx",
+          "error.tsx"
+        ],
+        "answer": 2,
+        "explanation": "Nó bao phần đường dẫn đó và có nút thử lại."
       }
     ],
+    "task": {
+      "title": "Blog có trang quản trị",
+      "text": "Trang đọc công khai và khu viết bài cần đăng nhập.",
+      "checks": [
+        "Trang bài viết có sẵn HTML khi tắt JavaScript, có tiêu đề và ảnh chia sẻ riêng.",
+        "Sửa bài xong trang công khai đổi ngay, không cần build lại.",
+        "Mỗi Server Action tự kiểm tra quyền và dữ liệu.",
+        "Có loading, error và not-found cho đường dẫn chính."
+      ]
+    },
     "terms": [
       {
         "term": "Suspense",
@@ -289,6 +431,10 @@
       {
         "term": "CDN",
         "meaning": "Mạng máy chủ đặt ở nhiều nơi, giữ sẵn nội dung gần người dùng."
+      },
+      {
+        "term": "hydration",
+        "meaning": "Bước React ở trình duyệt gắn sự kiện vào HTML do máy chủ vẽ sẵn."
       }
     ]
   },
@@ -314,6 +460,18 @@
           "language": "typescript",
           "text": "import { ref, toValue, watchEffect, type MaybeRefOrGetter } from 'vue'\n\nexport function useFetch<T>(url: MaybeRefOrGetter<string>) {\n  const data = ref<T | null>(null)\n  const error = ref('')\n  watchEffect(async (onCleanup) => {\n    const stop = new AbortController()\n    onCleanup(() => stop.abort()) // url đổi hoặc rời trang thì huỷ\n    error.value = ''\n    try {\n      const res = await fetch(toValue(url), { signal: stop.signal })\n      if (!res.ok) throw new Error(`Lỗi ${res.status}`)\n      data.value = await res.json()\n    } catch (e) {\n      if (!stop.signal.aborted) error.value = (e as Error).message\n    }\n  })\n  return { data, error }\n}"
         }
+      },
+      {
+        "title": "v-model trên component của bạn",
+        "text": "defineModel tạo một ref nối hai chiều với component cha. Không còn phải tự khai props và emits. Dùng được nhiều v-model trên một component bằng cách đặt tên. Nhờ vậy ô nhập tiền, ô chọn ngày của bạn dùng y như ô có sẵn.",
+        "code": {
+          "language": "vue",
+          "text": "<!-- MoneyInput.vue -->\n<script setup lang=\"ts\">\nconst amount = defineModel<number | null>({ required: true })\n\nfunction onInput(event: Event) {\n  const digits = (event.target as HTMLInputElement).value.replace(/\\D/g, '')\n  amount.value = digits ? Number(digits) : null\n}\n</script>\n\n<template>\n  <input inputmode=\"numeric\" :value=\"amount?.toLocaleString('vi-VN') ?? ''\" @input=\"onInput\">\n</template>\n\n<!-- Nơi dùng: <MoneyInput v-model=\"form.price\" /> -->"
+        }
+      },
+      {
+        "title": "Slot có dữ liệu và provide/inject",
+        "text": "Slot cho cha quyết định hiển thị, còn con giữ phần xử lý. Bảng dùng chung nên đưa từng dòng ra slot để nơi dùng tự vẽ ô. provide và inject chuyền dữ liệu qua nhiều tầng mà không phải khai props ở giữa. Dùng nó cho thứ thuộc về một cụm component, đừng dùng thay cho store."
       }
     ],
     "case": {
@@ -366,8 +524,38 @@
         ],
         "answer": 1,
         "explanation": "Như vậy Vue không phải bọc Proxy cho từng dòng."
+      },
+      {
+        "question": "Viết component ô nhập dùng được với v-model theo cách gọn nhất từ Vue 3.4?",
+        "options": [
+          "defineModel()",
+          "Đọc và ghi thẳng vào $parent",
+          "Lưu giá trị vào một store Pinia"
+        ],
+        "answer": 0,
+        "explanation": "Nó tự khai prop modelValue và sự kiện cập nhật."
+      },
+      {
+        "question": "Bảng dùng chung cần mỗi nơi hiện cột \"Trạng thái\" khác nhau. Cách hợp nhất?",
+        "options": [
+          "Thêm một prop bật tắt cho mỗi nơi dùng",
+          "Đưa dữ liệu dòng ra slot để nơi dùng tự vẽ",
+          "Truyền tên component cần hiện qua một prop kiểu chuỗi"
+        ],
+        "answer": 1,
+        "explanation": "Slot có dữ liệu giữ phần xử lý chung, chỉ khác phần hiển thị."
       }
     ],
+    "task": {
+      "title": "Bộ component form dùng lại được",
+      "text": "Viết TextField, MoneyInput, SelectField và một FormSection.",
+      "checks": [
+        "Tất cả dùng v-model, có nhãn, có chỗ báo lỗi nối bằng aria-describedby.",
+        "Lỗi 422 từ Laravel tự hiện đúng ô.",
+        "Bảng dữ liệu có slot cho từng cột.",
+        "Có test: gõ vào ô thì cha nhận đúng giá trị."
+      ]
+    },
     "terms": [
       {
         "term": "Proxy",
@@ -388,6 +576,14 @@
       {
         "term": "Pinia",
         "meaning": "Thư viện chính thức của Vue để giữ state dùng chung nhiều trang."
+      },
+      {
+        "term": "defineModel",
+        "meaning": "Khai báo một giá trị nối hai chiều với component cha qua v-model."
+      },
+      {
+        "term": "provide",
+        "meaning": "Đưa dữ liệu cho mọi component con cháu mà không cần truyền props qua từng tầng."
       }
     ]
   },
@@ -413,6 +609,18 @@
       {
         "title": "Tự gỡ đăng ký",
         "text": "subscribe mà không gỡ thì component đã đóng vẫn nhận dữ liệu và giữ bộ nhớ. Ưu tiên async pipe hoặc toSignal vì chúng tự gỡ. Phải tự subscribe thì thêm takeUntilDestroyed. HttpClient tự kết thúc sau một lần trả lời, nhưng vẫn nên huỷ khi rời trang."
+      },
+      {
+        "title": "Interceptor và guard",
+        "text": "Interceptor là middleware phía trình duyệt: gắn token, đổi lỗi HTTP thành thông báo, đo thời gian. Viết một lần, mọi lời gọi HttpClient đều đi qua. Guard quyết định có được vào một đường dẫn không. Guard chỉ là tiện cho người dùng, máy chủ vẫn phải tự kiểm tra quyền.",
+        "code": {
+          "language": "typescript",
+          "text": "export const authInterceptor: HttpInterceptorFn = (req, next) => {\n  const auth = inject(AuthService)\n  const router = inject(Router)\n  const token = auth.token()\n  const authorized = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req\n  return next(authorized).pipe(\n    catchError((error: HttpErrorResponse) => {\n      if (error.status === 401) router.navigate(['/login'])\n      return throwError(() => error) // vẫn ném tiếp để nơi gọi biết\n    }),\n  )\n}\n// app.config.ts: provideHttpClient(withInterceptors([authInterceptor]))"
+        }
+      },
+      {
+        "title": "Form có kiểu và luật kiểm tra riêng",
+        "text": "Reactive form trong Angular có kiểu đầy đủ, gõ sai tên ô là không biên dịch được. Luật kiểm tra là một hàm nhận ô và trả null khi đúng. Luật nhìn hai ô, như mật khẩu nhập lại, phải gắn vào nhóm chứ không gắn vào một ô. Luật gọi máy chủ thì chờ người dùng ngừng gõ."
       }
     ],
     "case": {
@@ -465,8 +673,38 @@
         ],
         "answer": 1,
         "explanation": "Angular chỉ kiểm tra khi input, sự kiện hoặc signal liên quan thay đổi."
+      },
+      {
+        "question": "Guard chặn người thường vào trang /admin. Như vậy đã an toàn chưa?",
+        "options": [
+          "Rồi, vì họ không mở được trang nên không gọi được API",
+          "Rồi, nếu guard viết bằng hàm",
+          "Chưa, API phía sau vẫn phải kiểm tra quyền"
+        ],
+        "answer": 2,
+        "explanation": "Ai cũng gọi thẳng API được mà không cần qua giao diện."
+      },
+      {
+        "question": "Luật \"hai mật khẩu phải giống nhau\" nên gắn vào đâu?",
+        "options": [
+          "Nhóm chứa cả hai ô",
+          "Ô mật khẩu thứ nhất",
+          "Nút Gửi của form"
+        ],
+        "answer": 0,
+        "explanation": "Luật cần nhìn cả hai ô, và phải chạy lại khi một trong hai đổi."
       }
     ],
+    "task": {
+      "title": "Màn hình đăng ký nhiều bước",
+      "text": "Ba bước: tài khoản, thông tin, xác nhận.",
+      "checks": [
+        "Form có kiểu, có luật so hai mật khẩu và luật hỏi máy chủ email đã dùng chưa.",
+        "Quay lại bước trước không mất dữ liệu.",
+        "Guard hỏi lại khi rời trang mà chưa lưu.",
+        "Interceptor đổi lỗi 422 thành lỗi ở đúng ô."
+      ]
+    },
     "terms": [
       {
         "term": "OnPush",
@@ -487,6 +725,14 @@
       {
         "term": "@defer",
         "meaning": "Khối trong template chỉ tải code của phần đó khi cần tới."
+      },
+      {
+        "term": "Interceptor",
+        "meaning": "Hàm đứng giữa mọi lời gọi HTTP, thêm token hoặc xử lý lỗi chung."
+      },
+      {
+        "term": "Guard",
+        "meaning": "Hàm quyết định người dùng có được vào một đường dẫn trong ứng dụng không."
       }
     ]
   }

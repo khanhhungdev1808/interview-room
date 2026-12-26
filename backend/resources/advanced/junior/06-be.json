@@ -25,6 +25,18 @@
           "language": "javascript",
           "text": "import { createReadStream, createWriteStream } from 'node:fs'\nimport { pipeline } from 'node:stream/promises'\nimport { createGzip } from 'node:zlib'\n\nexport const compress = (from, to) => pipeline(createReadStream(from), createGzip(), createWriteStream(to))"
         }
+      },
+      {
+        "title": "Lỗi: loại nào bắt, loại nào để chết",
+        "text": "Lỗi vận hành là chuyện sẽ xảy ra: hết giờ, dữ liệu sai, không tìm thấy. Bắt nó và trả lời đàng hoàng. Lỗi lập trình là bug: đọc thuộc tính của undefined. Ghi log rồi để tiến trình khởi động lại, vì trạng thái đã không còn tin được. Gom việc đổi lỗi thành mã HTTP vào một chỗ duy nhất.",
+        "code": {
+          "language": "javascript",
+          "text": "class AppError extends Error {\n  constructor(status, code, message, options) {\n    super(message, options) // options.cause giữ lại lỗi gốc\n    this.status = status\n    this.code = code\n  }\n}\n\nfunction toResponse(error) {\n  if (error instanceof AppError) return { status: error.status, body: { code: error.code, message: error.message } }\n  console.error(error) // log đủ chi tiết ở máy chủ\n  return { status: 500, body: { code: 'INTERNAL', message: 'Có lỗi, vui lòng thử lại' } } // không lộ chi tiết\n}\nconsole.log(toResponse(new AppError(409, 'OUT_OF_STOCK', 'Hết hàng')).status) // 409"
+        }
+      },
+      {
+        "title": "Cấu hình kiểm tra lúc khởi động",
+        "text": "Đọc process.env rải khắp nơi thì thiếu một biến phải tới lúc chạy trúng dòng đó mới biết. Đọc tất cả một lần khi khởi động, kiểm tra bằng schema, thiếu thì dừng ngay với thông báo rõ. Phần còn lại của code nhận một object cấu hình đã có kiểu. Node 20.6 trở lên tự đọc được file bằng --env-file."
       }
     ],
     "case": {
@@ -77,8 +89,38 @@
         ],
         "answer": 2,
         "explanation": "pipe để lại stream còn mở, gây rò file và bộ nhớ."
+      },
+      {
+        "question": "Khách gửi email sai định dạng. Đây là loại lỗi nào và xử lý ra sao?",
+        "options": [
+          "Bug, để tiến trình khởi động lại",
+          "Lỗi vận hành, trả 422 kèm lý do",
+          "Bug, trả 500 và ghi log"
+        ],
+        "answer": 1,
+        "explanation": "Dữ liệu sai từ ngoài là chuyện bình thường, phải lường trước."
+      },
+      {
+        "question": "Thiếu biến DATABASE_URL thì ứng dụng nên làm gì?",
+        "options": [
+          "Chạy bình thường, lỗi khi có người gọi",
+          "Dùng tạm một database mặc định",
+          "Dừng ngay lúc khởi động và nói rõ"
+        ],
+        "answer": 2,
+        "explanation": "Hỏng sớm và rõ ràng thì sửa nhanh hơn nhiều."
       }
     ],
+    "task": {
+      "title": "API ghi chú hoàn chỉnh, không dùng framework lớn",
+      "text": "Dùng Fastify hoặc Express với một database thật.",
+      "checks": [
+        "Mọi lỗi trả cùng một dạng, không lộ stack trace.",
+        "Thiếu biến môi trường thì không khởi động và nói rõ thiếu gì.",
+        "Tắt êm: request đang chạy được trả lời xong.",
+        "Log dạng JSON, mỗi dòng có mã request."
+      ]
+    },
     "terms": [
       {
         "term": "worker thread",
@@ -99,6 +141,10 @@
       {
         "term": "cluster",
         "meaning": "Cách chạy nhiều tiến trình Node cùng nghe một cổng để dùng hết các nhân CPU."
+      },
+      {
+        "term": "Lỗi vận hành",
+        "meaning": "Lỗi lường trước được như mất mạng, hết giờ, dữ liệu sai, khác với bug trong code."
       }
     ]
   },
@@ -124,6 +170,18 @@
       {
         "title": "Hai người cùng sửa một dòng",
         "text": "Thêm trường @Version thì JPA tự kiểm tra: ai lưu sau trên dữ liệu cũ sẽ nhận lỗi thay vì đè mất. Bắt lỗi đó rồi báo người dùng tải lại, hoặc tự thử lại nếu việc đơn giản. Tranh nhau dữ dội như trừ kho lúc mở bán thì khoá bi quan hoặc một câu UPDATE có điều kiện hợp hơn."
+      },
+      {
+        "title": "Lỗi trả về một kiểu cho cả API",
+        "text": "@RestControllerAdvice gom việc đổi exception thành phản hồi. Spring có sẵn ProblemDetail theo chuẩn RFC 9457, gồm type, title, status, detail. Bên gọi chỉ phải học một dạng lỗi. Đừng để lộ câu SQL hay stack trace ra ngoài.",
+        "code": {
+          "language": "java",
+          "text": "@RestControllerAdvice\nclass ApiErrors {\n    @ExceptionHandler(OutOfStockException.class)\n    ProblemDetail outOfStock(OutOfStockException e) {\n        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, \"Sản phẩm không đủ hàng\");\n        problem.setTitle(\"Hết hàng\");\n        problem.setProperty(\"productId\", e.productId());\n        return problem;\n    }\n}\n\nrecord CreateOrder(@NotNull Long productId, @Min(1) @Max(99) int quantity) {}\n// Trong controller: create(@Valid @RequestBody CreateOrder request)"
+        }
+      },
+      {
+        "title": "Cấu hình có kiểu và theo môi trường",
+        "text": "@Value rải rác thì khó biết ứng dụng cần gì. Gom vào một record với @ConfigurationProperties, thêm @Validated thì sai cấu hình là không khởi động. Profile dùng để đổi hạ tầng, đừng dùng để đổi nghiệp vụ. Mật khẩu lấy từ biến môi trường hoặc kho bí mật, không nằm trong application.yml."
       }
     ],
     "case": {
@@ -176,8 +234,38 @@
         ],
         "answer": 1,
         "explanation": "Muốn rollback thì khai rollbackFor hoặc dùng RuntimeException."
+      },
+      {
+        "question": "Mỗi controller tự try catch và trả lỗi một kiểu. Cách gom lại?",
+        "options": [
+          "@RestControllerAdvice",
+          "@Transactional ở mỗi controller",
+          "Bắt lỗi trong hàm main"
+        ],
+        "answer": 0,
+        "explanation": "Một nơi duy nhất quyết định lỗi nào thành mã nào."
+      },
+      {
+        "question": "Vì sao thêm @Validated vào lớp @ConfigurationProperties?",
+        "options": [
+          "Để cấu hình tự đổi khi đang chạy",
+          "Để cấu hình sai thì ứng dụng không khởi động",
+          "Để giá trị thiếu được tự điền bằng giá trị mặc định"
+        ],
+        "answer": 1,
+        "explanation": "Hỏng lúc khởi động dễ thấy hơn hỏng lúc nửa đêm."
       }
     ],
+    "task": {
+      "title": "API đặt phòng khám",
+      "text": "Một dịch vụ Spring Boot với bệnh nhân, bác sĩ, lịch hẹn.",
+      "checks": [
+        "Hai người không đặt được cùng một khung giờ, có test chạy song song chứng minh.",
+        "Mọi lỗi trả theo ProblemDetail.",
+        "Danh sách lịch hẹn kèm tên bác sĩ chỉ dùng một hoặc hai truy vấn, có test đếm số truy vấn.",
+        "Test tích hợp chạy với database thật bằng Testcontainers."
+      ]
+    },
     "terms": [
       {
         "term": "JOIN FETCH",
@@ -198,6 +286,14 @@
       {
         "term": "RuntimeException",
         "meaning": "Loại lỗi không bắt buộc phải khai báo. Mặc định Spring chỉ rollback với loại này và Error."
+      },
+      {
+        "term": "@RestControllerAdvice",
+        "meaning": "Class gom việc đổi exception thành phản hồi HTTP cho mọi controller."
+      },
+      {
+        "term": "ProblemDetail",
+        "meaning": "Dạng lỗi chuẩn RFC 9457 có sẵn trong Spring, gồm title, status, detail."
       }
     ]
   },
@@ -223,6 +319,18 @@
       {
         "title": "Đẩy job sau khi transaction xong",
         "text": "Đẩy job ngay trong transaction thì worker có thể chạy trước khi dữ liệu được lưu, và báo không tìm thấy đơn. Gọi dispatch()->afterCommit(), hoặc bật after_commit trong cấu hình queue. Nghiệp vụ nhiều bước nên nằm trong một class service, controller chỉ nhận request rồi gọi nó."
+      },
+      {
+        "title": "Phân quyền bằng Policy",
+        "text": "Kiểm tra quyền rải trong controller thì sớm muộn cũng quên một chỗ. Policy gom luật của một model vào một class. Controller gọi Gate::authorize, giao diện dùng cùng luật đó để ẩn hiện nút. Danh sách thì lọc ngay trong truy vấn, vì lấy hết về rồi mới lọc vừa chậm vừa dễ lộ.",
+        "code": {
+          "language": "php",
+          "text": "class OrderPolicy\n{\n    public function update(User $user, Order $order): Response\n    {\n        if ($order->user_id !== $user->id) {\n            return Response::denyAsNotFound(); // trả 404 để không lộ là đơn này có thật\n        }\n\n        return $order->status === OrderStatus::Pending\n            ? Response::allow()\n            : Response::deny('Đơn đã giao thì không sửa được.');\n    }\n}\n\n// Controller\nGate::authorize('update', $order);"
+        }
+      },
+      {
+        "title": "Bắt lỗi Eloquent ngay khi đang code",
+        "text": "Đặt Model::shouldBeStrict(! app()->isProduction()) trong AppServiceProvider. Lazy loading, gán trường không cho phép, đọc cột chưa lấy sẽ ném lỗi ngay ở máy bạn. N+1 không còn lọt lên máy chủ. Trên bản thật thì chỉ nên ghi log để khách không bị lỗi."
       }
     ],
     "case": {
@@ -275,8 +383,38 @@
         ],
         "answer": 2,
         "explanation": "retry_after phải lớn hơn timeout của job dài nhất."
+      },
+      {
+        "question": "Trả 404 thay vì 403 khi người lạ mở đơn của người khác để làm gì?",
+        "options": [
+          "Vì 403 khiến trình duyệt tự đăng xuất người dùng",
+          "Để trang lỗi hiện nhanh hơn",
+          "Để không lộ rằng đơn đó có tồn tại"
+        ],
+        "answer": 2,
+        "explanation": "Response::denyAsNotFound() làm sẵn việc này trong Policy."
+      },
+      {
+        "question": "Model::shouldBeStrict() giúp phát hiện sớm điều gì?",
+        "options": [
+          "Lazy loading gây N+1 ngay khi đang code",
+          "Mật khẩu người dùng quá ngắn",
+          "Truy vấn thiếu index trên các cột hay lọc"
+        ],
+        "answer": 0,
+        "explanation": "Nó còn bắt việc gán trường không cho phép và đọc cột chưa lấy."
       }
     ],
+    "task": {
+      "title": "Hệ thống đơn hàng nhỏ",
+      "text": "API cho khách đặt hàng và nhân viên xử lý.",
+      "checks": [
+        "Policy cho từng hành động, có test cho người lạ, chủ đơn và nhân viên.",
+        "Trừ kho đúng khi 30 người mua cùng lúc.",
+        "Gửi mail bằng job chạy lại được mà không gửi hai lần.",
+        "Bật shouldBeStrict và toàn bộ test vẫn đạt."
+      ]
+    },
     "terms": [
       {
         "term": "N+1",
@@ -297,6 +435,10 @@
       {
         "term": "artisan",
         "meaning": "Công cụ dòng lệnh của Laravel."
+      },
+      {
+        "term": "Policy",
+        "meaning": "Class gom mọi luật ai được làm gì với một model."
       }
     ]
   },
@@ -322,6 +464,18 @@
           "language": "csharp",
           "text": "builder.Services.AddProblemDetails();\nbuilder.Services.AddHealthChecks().AddDbContextCheck<ShopDb>(tags: [\"ready\"]);\nbuilder.Services.AddRateLimiter(o => o.AddFixedWindowLimiter(\"login\", w =>\n{\n    w.PermitLimit = 5;\n    w.Window = TimeSpan.FromMinutes(1);\n}));"
         }
+      },
+      {
+        "title": "Gom lỗi và kiểm tra dữ liệu",
+        "text": "AddProblemDetails và UseExceptionHandler cho mọi lỗi cùng một dạng JSON chuẩn. Từ .NET 8 có IExceptionHandler để đổi từng loại exception thành mã riêng. Kiểm tra dữ liệu vào ở biên, trước khi tới nghiệp vụ. Với luật cần hỏi database thì để trong nghiệp vụ, không nhét vào phần kiểm tra định dạng.",
+        "code": {
+          "language": "csharp",
+          "text": "public sealed class DomainExceptionHandler(IProblemDetailsService problems) : IExceptionHandler\n{\n    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken token)\n    {\n        if (exception is not OutOfStockException e) return false; // để handler khác lo\n        context.Response.StatusCode = StatusCodes.Status409Conflict;\n        return await problems.TryWriteAsync(new ProblemDetailsContext\n        {\n            HttpContext = context,\n            ProblemDetails = { Title = \"Hết hàng\", Detail = $\"Sản phẩm {e.ProductId} không đủ số lượng\" },\n        });\n    }\n}\n// builder.Services.AddExceptionHandler<DomainExceptionHandler>().AddProblemDetails();\n// app.UseExceptionHandler();"
+        }
+      },
+      {
+        "title": "Options có kiểu, gọi ngoài có chịu lỗi",
+        "text": "Đọc cấu hình qua IOptions với ValidateOnStart để sai là không khởi động. Gọi API bên ngoài qua IHttpClientFactory, đừng tự new HttpClient cho mỗi request vì sẽ cạn cổng mạng. Thêm AddStandardResilienceHandler là có sẵn hạn chờ, thử lại và bộ ngắt mạch với mặc định hợp lý."
       }
     ],
     "case": {
@@ -374,8 +528,38 @@
         ],
         "answer": 0,
         "explanation": "Mỗi việc song song cần một DbContext riêng."
+      },
+      {
+        "question": "Mỗi request tự new HttpClient() rồi bỏ đi. Đông khách thì gặp gì?",
+        "options": [
+          "Dữ liệu của người này lẫn sang người kia vì dùng chung",
+          "Cạn cổng mạng, không mở thêm kết nối được",
+          "Tự động chuyển sang HTTP/1.0"
+        ],
+        "answer": 1,
+        "explanation": "Kết nối cũ còn chờ đóng một lúc. Dùng IHttpClientFactory."
+      },
+      {
+        "question": "ValidateOnStart cho cấu hình có lợi gì?",
+        "options": [
+          "Cho sửa cấu hình lúc đang chạy",
+          "Các giá trị bí mật được mã hoá khi ghi ra file cấu hình",
+          "Cấu hình sai thì ứng dụng không khởi động được"
+        ],
+        "answer": 2,
+        "explanation": "Mặc định thì lỗi chỉ lộ ra khi có người đọc tới cấu hình đó."
       }
     ],
+    "task": {
+      "title": "API quản lý thư viện sách",
+      "text": "Mượn, trả, đặt trước, có phạt trễ hạn.",
+      "checks": [
+        "Mọi lỗi trả theo ProblemDetails.",
+        "Hai người không mượn được cùng một cuốn, có test song song.",
+        "Test tích hợp bằng WebApplicationFactory với database thật.",
+        "Gọi một API bên ngoài để lấy bìa sách, API đó chết thì trang vẫn chạy."
+      ]
+    },
     "terms": [
       {
         "term": "Singleton",
@@ -396,6 +580,10 @@
       {
         "term": "ProblemDetails",
         "meaning": "Định dạng JSON chuẩn để trả lỗi từ API."
+      },
+      {
+        "term": "IHttpClientFactory",
+        "meaning": "Nơi cấp HttpClient dùng lại kết nối, tránh cạn cổng mạng."
       }
     ]
   },
@@ -421,6 +609,18 @@
       {
         "title": "Việc nền và số tiến trình",
         "text": "BackgroundTasks chạy ngay trong tiến trình web sau khi trả lời, máy tắt là mất, nên chỉ hợp với việc nhỏ. Việc quan trọng cần queue thật như Celery hoặc ARQ. Chạy thật thì mở nhiều tiến trình, và nhớ rằng biến toàn cục không dùng chung giữa các tiến trình."
+      },
+      {
+        "title": "Lỗi, schema và phân trang nhất quán",
+        "text": "Đăng ký exception_handler cho lỗi nghiệp vụ của bạn, để hàm xử lý không phải ném HTTPException khắp nơi. Schema vào đặt extra=\"forbid\" để người gọi gõ sai tên trường là biết ngay. Danh sách nào cũng trả cùng một dạng gồm items và next_cursor.",
+        "code": {
+          "language": "python",
+          "text": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\nfrom pydantic import BaseModel, ConfigDict, Field\n\nclass OutOfStock(Exception):\n    def __init__(self, product_id: int):\n        self.product_id = product_id\n\nclass CreateOrder(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")  # thừa trường lạ là báo lỗi\n    product_id: int\n    quantity: int = Field(ge=1, le=99)\n\napp = FastAPI()\n\n@app.exception_handler(OutOfStock)\nasync def out_of_stock(request: Request, error: OutOfStock):\n    return JSONResponse({\"code\": \"OUT_OF_STOCK\", \"product_id\": error.product_id}, status_code=409)"
+        }
+      },
+      {
+        "title": "Đăng nhập và phân quyền bằng Depends",
+        "text": "Một dependency đọc token và trả người dùng. Một dependency khác nhận người dùng đó và kiểm tra vai trò. Gắn ở router thì cả nhóm đường dẫn được bảo vệ, khó quên hơn gắn từng hàm. Quyền trên từng bản ghi thì vẫn phải kiểm tra trong truy vấn."
       }
     ],
     "case": {
@@ -473,8 +673,38 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy không vô tình trả về mật khẩu đã băm."
+      },
+      {
+        "question": "Người gọi gửi \"quanity\" thay vì \"quantity\" mà API vẫn nhận, dùng giá trị mặc định. Phòng thế nào?",
+        "options": [
+          "Đặt extra=\"forbid\" cho schema",
+          "Đổi POST thành PUT",
+          "Bỏ hết giá trị mặc định trong database"
+        ],
+        "answer": 0,
+        "explanation": "Pydantic mặc định bỏ qua trường lạ nên lỗi gõ sai không ai biết."
+      },
+      {
+        "question": "Muốn cả nhóm /admin bắt buộc là quản trị viên. Gắn kiểm tra ở đâu khó quên nhất?",
+        "options": [
+          "Ở từng hàm xử lý, để dễ thấy khi đọc",
+          "Ở router của cả nhóm",
+          "Ở giao diện"
+        ],
+        "answer": 1,
+        "explanation": "Thêm đường dẫn mới vào nhóm là tự được bảo vệ."
       }
     ],
+    "task": {
+      "title": "API rút gọn link",
+      "text": "Tạo link ngắn, chuyển hướng, đếm lượt bấm.",
+      "checks": [
+        "Hai request cùng lúc không tạo trùng mã, có test.",
+        "Đếm lượt bấm không làm chậm việc chuyển hướng.",
+        "Người dùng chỉ thấy link của mình.",
+        "Tài liệu tự sinh có ví dụ và mô tả lỗi."
+      ]
+    },
     "terms": [
       {
         "term": "Depends",
@@ -495,6 +725,10 @@
       {
         "term": "Locust",
         "meaning": "Công cụ giả lập nhiều người dùng để đo tải."
+      },
+      {
+        "term": "exception_handler",
+        "meaning": "Hàm đổi một loại lỗi thành phản hồi HTTP, dùng chung cho cả ứng dụng."
       }
     ]
   }

@@ -17,6 +17,18 @@
       {
         "title": "Kích thước gói là một ngân sách",
         "text": "Mỗi trăm KB JavaScript phải tải, dịch và chạy, điện thoại rẻ chậm hơn máy bạn nhiều lần. Đặt giới hạn trong CI, tải lười theo trang, và để công cụ bỏ phần không dùng (tree shaking) bằng cách dùng ES module, tránh file có tác dụng phụ lúc import."
+      },
+      {
+        "title": "Rò bộ nhớ: tìm bằng ba lần chụp",
+        "text": "Làm một thao tác, chụp heap. Lặp lại mười lần, chụp lần hai. Mười lần nữa, chụp lần ba. Thứ gì tăng đúng bội của mười là thủ phạm. Xem đường giữ (retainers) để biết ai còn trỏ tới nó: thường là bộ nghe sự kiện, setInterval, cache không giới hạn hoặc phần tử DOM đã gỡ. WeakMap và WeakRef giúp gắn dữ liệu phụ mà không giữ object sống.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Cache kết quả theo object, object chết thì cache cũng tự mất. */\nconst cache = new WeakMap()\nexport function layoutOf(node, compute) {\n  if (!cache.has(node)) cache.set(node, compute(node))\n  return cache.get(node)\n}\n\n/** Một tín hiệu gỡ được mọi bộ nghe, không phải nhớ từng cái. */\nexport function mountPanel(panel, onResize, onKey) {\n  const controller = new AbortController()\n  const { signal } = controller\n  window.addEventListener('resize', onResize, { signal })\n  document.addEventListener('keydown', onKey, { signal })\n  const timer = setInterval(() => panel.refresh(), 5000)\n  signal.addEventListener('abort', () => clearInterval(timer))\n  return () => controller.abort()\n}"
+        }
+      },
+      {
+        "title": "Phát hành thư viện cho người khác dùng",
+        "text": "Trường exports trong package.json quyết định người dùng import được gì, mọi đường khác bị chặn. Chỉ xuất ES module là đủ cho phần lớn dự án mới, vì từ Node 22.12 cũng require được ES module không có await ở mức ngoài cùng. Đánh dấu sideEffects: false để công cụ build bỏ phần không dùng. Đổi thứ tự khoá trong exports cũng có thể làm hỏng người khác, nên hãy thử cài gói thật trước khi phát hành."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 1,
         "explanation": "Cần số đo từ người dùng thật để biết chính xác."
+      },
+      {
+        "question": "Chụp heap sau mỗi 10 lần mở hộp thoại, thấy đúng 10 object Dialog tăng thêm. Kết luận?",
+        "options": [
+          "Bình thường, bộ dọn rác chưa tới lượt chạy nên còn lại",
+          "Mỗi lần mở có một thứ vẫn giữ Dialog cũ",
+          "Trình duyệt đang bị lỗi hiển thị"
+        ],
+        "answer": 1,
+        "explanation": "Xem đường giữ để biết ai còn trỏ tới nó."
+      },
+      {
+        "question": "Muốn gắn dữ liệu phụ cho một object mà không giữ nó sống mãi. Dùng gì?",
+        "options": [
+          "Map",
+          "Object thường với id làm khoá",
+          "WeakMap"
+        ],
+        "answer": 2,
+        "explanation": "Khi object không còn ai dùng, mục trong WeakMap cũng mất theo."
       }
     ],
+    "task": {
+      "title": "Chữa một trang bị chậm dần",
+      "text": "Tìm hoặc tự tạo một trang mở lâu thì nặng.",
+      "checks": [
+        "Chứng minh có rò bằng ba lần chụp heap, có ảnh đường giữ.",
+        "Sửa và cho thấy đường bộ nhớ đi ngang sau 200 lần thao tác.",
+        "Viết một test tự động bắt được rò này nếu nó quay lại.",
+        "Đo INP trên điện thoại rẻ trước và sau."
+      ]
+    },
     "terms": [
       {
         "term": "INP",
@@ -91,6 +133,14 @@
       {
         "term": "V8",
         "meaning": "Bộ máy chạy JavaScript trong Chrome và Node."
+      },
+      {
+        "term": "retainers",
+        "meaning": "Chuỗi những thứ đang giữ một object, khiến bộ dọn rác không xoá được nó."
+      },
+      {
+        "term": "WeakMap",
+        "meaning": "Map không giữ khoá sống: object không ai dùng thì mục của nó cũng mất."
       }
     ]
   },
@@ -115,6 +165,18 @@
         "code": {
           "language": "json",
           "text": "{\n  \"compilerOptions\": {\n    \"composite\": true,\n    \"incremental\": true,\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"skipLibCheck\": true\n  },\n  \"references\": [{ \"path\": \"../core\" }]\n}"
+        }
+      },
+      {
+        "title": "Kiểu ở ranh giới module",
+        "text": "Bên trong module cứ để TypeScript suy ra kiểu. Ở cửa ra thì ghi rõ, vì đó là hợp đồng: người gọi thấy ngay, và sửa bên trong không vô tình đổi nó. Ghi rõ kiểu ở cửa còn giúp isolatedDeclarations chạy được, công cụ sinh file .d.ts song song nên repo lớn nhanh hơn hẳn."
+      },
+      {
+        "title": "Máy trạng thái bằng kiểu",
+        "text": "Union phân biệt chặn được trạng thái vô lý. Đi thêm một bước: chặn cả chuyển đổi vô lý. Khai bảng được phép đi từ đâu tới đâu, rồi để kiểu suy ra. Gọi ship() trên đơn chưa trả tiền sẽ không biên dịch được. Đừng làm cho mọi thứ, chỉ cho quy trình mà đi sai là mất tiền.",
+        "code": {
+          "language": "typescript",
+          "text": "const flow = {\n  pending: ['paid', 'cancelled'],\n  paid: ['shipped', 'refunded'],\n  shipped: ['delivered'],\n  delivered: [], cancelled: [], refunded: [],\n} as const satisfies Record<string, readonly string[]>\n\ntype State = keyof typeof flow\ntype Next<S extends State> = (typeof flow)[S][number]\ninterface Order<S extends State = State> { readonly id: string; readonly state: S }\n\nfunction move<S extends State, T extends Next<S> & State>(order: Order<S>, to: T): Order<T> {\n  return { ...order, state: to }\n}\n\nconst fresh: Order<'pending'> = { id: 'A1', state: 'pending' }\nconst paid = move(fresh, 'paid')\nmove(paid, 'shipped')\n// @ts-expect-error: đơn chờ thanh toán không thể giao luôn\nmove(fresh, 'shipped')"
         }
       }
     ],
@@ -168,8 +230,38 @@
         ],
         "answer": 1,
         "explanation": "Sửa dần mà không để phát sinh thêm lỗi mới."
+      },
+      {
+        "question": "Nơi nào đáng ghi rõ kiểu trả về nhất?",
+        "options": [
+          "Hàm xuất ra khỏi module",
+          "Mọi biến cục bộ trong hàm",
+          "Hàm mũi tên truyền vào map"
+        ],
+        "answer": 0,
+        "explanation": "Đó là hợp đồng, sửa bên trong không nên âm thầm đổi nó."
+      },
+      {
+        "question": "Kiểu chặn luôn việc gọi ship() trên đơn chưa trả tiền. Nên áp dụng cho đâu?",
+        "options": [
+          "Mọi object trong dự án",
+          "Quy trình mà đi sai bước là thiệt hại lớn",
+          "Mọi chỗ có trạng thái, để cả dự án viết giống nhau"
+        ],
+        "answer": 1,
+        "explanation": "Kiểu phức tạp có giá, chỉ trả ở chỗ đáng."
       }
     ],
+    "task": {
+      "title": "Siết kiểu cho một dự án thật",
+      "text": "Chọn dự án TypeScript còn nhiều any.",
+      "checks": [
+        "Đếm any, as và dấu ! bằng script, đặt mốc không được tăng trong CI.",
+        "Đưa về 0 ở module quan trọng nhất.",
+        "Mọi dữ liệu từ ngoài đi qua kiểm tra lúc chạy.",
+        "Đo thời gian kiểm tra kiểu trước và sau, tìm file chậm nhất bằng --generateTrace."
+      ]
+    },
     "terms": [
       {
         "term": "branded type",
@@ -186,6 +278,10 @@
       {
         "term": "strictNullChecks",
         "meaning": "Bắt buộc xử lý trường hợp null và undefined."
+      },
+      {
+        "term": "isolatedDeclarations",
+        "meaning": "Chế độ buộc ghi rõ kiểu ở phần xuất ra, để sinh file .d.ts nhanh và song song."
       }
     ]
   },
@@ -211,6 +307,18 @@
       {
         "title": "Giữ code Python lớn khỏi rối",
         "text": "Python không ngăn ai import bất cứ đâu. Đặt luật phụ thuộc giữa các gói và kiểm tra bằng công cụ như import-linter. Kiểm tra kiểu ở mức chặt cho phần lõi. Cấu hình đọc một lần lúc khởi động và kiểm tra luôn. Tránh làm việc thật ở mức module, vì chỉ import thôi đã chạy."
+      },
+      {
+        "title": "Kiến trúc cho dịch vụ và dây chuyền chung một repo",
+        "text": "Đặt nghiệp vụ trong gói không import framework nào. API, dòng lệnh, việc nền chỉ là lớp vỏ gọi vào. Khai phụ thuộc bằng Protocol để kiểm tra kiểu mà không phải kế thừa. Dùng import-linter trong CI để chặn đường tắt. Nhờ vậy test nghiệp vụ chạy trong vài mili giây, không cần database.",
+        "code": {
+          "language": "python",
+          "text": "from dataclasses import dataclass\nfrom datetime import datetime, timedelta, timezone\nfrom typing import Protocol\n\n@dataclass(frozen=True)\nclass Subscription:\n    customer: str\n    ends_at: datetime\n\nclass Subscriptions(Protocol):\n    def ending_before(self, moment: datetime) -> list[Subscription]: ...\n\nclass Mailer(Protocol):\n    def remind(self, customer: str, days_left: int) -> None: ...\n\ndef send_reminders(subs: Subscriptions, mailer: Mailer, now: datetime) -> int:\n    due = subs.ending_before(now + timedelta(days=3))\n    for sub in due:\n        mailer.remind(sub.customer, max(0, (sub.ends_at - now).days))\n    return len(due)\n\nclass Fake:  # một class nhỏ thay cho cả hai khi test, không cần kế thừa\n    def __init__(self): self.sent = []\n    def ending_before(self, moment): return [Subscription(\"an\", moment - timedelta(days=1))]\n    def remind(self, customer, days_left): self.sent.append((customer, days_left))\n\nfake = Fake()\nprint(send_reminders(fake, fake, datetime(2026, 1, 1, tzinfo=timezone.utc)), fake.sent)  # 1 [('an', 2)]"
+        }
+      },
+      {
+        "title": "Bản không có GIL và nhiều trình thông dịch",
+        "text": "Từ Python 3.14, bản không GIL được hỗ trợ chính thức nhưng vẫn là lựa chọn riêng, và nhiều gói viết bằng C cần bản dựng dành cho nó. Code đơn luồng chạy chậm hơn một chút. Cùng bản này có concurrent.interpreters để chạy song song thật mà tách biệt nhau. Với dịch vụ thật, thử trên tải của bạn trước, và nhớ rằng những đoạn vô tình an toàn nhờ GIL sẽ lộ ra."
       }
     ],
     "case": {
@@ -263,8 +371,38 @@
         ],
         "answer": 1,
         "explanation": "Đó là công việc lặp lại vô ích, bỏ đi là được lợi nhiều nhất."
+      },
+      {
+        "question": "Dùng Protocol thay cho lớp cha trừu tượng có lợi gì khi test?",
+        "options": [
+          "Python kiểm tra đủ hàm ngay lúc chạy, thiếu là báo lỗi",
+          "Không cần viết hàm assert nữa",
+          "Class giả chỉ cần có đúng hàm, không phải kế thừa"
+        ],
+        "answer": 2,
+        "explanation": "Trình kiểm tra kiểu vẫn báo nếu thiếu hàm."
+      },
+      {
+        "question": "Chuyển dịch vụ sang Python không GIL cần để ý điều gì nhất?",
+        "options": [
+          "Đoạn code vô tình an toàn nhờ GIL và các gói C",
+          "Phải viết lại các đoạn dùng thread sang asyncio trước",
+          "Không dùng được dataclass nữa"
+        ],
+        "answer": 0,
+        "explanation": "Thử với tải thật trước khi quyết định."
       }
     ],
+    "task": {
+      "title": "Dây chuyền dữ liệu chạy lại được",
+      "text": "Lấy dữ liệu từ một API công khai mỗi ngày và tính báo cáo.",
+      "checks": [
+        "Chạy lại một ngày bất kỳ ra đúng kết quả cũ, không sinh trùng.",
+        "Nghiệp vụ test được mà không cần mạng.",
+        "API đổi cấu trúc thì dừng và báo, không ghi dữ liệu sai.",
+        "Có số đo: số dòng, độ mới của dữ liệu, thời gian từng bước."
+      ]
+    },
     "terms": [
       {
         "term": "py-spy",
@@ -281,6 +419,10 @@
       {
         "term": "Celery",
         "meaning": "Hàng đợi việc nền phổ biến của Python."
+      },
+      {
+        "term": "Protocol",
+        "meaning": "Kiểu mô tả \"có những hàm này là được\", không cần kế thừa."
       }
     ]
   },
@@ -302,6 +444,18 @@
       {
         "title": "Lập trình bất đồng bộ hay luồng ảo",
         "text": "Kiểu phản ứng (reactive) phục vụ nhiều kết nối bằng ít luồng, nhưng khó đọc và khó tìm lỗi. Từ Java 21, luồng ảo cho cùng lợi ích với code tuần tự thường. Còn lại vài điểm phải để ý: giới hạn số việc gọi vào database, và ở các bản trước 24, giữ synchronized khi chờ mạng sẽ ghim luồng thật."
+      },
+      {
+        "title": "Mô hình bộ nhớ: nhanh mà vẫn đúng",
+        "text": "Không có happens-before thì luồng khác có thể thấy object dựng dở. Trường final được bảo đảm sau khi constructor xong, đó là lý do object bất biến an toàn khi chia sẻ. Bộ đếm nhiều luồng ghi thì LongAdder nhanh hơn AtomicLong vì chia thành nhiều ô. Muốn biết code đúng hay chỉ may, dùng jcstress, đừng dựa vào test chạy một nghìn lần.",
+        "code": {
+          "language": "java",
+          "text": "/** Ảnh chụp bất biến, đọc không cần khoá, ghi thì thay cả ảnh. */\nfinal class PriceBook {\n    private volatile Map<String, Long> prices = Map.of();\n\n    long priceOf(String sku) { // hàng triệu lượt đọc mỗi giây, không tranh chấp\n        Long price = prices.get(sku);\n        if (price == null) throw new NoSuchElementException(sku);\n        return price;\n    }\n\n    void reload(Map<String, Long> fresh) {\n        prices = Map.copyOf(fresh); // luồng đọc thấy trọn bản cũ hoặc trọn bản mới\n    }\n}"
+        }
+      },
+      {
+        "title": "Khởi động nhanh trên cloud",
+        "text": "Dịch vụ co giãn thì thời gian khởi động là tiền và là độ trễ. Theo thứ tự công sức: bớt phụ thuộc và cấu hình tự động, dùng class data sharing, dùng AOT cache của các bản JDK mới (từ 24), rồi mới tới native image. Đo trên đúng số CPU của container, vì máy bạn có 12 nhân còn container có nửa nhân."
       }
     ],
     "case": {
@@ -354,8 +508,38 @@
         ],
         "answer": 0,
         "explanation": "Sự cố đã qua thì không tái hiện lại được để đo."
+      },
+      {
+        "question": "Bảng giá đọc hàng triệu lần mỗi giây, mỗi phút thay một lần. Cách nào hợp?",
+        "options": [
+          "ConcurrentHashMap, xoá hết rồi nạp lại từng dòng mới",
+          "Map bất biến trong biến volatile, thay cả bảng",
+          "HashMap thường, sửa tại chỗ"
+        ],
+        "answer": 1,
+        "explanation": "Đọc không khoá, và không bao giờ thấy bảng dở dang."
+      },
+      {
+        "question": "Nhiều luồng cùng tăng một bộ đếm rất nóng, ít khi đọc. Loại nào nhanh nhất?",
+        "options": [
+          "volatile long với count++",
+          "AtomicLong",
+          "LongAdder"
+        ],
+        "answer": 2,
+        "explanation": "Nó chia thành nhiều ô để các luồng không tranh nhau. volatile với ++ còn sai kết quả."
       }
     ],
+    "task": {
+      "title": "Tìm và chữa p99",
+      "text": "Lấy một dịch vụ Java có tải giả lập.",
+      "checks": [
+        "Ghi JFR lúc bình thường và lúc p99 xấu, so hai bản.",
+        "Tách phần do dọn rác, do khoá, do chờ kết nối, do bên ngoài.",
+        "Sửa nguyên nhân lớn nhất và chứng minh bằng cùng bài tải.",
+        "Giảm thời gian khởi động ít nhất một nửa."
+      ]
+    },
     "terms": [
       {
         "term": "G1",
@@ -380,6 +564,14 @@
       {
         "term": "JIT",
         "meaning": "Trình biên dịch lúc chạy: đoạn nào chạy nhiều thì dịch sang mã máy tối ưu."
+      },
+      {
+        "term": "happens-before",
+        "meaning": "Quan hệ bảo đảm luồng sau thấy được những gì luồng trước đã ghi."
+      },
+      {
+        "term": "LongAdder",
+        "meaning": "Bộ đếm chia thành nhiều ô, nhanh khi rất nhiều luồng cùng tăng."
       }
     ]
   },
@@ -401,6 +593,18 @@
       {
         "title": "Quan sát bằng Activity và Meter",
         "text": ".NET có sẵn API theo dõi chuẩn, OpenTelemetry chỉ việc thu lại. Tạo một Activity cho mỗi bước nghiệp vụ quan trọng, gắn mã đơn vào đó. Meter cho các con số như số đơn, thời gian thanh toán. Thiếu chúng, bạn chỉ biết request chậm mà không biết chậm ở bước nào."
+      },
+      {
+        "title": "Source generator và bớt reflection",
+        "text": "Reflection chậm lúc khởi động và làm Native AOT không cắt gọn được. Source generator sinh code lúc biên dịch: System.Text.Json, LoggerMessage, Regex đều có sẵn. Chuyển ba thứ này là được phần lớn lợi ích mà không phải tự viết generator. Chỉ tự viết khi cả đội lặp lại một mẫu hàng trăm lần.",
+        "code": {
+          "language": "csharp",
+          "text": "[JsonSerializable(typeof(OrderDto))]\n[JsonSerializable(typeof(OrderDto[]))]\ninternal partial class AppJson : JsonSerializerContext;\n\ninternal static partial class Log\n{\n    [LoggerMessage(Level = LogLevel.Warning, Message = \"Đơn {OrderId} chờ kho {Elapsed} ms\")]\n    public static partial void SlowStock(ILogger logger, long orderId, double elapsed); // không cấp phát khi mức log tắt\n}\n\ninternal static partial class Patterns\n{\n    [GeneratedRegex(@\"^0\\d{9}$\")]\n    internal static partial Regex Phone();\n}\n// builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJson.Default));"
+        }
+      },
+      {
+        "title": "Dump và counter khi máy thật có chuyện",
+        "text": "dotnet-counters xem trực tiếp số đo thời gian chạy. dotnet-trace ghi lại CPU. dotnet-dump chụp bộ nhớ để tìm xem ai đang giữ object. dotnet-gcdump nhẹ hơn, hợp với máy đang phục vụ khách. Chuẩn bị sẵn cách lấy các file này ra khỏi container trước khi sự cố xảy ra, vì lúc đó không còn thời gian mò."
       }
     ],
     "case": {
@@ -453,8 +657,38 @@
         ],
         "answer": 1,
         "explanation": "Dữ liệu được gửi dần thay vì nạp hết vào bộ nhớ."
+      },
+      {
+        "question": "Muốn dùng Native AOT cho API, JSON hay hỏng vì reflection. Cách chuẩn?",
+        "options": [
+          "JsonSerializerContext sinh sẵn lúc biên dịch",
+          "Thêm thuộc tính giữ lại reflection cho mọi kiểu dữ liệu",
+          "Chuyển mọi trường thành string"
+        ],
+        "answer": 0,
+        "explanation": "Trình biên dịch biết trước kiểu nào cần, không phải dò lúc chạy."
+      },
+      {
+        "question": "Máy thật đang phục vụ khách, nghi rò bộ nhớ. Lấy gì trước để ít ảnh hưởng nhất?",
+        "options": [
+          "Full dump toàn bộ tiến trình 12 GB",
+          "gcdump, chỉ gồm đồ thị object",
+          "Khởi động lại rồi chờ xem"
+        ],
+        "answer": 1,
+        "explanation": "Full dump làm tiến trình dừng lâu hơn. Khởi động lại thì mất bằng chứng."
       }
     ],
+    "task": {
+      "title": "Mổ một sự cố bộ nhớ",
+      "text": "Tạo một API ASP.NET Core có rò bộ nhớ kín đáo và nhờ bạn khác tìm, hoặc đổi vai.",
+      "checks": [
+        "Chẩn đoán chỉ bằng dotnet-counters, gcdump, không đọc code trước.",
+        "Viết đường giữ từ gốc tới object rò.",
+        "Sửa và cho thấy bộ nhớ đi ngang trong 30 phút tải.",
+        "Viết hướng dẫn một trang cho người trực."
+      ]
+    },
     "terms": [
       {
         "term": "Channel",
@@ -471,6 +705,14 @@
       {
         "term": "Native AOT",
         "meaning": "Dịch ứng dụng .NET thành mã máy từ lúc build, khởi động tức thì."
+      },
+      {
+        "term": "Source generator",
+        "meaning": "Công cụ sinh thêm code C# ngay lúc biên dịch, thay cho reflection lúc chạy."
+      },
+      {
+        "term": "gcdump",
+        "meaning": "Bản chụp nhẹ chỉ gồm các object và ai đang giữ chúng."
       }
     ]
   },
@@ -492,6 +734,18 @@
       {
         "title": "Sửa code cũ không có test",
         "text": "Đừng viết lại. Bọc test ở mức ngoài cùng: gửi request thật, chụp kết quả làm mốc. Đặt PHPStan với danh sách lỗi hiện có, chỉ không cho tăng thêm. Dùng Rector nâng cú pháp tự động từng phiên bản. Rồi tách dần từng trang sang phần mới, hai phần chạy song song sau Nginx."
+      },
+      {
+        "title": "Tiến trình thường trú trong thực tế",
+        "text": "FrankenPHP, Octane, RoadRunner giữ ứng dụng trong bộ nhớ nên bỏ được thời gian khởi động mỗi request. Đổi lại mọi thứ static sống qua nhiều người dùng. Rà singleton giữ request, giữ người dùng, giữ kết nối đã đứt. Giới hạn số request mỗi worker rồi thay mới, và theo dõi bộ nhớ từng worker.",
+        "code": {
+          "language": "php",
+          "text": "final class CurrentTenant\n{\n    private ?int $id = null;\n\n    public function set(int $id): void { $this->id = $id; }\n    public function id(): int { return $this->id ?? throw new LogicException('Chưa biết công ty nào'); }\n}\n\n// AppServiceProvider\n// SAI với tiến trình thường trú: $this->app->singleton(CurrentTenant::class);\n$this->app->scoped(CurrentTenant::class); // Laravel tạo lại cho mỗi request và mỗi job"
+        }
+      },
+      {
+        "title": "Fiber và việc chờ song song",
+        "text": "Fiber là nền cho các thư viện bất đồng bộ như AMPHP và ReactPHP, bạn ít khi gọi trực tiếp. Trong ứng dụng thường, cần gọi năm API cùng lúc thì dùng Http::pool hoặc curl_multi là đủ. Trộn thư viện bất đồng bộ với PDO bình thường thì PDO vẫn chặn cả tiến trình, nên lợi ích mất gần hết."
       }
     ],
     "case": {
@@ -544,8 +798,38 @@
         ],
         "answer": 0,
         "explanation": "Có mốc so sánh thì mới biết lúc nào mình làm khác đi."
+      },
+      {
+        "question": "Chuyển sang Octane, người dùng B thỉnh thoảng thấy dữ liệu của A. Nghi gì đầu tiên?",
+        "options": [
+          "OPcache lưu nhầm file",
+          "Trình duyệt của B gửi nhầm cookie cũ của người khác",
+          "Singleton còn giữ người dùng của request trước"
+        ],
+        "answer": 2,
+        "explanation": "Đăng ký bằng scoped để mỗi request một bản mới."
+      },
+      {
+        "question": "Trang cần kết quả của năm API ngoài, mỗi cái 300 mili giây. Cách gọn nhất trong Laravel?",
+        "options": [
+          "Http::pool gọi cùng lúc",
+          "Viết một bộ lập lịch bằng Fiber",
+          "Tăng max_execution_time"
+        ],
+        "answer": 0,
+        "explanation": "Tổng thời gian còn khoảng bằng API chậm nhất."
       }
     ],
+    "task": {
+      "title": "Đưa một ứng dụng sang chế độ thường trú",
+      "text": "Dùng một ứng dụng Laravel hoặc Symfony có sẵn.",
+      "checks": [
+        "Đo trước và sau: request mỗi giây, p95, bộ nhớ.",
+        "Tìm mọi chỗ giữ trạng thái giữa hai request, có test hai người dùng xen kẽ.",
+        "Chạy tải 30 phút, bộ nhớ không tăng.",
+        "Kết luận có đáng không, tính cả công vận hành."
+      ]
+    },
     "terms": [
       {
         "term": "định luật Little",
@@ -562,6 +846,10 @@
       {
         "term": "FrankenPHP",
         "meaning": "Máy chủ PHP hiện đại, chạy được kiểu thường trú."
+      },
+      {
+        "term": "Fiber",
+        "meaning": "Đoạn code tạm dừng và chạy tiếp được, nền của các thư viện bất đồng bộ."
       }
     ]
   },
@@ -587,6 +875,18 @@
       {
         "title": "Lưu sự thật, tính ra trạng thái",
         "text": "Chỉ lưu số dư hiện tại thì không biết vì sao nó bằng chừng đó. Lưu từng lần cộng trừ, không sửa không xoá, số dư là tổng. Đối soát được, kiểm tra được. Để đọc nhanh thì giữ thêm số dư tính sẵn, cập nhật trong cùng transaction. Tiền dùng số nguyên hoặc DECIMAL."
+      },
+      {
+        "title": "Đọc kế hoạch như đọc bản đồ",
+        "text": "Có ba cách nối. Nested loop tốt khi một bên ít dòng và bên kia có index. Hash join tốt khi hai bên đều lớn và nối bằng dấu bằng. Merge join tốt khi cả hai đã sắp sẵn. Kế hoạch tệ gần như luôn do ước lượng sai số dòng. So số ước với số thật ở từng bước, chỗ đầu tiên lệch trên mười lần là chỗ cần chữa.",
+        "code": {
+          "language": "sql",
+          "text": "-- MySQL 8: chạy thật và in cả ước lượng lẫn thực tế\nEXPLAIN ANALYZE\nSELECT c.name, SUM(o.total)\nFROM customers c JOIN orders o ON o.customer_id = c.id\nWHERE c.city = 'Đà Nẵng' AND o.created_at >= '2026-12-01'\nGROUP BY c.id, c.name;\n\n-- Cột lệch nhiều (vài thành phố chiếm hết khách) mà không có index: cho MySQL biết phân bố\nANALYZE TABLE customers UPDATE HISTOGRAM ON city WITH 64 BUCKETS;"
+        }
+      },
+      {
+        "title": "Dữ liệu có hai trục thời gian",
+        "text": "Giá có hiệu lực từ ngày 1 nhưng tới ngày 5 mới được nhập. Hỏi \"giá ngày 3 là bao nhiêu\" khác với \"ngày 3 hệ thống nghĩ giá là bao nhiêu\". Kế toán và bảo hiểm cần cả hai. Lưu khoảng hiệu lực và khoảng ghi nhận, không bao giờ sửa dòng cũ. Tốn công hơn nên chỉ dùng cho bảng thật sự bị hỏi lại."
       }
     ],
     "case": {
@@ -639,8 +939,38 @@
         ],
         "answer": 2,
         "explanation": "Bỏ cả một phần rẻ hơn nhiều so với DELETE hàng triệu dòng."
+      },
+      {
+        "question": "EXPLAIN ANALYZE: bước đọc bảng ước 5 dòng, thực tế 80.000. Vì sao cả câu chậm?",
+        "options": [
+          "Vì 80.000 dòng là quá nhiều cho mọi database",
+          "Vì bộ tối ưu chọn cách nối hợp với 5 dòng",
+          "Vì EXPLAIN ANALYZE làm chậm truy vấn"
+        ],
+        "answer": 1,
+        "explanation": "Nested loop chạy 80.000 vòng. Chữa ước lượng trước."
+      },
+      {
+        "question": "Khách chuyển từ Huế vào Đà Nẵng. Báo cáo doanh thu năm ngoái theo thành phố nên thế nào?",
+        "options": [
+          "Chuyển hết doanh thu cũ sang Đà Nẵng",
+          "Bỏ khách này khỏi báo cáo",
+          "Giữ ở Huế, vì lúc mua khách ở đó"
+        ],
+        "answer": 2,
+        "explanation": "Lưu bản mới của khách kèm ngày hiệu lực, không ghi đè."
       }
     ],
+    "task": {
+      "title": "Kho phân tích nhỏ",
+      "text": "Từ database bán hàng, dựng bảng phục vụ báo cáo.",
+      "checks": [
+        "Mô hình ngôi sao với một bảng sự kiện và ít nhất bốn bảng chiều.",
+        "Nạp tăng dần, chạy lại không sinh trùng, xử lý được đơn sửa muộn.",
+        "Khách đổi thành phố thì báo cáo cũ vẫn tính theo thành phố lúc mua.",
+        "Mọi con số đối chiếu được với hệ thống gốc bằng một truy vấn."
+      ]
+    },
     "terms": [
       {
         "term": "kho dữ liệu",
@@ -657,6 +987,14 @@
       {
         "term": "DECIMAL",
         "meaning": "Kiểu số thập phân chính xác, dùng cho tiền."
+      },
+      {
+        "term": "Hash join",
+        "meaning": "Nối hai bảng bằng cách dựng bảng băm từ bên nhỏ rồi dò bên lớn."
+      },
+      {
+        "term": "Nested loop",
+        "meaning": "Nối bằng cách với mỗi dòng bên này lại tìm bên kia, tốt khi ít dòng."
       }
     ]
   },
@@ -678,6 +1016,18 @@
       {
         "title": "Rust đáng công ở đâu",
         "text": "Khi độ trễ đuôi phải rất đều, khi bộ nhớ là tiền thật ở quy mô lớn, khi viết thư viện cho ngôn ngữ khác gọi vào, hoặc phần xử lý dữ liệu không tin cậy cần an toàn bộ nhớ. Không đáng cho một API thêm sửa xoá. Cách vào ít rủi ro là viết lại đúng một phần nóng, giữ nguyên phần còn lại."
+      },
+      {
+        "title": "Profile trước khi đoán",
+        "text": "Go có pprof sẵn: CPU, heap, goroutine, block, mutex. CPU thấp mà chậm thì xem block và mutex, không xem CPU. Từ các bản gần đây, đưa file profile của máy thật vào lúc build (PGO) thường nhanh hơn 2 tới 14% mà không sửa dòng nào. Luôn so bằng benchstat với nhiều lần chạy, một lần chạy không nói lên điều gì.",
+        "code": {
+          "language": "go",
+          "text": "// Mở ở cổng nội bộ, không bao giờ cùng cổng với khách\ngo func() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"/debug/pprof/\", pprof.Index)\n\tmux.HandleFunc(\"/debug/pprof/profile\", pprof.Profile)\n\truntime.SetBlockProfileRate(10_000) // lấy mẫu những lần chờ, đơn vị nano giây\n\truntime.SetMutexProfileFraction(100)\n\tlog.Println(http.ListenAndServe(\"127.0.0.1:6060\", mux))\n}()\n// go tool pprof -http=:0 http://127.0.0.1:6060/debug/pprof/profile?seconds=30\n// go test -bench=. -count=10 > new.txt && benchstat old.txt new.txt"
+        }
+      },
+      {
+        "title": "Đưa Rust vào một hệ thống đang chạy",
+        "text": "Đừng viết lại. Tìm hàm chiếm CPU nhiều nhất, viết riêng nó, gọi qua một biên rõ ràng: thư viện cho Python bằng PyO3, cho Node bằng napi-rs, hoặc một dịch vụ nhỏ. Mỗi lần qua biên có chi phí chép dữ liệu, nên gửi cả lô thay vì từng phần tử. Tính luôn chi phí tuyển người và build."
       }
     ],
     "case": {
@@ -730,8 +1080,38 @@
         ],
         "answer": 0,
         "explanation": "Các goroutine tới sau chờ và nhận chung kết quả."
+      },
+      {
+        "question": "Dịch vụ Go chậm mà CPU chỉ 20%. Xem profile nào?",
+        "options": [
+          "Block và mutex",
+          "CPU",
+          "Kích thước file chạy"
+        ],
+        "answer": 0,
+        "explanation": "CPU đang rảnh, vậy thời gian mất ở chỗ chờ."
+      },
+      {
+        "question": "Thay một hàm Python bằng Rust mà gần như không nhanh hơn. Lý do hay gặp?",
+        "options": [
+          "Bản Rust được build thiếu tối ưu nên chạy như Python",
+          "Gọi qua biên quá nhiều lần với dữ liệu nhỏ",
+          "Python không gọi được mã máy"
+        ],
+        "answer": 1,
+        "explanation": "Gửi cả lô một lần để phần chép không đáng kể."
       }
     ],
+    "task": {
+      "title": "Làm nhanh gấp ba một dịch vụ Go",
+      "text": "Chọn một dịch vụ có đoạn nóng rõ ràng.",
+      "checks": [
+        "Có bài đo lặp lại được, lệch giữa các lần dưới 5%.",
+        "Mỗi thay đổi một dòng ghi chép: giả thuyết, kết quả benchstat.",
+        "Thử ít nhất một lần: bớt cấp phát, PGO, đổi thuật toán.",
+        "Nói rõ thay đổi nào không đáng giữ vì làm code khó đọc."
+      ]
+    },
     "terms": [
       {
         "term": "errgroup",
@@ -748,6 +1128,10 @@
       {
         "term": "pprof",
         "meaning": "Công cụ đo có sẵn của Go: CPU, bộ nhớ, khoá, goroutine."
+      },
+      {
+        "term": "PGO",
+        "meaning": "Đưa số liệu chạy thật vào lúc biên dịch để trình biên dịch tối ưu đúng chỗ nóng."
       }
     ]
   }

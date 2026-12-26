@@ -21,6 +21,18 @@
           "language": "ini",
           "text": "# /etc/systemd/system/shop.service\n[Service]\nUser=shop\nExecStart=/srv/shop/bin/server\nRestart=on-failure\nRestartSec=2\nLimitNOFILE=65536\nMemoryMax=1G\nNoNewPrivileges=true\nProtectSystem=strict\nReadWritePaths=/var/lib/shop\nPrivateTmp=true"
         }
+      },
+      {
+        "title": "Nhìn vào nhân bằng eBPF",
+        "text": "Khi số đo thông thường không trả lời được, eBPF cho xem bên trong nhân mà gần như không làm chậm máy. Bộ bcc và bpftrace có sẵn công cụ: ai đang ghi đĩa chậm, kết nối nào bị gửi lại, tiến trình nào sinh ra rồi chết ngay. Học năm công cụ có sẵn trước khi tự viết.",
+        "code": {
+          "language": "bash",
+          "text": "# Tên lệnh trên Debian và Ubuntu, bản khác thường bỏ đuôi -bpfcc\nexecsnoop-bpfcc            # mọi tiến trình vừa sinh ra, kể cả sống vài mili giây\nbiolatency-bpfcc 5 1       # phân bố độ trễ đĩa trong 5 giây\ntcpretrans-bpfcc           # gói nào phải gửi lại, tới máy nào\nrunqlat-bpfcc 5 1          # tiến trình chờ tới lượt CPU bao lâu\n\n# Hàm nào của nhân làm file mở chậm hơn 10 ms, theo tên tiến trình\nbpftrace -e '\ntracepoint:syscalls:sys_enter_openat { @start[tid] = nsecs; }\ntracepoint:syscalls:sys_exit_openat /@start[tid]/ {\n  $ms = (nsecs - @start[tid]) / 1000000;\n  if ($ms > 10) { printf(\"%s %d ms\\n\", comm, $ms); }\n  delete(@start[tid]);\n}'"
+        }
+      },
+      {
+        "title": "Giới hạn tài nguyên bằng cgroup",
+        "text": "Container, systemd đều dùng cgroup v2. memory.high làm chậm dần thay vì giết, hợp với việc nền. memory.max thì giết. cpu.max là hạn mức theo từng 100 mili giây, dùng hết thì đứng chờ tới kỳ sau, và đó là nguồn của nhiều p99 khó hiểu. Đọc cpu.stat để biết bị chặn bao nhiêu lần."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 2,
         "explanation": "Máy hỏng thì thay máy mới trong vài phút."
+      },
+      {
+        "question": "CPU của máy cao mà top không thấy tiến trình nào nặng. Công cụ nào hợp?",
+        "options": [
+          "vmstat, vì chắc chắn máy đang phải đổi bộ nhớ ra đĩa",
+          "execsnoop, có thể nhiều tiến trình sống rất ngắn",
+          "ping để kiểm tra mạng"
+        ],
+        "answer": 1,
+        "explanation": "Chúng sinh ra và chết giữa hai lần top cập nhật."
+      },
+      {
+        "question": "memory.high khác memory.max ở điểm nào?",
+        "options": [
+          "high tính theo phần trăm, max tính theo GB",
+          "high chỉ dùng cho root",
+          "high làm chậm lại, max thì bị giết"
+        ],
+        "answer": 2,
+        "explanation": "Việc nền nên có high để chậm thay vì chết."
       }
     ],
+    "task": {
+      "title": "Điều tra ba máy bệnh",
+      "text": "Tự tạo ba tình huống trên máy ảo: bị chặn CPU, đĩa chậm, sinh tiến trình liên tục.",
+      "checks": [
+        "Mỗi tình huống có một trang ghi: triệu chứng, giả thuyết, lệnh, kết luận.",
+        "Dùng ít nhất hai công cụ eBPF.",
+        "Người khác đọc ghi chép làm lại được và ra cùng kết luận.",
+        "Rút ra một danh sách kiểm tra 60 giây đầu tiên cho đội."
+      ]
+    },
     "terms": [
       {
         "term": "PSI",
@@ -91,6 +133,10 @@
       {
         "term": "strace",
         "meaning": "Lệnh xem một chương trình đang gọi hệ điều hành làm gì."
+      },
+      {
+        "term": "cgroup",
+        "meaning": "Cơ chế của Linux giới hạn CPU và bộ nhớ cho một nhóm tiến trình."
       }
     ]
   },
@@ -112,6 +158,18 @@
       {
         "title": "Bên dưới container",
         "text": "Mỗi container dùng chung nhân với máy, nên lỗ hổng nhân ảnh hưởng tất cả. Chạy code của người lạ thì cần lớp cách ly dày hơn như gVisor hoặc máy ảo nhỏ. Giới hạn CPU được thực hiện bằng cách cho chạy một phần trong mỗi 100 mili giây, dùng hết là đứng chờ, nên p99 xấu dù CPU trung bình thấp."
+      },
+      {
+        "title": "Build ở quy mô nhiều đội",
+        "text": "Bộ nhớ đệm build phải chia sẻ được giữa các máy CI: đẩy cache lên registry, dùng cache mount cho thư viện. Ảnh nền do một đội giữ, vá hằng tuần, đội khác tự nhận bản mới qua pull request tự động. Bake mô tả nhiều image trong một file và build song song phần chung một lần.",
+        "code": {
+          "language": "hcl",
+          "text": "// docker-bake.hcl: docker buildx bake --push\nvariable \"TAG\" { default = \"dev\" }\ngroup \"default\" { targets = [\"web\", \"worker\"] }\n\ntarget \"_common\" {\n  context    = \".\"\n  platforms  = [\"linux/amd64\", \"linux/arm64\"]\n  cache-from = [\"type=registry,ref=ghcr.io/shop/cache:main\"]\n  cache-to   = [\"type=registry,ref=ghcr.io/shop/cache:main,mode=max\"]\n  attest     = [\"type=provenance,mode=max\", \"type=sbom\"]\n}\ntarget \"web\" {\n  inherits = [\"_common\"]\n  target   = \"web\"\n  tags     = [\"ghcr.io/shop/web:${TAG}\"]\n}\ntarget \"worker\" {\n  inherits = [\"_common\"]\n  target   = \"worker\"\n  tags     = [\"ghcr.io/shop/worker:${TAG}\"]\n}"
+        }
+      },
+      {
+        "title": "Chạy container với ít quyền nhất",
+        "text": "Bỏ hết capability rồi thêm lại thứ cần. Hệ thống file chỉ đọc, thư mục tạm riêng. Cấm tăng quyền. Giữ cấu hình seccomp mặc định. Không bao giờ gắn docker.sock vào container, vì ai chiếm được container là chiếm luôn máy. Rootless hoặc user namespace làm root trong container không còn là root ngoài máy."
       }
     ],
     "case": {
@@ -164,8 +222,38 @@
         ],
         "answer": 2,
         "explanation": "Cần thêm lớp cách ly như gVisor hoặc máy ảo nhỏ."
+      },
+      {
+        "question": "Vì sao không gắn /var/run/docker.sock vào container ứng dụng?",
+        "options": [
+          "Chiếm được container là điều khiển được cả máy",
+          "File đó quá lớn để gắn vào",
+          "Hai container cùng dùng socket sẽ tranh nhau và treo"
+        ],
+        "answer": 0,
+        "explanation": "Qua socket đó có thể tạo container với toàn quyền trên máy."
+      },
+      {
+        "question": "CI mỗi lần chạy trên máy mới nên build lại từ đầu 9 phút. Cách sửa chính?",
+        "options": [
+          "Thêm máy CI mạnh hơn để build lại từ đầu cho nhanh",
+          "Lưu cache build lên registry dùng chung",
+          "Bỏ bước cài thư viện"
+        ],
+        "answer": 1,
+        "explanation": "Máy mới vẫn lấy lại được các lớp đã build."
       }
     ],
+    "task": {
+      "title": "Nền tảng image cho năm dịch vụ",
+      "text": "Hai ngôn ngữ, chạy trên cả amd64 và arm64.",
+      "checks": [
+        "Build lại khi chỉ sửa code dưới 60 giây trên CI.",
+        "Mọi image có chữ ký, SBOM, và chạy được với hệ thống file chỉ đọc.",
+        "Vá ảnh nền thì năm dịch vụ tự nhận pull request.",
+        "Tìm được trong một phút image nào chứa một thư viện cho trước."
+      ]
+    },
     "terms": [
       {
         "term": "gVisor",
@@ -182,6 +270,14 @@
       {
         "term": "nr_throttled",
         "meaning": "Số lần tiến trình bị chặn vì dùng hết phần CPU được chia."
+      },
+      {
+        "term": "capability",
+        "meaning": "Một phần nhỏ trong quyền của root, cho hoặc bỏ riêng được."
+      },
+      {
+        "term": "seccomp",
+        "meaning": "Bộ lọc những lời gọi tới nhân Linux mà container được phép dùng."
       }
     ]
   },
@@ -203,6 +299,18 @@
       {
         "title": "Test trên hệ thống thật",
         "text": "Không môi trường thử nào giống thật hoàn toàn. Chạy vài kịch bản giả lập người dùng mỗi phút trên hệ thống thật, dùng tài khoản đánh dấu riêng. Phát hành cho một phần nhỏ và so số đo. Diễn tập hỏng có kiểm soát: tắt một máy trong giờ làm việc, xem hệ thống và con người phản ứng ra sao."
+      },
+      {
+        "title": "Test cho hệ thống phân tán",
+        "text": "Phần khó nhất là thứ tự và lỗi giữa chừng. Test kiểu tính chất: sinh ngẫu nhiên chuỗi thao tác, chèn lỗi, rồi kiểm tra một điều luôn đúng, ví dụ tổng tiền không đổi. Mô phỏng tất định đi xa hơn: đồng hồ, mạng, ngẫu nhiên đều do test điều khiển từ một hạt giống, nên lỗi một phần triệu cũng chạy lại được y hệt.",
+        "code": {
+          "language": "typescript",
+          "text": "import fc from 'fast-check'\n\nconst step = fc.record({ from: fc.nat(4), to: fc.nat(4), amount: fc.integer({ min: 1, max: 500 }), crash: fc.boolean() })\n\ntest('chuyển tiền kiểu gì thì tổng cũng không đổi và không ai âm', async () => {\n  await fc.assert(fc.asyncProperty(fc.array(step, { maxLength: 60 }), async (steps) => {\n    const bank = await openBank([1000, 1000, 1000, 1000, 1000])\n    for (const s of steps) {\n      await bank.transfer(s.from, s.to, s.amount, { crashBeforeCommit: s.crash }).catch(() => {})\n    }\n    const balances = await bank.balances()\n    expect(balances.reduce((a, b) => a + b, 0)).toBe(5000)\n    expect(Math.min(...balances)).toBeGreaterThanOrEqual(0)\n  }), { numRuns: 300 }) // đỏ thì in ra chuỗi thao tác ngắn nhất và hạt giống để chạy lại\n})"
+        }
+      },
+      {
+        "title": "Kinh tế của bộ test",
+        "text": "Mỗi test tốn thời gian chạy, thời gian bảo trì và sự chú ý. Test chưa từng đỏ vì lỗi thật trong hai năm mà hay phải sửa là lỗ. Đo ba số: thời gian chờ kết quả, tỷ lệ đỏ oan, số lỗi lọt ra tới khách theo từng loại. Số thứ ba chỉ cho bạn chỗ nên thêm test tiếp theo."
       }
     ],
     "case": {
@@ -255,8 +363,38 @@
         ],
         "answer": 0,
         "explanation": "Ghi lại hành vi hiện tại để biết lúc nào mình làm nó khác đi."
+      },
+      {
+        "question": "Test tính chất khác test theo ví dụ ở điểm nào?",
+        "options": [
+          "Chỉ chạy được với số nguyên",
+          "Chạy cùng một ví dụ nhiều lần để tìm lỗi chập chờn",
+          "Kiểm tra một luật luôn đúng với dữ liệu sinh ngẫu nhiên"
+        ],
+        "answer": 2,
+        "explanation": "Nó tìm ra những ca mà người viết không nghĩ tới."
+      },
+      {
+        "question": "Nên dựa vào đâu để quyết định viết thêm loại test nào?",
+        "options": [
+          "Những lỗi đã lọt tới khách và chỗ có thể bắt chúng",
+          "Tỷ lệ coverage của công ty khác",
+          "Những phần có coverage thấp nhất trong báo cáo hiện tại"
+        ],
+        "answer": 0,
+        "explanation": "Lỗi thật cho biết lưới đang rách ở đâu."
       }
     ],
+    "task": {
+      "title": "Chiến lược test cho một sản phẩm",
+      "text": "Chọn sản phẩm có ít nhất hai dịch vụ và một giao diện.",
+      "checks": [
+        "Phân loại 20 lỗi gần nhất: loại test nào đã có thể bắt được.",
+        "Một test tính chất cho luật quan trọng nhất, tìm ra ít nhất một lỗi thật hoặc cố ý.",
+        "Rút tổng thời gian chờ xuống dưới 10 phút.",
+        "Xoá những test không đáng giữ và giải thích."
+      ]
+    },
     "terms": [
       {
         "term": "Mutation testing",
@@ -269,6 +407,10 @@
       {
         "term": "thử khám phá",
         "meaning": "Người thử vừa dùng vừa nghĩ ra trường hợp mới, không theo kịch bản sẵn."
+      },
+      {
+        "term": "Mô phỏng tất định",
+        "meaning": "Test điều khiển cả đồng hồ, mạng và ngẫu nhiên, nên lỗi hiếm cũng chạy lại được."
       }
     ]
   },
@@ -290,6 +432,18 @@
       {
         "title": "Quy định mà không làm chậm",
         "text": "Ngành tài chính cần chứng minh ai duyệt, thử gì, đưa lên lúc nào. Thay vì họp duyệt mỗi tuần, để quy trình tự ghi lại: pull request có người duyệt, kết quả test, chứng thực nguồn gốc, tất cả gắn với mã bản phát hành. Kiểm toán hỏi thì xuất ra được trong vài phút."
+      },
+      {
+        "title": "Đường ống cho hàng trăm lần phát hành mỗi ngày",
+        "text": "Lúc đó từng lần phát hành không còn là sự kiện. Cần: thay đổi nhỏ, hàng đợi gộp, tự so sánh số đo giữa bản mới và bản cũ, tự dừng, và nhật ký ai đưa gì lên lúc nào để đối chiếu khi có sự cố. Công tắc tính năng tách việc mở cho khách ra khỏi việc đưa code lên. Khoá phát hành khi đang có sự cố, trừ bản sửa.",
+        "code": {
+          "language": "yaml",
+          "text": "# Argo Rollouts: tăng dần, tự hỏi Prometheus, xấu thì tự quay lại\napiVersion: argoproj.io/v1alpha1\nkind: AnalysisTemplate\nmetadata: { name: so-loi }\nspec:\n  args: [{ name: service }]\n  metrics:\n    - name: ty-le-loi\n      interval: 1m\n      count: 5\n      failureLimit: 1\n      successCondition: \"len(result) == 0 || result[0] < 0.01\"\n      provider:\n        prometheus:\n          address: http://prometheus.monitoring:9090\n          query: |\n            sum(rate(http_requests_total{service=\"{{args.service}}\",version=\"canary\",code=~\"5..\"}[2m]))\n              / sum(rate(http_requests_total{service=\"{{args.service}}\",version=\"canary\"}[2m]))"
+        }
+      },
+      {
+        "title": "Bằng chứng cho người kiểm tra",
+        "text": "Ngân hàng, y tế cần chứng minh mỗi thay đổi có người duyệt, đã test, và đúng thứ đã duyệt được đưa lên. Đừng làm bằng biểu mẫu ký tay. Đường ống tự ghi: pull request, người duyệt, kết quả test, mã băm của image, chữ ký, thời điểm. Người kiểm tra tự tra được, còn đội không chậm đi."
       }
     ],
     "case": {
@@ -342,8 +496,38 @@
         ],
         "answer": 1,
         "explanation": "Tổng thời gian do chuỗi việc dài nhất quyết định."
+      },
+      {
+        "question": "Bản canary nhận 1% lưu lượng ở một dịch vụ ít khách, phép đo báo \"không có lỗi\". Tin được không?",
+        "options": [
+          "Tin được, vì phép đo đã chạy đủ thời gian quy định",
+          "Chưa, có thể gần như chưa có request nào",
+          "Không, vì canary luôn phải có lỗi"
+        ],
+        "answer": 1,
+        "explanation": "Cần đủ số lượng request rồi mới so sánh."
+      },
+      {
+        "question": "Kiểm toán yêu cầu bằng chứng mỗi thay đổi đều có người duyệt. Cách nào không làm chậm đội?",
+        "options": [
+          "Ký tay vào biểu mẫu trước mỗi lần phát hành",
+          "Gom thay đổi lại, phát hành mỗi quý một lần có họp duyệt",
+          "Đường ống tự ghi người duyệt và mã băm đã đưa lên"
+        ],
+        "answer": 2,
+        "explanation": "Bằng chứng sinh ra từ chính cách làm hằng ngày."
       }
     ],
+    "task": {
+      "title": "Đưa một đội từ hằng tháng xuống hằng ngày",
+      "text": "Dùng một dự án có thật hoặc giả định rõ ràng.",
+      "checks": [
+        "Đo bốn chỉ số DORA hiện tại.",
+        "Tìm nút thắt lớn nhất bằng số, không bằng cảm giác.",
+        "Lộ trình ba bước, mỗi bước một tháng, có tiêu chí đi tiếp hoặc dừng.",
+        "Làm thật bước đầu tiên và đo lại."
+      ]
+    },
     "terms": [
       {
         "term": "Argo Rollouts",
@@ -352,6 +536,10 @@
       {
         "term": "chứng thực nguồn gốc",
         "meaning": "Bằng chứng có chữ ký cho biết bản build từ commit nào, bởi quy trình nào."
+      },
+      {
+        "term": "kiểm toán",
+        "meaning": "Người ngoài kiểm tra xem quy trình có đúng quy định không, cần bằng chứng."
       }
     ]
   },
@@ -373,6 +561,18 @@
       {
         "title": "Chi phí là một số đo kỹ thuật",
         "text": "Tính chi phí trên mỗi đơn hàng, không chỉ tổng tiền. Phần tải nền ổn định thì mua cam kết (Savings Plans), phần co giãn thì theo giờ, việc chạy lại được thì máy spot rẻ hơn rất nhiều. Tắt môi trường thử ban đêm. Mỗi đội thấy hoá đơn của mình thì tự biết tiết kiệm."
+      },
+      {
+        "title": "Kiến trúc theo sự kiện và giới hạn của nó",
+        "text": "S3, EventBridge, SQS, Lambda ghép nhanh thành hệ thống xử lý file không cần máy chủ. Những điều phải biết trước: sự kiện có thể tới hai lần, Lambda chạy tối đa 15 phút, số bản chạy cùng lúc có hạn mức chung cho cả tài khoản, và một hàm ngốn hết hạn mức sẽ làm hàm khác bị từ chối. Đặt SQS ở giữa và đặt giới hạn riêng cho từng hàm.",
+        "code": {
+          "language": "yaml",
+          "text": "# SAM: ảnh tải lên -> hàng đợi -> Lambda, lỗi thì về hàng tin hỏng\nResources:\n  ImageQueue:\n    Type: AWS::SQS::Queue\n    Properties:\n      VisibilityTimeout: 360 # ít nhất gấp 6 lần thời gian chạy của hàm\n      RedrivePolicy: { deadLetterTargetArn: !GetAtt ImageDlq.Arn, maxReceiveCount: 3 }\n  ImageDlq: { Type: AWS::SQS::Queue }\n  Resize:\n    Type: AWS::Serverless::Function\n    Properties:\n      Runtime: nodejs24.x\n      Handler: resize.handler\n      Architectures: [arm64]\n      MemorySize: 1024\n      Timeout: 60\n      Events:\n        FromQueue:\n          Type: SQS\n          Properties:\n            Queue: !GetAtt ImageQueue.Arn\n            BatchSize: 10\n            FunctionResponseTypes: [ReportBatchItemFailures] # chỉ thử lại ảnh lỗi\n            ScalingConfig: { MaximumConcurrency: 20 } # không chiếm hết hạn mức của tài khoản"
+        }
+      },
+      {
+        "title": "Rời đi được, nhưng đừng trả giá cho điều chưa xảy ra",
+        "text": "Lớp trừu tượng để \"chạy được ở mọi cloud\" tốn công mỗi ngày cho một việc hiếm khi xảy ra. Hãy biết chi phí rời đi của từng dịch vụ: S3 dễ vì nơi nào cũng có API giống, DynamoDB khó hơn. Giữ nghiệp vụ không dính SDK, dữ liệu xuất ra được bằng định dạng mở, vậy là đủ."
       }
     ],
     "case": {
@@ -425,8 +625,38 @@
         ],
         "answer": 0,
         "explanation": "Điều tra sự cố cần nhật ký còn nguyên vẹn."
+      },
+      {
+        "question": "Một lô SQS 10 ảnh có 1 ảnh hỏng, cả 10 bị xử lý lại. Sửa thế nào?",
+        "options": [
+          "Bật ReportBatchItemFailures và trả về ảnh lỗi",
+          "Tăng VisibilityTimeout để cả lô có thêm thời gian",
+          "Tắt hàng tin hỏng"
+        ],
+        "answer": 0,
+        "explanation": "Chỉ những tin được báo lỗi mới quay lại hàng."
+      },
+      {
+        "question": "Một hàm Lambda xử lý ảnh làm các hàm khác bị từ chối. Nguyên nhân?",
+        "options": [
+          "Ảnh quá lớn làm đầy bộ nhớ dùng chung giữa các hàm",
+          "Nó dùng hết hạn mức chạy đồng thời của tài khoản",
+          "Các hàm khác viết bằng ngôn ngữ khác"
+        ],
+        "answer": 1,
+        "explanation": "Đặt trần đồng thời cho từng hàm."
       }
     ],
+    "task": {
+      "title": "Kiểm tra một tài khoản AWS",
+      "text": "Dùng tài khoản của bạn hoặc môi trường thử.",
+      "checks": [
+        "Năm khoản tốn nhất và cách giảm từng khoản, có ước tính.",
+        "Quyền rộng quá mức, khoá dài hạn, tài nguyên công khai.",
+        "Khôi phục thử database từ bản sao lưu ở vùng khác, bấm giờ.",
+        "Danh sách việc xếp theo rủi ro nhân dễ làm."
+      ]
+    },
     "terms": [
       {
         "term": "SCP",
@@ -447,6 +677,10 @@
       {
         "term": "máy spot",
         "meaning": "Máy dư thừa cho thuê rất rẻ, nhưng có thể bị lấy lại bất cứ lúc nào."
+      },
+      {
+        "term": "EventBridge",
+        "meaning": "Dịch vụ nhận sự kiện và chuyển tới nơi đã đăng ký theo luật."
       }
     ]
   },
@@ -468,6 +702,18 @@
       {
         "title": "Nâng cấp thường xuyên",
         "text": "Kubernetes ra ba bản mỗi năm và chỉ hỗ trợ khoảng một năm. Nâng từng bản một. Trước đó tìm API sắp bỏ trong cấu hình, kiểm tra các thành phần cài thêm có theo kịp không. Thay từng nhóm máy, tôn trọng PDB. Hai cụm song song rồi chuyển lưu lượng là cách an toàn hơn cho bước nhảy lớn."
+      },
+      {
+        "title": "Mở rộng Kubernetes có chừng mực",
+        "text": "Operator và CRD cho phép khai \"tôi muốn một database\" như khai Deployment. Dùng operator có sẵn và được bảo trì tốt, vì viết một cái đúng là nhận nuôi một phần mềm. Trước khi thêm công cụ nào vào cụm, hỏi ai trực nó lúc 3 giờ sáng. Webhook hỏng có thể chặn mọi lần tạo pod, nên đặt failurePolicy cẩn thận."
+      },
+      {
+        "title": "Co giãn theo thứ có ý nghĩa",
+        "text": "CPU là số đo gián tiếp. Worker nên co giãn theo độ dài hoặc tuổi của hàng đợi, web theo số request mỗi pod. KEDA nối các nguồn này với HPA và co về 0 được. Đặt hành vi xuống chậm hơn hành vi lên, nếu không số pod sẽ nhảy liên tục. Pod lên nhanh mà node chưa có thì vẫn phải chờ, nên tính cả thời gian thêm node.",
+        "code": {
+          "language": "yaml",
+          "text": "apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata: { name: worker-anh }\nspec:\n  scaleTargetRef: { name: worker-anh }\n  minReplicaCount: 0\n  maxReplicaCount: 40        # không vượt số kết nối database chịu được\n  cooldownPeriod: 300\n  advanced:\n    horizontalPodAutoscalerConfig:\n      behavior:\n        scaleDown:\n          stabilizationWindowSeconds: 300\n          policies: [{ type: Percent, value: 25, periodSeconds: 60 }]\n  triggers:\n    - type: rabbitmq\n      metadata: { queueName: anh, mode: QueueLength, value: \"50\", hostFromEnv: RABBITMQ_URL }"
+        }
       }
     ],
     "case": {
@@ -520,8 +766,38 @@
         ],
         "answer": 0,
         "explanation": "Pod bị chiếm cũng khó đi lang thang trong cụm."
+      },
+      {
+        "question": "Worker đọc hàng đợi co giãn theo CPU mà hàng vẫn dồn. Vì sao?",
+        "options": [
+          "Kubernetes không chạy được worker",
+          "HPA chỉ xem CPU mỗi giờ một lần nên phản ứng chậm",
+          "Worker chờ mạng nên CPU thấp dù việc tồn nhiều"
+        ],
+        "answer": 2,
+        "explanation": "Co giãn theo độ dài hoặc tuổi của hàng."
+      },
+      {
+        "question": "Trước khi cài thêm một operator vào cụm, câu hỏi nào quan trọng nhất?",
+        "options": [
+          "Ai bảo trì và trực nó khi hỏng",
+          "Nó có bao nhiêu sao trên GitHub",
+          "Nó được viết bằng Go hay Rust"
+        ],
+        "answer": 0,
+        "explanation": "Mỗi operator là một phần mềm bạn phải nâng cấp và chịu trách nhiệm."
       }
     ],
+    "task": {
+      "title": "Đưa một cụm qua ngày bão",
+      "text": "Dựng cụm nhiều node bằng kind hoặc cloud.",
+      "checks": [
+        "Tải tăng gấp mười trong một phút, p99 vẫn trong mục tiêu.",
+        "Tắt một node giữa lúc cao tải, không rớt request.",
+        "Nâng phiên bản cụm trong lúc có tải.",
+        "Báo cáo chi phí theo đội và phần request không dùng tới."
+      ]
+    },
     "terms": [
       {
         "term": "NetworkPolicy",
@@ -546,6 +822,14 @@
       {
         "term": "operator",
         "meaning": "Chương trình chạy trong cụm, biết cách vận hành một phần mềm như database."
+      },
+      {
+        "term": "CRD",
+        "meaning": "Cách thêm loại tài nguyên mới vào Kubernetes."
+      },
+      {
+        "term": "KEDA",
+        "meaning": "Công cụ co giãn pod theo hàng đợi và nhiều nguồn khác, xuống được 0."
       }
     ]
   },
@@ -567,6 +851,18 @@
       {
         "title": "Chia nhỏ để giới hạn thiệt hại",
         "text": "Một state chứa 3.000 tài nguyên thì plan mất 15 phút và ai cũng sợ. Chia theo tốc độ thay đổi và mức nguy hiểm: mạng hiếm khi đổi, ứng dụng đổi hằng ngày. Các phần nối nhau qua vài giá trị công bố rõ ràng, không đọc thẳng state của nhau khắp nơi."
+      },
+      {
+        "title": "Test cho hạ tầng",
+        "text": "terraform test chạy được từ bản 1.6: dựng thử, kiểm tra, dọn đi. Dùng command = plan cho kiểm tra nhanh không tốn tiền, dùng mock provider để không cần đăng nhập cloud. Mỗi module dùng chung nên có test cho giá trị mặc định an toàn: không công khai, có mã hoá, có nhãn chủ sở hữu.",
+        "code": {
+          "language": "hcl",
+          "text": "# tests/bucket.tftest.hcl\nmock_provider \"aws\" {}\n\nvariables { name = \"hoa-don\" }\n\nrun \"mac_dinh_an_toan\" {\n  command = plan\n  assert {\n    condition     = aws_s3_bucket_public_access_block.this.block_public_policy\n    error_message = \"Bucket phải chặn truy cập công khai theo mặc định.\"\n  }\n}\n\nrun \"tu_choi_ten_sai\" {\n  command = plan\n  variables { name = \"Hoa Don\" }\n  expect_failures = [var.name]\n}"
+        }
+      },
+      {
+        "title": "Lệch giữa code và thực tế",
+        "text": "Ai đó sửa tay lúc sự cố, code không biết. Chạy plan định kỳ và báo khi có khác biệt. Mỗi lần lệch phải có quyết định: đưa vào code hay trả về như cũ. Dùng khối moved khi đổi tên, khối import để nhận thứ đã có, khối removed để thôi quản mà không xoá. Làm bằng code thì được duyệt, làm bằng lệnh tay thì không ai thấy."
       }
     ],
     "case": {
@@ -619,8 +915,38 @@
         ],
         "answer": 2,
         "explanation": "Mỗi phần nhỏ chạy nhanh và sai thì ảnh hưởng ít."
+      },
+      {
+        "question": "Đổi tên một tài nguyên trong code mà không muốn tạo lại. Cách nào được duyệt qua pull request?",
+        "options": [
+          "Sửa trực tiếp file state bằng tay",
+          "Khối moved",
+          "terraform destroy rồi apply lại"
+        ],
+        "answer": 1,
+        "explanation": "Nó nằm trong code nên ai cũng thấy và chạy như nhau ở mọi môi trường."
+      },
+      {
+        "question": "Plan hằng ngày báo có người đã mở thêm cổng bằng tay. Nên làm gì?",
+        "options": [
+          "Chạy apply ngay để đưa mọi thứ về đúng như trong code",
+          "Tắt việc quét cho khỏi ồn",
+          "Hỏi lý do rồi đưa vào code hoặc trả lại như cũ"
+        ],
+        "answer": 2,
+        "explanation": "Lần apply sau có thể đóng cổng đó giữa giờ làm."
       }
     ],
+    "task": {
+      "title": "Đường ống hạ tầng cho nhiều đội",
+      "text": "Ba đội, hai môi trường, một bộ module chung.",
+      "checks": [
+        "Pull request hiện plan, áp dụng đúng plan đã duyệt.",
+        "Module có test, có phiên bản, đội dùng nâng cấp khi sẵn sàng.",
+        "Quét lệch hằng ngày, báo đúng đội.",
+        "Một đội không thể làm hỏng tài nguyên của đội khác."
+      ]
+    },
     "terms": [
       {
         "term": "OPA",
@@ -633,6 +959,10 @@
       {
         "term": "create_before_destroy",
         "meaning": "Tạo cái mới xong rồi mới xoá cái cũ."
+      },
+      {
+        "term": "terraform test",
+        "meaning": "Lệnh chạy test cho module, dựng thử hoặc chỉ xem plan."
       }
     ]
   },
@@ -654,6 +984,18 @@
       {
         "title": "Học từ sự cố mà không đổ lỗi",
         "text": "Người bấm nhầm chỉ là mắt xích cuối. Hỏi vì sao hệ thống cho phép bấm nhầm, vì sao 20 phút mới biết, điều gì đã giúp mình. Kết quả là vài việc sửa có người nhận và có hạn, không phải lời nhắc cẩn thận hơn. Đọc lại các báo cáo mỗi quý để thấy mẫu lặp."
+      },
+      {
+        "title": "Từ ba trụ cột tới sự kiện rộng",
+        "text": "Log, số đo, vết tách rời thì phải tự ghép trong đầu. Cách khác là mỗi request ghi một sự kiện thật rộng: người dùng, hạng khách, phiên bản, công tắc tính năng, số truy vấn, thời gian từng phần. Rồi cắt theo bất kỳ chiều nào để tìm nhóm bị ảnh hưởng. Câu hỏi chưa từng nghĩ tới vẫn trả lời được, vì dữ liệu đã có sẵn.",
+        "code": {
+          "language": "javascript",
+          "text": "import { trace, SpanStatusCode } from '@opentelemetry/api'\n\n/** Gom mọi điều đáng biết về request vào một span, thay vì mười dòng log rời. */\nexport function enrich(req, res, next) {\n  const span = trace.getActiveSpan()\n  span?.setAttributes({\n    'app.user.tier': req.user?.tier ?? 'khach',\n    'app.release': process.env.RELEASE ?? 'dev',\n    'app.flag.checkout_moi': req.flags.checkoutMoi,\n  })\n  res.on('finish', () => {\n    span?.setAttributes({ 'app.db.queries': req.stats.queries, 'app.cart.size': req.cart?.length ?? 0 })\n    if (res.statusCode >= 500) span?.setStatus({ code: SpanStatusCode.ERROR })\n  })\n  next()\n}"
+        }
+      },
+      {
+        "title": "Theo dõi thứ nghiệp vụ quan tâm",
+        "text": "Máy chủ xanh hết mà không ai đặt được hàng thì vẫn là sự cố. Đặt cảnh báo trên số đơn mỗi phút so với cùng giờ tuần trước. Có robot đi hết luồng mua hàng mỗi phút từ bên ngoài. Hai thứ này bắt được cả lỗi mà không số đo kỹ thuật nào thấy, như nút thanh toán bị che mất."
       }
     ],
     "case": {
@@ -706,8 +1048,38 @@
         ],
         "answer": 1,
         "explanation": "Quyết định ở cuối thì đã biết trace nào đáng giữ."
+      },
+      {
+        "question": "Mọi số đo máy chủ đều xanh nhưng số đơn về 0. Cảnh báo nào bắt được?",
+        "options": [
+          "Số đơn mỗi phút so với cùng giờ tuần trước",
+          "Tỷ lệ mã lỗi 5xx của máy chủ web trong 5 phút",
+          "Dung lượng đĩa còn trống"
+        ],
+        "answer": 0,
+        "explanation": "Kết quả nghiệp vụ là thứ cuối cùng mọi lỗi đều ảnh hưởng tới."
+      },
+      {
+        "question": "Vì sao ghi một sự kiện rộng cho mỗi request có ích khi điều tra?",
+        "options": [
+          "Vì tốn ít dung lượng hơn mọi cách khác",
+          "Vì cắt được theo chiều mà trước đó chưa nghĩ tới",
+          "Vì mọi câu hỏi đã được dựng sẵn thành biểu đồ"
+        ],
+        "answer": 1,
+        "explanation": "Ví dụ phát hiện lỗi chỉ xảy ra với một phiên bản và một hạng khách."
       }
     ],
+    "task": {
+      "title": "Dựng khả năng quan sát cho một hệ thống",
+      "text": "Hệ thống có ít nhất ba dịch vụ.",
+      "checks": [
+        "Hai SLO theo trải nghiệm người dùng, có ngân sách lỗi và cảnh báo.",
+        "Từ cảnh báo tới dòng code nghi ngờ trong năm phút, có quay màn hình.",
+        "Cảnh báo nghiệp vụ trên số đơn, thử bằng cách giấu nút thanh toán.",
+        "Chi phí mỗi tháng và ba việc đã làm để giảm."
+      ]
+    },
     "terms": [
       {
         "term": "SLO",
@@ -720,6 +1092,10 @@
       {
         "term": "trace",
         "meaning": "Dấu vết một request đi qua những dịch vụ nào, mỗi chặng mất bao lâu."
+      },
+      {
+        "term": "sự kiện rộng",
+        "meaning": "Một bản ghi có rất nhiều trường cho mỗi request, cắt theo chiều nào cũng được."
       }
     ]
   },
@@ -741,6 +1117,18 @@
       {
         "title": "Đo trên máy thật",
         "text": "Lỗi hiệu năng chỉ hiện dưới tải thật. Profiler liên tục như Pyroscope lấy mẫu với chi phí thấp, so được biểu đồ ngọn lửa của tuần này với tuần trước, thấy ngay hàm nào phình ra. Công cụ eBPF xem được cả phần nhân và mạng mà không sửa ứng dụng."
+      },
+      {
+        "title": "Gỡ lỗi khi không được dừng chương trình",
+        "text": "Trên máy thật không thể đặt breakpoint. Có ba đường: thêm log động bật bằng công tắc, chụp trạng thái rồi mở ở máy mình, hoặc ghi lại thực thi để tua lùi (rr trên Linux, Time Travel Debugging trên Windows). Tua lùi rất hợp với lỗi hiếm: bắt được một lần là xem ngược tới đúng chỗ biến bị ghi sai.",
+        "code": {
+          "language": "bash",
+          "text": "# rr: ghi một lần chạy hỏng, sau đó tua lùi bao nhiêu lần cũng được\nrr record --chaos ./build/tests --filter \"thanh toan\"   # --chaos làm lỗi tranh chấp dễ lộ hơn\nrr replay\n(rr) break bao_loi\n(rr) continue\n(rr) watch -l don->tong_tien     # theo dõi ô nhớ này\n(rr) reverse-continue            # chạy lùi tới lúc nó bị ghi lần cuối"
+        }
+      },
+      {
+        "title": "Thu nhỏ ca lỗi",
+        "text": "Lỗi xảy ra với một file 80 MB hay 200 bước bấm. Cắt nửa đầu vào, còn lỗi thì giữ nửa đó, lặp lại. Làm bằng máy gọi là delta debugging. Từ 80 MB còn ba dòng thì nguyên nhân thường hiện ra ngay. Ca nhỏ đó cũng chính là test bạn thêm vào dự án."
       }
     ],
     "case": {
@@ -793,8 +1181,38 @@
         ],
         "answer": 2,
         "explanation": "Nó thử hàng nghìn tổ hợp và thu về ca nhỏ nhất gây lỗi."
+      },
+      {
+        "question": "Lỗi chỉ xảy ra một lần trong nghìn lần chạy. Việc nào nên làm trước khi tìm nguyên nhân?",
+        "options": [
+          "Đọc lại toàn bộ code từ đầu",
+          "Thêm try catch quanh chỗ nghi ngờ",
+          "Làm cho nó xảy ra thường xuyên hơn"
+        ],
+        "answer": 2,
+        "explanation": "Thấy lại được nhanh thì mỗi giả thuyết kiểm tra trong vài phút."
+      },
+      {
+        "question": "Một file 80 MB làm chương trình lỗi. Cách có hệ thống để tìm phần gây lỗi?",
+        "options": [
+          "Cắt đôi nhiều lần, giữ nửa vẫn còn lỗi",
+          "Mở file ra đọc từ dòng đầu",
+          "Thêm log vào mọi hàm rồi chạy lại với cả file"
+        ],
+        "answer": 0,
+        "explanation": "Khoảng 25 lần cắt là từ 80 MB còn vài byte."
       }
     ],
+    "task": {
+      "title": "Bắt một lỗi hiếm",
+      "text": "Tự viết hoặc tìm một lỗi tranh chấp xảy ra dưới 1% số lần.",
+      "checks": [
+        "Nâng tỷ lệ gặp lên trên 50% bằng cách tăng tải hoặc chèn chờ.",
+        "Thu nhỏ còn dưới 30 dòng.",
+        "Giải thích bằng sơ đồ thời gian của hai luồng.",
+        "Sửa, rồi chạy 100.000 lần không gặp lại."
+      ]
+    },
     "terms": [
       {
         "term": "Dev Container",
@@ -807,6 +1225,10 @@
       {
         "term": "property-based",
         "meaning": "Kiểu test nêu một điều luôn đúng, công cụ tự sinh hàng nghìn dữ liệu để thử phá."
+      },
+      {
+        "term": "delta debugging",
+        "meaning": "Tự động cắt nhỏ dữ liệu gây lỗi tới khi còn phần nhỏ nhất."
       }
     ]
   }

@@ -132,12 +132,14 @@ class LessonTest extends TestCase
             foreach ($levels as $name => $deep) {
                 $where = "{$lesson['slug']}, {$name}";
                 $this->assertNotEmpty($deep['goal'], $where);
-                $this->assertGreaterThanOrEqual(2, count($deep['parts']), $where);
+                $this->assertGreaterThanOrEqual(5, count($deep['parts']), $where);
                 $this->assertGreaterThanOrEqual(2, count($deep['terms']), $where);
                 $this->assertNotEmpty($deep['case']['title'] && $deep['case']['situation'], $where);
                 $this->assertGreaterThanOrEqual(3, count($deep['case']['steps']), $where);
                 $this->assertGreaterThanOrEqual(2, count($deep['questions']), $where);
-                $this->assertGreaterThanOrEqual(3, count($deep['quiz']), $where);
+                $this->assertGreaterThanOrEqual(5, count($deep['quiz']), $where);
+                $this->assertNotEmpty($deep['task']['title'] && $deep['task']['text'], $where);
+                $this->assertGreaterThanOrEqual(3, count($deep['task']['checks']), $where);
                 foreach ($deep['quiz'] as $question) {
                     $this->assertArrayHasKey($question['answer'], $question['options'], $where);
                     $this->assertSame($question['options'], array_unique($question['options']), $where);

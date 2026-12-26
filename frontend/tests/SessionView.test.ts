@@ -8,7 +8,7 @@ import SessionView from '@/views/SessionView.vue'
 const graded = (score = 7): Answer => ({ content: 'Bài đã nộp', status: 'graded', duration_seconds: 30, score, feedback: null, graded_by: 'claude', revisions: [], follow_up: null })
 const question = (id: number, answer: Answer | null = null): SessionQuestion => ({ id, position: id, topic: `Chủ đề ${id}`, content: `Câu hỏi ${id}?`, hint: null, key_points: ['Ý một'], lesson: null, answer })
 const session = (questions: SessionQuestion[], extra: Partial<InterviewSession> = {}): InterviewSession => ({
-  id: 5, title: 'Vue', level_label: 'Fresher', status: 'in_progress', question_count: questions.length, average_score: null, language: 'vi', seconds_per_question: null,
+  id: 5, title: 'Vue', level: 2, level_label: 'Fresher', status: 'in_progress', question_count: questions.length, average_score: null, language: 'vi', seconds_per_question: null,
   summary: null, summary_status: null, share_token: null, created_at: '2026-12-01T00:00:00Z', completed_at: null, questions, ...extra,
 })
 

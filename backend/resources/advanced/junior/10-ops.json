@@ -25,6 +25,18 @@
           "language": "bash",
           "text": "#!/usr/bin/env bash\nset -euo pipefail\nexec 9>/tmp/sao-luu.lock\nflock -n 9 || { echo 'Đang có bản khác chạy'; exit 0; }\n\ntmp=$(mktemp)\ntrap 'rm -f \"$tmp\"' EXIT\nmysqldump --single-transaction shop | gzip > \"$tmp\"\nmv \"$tmp\" \"/backup/shop-$(date +%F).sql.gz\"\nfind /backup -name 'shop-*.sql.gz' -mtime +14 -delete"
         }
+      },
+      {
+        "title": "Dịch vụ với systemd",
+        "text": "Chạy bằng nohup thì chết là hết. systemd tự khởi động lại, khởi động cùng máy, gom log vào journalctl và giới hạn tài nguyên. Chạy bằng người dùng riêng, không dùng root. Thêm vài dòng bảo vệ là dịch vụ không đọc được thư mục nhà của người khác.",
+        "code": {
+          "language": "ini",
+          "text": "# /etc/systemd/system/shop.service\n[Unit]\nDescription=API cửa hàng\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nUser=shop\nWorkingDirectory=/srv/shop\nEnvironmentFile=/etc/shop.env\nExecStart=/usr/bin/node server.js\nRestart=on-failure\nRestartSec=3\nMemoryMax=512M\nNoNewPrivileges=true\nProtectHome=true\nProtectSystem=full\n\n[Install]\nWantedBy=multi-user.target"
+        }
+      },
+      {
+        "title": "Tìm lỗi mạng theo từng lớp",
+        "text": "Đi từ dưới lên. Tên miền ra đúng IP chưa: dig. Cổng có ai nghe không: ss -tlnp. Nghe ở 127.0.0.1 hay 0.0.0.0, đây là lỗi rất hay gặp. Từ máy khác vào được không: nc -vz host 443. Ứng dụng trả gì: curl -v. \"Connection refused\" là tới được máy mà không ai nghe. \"Timed out\" thường là tường lửa."
       }
     ],
     "case": {
@@ -77,8 +89,38 @@
         ],
         "answer": 0,
         "explanation": "Hỏng giữa chừng thì bản sao lưu cũ vẫn nguyên vẹn."
+      },
+      {
+        "question": "Ứng dụng trong máy gọi được, máy khác báo \"connection refused\". Xem gì trước?",
+        "options": [
+          "Dung lượng ổ đĩa còn trống",
+          "Nó đang nghe ở 127.0.0.1 hay 0.0.0.0",
+          "Tên miền của máy đã trỏ đúng địa chỉ IP chưa"
+        ],
+        "answer": 1,
+        "explanation": "Nghe ở 127.0.0.1 thì chỉ trong máy mới vào được."
+      },
+      {
+        "question": "Vì sao dùng systemd thay cho nohup node server.js &?",
+        "options": [
+          "Tự khởi động lại khi chết và khi máy bật lại",
+          "Cho tiến trình nhiều CPU và bộ nhớ hơn bình thường",
+          "Không cần cài Node trên máy"
+        ],
+        "answer": 0,
+        "explanation": "Thêm nữa là gom log và giới hạn tài nguyên."
       }
     ],
+    "task": {
+      "title": "Dựng một máy chủ từ đầu",
+      "text": "Dùng máy ảo hoặc một máy thuê rẻ.",
+      "checks": [
+        "Đăng nhập bằng khoá, tắt đăng nhập bằng mật khẩu, chỉ mở cổng cần thiết.",
+        "Ứng dụng chạy bằng systemd, tự sống lại khi bị kill -9.",
+        "Log không làm đầy đĩa.",
+        "Viết lại các bước thành một script chạy được trên máy mới."
+      ]
+    },
     "terms": [
       {
         "term": "tải trung bình",
@@ -95,6 +137,10 @@
       {
         "term": "SIGKILL",
         "meaning": "Tín hiệu dừng ngay lập tức, chương trình không kịp dọn dẹp."
+      },
+      {
+        "term": "systemd",
+        "meaning": "Trình quản lý dịch vụ của Linux: khởi động cùng máy, tự chạy lại, gom log."
       }
     ]
   },
@@ -116,6 +162,18 @@
       {
         "title": "Tiến trình số 1 và tín hiệu tắt",
         "text": "docker stop gửi SIGTERM cho tiến trình số 1, chờ 10 giây rồi ép tắt. Viết CMD npm start dạng chuỗi thì số 1 là shell, tín hiệu thường không tới ứng dụng, lần nào tắt cũng mất đủ 10 giây và cắt ngang request. Dùng dạng mảng, hoặc thêm --init để có tiến trình dọn dẹp."
+      },
+      {
+        "title": "Compose cho cả nhóm",
+        "text": "Một lệnh là có đủ database, cache, ứng dụng. depends_on chỉ chờ container mở, muốn chờ database sẵn sàng thì phải thêm healthcheck và condition. Dùng volume có tên cho dữ liệu, gắn thư mục code vào khi phát triển. File compose.override.yaml giữ phần riêng cho máy lập trình viên.",
+        "code": {
+          "language": "yaml",
+          "text": "services:\n  app:\n    build: .\n    environment: { DB_HOST: db }\n    depends_on:\n      db: { condition: service_healthy }\n    develop:\n      watch:\n        - { action: sync, path: ./src, target: /app/src }\n        - { action: rebuild, path: package.json }\n  db:\n    image: postgres:18\n    environment: { POSTGRES_PASSWORD: dev }\n    volumes: ['data:/var/lib/postgresql']\n    healthcheck:\n      test: ['CMD-SHELL', 'pg_isready -U postgres']\n      interval: 3s\n      retries: 20\nvolumes: { data: {} }"
+        }
+      },
+      {
+        "title": "Tìm lỗi trong container",
+        "text": "docker logs -f xem log. docker exec -it app sh vào bên trong. docker inspect xem cấu hình thật, mã thoát và có bị giết vì hết bộ nhớ không. Container chết ngay khi mở thì chạy lại với --entrypoint sh để nhìn. Trong container, localhost là chính nó, gọi container khác phải dùng tên dịch vụ."
       }
     ],
     "case": {
@@ -168,8 +226,38 @@
         ],
         "answer": 0,
         "explanation": "Lớp cài thư viện được dùng lại khi package.json không đổi."
+      },
+      {
+        "question": "Ứng dụng trong container gọi localhost:5432 mà không thấy database. Vì sao?",
+        "options": [
+          "PostgreSQL không chạy được trong Docker",
+          "Cổng 5432 của container chưa được mở ra máy ngoài",
+          "localhost trong container là chính container đó"
+        ],
+        "answer": 2,
+        "explanation": "Dùng tên dịch vụ, ví dụ db:5432."
+      },
+      {
+        "question": "depends_on: [db] mà ứng dụng vẫn lỗi vì database chưa sẵn sàng. Thiếu gì?",
+        "options": [
+          "healthcheck và condition: service_healthy",
+          "Đặt restart: always cho cả hai dịch vụ trong file",
+          "Đổi thứ tự hai dịch vụ trong file"
+        ],
+        "answer": 0,
+        "explanation": "depends_on mặc định chỉ chờ container được mở."
       }
     ],
+    "task": {
+      "title": "Đóng gói một dự án của bạn",
+      "text": "Viết Dockerfile và compose để người khác chỉ cần một lệnh.",
+      "checks": [
+        "Clone về, docker compose up là chạy, không cần cài gì thêm.",
+        "Image chạy thật dưới 200 MB, không chạy bằng root.",
+        "Sửa một dòng code rồi build lại dưới 15 giây.",
+        "docker compose down rồi up lại, dữ liệu vẫn còn."
+      ]
+    },
     "terms": [
       {
         "term": "Namespace",
@@ -190,6 +278,10 @@
       {
         "term": "musl",
         "meaning": "Thư viện C nhỏ mà Alpine dùng thay cho glibc, đôi khi làm phần mềm chạy khác đi."
+      },
+      {
+        "term": "healthcheck",
+        "meaning": "Lệnh Docker chạy định kỳ để biết container đã sẵn sàng hay chưa."
       }
     ]
   },
@@ -215,6 +307,18 @@
       {
         "title": "Test với database thật",
         "text": "SQLite trong bộ nhớ nhanh nhưng khác MySQL ở kiểu dữ liệu, khoá và câu lệnh. Test chạy bằng SQLite đạt vẫn có thể hỏng trên máy chủ. Trên CI, chạy với đúng loại database dùng thật. Mỗi test nằm trong một transaction rồi huỷ, nên vẫn nhanh. Dữ liệu tạo bằng factory, chỉ khai những gì liên quan tới test đó."
+      },
+      {
+        "title": "Test sống sót qua refactor",
+        "text": "Test nên nói về hành vi: \"hết hạn thì mã không dùng được\". Đừng kiểm tra hàm nội bộ nào được gọi mấy lần, vì đổi cách viết là đỏ dù kết quả đúng. Đặt tên test như một câu mô tả luật. Mỗi test tự tạo dữ liệu nó cần, chỉ ghi ra phần quan trọng với ca đó.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Hàm dựng dữ liệu: mặc định hợp lệ, mỗi test chỉ đổi thứ nó quan tâm. */\nconst voucher = (extra = {}) => ({ code: 'TET', percent: 10, minTotal: 0, expiresAt: '2026-12-31', ...extra })\n\nconst discount = (v, total, today) => (today > v.expiresAt || total < v.minTotal ? 0 : Math.round((total * v.percent) / 100))\n\ntest('mã hết hạn thì không giảm', () => {\n  expect(discount(voucher({ expiresAt: '2026-01-01' }), 100_000, '2026-01-02')).toBe(0)\n})\ntest('ngày cuối vẫn còn dùng được', () => {\n  expect(discount(voucher({ expiresAt: '2026-01-01' }), 100_000, '2026-01-01')).toBe(10_000)\n})"
+        }
+      },
+      {
+        "title": "Test giao diện không vỡ vặt",
+        "text": "Tìm phần tử theo vai trò và chữ, không theo class CSS. Chờ một điều kiện, đừng ngủ hai giây. Chỉ giữ test trình duyệt cho vài luồng sống còn như đăng nhập, mua hàng. Bật lưu vết (trace) của Playwright khi hỏng, bạn sẽ xem lại được từng bước trên CI."
       }
     ],
     "case": {
@@ -267,8 +371,38 @@
         ],
         "answer": 0,
         "explanation": "Bấm lần lượt thì không có hai việc xảy ra cùng lúc."
+      },
+      {
+        "question": "Đổi tên một hàm nội bộ, kết quả không đổi mà 30 test đỏ. Nói lên điều gì?",
+        "options": [
+          "Hàm đó không nên đổi tên",
+          "Test đang bám vào cách viết, không phải hành vi",
+          "Test đang quá ít nên mỗi test phải kiểm tra nhiều thứ"
+        ],
+        "answer": 1,
+        "explanation": "Test tốt chỉ đỏ khi hành vi thay đổi."
+      },
+      {
+        "question": "Test trình duyệt có dòng chờ hai giây rồi mới bấm. Nên thay bằng gì?",
+        "options": [
+          "Chờ mười giây, vì CI thường chậm hơn máy mình",
+          "Bỏ luôn test đó",
+          "Chờ tới khi nút hiện ra và bấm được"
+        ],
+        "answer": 2,
+        "explanation": "Ngủ cố định vừa chậm vừa vẫn có lúc hỏng."
       }
     ],
+    "task": {
+      "title": "Viết test cho một hàm bạn từng viết sai",
+      "text": "Chọn một phần nghiệp vụ có nhiều nhánh trong dự án cũ.",
+      "checks": [
+        "Viết test trước cho hành vi hiện tại, kể cả chỗ kỳ lạ.",
+        "Viết lại hàm cho gọn mà không sửa test nào.",
+        "Có ca biên: rỗng, bằng đúng mốc, vượt mốc một đơn vị.",
+        "Cố ý làm sai một dòng trong hàm, phải có test đỏ."
+      ]
+    },
     "terms": [
       {
         "term": "đồng hồ giả",
@@ -281,6 +415,10 @@
       {
         "term": "Mock",
         "meaning": "Bản giả của một thứ bên ngoài, có ghi lại đã được gọi thế nào."
+      },
+      {
+        "term": "trace",
+        "meaning": "Bản ghi lại từng bước của test trình duyệt để xem lại khi hỏng."
       }
     ]
   },
@@ -302,6 +440,18 @@
       {
         "title": "Đo việc phát hành",
         "text": "Bốn số thường dùng (DORA): bao lâu phát hành một lần, từ lúc commit tới lúc chạy thật mất bao lâu, bao nhiêu phần trăm lần phát hành gây sự cố, và mất bao lâu để hồi phục. Phát hành nhỏ và thường xuyên giúp cả bốn cùng tốt lên, vì lỗi nằm trong vài chục dòng thay vì vài nghìn."
+      },
+      {
+        "title": "Bí mật trong đường ống",
+        "text": "Không để khoá trong file cấu hình hay in ra log. Dùng kho bí mật của nền tảng, chia theo môi trường, và chỉ bước cần mới đọc được. Tốt hơn nữa là không có khoá dài hạn: dùng OIDC để lấy quyền tạm vài phút. Người mở pull request từ bên ngoài không được chạm tới bí mật."
+      },
+      {
+        "title": "Có đường quay lại trước khi đi tới",
+        "text": "Trước khi phát hành phải trả lời được: quay lại bằng lệnh nào, mất bao lâu, ai được bấm. Giữ vài bản gần nhất sẵn trên kho image. Thay đổi database phải chạy được với cả bản cũ lẫn bản mới, nếu không quay lại code cũng vô ích. Diễn tập quay lại khi mọi thứ đang bình thường.",
+        "code": {
+          "language": "bash",
+          "text": "#!/usr/bin/env bash\nset -euo pipefail\n# Phát hành, tự kiểm tra, hỏng thì tự quay lại bản trước\nprevious=$(cat current-version)\nrelease() { IMAGE_TAG=\"$1\" docker compose up -d --wait app && echo \"$1\" > current-version; }\n\nif release \"$1\" && curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:8080/healthz; then\n  echo \"Đã lên bản $1\"\nelse\n  echo \"Bản $1 hỏng, quay lại $previous\" >&2\n  release \"$previous\"\n  exit 1\nfi"
+        }
       }
     ],
     "case": {
@@ -354,8 +504,38 @@
         ],
         "answer": 2,
         "explanation": "Không đo thì mở 5% hay 100% cũng không biết khác gì."
+      },
+      {
+        "question": "Trước khi phát hành, câu hỏi nào quan trọng nhất phải trả lời được?",
+        "options": [
+          "Nếu hỏng thì quay lại bằng cách nào, mất bao lâu",
+          "Bản này đã được bao nhiêu người trong nhóm duyệt qua",
+          "Ai là người viết nhiều commit nhất"
+        ],
+        "answer": 0,
+        "explanation": "Có đường lùi thì mới dám đi nhanh."
+      },
+      {
+        "question": "Quay lại image cũ mà ứng dụng vẫn lỗi. Lý do hay gặp nhất?",
+        "options": [
+          "Image cũ dùng lại cấu hình của lần chạy đầu tiên",
+          "Database đã đổi theo cách bản cũ không hiểu",
+          "Người dùng chưa xoá cache"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi thay đổi database phải hợp với cả bản trước đó."
       }
     ],
+    "task": {
+      "title": "Từ lúc đẩy code tới lúc lên máy chủ",
+      "text": "Dựng đường ống cho một dự án của bạn.",
+      "checks": [
+        "Gộp vào main là tự lên môi trường thử, bấm duyệt thì lên bản thật.",
+        "Cùng một image đi qua cả hai môi trường.",
+        "Bản hỏng tự quay lại, có thử thật bằng một bản cố ý hỏng.",
+        "Đo được từ lúc gộp tới lúc khách dùng mất bao lâu."
+      ]
+    },
     "terms": [
       {
         "term": "Canary",
@@ -368,6 +548,10 @@
       {
         "term": "DORA",
         "meaning": "Bộ bốn số đo việc phát hành: tần suất, thời gian, tỷ lệ gây lỗi, thời gian hồi phục."
+      },
+      {
+        "term": "OIDC",
+        "meaning": "Cách để đường ống xin quyền tạm thời từ cloud mà không cần cất khoá."
       }
     ]
   },
@@ -389,6 +573,18 @@
       {
         "title": "Những khoản tiền hay quên",
         "text": "Tiền truyền dữ liệu ra internet và giữa các AZ. NAT Gateway tính theo giờ và theo dung lượng, máy trong mạng riêng tải S3 qua nó rất tốn, dùng VPC endpoint cho S3 thì miễn phí. Ổ đĩa và IP không gắn vào đâu vẫn tính tiền. Log giữ mãi mãi. Đặt cảnh báo ngân sách ngay ngày đầu."
+      },
+      {
+        "title": "Chọn dịch vụ theo việc phải trông",
+        "text": "Càng nhiều thứ AWS lo thì bạn càng ít phải trông, đổi lại ít tuỳ chỉnh. Web chạy bằng container: ECS Fargate. Việc chạy ngắn theo sự kiện: Lambda. Database: RDS, đừng tự cài lên EC2 nếu không có lý do. File: S3. Hàng đợi: SQS. Bắt đầu bằng năm dịch vụ này là đủ cho phần lớn sản phẩm.",
+        "code": {
+          "language": "bash",
+          "text": "# Đang đăng nhập bằng ai, ở tài khoản nào. Gõ trước mọi lệnh nguy hiểm.\naws sts get-caller-identity\n\n# Link tải lên có hạn: trình duyệt gửi file thẳng tới S3, máy chủ không phải nhận\naws s3 presign s3://shop-uploads/invoice.pdf --expires-in 300\n\n# Tháng này tiêu vào đâu\naws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-27 \\\n  --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE"
+        }
+      },
+      {
+        "title": "Security group và mạng cơ bản",
+        "text": "Security group là tường lửa gắn vào từng máy, mặc định chặn mọi đường vào. Cho phép theo nhóm khác thay vì theo IP: database chỉ nhận từ nhóm của ứng dụng. Mở cổng 22 hay 3306 cho 0.0.0.0/0 là bị dò trong vài phút. Cần vào máy thì dùng Session Manager, không cần mở cổng nào."
       }
     ],
     "case": {
@@ -441,8 +637,38 @@
         ],
         "answer": 0,
         "explanation": "Sao lưu giúp khôi phục, nhưng không giúp web tiếp tục chạy ngay."
+      },
+      {
+        "question": "Database chỉ nên cho ai kết nối tới?",
+        "options": [
+          "Mọi địa chỉ, miễn là có mật khẩu mạnh",
+          "Địa chỉ IP nhà của từng lập trình viên",
+          "Security group của máy chủ ứng dụng"
+        ],
+        "answer": 2,
+        "explanation": "Cho phép theo nhóm thì thêm máy mới không phải sửa luật."
+      },
+      {
+        "question": "Người dùng tải video 2 GB lên. Cách nào không làm máy chủ của bạn nghẽn?",
+        "options": [
+          "Cấp link có hạn để trình duyệt gửi thẳng lên S3",
+          "Nhận file vào máy chủ theo từng khúc rồi chuyển tiếp",
+          "Lưu file vào cột BLOB của database"
+        ],
+        "answer": 0,
+        "explanation": "Máy chủ chỉ ký link, dữ liệu không đi qua nó."
       }
     ],
+    "task": {
+      "title": "Đưa một ứng dụng nhỏ lên AWS",
+      "text": "Có web, database, và chỗ chứa ảnh.",
+      "checks": [
+        "Đặt cảnh báo chi phí 5 đô trước khi tạo bất cứ thứ gì.",
+        "Database không có địa chỉ công khai.",
+        "Ảnh tải thẳng lên S3 bằng link có hạn, bucket không công khai.",
+        "Viết danh sách những thứ cần xoá, và xoá sạch khi xong."
+      ]
+    },
     "terms": [
       {
         "term": "AZ",
@@ -463,6 +689,10 @@
       {
         "term": "ECS Fargate",
         "meaning": "Dịch vụ chạy container mà không phải quản lý máy chủ."
+      },
+      {
+        "term": "Security group",
+        "meaning": "Tường lửa gắn vào từng máy, mặc định chặn mọi đường vào."
       }
     ]
   },
@@ -484,6 +714,18 @@
       {
         "title": "Không rớt request khi thay bản",
         "text": "Pod bị tắt và việc gỡ nó khỏi danh sách nhận request diễn ra song song, nên vài request vẫn tới pod đang tắt. Chờ vài giây ở preStop, rồi ứng dụng xử lý SIGTERM cho êm. PodDisruptionBudget giữ lại số bản tối thiểu khi bảo trì máy."
+      },
+      {
+        "title": "Cấu hình và bí mật",
+        "text": "ConfigMap cho cấu hình thường, Secret cho mật khẩu. Secret chỉ được mã hoá dạng base64, ai đọc được là thấy, nên phải giới hạn quyền và bật mã hoá lưu trữ. Đổi ConfigMap không làm pod khởi động lại. Mẹo hay dùng là gắn mã băm của cấu hình vào annotation của pod, cấu hình đổi thì pod được thay.",
+        "code": {
+          "language": "yaml",
+          "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: shop }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: shop } }\n  template:\n    metadata:\n      labels: { app: shop }\n      annotations: { checksum/config: \"3f9a1c\" } # đổi theo nội dung ConfigMap\n    spec:\n      containers:\n        - name: app\n          image: ghcr.io/team/shop:1.8.2\n          envFrom: [{ configMapRef: { name: shop-config } }]\n          env:\n            - name: DB_PASSWORD\n              valueFrom: { secretKeyRef: { name: shop-db, key: password } }"
+        }
+      },
+      {
+        "title": "Trình tự tìm lỗi",
+        "text": "get pods xem trạng thái. describe pod xem phần Events ở cuối, phần lớn câu trả lời nằm đó. logs --previous xem lần chết trước. Service không tới được pod thì xem get endpointslices, rỗng nghĩa là nhãn không khớp hoặc pod chưa sẵn sàng. Pending là thiếu chỗ, ImagePullBackOff là sai tên image hoặc thiếu quyền."
       }
     ],
     "case": {
@@ -536,8 +778,38 @@
         ],
         "answer": 1,
         "explanation": "Không có cờ này thì chỉ thấy log của lần chạy hiện tại."
+      },
+      {
+        "question": "Service có mà gọi không tới. get endpointslices thấy rỗng. Nghĩa là gì?",
+        "options": [
+          "Cụm hết địa chỉ IP",
+          "Không pod nào khớp nhãn hoặc sẵn sàng",
+          "Service và pod đang nằm ở hai node khác nhau"
+        ],
+        "answer": 1,
+        "explanation": "So selector của Service với nhãn của pod, rồi xem readiness."
+      },
+      {
+        "question": "Đổi ConfigMap mà ứng dụng vẫn dùng giá trị cũ. Vì sao?",
+        "options": [
+          "ConfigMap mất vài giờ mới được chép tới mọi node trong cụm",
+          "Phải xoá cả cụm rồi tạo lại",
+          "Biến môi trường chỉ được nạp lúc pod khởi động"
+        ],
+        "answer": 2,
+        "explanation": "Thay pod bằng kubectl rollout restart, hoặc gắn mã băm vào annotation."
       }
     ],
+    "task": {
+      "title": "Chạy ứng dụng của bạn trên kind",
+      "text": "kind tạo một cụm Kubernetes trong Docker trên máy bạn.",
+      "checks": [
+        "Ba bản chạy, có đủ kiểm tra sức khoẻ, request và limit.",
+        "Đổi phiên bản trong lúc có tải mà không rớt request nào.",
+        "Cố ý gây ra và sửa: ImagePullBackOff, CrashLoopBackOff, Pending, Service rỗng.",
+        "Đổi ConfigMap thì pod tự được thay."
+      ]
+    },
     "terms": [
       {
         "term": "Readiness",
@@ -558,6 +830,14 @@
       {
         "term": "PodDisruptionBudget",
         "meaning": "Quy định số pod tối thiểu phải còn chạy khi bảo trì máy."
+      },
+      {
+        "term": "ConfigMap",
+        "meaning": "Nơi giữ cấu hình thường của ứng dụng trong cụm."
+      },
+      {
+        "term": "endpointslices",
+        "meaning": "Danh sách địa chỉ pod mà một Service đang gửi tới."
       }
     ]
   },
@@ -583,6 +863,18 @@
       {
         "title": "for_each thay cho count",
         "text": "count đánh số thứ tự. Xoá phần tử ở giữa thì mọi phần tử sau bị dồn số, và Terraform sửa hoặc tạo lại chúng. for_each dùng tên làm khoá, xoá cái nào chỉ ảnh hưởng cái đó."
+      },
+      {
+        "title": "Biến, kết quả và kiểm tra dữ liệu vào",
+        "text": "Biến có kiểu, có mô tả và có luật kiểm tra thì người dùng sai được báo ngay lúc plan. Đánh dấu sensitive để giá trị không hiện ra màn hình, nhưng nó vẫn nằm trong state. Khoá phiên bản provider và commit file .terraform.lock.hcl để mọi người chạy giống nhau.",
+        "code": {
+          "language": "hcl",
+          "text": "variable \"environment\" {\n  type        = string\n  description = \"Môi trường: dev, staging hoặc prod\"\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"Chỉ nhận dev, staging hoặc prod.\"\n  }\n}\n\nresource \"aws_db_instance\" \"main\" {\n  instance_class      = var.environment == \"prod\" ? \"db.m7g.large\" : \"db.t4g.micro\"\n  deletion_protection = var.environment == \"prod\"\n  # ...\n  lifecycle {\n    prevent_destroy = true # plan có lệnh xoá là dừng\n  }\n}"
+        }
+      },
+      {
+        "title": "Đọc plan như đọc code",
+        "text": "Dấu + là tạo, ~ là sửa tại chỗ, - là xoá, -/+ là xoá rồi tạo lại. Dòng cuối đếm số lượng, số xoá khác 0 thì phải hiểu vì sao. Lưu plan ra file rồi apply đúng file đó, để thứ được duyệt cũng là thứ được chạy. Đừng dùng -target thường xuyên, nó che mất phần còn lại."
       }
     ],
     "case": {
@@ -635,8 +927,38 @@
         ],
         "answer": 2,
         "explanation": "count dựa vào số thứ tự, for_each dựa vào tên."
+      },
+      {
+        "question": "Plan có dòng -/+ cạnh database. Nghĩa là gì?",
+        "options": [
+          "Sẽ xoá rồi tạo lại, mất dữ liệu",
+          "Sẽ sửa tại chỗ, có thể phải khởi động lại",
+          "Sẽ tạo thêm một bản sao"
+        ],
+        "answer": 0,
+        "explanation": "Dừng lại tìm thuộc tính có ghi \"forces replacement\"."
+      },
+      {
+        "question": "Đánh dấu biến là sensitive thì mật khẩu còn lộ ở đâu?",
+        "options": [
+          "Trên màn hình lúc chạy plan",
+          "Trong file state",
+          "Không lộ ở đâu nữa"
+        ],
+        "answer": 1,
+        "explanation": "sensitive chỉ ẩn khi in ra. State phải được giới hạn quyền đọc."
       }
     ],
+    "task": {
+      "title": "Hạ tầng cho một trang web",
+      "text": "Mạng, máy chủ, database và tên miền, viết bằng Terraform.",
+      "checks": [
+        "State để ở kho từ xa, có khoá.",
+        "Tạo được môi trường thử và bản thật từ cùng code.",
+        "Xoá sạch rồi tạo lại trong một lệnh.",
+        "CI chạy fmt, validate và plan trên pull request."
+      ]
+    },
     "terms": [
       {
         "term": "state",
@@ -653,6 +975,10 @@
       {
         "term": "module",
         "meaning": "Nhóm cấu hình đóng gói lại để dùng nhiều nơi."
+      },
+      {
+        "term": "sensitive",
+        "meaning": "Dấu bảo Terraform không in giá trị ra màn hình, nhưng nó vẫn nằm trong state."
       }
     ]
   },
@@ -674,6 +1000,18 @@
       {
         "title": "Nối log, số đo và dấu vết",
         "text": "Số đo cho biết có chuyện, dấu vết (trace) chỉ ra chậm ở chặng nào, log nói chính xác chuyện gì. Muốn nối được thì mỗi request có một mã, truyền qua mọi dịch vụ, cả qua hàng đợi, và in trong mọi dòng log. OpenTelemetry là chuẩn chung cho việc này."
+      },
+      {
+        "title": "Bốn tín hiệu và cách đặt tên số đo",
+        "text": "Bắt đầu với bốn thứ: số request, tỷ lệ lỗi, độ trễ, mức đầy của tài nguyên. Counter chỉ tăng, dùng rate để ra tốc độ. Gauge lên xuống được. Histogram cho phân vị. Đặt đơn vị vào tên: http_request_duration_seconds. Nhãn chỉ nên có ít giá trị khác nhau, như phương thức, đường dẫn mẫu, mã trạng thái.",
+        "code": {
+          "language": "promql",
+          "text": "# Tỷ lệ lỗi 5 phút gần nhất\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))\n\n# p95 theo từng đường dẫn\nhistogram_quantile(0.95,\n  sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))\n\n# Đĩa sẽ đầy trong 4 giờ tới nếu cứ đà này\npredict_linear(node_filesystem_avail_bytes{mountpoint=\"/\"}[1h], 4 * 3600) < 0"
+        }
+      },
+      {
+        "title": "Log có cấu trúc",
+        "text": "Ghi JSON với tên trường cố định, đừng ghép câu. Có order_id riêng thì lọc được, còn \"Đơn 42 lỗi\" thì phải dò chữ. Mỗi dòng có mức độ, thời điểm, mã theo dõi. Không ghi mật khẩu, token, số thẻ. Một lỗi chỉ ghi một lần ở nơi xử lý nó, không ghi ở mọi tầng nó đi qua."
       }
     ],
     "case": {
@@ -726,8 +1064,38 @@
         ],
         "answer": 0,
         "explanation": "Thông tin chi tiết từng người nên để trong log hoặc trace."
+      },
+      {
+        "question": "Prometheus có counter http_requests_total. Muốn số request mỗi giây thì sao?",
+        "options": [
+          "Lấy giá trị hiện tại chia cho số giây đã chạy",
+          "Chia counter cho 60",
+          "Dùng rate(http_requests_total[5m])"
+        ],
+        "answer": 2,
+        "explanation": "Counter chỉ tăng từ lúc khởi động, rate tính tốc độ và xử lý cả lúc nó về 0."
+      },
+      {
+        "question": "Dòng log nào dễ tìm kiếm nhất?",
+        "options": [
+          "{\"level\":\"error\",\"event\":\"payment_failed\",\"order_id\":42}",
+          "Lỗi rồi!!! đơn 42 thanh toán không được",
+          "payment error at 42 (see above)"
+        ],
+        "answer": 0,
+        "explanation": "Trường có tên cố định thì lọc và đếm được."
       }
     ],
+    "task": {
+      "title": "Theo dõi ứng dụng của bạn",
+      "text": "Chạy Prometheus và Grafana bằng Docker cạnh một API.",
+      "checks": [
+        "Bảng theo dõi có bốn tín hiệu, mở ra là biết đang ổn hay không.",
+        "Một cảnh báo theo triệu chứng, có link tới cách xử lý.",
+        "Cố ý làm chậm database, tìm ra nguyên nhân chỉ bằng bảng và log.",
+        "Log lọc được theo mã đơn."
+      ]
+    },
     "terms": [
       {
         "term": "SLO",
@@ -748,6 +1116,14 @@
       {
         "term": "trace",
         "meaning": "Dấu vết một request đi qua những dịch vụ nào, mỗi chặng mất bao lâu."
+      },
+      {
+        "term": "Counter",
+        "meaning": "Số đo chỉ tăng, như tổng số request từ lúc khởi động."
+      },
+      {
+        "term": "Histogram",
+        "meaning": "Số đo chia giá trị vào từng khoảng, dùng để tính p95, p99."
       }
     ]
   },
@@ -769,6 +1145,18 @@
       {
         "title": "Lỗi chỉ thỉnh thoảng mới có",
         "text": "Đừng đặt breakpoint thường, vì dừng lại làm mất điều kiện gây lỗi. Dùng logpoint để in ra mà không dừng, breakpoint có điều kiện để chỉ dừng khi id đúng bằng cái đang lỗi. Ghi lại giờ, dữ liệu vào, thứ tự sự kiện, rồi tìm điểm chung giữa các lần lỗi."
+      },
+      {
+        "title": "Breakpoint có điều kiện và logpoint",
+        "text": "Breakpoint thường dừng mọi lần. Bấm chuột phải để thêm điều kiện, như order.id === 90412, hoặc dừng ở lần thứ 500. Logpoint in ra giá trị mà không dừng và không phải sửa code. Dừng khi có exception, kể cả đã được bắt, giúp thấy lỗi đang bị nuốt ở đâu.",
+        "code": {
+          "language": "json",
+          "text": "{\n  \"version\": \"0.2.0\",\n  \"configurations\": [\n    {\n      \"type\": \"node\", \"request\": \"launch\", \"name\": \"Test file đang mở\",\n      \"program\": \"${workspaceFolder}/node_modules/vitest/vitest.mjs\",\n      \"args\": [\"run\", \"${relativeFile}\"],\n      \"autoAttachChildProcesses\": true,\n      \"skipFiles\": [\"<node_internals>/**\", \"**/node_modules/**\"],\n      \"console\": \"integratedTerminal\"\n    }\n  ]\n}"
+        }
+      },
+      {
+        "title": "Tìm lỗi như làm thí nghiệm",
+        "text": "Viết ra điều bạn tin, rồi tìm cách chứng minh nó sai. Mỗi lần chỉ đổi một thứ. Chia đôi phạm vi: dữ liệu vào đúng chưa, ra khỏi database đúng chưa, tới giao diện đúng chưa. Ghi lại những gì đã thử, vì sau hai tiếng bạn sẽ thử lại cái cũ. Kẹt 30 phút thì kể cho người khác nghe, thường kể xong là tự thấy."
       }
     ],
     "case": {
@@ -821,8 +1209,38 @@
         ],
         "answer": 0,
         "explanation": "Lỗi thỉnh thoảng mới có thì một lần chạy tốt không nói lên gì."
+      },
+      {
+        "question": "Muốn in giá trị biến ở một dòng mà không sửa code và không dừng chương trình. Dùng gì?",
+        "options": [
+          "Breakpoint thường",
+          "Logpoint",
+          "Khởi động lại trình soạn thảo"
+        ],
+        "answer": 1,
+        "explanation": "Không có console.log nào bị bỏ quên trong commit."
+      },
+      {
+        "question": "Đang tìm lỗi, bạn đổi cùng lúc ba thứ và lỗi biến mất. Vấn đề là gì?",
+        "options": [
+          "Không có vấn đề, lỗi đã hết",
+          "Phải đổi thêm thứ thứ tư cho chắc",
+          "Không biết thứ nào đã sửa được lỗi"
+        ],
+        "answer": 2,
+        "explanation": "Có thể hai trong ba thay đổi là thừa, hoặc chỉ che lỗi đi."
       }
     ],
+    "task": {
+      "title": "Nhật ký tìm một lỗi thật",
+      "text": "Lần tới gặp lỗi khó, hãy ghi lại từng bước.",
+      "checks": [
+        "Mô tả lỗi và cách thấy lại nó trong ba câu.",
+        "Mỗi giả thuyết một dòng: cách kiểm tra và kết quả.",
+        "Dùng ít nhất một lần breakpoint có điều kiện hoặc logpoint.",
+        "Kết thúc bằng một test đỏ trước khi sửa, xanh sau khi sửa."
+      ]
+    },
     "terms": [
       {
         "term": "flame graph",

@@ -21,6 +21,18 @@
       {
         "title": "Tin được ai đã commit",
         "text": "Tên và email trong commit ai cũng khai tuỳ ý được. Ký commit bằng khoá SSH hoặc GPG thì máy chủ xác nhận được. Kèm quy tắc bảo vệ nhánh: bắt buộc qua pull request, không cho đẩy đè, và lịch sử thay đổi quyền được ghi lại."
+      },
+      {
+        "title": "Quy ước commit phục vụ máy và người",
+        "text": "Commit có dạng cố định thì sinh được ghi chú phát hành và tự tăng phiên bản. Nhưng lợi ích lớn hơn là phần thân: vì sao làm vậy, đã thử gì. Ba năm sau người đang điều tra chỉ có dòng đó. Kiểm tra định dạng bằng hook hoặc trên CI, và chỉ siết ở tiêu đề của pull request nếu nhóm gộp kiểu squash.",
+        "code": {
+          "language": "text",
+          "text": "fix(cart): chặn tạo hai đơn khi bấm nhanh\n\nNút Thanh toán bị khoá ở giao diện nhưng hai tab vẫn gửi được cùng lúc.\nThêm ràng buộc UNIQUE (user_id, request_id) vì khoá Redis mất khi Redis\nkhởi động lại (xem sự cố 12/11).\n\nĐã thử: SELECT ... FOR UPDATE, chậm gấp ba lúc cao điểm.\nFixes #412"
+        }
+      },
+      {
+        "title": "Viết lại lịch sử của cả nhóm",
+        "text": "Đôi khi buộc phải làm: xoá file bí mật, tách một thư mục thành repo riêng. Chọn thời điểm, khoá đẩy, gộp hoặc đóng hết nhánh đang mở, sao lưu bản gốc, rồi mới chạy git filter-repo. Mọi người phải clone lại, vì ai đẩy từ bản cũ là đưa lịch sử cũ trở lại. Viết hướng dẫn ba dòng và gửi trước một ngày."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 1,
         "explanation": "Máy đó vẫn còn commit cũ, chỉ cần đặt nhánh vào lại."
+      },
+      {
+        "question": "Phần nào của một commit có giá trị nhất sau ba năm?",
+        "options": [
+          "Danh sách các file đã sửa",
+          "Lý do và những cách đã thử",
+          "Số thứ tự của commit trong ngày"
+        ],
+        "answer": 1,
+        "explanation": "File đã sửa thì Git luôn biết, lý do thì chỉ người viết biết."
+      },
+      {
+        "question": "Vừa viết lại lịch sử để xoá bí mật. Vì sao mọi người phải clone lại?",
+        "options": [
+          "Vì mật khẩu GitHub của họ đã đổi",
+          "Vì bản cũ sẽ báo lỗi mã băm và không mở được nữa",
+          "Vì đẩy từ bản cũ sẽ đưa lịch sử cũ trở lại"
+        ],
+        "answer": 2,
+        "explanation": "Và khoá đã lộ vẫn phải thu hồi, dù lịch sử đã sạch."
       }
     ],
+    "task": {
+      "title": "Khảo cổ một dòng code khó hiểu",
+      "text": "Tìm trong một dự án lớn một đoạn trông thừa hoặc kỳ lạ.",
+      "checks": [
+        "Lần ra commit, pull request, issue đã sinh ra nó.",
+        "Kết luận còn cần hay không, có bằng chứng.",
+        "Nếu bỏ, viết commit mà người ba năm sau đọc hiểu được.",
+        "Đo: bao nhiêu phần trăm commit gần đây của dự án trả lời được câu \"vì sao\"."
+      ]
+    },
     "terms": [
       {
         "term": "Conventional Commits",
@@ -91,6 +133,10 @@
       {
         "term": "git blame",
         "meaning": "Lệnh cho biết mỗi dòng do ai sửa, trong commit nào."
+      },
+      {
+        "term": "git filter-repo",
+        "meaning": "Công cụ viết lại toàn bộ lịch sử, dùng để xoá hẳn file hoặc tách thư mục."
       }
     ]
   },
@@ -112,6 +158,18 @@
       {
         "title": "Chứng minh bản chạy từ đâu ra",
         "text": "Bản đang chạy trên máy chủ được build từ commit nào, bởi quy trình nào? Danh sách thành phần (SBOM) và chứng thực nguồn gốc trả lời được. Khi có lỗ hổng lớn được công bố, bạn tìm ra dịch vụ nào dính trong vài phút thay vì vài ngày."
+      },
+      {
+        "title": "Luật nhánh ở cỡ tổ chức",
+        "text": "Đặt bằng tay từng repo thì sau một năm mỗi nơi một kiểu. Dùng ruleset ở mức tổ chức: nhánh chính cần duyệt, cần CI xanh, cấm đẩy đè. Cho phép bỏ qua có ghi lại, cho một nhóm nhỏ, vì lúc sự cố sẽ cần. Chạy ở chế độ chỉ ghi nhận vài tuần trước khi bật thật để biết sẽ chặn ai."
+      },
+      {
+        "title": "Mã nguồn nội bộ như mã nguồn mở",
+        "text": "Đội khác cần sửa thư viện của bạn. Hoặc họ chờ bạn hai tuần, hoặc họ tự gửi pull request. Muốn cách thứ hai chạy được thì cần: hướng dẫn đóng góp, dựng môi trường một lệnh, thời hạn trả lời rõ, và người chịu trách nhiệm có tên. Đo bằng thời gian từ lúc mở tới lúc gộp của người ngoài đội.",
+        "code": {
+          "language": "markdown",
+          "text": "# CONTRIBUTING.md\nChạy thử: `make dev` (cần Docker). Test: `make test`, dưới 3 phút.\n\n| Loại thay đổi              | Cần gì trước                      | Trả lời trong |\n|----------------------------|-----------------------------------|---------------|\n| Sửa lỗi có test            | Gửi thẳng pull request            | 1 ngày        |\n| Thêm tính năng nhỏ         | Mở issue, chờ một người đồng ý    | 2 ngày        |\n| Đổi API đang có người dùng | Viết đề xuất theo mẫu, họp 30 phút | 1 tuần       |\n\nNgười trực tuần này: xem tiêu đề kênh #lib-thanh-toan."
+        }
       }
     ],
     "case": {
@@ -164,8 +222,38 @@
         ],
         "answer": 2,
         "explanation": "Quyền lẻ tích lại theo năm tháng và không ai dám gỡ."
+      },
+      {
+        "question": "Sắp bật luật \"phải có hai người duyệt\" cho 80 repo. Bước nào nên làm trước?",
+        "options": [
+          "Chạy chế độ chỉ ghi nhận để xem sẽ chặn ai",
+          "Bật cho cả 80 repo vào chiều thứ sáu",
+          "Bật cho mười repo lớn nhất trước rồi tới phần còn lại"
+        ],
+        "answer": 0,
+        "explanation": "Có những repo tự động hoá sẽ hỏng mà bạn chưa biết."
+      },
+      {
+        "question": "Đội khác hay chờ bạn hai tuần cho một sửa đổi nhỏ. Đầu tư nào mở được nút thắt?",
+        "options": [
+          "Cho họ quyền đẩy thẳng vào nhánh chính",
+          "Hướng dẫn, dựng một lệnh, thời hạn trả lời rõ",
+          "Chép thư viện sang repo của họ để họ tự sửa bản riêng"
+        ],
+        "answer": 1,
+        "explanation": "Họ tự sửa được, còn bạn vẫn giữ quyền duyệt."
       }
     ],
+    "task": {
+      "title": "Kiểm tra sức khoẻ các repo của một tổ chức",
+      "text": "Dùng API của GitHub trên tài khoản hoặc tổ chức bạn có quyền.",
+      "checks": [
+        "Báo cáo: repo nào không ai chịu trách nhiệm, không có bảo vệ nhánh, còn khoá dài hạn.",
+        "Xếp theo rủi ro, không theo bảng chữ cái.",
+        "Sửa ba thứ rủi ro nhất và tự động hoá việc phát hiện lại.",
+        "Token dùng để quét chỉ có quyền đọc."
+      ]
+    },
     "terms": [
       {
         "term": "CODEOWNERS",
@@ -178,6 +266,10 @@
       {
         "term": "production",
         "meaning": "Môi trường đang phục vụ khách thật."
+      },
+      {
+        "term": "ruleset",
+        "meaning": "Bộ luật bảo vệ nhánh đặt một lần cho nhiều repo của tổ chức."
       }
     ]
   },
@@ -199,6 +291,18 @@
       {
         "title": "Dọn công tắc tính năng",
         "text": "Mười công tắc bật tắt độc lập tạo ra 1.024 tổ hợp, không ai kiểm tra hết. Mỗi công tắc có người chịu trách nhiệm và ngày hết hạn. Tách loại: công tắc phát hành sống vài tuần, công tắc vận hành để tắt khẩn cấp thì giữ lâu, công tắc theo gói khách hàng thì thuộc về nghiệp vụ."
+      },
+      {
+        "title": "Đo xem cách làm nhánh có tốt không",
+        "text": "Tranh luận về Git flow hay trunk sẽ không dứt nếu không có số. Lấy bốn số: tuổi trung bình của nhánh lúc gộp, số dòng mỗi pull request, số lần conflict phải gỡ tay, thời gian từ commit đầu tới lúc khách dùng. Nhánh sống trên ba ngày thường kéo ba số kia xấu theo. Thử đổi một nhóm trong sáu tuần rồi so.",
+        "code": {
+          "language": "bash",
+          "text": "# Tuổi của các nhánh đã gộp gần đây, tính bằng giờ\ngh pr list --state merged --limit 200 --json createdAt,mergedAt,additions,deletions \\\n  --jq '.[] | [((.mergedAt|fromdate) - (.createdAt|fromdate)) / 3600, .additions + .deletions] | @tsv' \\\n  | sort -n | awk '{h[NR]=$1; s+=$2} END {print \"trung vị:\", h[int((NR+1)/2)], \"giờ; dòng trung bình:\", s/NR}'"
+        }
+      },
+      {
+        "title": "Nhiều phiên bản được hỗ trợ cùng lúc",
+        "text": "Phần mềm cài tại chỗ khách hoặc SDK phải vá cho ba phiên bản. Luôn sửa ở main trước rồi đưa ngược về từng nhánh cũ, để không bao giờ có lỗi \"đã sửa ở bản 2 mà bản 4 vẫn bị\". Tự động mở pull request đưa ngược theo nhãn. Công bố ngày hết hỗ trợ, vì mỗi nhánh sống là một khoản nợ hằng tháng."
       }
     ],
     "case": {
@@ -251,8 +355,38 @@
         ],
         "answer": 0,
         "explanation": "Main luôn chạy được và mỗi bước đều quay lại được."
+      },
+      {
+        "question": "Vá lỗi cho ba phiên bản đang hỗ trợ. Thứ tự nào tránh sót nhất?",
+        "options": [
+          "Sửa ở bản cũ nhất rồi gộp dần lên",
+          "Sửa ở main trước rồi đưa ngược về từng bản",
+          "Mỗi bản giao cho một người quen bản đó tự sửa riêng"
+        ],
+        "answer": 1,
+        "explanation": "Main luôn có bản sửa nên phiên bản sau không bị lại."
+      },
+      {
+        "question": "Nhóm tranh cãi mãi về trunk hay Git flow. Cách nào tiến lên được?",
+        "options": [
+          "Bỏ phiếu và theo số đông mãi mãi",
+          "Chọn theo tài liệu của một công ty lớn cùng ngành",
+          "Thử sáu tuần với số đo đã thống nhất trước"
+        ],
+        "answer": 2,
+        "explanation": "Có tiêu chí dừng thì người phản đối cũng dễ đồng ý thử."
       }
     ],
+    "task": {
+      "title": "Đề xuất đổi cách làm nhánh cho một nhóm",
+      "text": "Dùng số liệu của một repo thật.",
+      "checks": [
+        "Bốn số hiện tại, có biểu đồ theo tháng.",
+        "Một đề xuất thử trong sáu tuần, nêu rõ kết quả nào thì dừng lại.",
+        "Những thứ phải có trước: test, công tắc tính năng, CI dưới bao nhiêu phút.",
+        "Dự đoán hai phản đối mạnh nhất và câu trả lời thật lòng."
+      ]
+    },
     "terms": [
       {
         "term": "branch by abstraction",
@@ -265,6 +399,10 @@
       {
         "term": "công tắc tính năng",
         "meaning": "Biến bật tắt một tính năng mà không phải phát hành lại."
+      },
+      {
+        "term": "trunk",
+        "meaning": "Cách làm mà mọi người gộp vào nhánh chính ít nhất mỗi ngày."
       }
     ]
   },
@@ -286,6 +424,18 @@
       {
         "title": "Đổi thứ dùng chung thì theo ba bước",
         "text": "Đổi tên một hàm mà 200 nơi gọi trong một lần thì conflict với mọi người. Bước một thêm hàm mới, hàm cũ gọi sang hàm mới. Bước hai chuyển dần từng nơi gọi. Bước ba xoá hàm cũ khi không còn ai dùng. Mỗi bước nhỏ, không chặn ai."
+      },
+      {
+        "title": "Conflict ở mức ý nghĩa giữa nhiều dịch vụ",
+        "text": "Hai đội không sửa chung file nào nhưng vẫn đụng nhau: đội A đổi ý nghĩa của trạng thái \"paid\", đội B vừa viết báo cáo dựa trên ý nghĩa cũ. Git không thể thấy. Thứ thấy được là kiểm tra hợp đồng, từ điển thuật ngữ chung, và một người đọc các đề xuất của cả hai bên. Thông báo thay đổi ý nghĩa quan trọng hơn thông báo thay đổi trường."
+      },
+      {
+        "title": "Bộ gộp riêng cho file đặc biệt",
+        "text": "Git cho khai cách gộp theo từng loại file. File lock thì sinh lại, bản dịch thì gộp theo khoá, danh sách thay đổi thì giữ cả hai bên. Đặt trong .gitattributes để cả nhóm dùng chung. Phần chạy lệnh thì mỗi người phải tự bật trong cấu hình máy mình, vì Git không tự chạy lệnh lạ từ repo.",
+        "code": {
+          "language": "bash",
+          "text": "# .gitattributes (commit vào repo)\n#   CHANGELOG.md  merge=union\n#   locales/*.json merge=json-keys\n#   package-lock.json merge=npm-lock\n\n# Mỗi máy chạy một lần, đặt trong script dựng môi trường\ngit config merge.npm-lock.name \"Sinh lại lock\"\ngit config merge.npm-lock.driver \"npx npm-merge-driver merge %A %O %B %P\"\ngit config merge.json-keys.driver \"node tools/merge-json.mjs %O %A %B\"\n# %O bản gốc chung, %A bản của mình (ghi kết quả vào đây), %B bản của họ"
+        }
       }
     ],
     "case": {
@@ -338,8 +488,38 @@
         ],
         "answer": 2,
         "explanation": "Nhờ vậy lịch sử từng dòng vẫn chỉ về đúng người viết."
+      },
+      {
+        "question": "Đội A đổi ý nghĩa trạng thái \"paid\", đội B vẫn hiểu theo nghĩa cũ. Vì sao Git không báo?",
+        "options": [
+          "Hai đội không sửa cùng dòng nào",
+          "Vì hai đội dùng hai phiên bản Git",
+          "Vì nhánh của đội B quá mới"
+        ],
+        "answer": 0,
+        "explanation": "Loại này chỉ lộ qua hợp đồng, test chung hoặc con người."
+      },
+      {
+        "question": "Khai merge driver trong .gitattributes rồi mà máy đồng nghiệp không chạy. Vì sao?",
+        "options": [
+          "Máy đồng nghiệp chưa kéo file .gitattributes mới nhất",
+          "Lệnh chạy phải được khai trong cấu hình từng máy",
+          "Phải đặt tên file là gitmerge.json"
+        ],
+        "answer": 1,
+        "explanation": "Git không tự chạy lệnh đến từ repo, vì lý do an toàn."
       }
     ],
+    "task": {
+      "title": "Giảm conflict bằng số liệu",
+      "text": "Chọn một repo có từ năm người trở lên.",
+      "checks": [
+        "Tìm mười file hay bị conflict nhất trong nửa năm.",
+        "Với ba file đầu, chỉ ra nguyên nhân gốc và cách tách.",
+        "Viết một bộ gộp cho file bản dịch, có test cho trường hợp hai bên sửa cùng khoá.",
+        "Đo lại sau một tháng."
+      ]
+    },
     "terms": [
       {
         "term": "merge queue",
@@ -348,6 +528,10 @@
       {
         "term": ".git-blame-ignore-revs",
         "meaning": "File liệt kê những commit mà git blame nên bỏ qua, như commit chỉ đổi định dạng."
+      },
+      {
+        "term": ".gitattributes",
+        "meaning": "File khai cách Git xử lý từng loại file, gồm cả cách gộp."
       }
     ]
   },
@@ -369,6 +553,18 @@
       {
         "title": "Xoá bí mật khỏi lịch sử",
         "text": "filter-repo xoá được trong repo, nhưng bản clone, fork, cache của pull request và log CI vẫn còn. Vì vậy thứ tự luôn là: vô hiệu khoá trước, dọn sau. Dọn lịch sử là để tuân thủ quy định hoặc giảm dung lượng, không phải để lấy lại an toàn."
+      },
+      {
+        "title": "Quay lại một hệ thống, không phải một commit",
+        "text": "Phiên bản đang chạy gồm code, cấu hình, công tắc tính năng, cấu trúc database, hàng đợi đang có tin. Quay lại mỗi code thì tin do bản mới ghi ra có thể làm bản cũ chết. Lập bảng cho từng phần: quay lại bằng gì, mất bao lâu, có mất dữ liệu không. Phần nào ghi \"không quay lại được\" thì phải tách ra phát hành riêng."
+      },
+      {
+        "title": "Sửa dữ liệu thật phải có nghi thức",
+        "text": "Viết script có chế độ chạy thử, in ra số dòng sẽ đổi và vài ví dụ. Có người thứ hai đọc. Ghi giá trị cũ vào bảng riêng trong cùng transaction. Chạy theo đợt nhỏ và dừng được. Sau đó so số dòng đã đổi với số dự kiến, lệch là hoàn lại.",
+        "code": {
+          "language": "sql",
+          "text": "START TRANSACTION;\nCREATE TABLE IF NOT EXISTS fix_20261227_prices (product_id BIGINT PRIMARY KEY, old_price BIGINT NOT NULL, fixed_at DATETIME NOT NULL);\nCOMMIT;\n\nSTART TRANSACTION;\nINSERT INTO fix_20261227_prices SELECT id, price, NOW() FROM products WHERE category_id = 7 AND price < 1000;\nUPDATE products p JOIN fix_20261227_prices f ON f.product_id = p.id SET p.price = f.old_price * 1000;\nSELECT COUNT(*) FROM fix_20261227_prices; -- so với con số đã duyệt, khác thì ROLLBACK\nCOMMIT;\n-- Hoàn lại: UPDATE products p JOIN fix_20261227_prices f ON f.product_id = p.id SET p.price = f.old_price;"
+        }
       }
     ],
     "case": {
@@ -421,8 +617,38 @@
         ],
         "answer": 2,
         "explanation": "Chỉ có khôi phục thật mới chứng minh được."
+      },
+      {
+        "question": "Quay lại bản code cũ xong, worker chết liên tục. Nguyên nhân dễ gặp?",
+        "options": [
+          "Git đã xoá mất file của worker",
+          "Worker cần được viết bằng ngôn ngữ khác",
+          "Hàng đợi còn tin do bản mới ghi ra"
+        ],
+        "answer": 2,
+        "explanation": "Bản cũ không hiểu cấu trúc mới. Đổi cấu trúc tin cũng phải theo hai bước."
+      },
+      {
+        "question": "Trước khi chạy script sửa giá trên dữ liệu thật, thứ nào quan trọng nhất?",
+        "options": [
+          "Giá trị cũ được lưu lại để hoàn tác",
+          "Script chạy trong một câu lệnh duy nhất cho nhanh",
+          "Tên script có ngày tháng"
+        ],
+        "answer": 0,
+        "explanation": "Lưu trong cùng transaction thì không thể có dòng đã sửa mà thiếu bản cũ."
       }
     ],
+    "task": {
+      "title": "Diễn tập quay lại",
+      "text": "Dùng một dự án có database và hàng đợi.",
+      "checks": [
+        "Lập bảng quay lại cho từng thành phần.",
+        "Phát hành một bản cố ý hỏng rồi quay lại, bấm giờ.",
+        "Phục hồi database về một thời điểm cách đây 10 phút trên máy khác.",
+        "Ghi ba điều bất ngờ và sửa ít nhất một."
+      ]
+    },
     "terms": [
       {
         "term": "filter-repo",
@@ -452,6 +678,18 @@
       {
         "title": "Đo quy trình review",
         "text": "Thời gian từ lúc mở tới phản hồi đầu, tới lúc gộp, và kích thước trung bình. Chờ lâu thường do quá to hoặc dồn vào một người. Chia người duyệt luân phiên, để hai người mỗi phần đều hiểu. Đừng dùng số comment để đánh giá cá nhân, vì mọi người sẽ viết cho đủ số."
+      },
+      {
+        "title": "Lan kiến thức, không chỉ bắt lỗi",
+        "text": "Review là lúc duy nhất hai người cùng đọc một đoạn code. Xoay vòng người duyệt để không ai là người duy nhất hiểu một phần. Theo dõi bus factor: nếu một người nghỉ thì phần nào không ai sửa được. Với phần đó, bắt buộc có người thứ hai cùng duyệt, kể cả khi họ chưa rành.",
+        "code": {
+          "language": "bash",
+          "text": "# Phần nào chỉ một người từng chạm vào trong năm qua?\nfor dir in src/*/; do\n  authors=$(git log --since=\"1 year ago\" --format=%aE -- \"$dir\" | sort | uniq -c | sort -rn)\n  total=$(awk '{s+=$1} END {print s+0}' <<< \"$authors\")\n  top=$(awk 'NR==1 {print $1+0}' <<< \"$authors\")\n  [ \"$total\" -gt 10 ] && awk -v d=\"$dir\" -v t=\"$top\" -v a=\"$total\" 'BEGIN {if (t/a > 0.8) printf \"%s %.0f%% do một người\\n\", d, 100*t/a}'\ndone"
+        }
+      },
+      {
+        "title": "Phản hồi khó nghe",
+        "text": "Nói về code và hậu quả, không nói về người: \"đoạn này gọi database trong vòng lặp, 500 đơn là 500 truy vấn\". Hỏi trước khi kết luận: \"mình có bỏ sót lý do nào không\". Quá ba lượt qua lại thì gọi nhau năm phút rồi ghi kết luận lại. Vấn đề lớn về hướng đi thì nói riêng và nói sớm, đừng để 30 nhận xét nhỏ che nó."
       }
     ],
     "case": {
@@ -504,8 +742,38 @@
         ],
         "answer": 1,
         "explanation": "Code cho biết làm gì, ADR cho biết vì sao."
+      },
+      {
+        "question": "90% commit ở phần thanh toán do một người. Việc nào giảm rủi ro thiết thực nhất?",
+        "options": [
+          "Tăng lương cho người đó",
+          "Có người thứ hai luôn cùng duyệt và cùng sửa",
+          "Nhờ người đó viết tài liệu đầy đủ cho cả phần này"
+        ],
+        "answer": 1,
+        "explanation": "Kiến thức lan qua việc cùng làm, tài liệu chỉ hỗ trợ."
+      },
+      {
+        "question": "Pull request sai từ hướng thiết kế. Phản hồi thế nào có ích nhất?",
+        "options": [
+          "Để 30 nhận xét về cách đặt tên trước",
+          "Duyệt cho kịp tiến độ rồi mở một việc riêng để sửa sau",
+          "Nói ngay về hướng đi, tạm bỏ qua chi tiết nhỏ"
+        ],
+        "answer": 2,
+        "explanation": "Chi tiết sẽ vô nghĩa nếu cả phần đó phải viết lại."
       }
     ],
+    "task": {
+      "title": "Cải thiện cách duyệt của một nhóm",
+      "text": "Lấy 50 pull request gần nhất của một repo.",
+      "checks": [
+        "Phân loại nhận xét: lỗi thật, thiết kế, cách viết, hỏi để hiểu.",
+        "Tìm loại nào máy làm thay được và cài công cụ cho nó.",
+        "Chỉ ra phần code chỉ một người hiểu, lập kế hoạch san bớt.",
+        "Viết hướng dẫn duyệt dài một trang, thử hai tuần và hỏi lại nhóm."
+      ]
+    },
     "terms": [
       {
         "term": "ADR",
@@ -514,6 +782,10 @@
       {
         "term": "lập trình cặp",
         "meaning": "Hai người cùng làm trên một màn hình: một người gõ, một người nghĩ và soát."
+      },
+      {
+        "term": "bus factor",
+        "meaning": "Số người nghỉ đột ngột là một phần của dự án không ai sửa được nữa."
       }
     ]
   },
@@ -535,6 +807,18 @@
       {
         "title": "Đặt mục tiêu cho CI như một sản phẩm",
         "text": "CI chậm là mọi người ngồi chờ. Đo p90 thời gian chạy và tỷ lệ hỏng do môi trường. Chỉ chạy phần bị ảnh hưởng theo đồ thị phụ thuộc, chia test theo thời gian chạy thật cho đều, dùng cache build từ xa. Test hay chập chờn thì tự động tách ra và giao người sửa."
+      },
+      {
+        "title": "Môi trường và cổng duyệt",
+        "text": "Environment gom bí mật, người được duyệt và nhánh được phép đưa lên. Bản thật chỉ nhận từ nhánh chính, cần một người khác bấm. Cẩn thận chỗ hở: ai sửa được workflow thì đọc được bí mật của repo, nên đặt bí mật ở environment có duyệt và đưa thư mục .github/workflows vào CODEOWNERS.",
+        "code": {
+          "language": "yaml",
+          "text": "jobs:\n  deploy:\n    runs-on: ubuntu-latest\n    environment: { name: production, url: https://shop.vn }  # chờ duyệt ở đây\n    concurrency: { group: deploy-production, cancel-in-progress: false } # không cắt ngang lúc đang đưa lên\n    permissions: { contents: read, id-token: write }\n    steps:\n      - uses: actions/checkout@v7\n      - uses: aws-actions/configure-aws-credentials@v6\n        with:\n          role-to-assume: arn:aws:iam::111122223333:role/shop-deploy # role chỉ tin đúng environment này\n          aws-region: ap-southeast-1\n      - run: ./scripts/deploy.sh \"${{ github.sha }}\""
+        }
+      },
+      {
+        "title": "Test chập chờn là nợ có lãi",
+        "text": "Chạy lại cho tới khi xanh là tập cho cả nhóm bỏ qua màu đỏ. Tự động ghi lại test nào đỏ rồi xanh trên cùng một commit. Vượt ngưỡng thì chuyển sang nhóm cách ly, không chặn ai, nhưng có người chịu trách nhiệm và hạn sửa. Hết hạn mà chưa sửa thì xoá, vì test không ai tin thì không có giá trị."
       }
     ],
     "case": {
@@ -587,8 +871,38 @@
         ],
         "answer": 0,
         "explanation": "Công cụ thấy cấu hình đổi thì tự đưa hệ thống về đúng bản đó."
+      },
+      {
+        "question": "Vì sao đặt cancel-in-progress: false cho việc đưa lên bản thật?",
+        "options": [
+          "Cắt ngang giữa chừng có thể để hệ thống dở dang",
+          "Để tiết kiệm số phút chạy",
+          "Để nhiều bản được đưa lên cùng một lúc mà không phải chờ"
+        ],
+        "answer": 0,
+        "explanation": "Với việc kiểm tra pull request thì ngược lại, huỷ bản cũ là tốt."
+      },
+      {
+        "question": "Một test cứ chạy lại là xanh. Cách xử lý lành mạnh?",
+        "options": [
+          "Cho CI tự chạy lại, ba lần đạt một thì tính là đạt",
+          "Cách ly, giao người sửa và đặt hạn",
+          "Nhắc mọi người bấm chạy lại"
+        ],
+        "answer": 1,
+        "explanation": "Để vậy thì chẳng mấy chốc màu đỏ không còn ý nghĩa."
       }
     ],
+    "task": {
+      "title": "Đường ống phát hành cho nhiều dịch vụ",
+      "text": "Ba dịch vụ dùng chung một quy trình.",
+      "checks": [
+        "Quy trình chung có phiên bản, đổi nó không làm hỏng dịch vụ chưa nâng.",
+        "Bản thật cần duyệt, có nhật ký ai duyệt lúc nào.",
+        "Không có khoá cloud dài hạn ở bất cứ đâu.",
+        "Có báo cáo hằng tuần về test chập chờn và thời gian chạy."
+      ]
+    },
     "terms": [
       {
         "term": "reusable workflow",
@@ -605,6 +919,10 @@
       {
         "term": "Argo CD",
         "meaning": "Công cụ kéo cấu hình từ Git về và giữ cho cụm máy luôn khớp với nó."
+      },
+      {
+        "term": "Environment",
+        "meaning": "Nơi gom bí mật, người duyệt và nhánh được phép cho một môi trường đưa lên."
       }
     ]
   }

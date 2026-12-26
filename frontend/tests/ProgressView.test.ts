@@ -6,7 +6,7 @@ import type { InterviewSession, Stats } from '@/types'
 import ProgressView from '@/views/ProgressView.vue'
 
 const stats: Stats = { sessions_count: 11, recent_average: 6.5, recent: [], topics: [{ topic: 'API', average: 4, total: 3 }], weak_count: 2, due_count: 7, activity: { streak: 3, practiced_today: true, days: [] } }
-const item = (id: number) => ({ id, title: 'Vue', level_label: 'Fresher', status: 'completed', average_score: 7, created_at: '2026-12-01T00:00:00Z' }) as InterviewSession
+const item = (id: number) => ({ id, title: 'Vue', level: 2, level_label: 'Fresher', status: 'completed', average_score: 7, created_at: '2026-12-01T00:00:00Z' }) as InterviewSession
 async function open() {
   vi.spyOn(api, 'stats').mockResolvedValue(stats)
   vi.spyOn(api, 'lessons').mockResolvedValue([])

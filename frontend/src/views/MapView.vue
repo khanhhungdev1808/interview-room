@@ -17,7 +17,7 @@ import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
 import { buildLines, lineColor, nextLesson } from '@/metro'
 import { platform } from '@/platform'
-import { atLevel, lessonLink, levelOptions, levels, toLevel } from '@/levels'
+import { atLevel, levelAfter, lessonLink, levelOptions, levels, toLevel } from '@/levels'
 import { priorities } from '@/priorities'
 import { matches } from '@/search'
 import { useAuth } from '@/stores/auth'
@@ -87,11 +87,12 @@ const review = () =>
             <ChoiceGroup v-model="learn" legend="Bạn đang học mức" :options="levelOptions" />
             <p class="mut">{{ levels[learn].aim }}</p>
           </div>
-          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga. Ôn lại từ đầu` }}, tuyến {{ line!.name }}</p>
+          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga ở mức ${levels[learn].label}` }}, tuyến {{ line!.name }}</p>
           <h1>{{ current.title }}</h1>
           <p class="what"><RichText :text="current.what" :lesson="current.slug" /></p>
           <p class="row">
-            <RouterLink :to="lessonLink(current.slug, learn)" class="btn go">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
+            <button v-if="!next && levelAfter(learn)" type="button" class="go" @click="learn = levelAfter(learn)!">Lên mức {{ levels[levelAfter(learn)!].label }}</button>
+            <RouterLink :to="lessonLink(current.slug, learn)" class="btn" :class="next ? 'go' : 'ghost'">{{ current.completed ? 'Học lại' : 'Vào ga học' }}</RouterLink>
             <RouterLink :to="{ name: 'practice', query: { mang: current.track, cap: levels[learn].interview } }" class="btn ghost">Phỏng vấn phần này</RouterLink>
           </p>
         </div>

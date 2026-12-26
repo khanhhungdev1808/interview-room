@@ -21,6 +21,18 @@
           "language": "html",
           "text": "<button type=\"button\" id=\"mo\">Xoá đơn</button>\n<dialog id=\"hoi\" aria-labelledby=\"tieu-de\">\n  <form method=\"dialog\">\n    <h2 id=\"tieu-de\">Xoá đơn #15?</h2>\n    <button value=\"khong\" autofocus>Giữ lại</button>\n    <button value=\"xoa\">Xoá</button>\n  </form>\n</dialog>\n<script>\n  const hoi = document.querySelector('#hoi')\n  // showModal lo sẵn: giữ focus bên trong, phím Esc, trả focus về nút mở\n  document.querySelector('#mo').onclick = () => hoi.showModal()\n  hoi.onclose = () => hoi.returnValue === 'xoa' && removeOrder(15)\n</script>"
         }
+      },
+      {
+        "title": "Đo và giữ hiệu năng hiển thị",
+        "text": "CSS chặn hiển thị trang. Nhúng thẳng phần CSS cần cho màn hình đầu, phần còn lại tải sau. content-visibility: auto bảo trình duyệt bỏ qua phần chưa cuộn tới, trang dài nhẹ hẳn. Đặt ngân sách trong CI: CSS không quá bao nhiêu KB, độ nhảy trang không quá 0,1. Đo ở người dùng thật vì máy bạn nhanh gấp năm lần máy họ.",
+        "code": {
+          "language": "css",
+          "text": ".feed-item {\n  content-visibility: auto;           /* chưa thấy thì chưa tính bố cục */\n  contain-intrinsic-size: auto 320px; /* giữ chỗ để thanh cuộn không nhảy */\n}\n@font-face {\n  font-family: 'Be Vietnam Pro';\n  src: url('/fonts/bvp-vi.woff2') format('woff2');\n  font-display: swap;\n  size-adjust: 101%;                  /* chữ tạm rộng gần bằng chữ thật, đỡ xô dòng */\n}\n@media (prefers-reduced-motion: reduce) {\n  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }\n}"
+        }
+      },
+      {
+        "title": "Chuyển giao diện cũ sang mới mà không dừng",
+        "text": "Bọc CSS cũ vào một layer thấp nhất để CSS mới luôn thắng. Chuyển từng component, có ảnh chụp so sánh tự động. Đặt kiểm tra để không ai thêm class cũ. Đo tiến độ bằng số lần dùng class cũ còn lại và treo con số đó ở nơi cả đội thấy. Kết thúc bằng việc xoá thật, vì hai hệ thống song song tốn hơn một."
       }
     ],
     "case": {
@@ -73,8 +85,38 @@
         ],
         "answer": 1,
         "explanation": "Đổi thương hiệu hay chế độ tối thì chỉ đổi giá trị của vai trò."
+      },
+      {
+        "question": "Trang tin dài 500 mục, cuộn và bố cục chậm. Dòng CSS nào giúp nhiều nhất?",
+        "options": [
+          "will-change: transform cho mọi phần tử",
+          "content-visibility: auto cho từng mục",
+          "display: none cho toàn bộ danh sách"
+        ],
+        "answer": 1,
+        "explanation": "Phần chưa thấy được bỏ qua. will-change khắp nơi lại tốn thêm bộ nhớ."
+      },
+      {
+        "question": "CSS cũ có nhiều selector mạnh đang thắng CSS mới. Cách chuyển ít rủi ro?",
+        "options": [
+          "Thêm !important cho toàn bộ CSS mới",
+          "Xoá hết CSS cũ trong một đêm",
+          "Đưa CSS cũ vào layer thấp hơn"
+        ],
+        "answer": 2,
+        "explanation": "Layer quyết định trước cả độ mạnh của selector."
       }
     ],
+    "task": {
+      "title": "Bộ component có chứng nhận tiếp cận",
+      "text": "Làm năm component khó: hộp thoại, menu, combobox, tab, thông báo.",
+      "checks": [
+        "Dùng được chỉ bằng bàn phím và với trình đọc màn hình, có video tự quay.",
+        "Đúng ở chế độ tối, chữ to gấp đôi và chế độ tương phản cao.",
+        "Có ảnh chụp so sánh trong CI.",
+        "Tài liệu nói rõ khi nào không nên dùng từng component."
+      ]
+    },
     "terms": [
       {
         "term": "@layer",
@@ -91,6 +133,10 @@
       {
         "term": "axe",
         "meaning": "Công cụ tự tìm lỗi tiếp cận trên trang."
+      },
+      {
+        "term": "content-visibility",
+        "meaning": "Thuộc tính CSS cho trình duyệt bỏ qua việc vẽ phần chưa cuộn tới."
       }
     ]
   },
@@ -112,6 +158,18 @@
       {
         "title": "Thư viện component dùng chung",
         "text": "Component có 40 props thì không ai hiểu. Cho ghép phần tử con thay vì thêm props. Tách hành vi khỏi hình thức, dùng thư viện headless có sẵn cho những thứ khó như combobox và dialog, vì đúng chuẩn bàn phím và trình đọc màn hình rất tốn công. Phát hành có phiên bản và trang tài liệu có ví dụ sống."
+      },
+      {
+        "title": "Server Components và ranh giới dữ liệu",
+        "text": "Component ở server đọc dữ liệu tại chỗ và không gửi code xuống trình duyệt. Cái giá là phải nghĩ rõ biên: thứ truyền xuống phải chuyển được thành dữ liệu, và mọi thứ truyền xuống đều lộ. Đừng truyền cả object người dùng, chỉ truyền ba trường cần hiện. Chọn mô hình này vì dữ liệu, không vì nó mới.",
+        "code": {
+          "language": "jsx",
+          "text": "// Server: chạy ở máy chủ, không vào gói JavaScript của trình duyệt\nimport 'server-only'\n\nexport default async function OrderPage({ id }) {\n  const order = await db.order.find(id)\n  return (\n    <>\n      <OrderSummary order={order} />           {/* cũng ở server */}\n      <CancelButton                            /* client: chỉ nhận đúng thứ cần */\n        orderId={order.id}\n        canCancel={order.status === 'pending'}\n      />\n    </>\n  )\n}"
+        }
+      },
+      {
+        "title": "Lỗi ở giao diện cũng cần được trực",
+        "text": "Error boundary bao từng vùng để một biểu đồ hỏng không làm trắng trang. Gửi lỗi về kèm phiên bản, đường dẫn, các bước trước đó, có source map riêng tư. Đặt mục tiêu như ở máy chủ: 99,9% phiên không gặp lỗi. Lỗi mới xuất hiện sau bản phát hành thì tự báo và tự dừng mở rộng."
       }
     ],
     "case": {
@@ -164,8 +222,38 @@
         ],
         "answer": 1,
         "explanation": "Việc hầu như luôn thành công và hoàn lại không gây hại."
+      },
+      {
+        "question": "Server Component truyền cả object user xuống Client Component chỉ để hiện tên. Rủi ro?",
+        "options": [
+          "Các trường khác như email cũng lộ ra trình duyệt",
+          "React từ chối mọi object",
+          "Component sẽ render hai lần vì object luôn là mới"
+        ],
+        "answer": 0,
+        "explanation": "Mọi thứ truyền xuống đều nằm trong dữ liệu gửi đi."
+      },
+      {
+        "question": "Biểu đồ hỏng làm trắng cả trang quản trị. Thiếu gì?",
+        "options": [
+          "useMemo quanh biểu đồ",
+          "Một store chung cho toàn trang",
+          "Error boundary bao riêng vùng đó"
+        ],
+        "answer": 2,
+        "explanation": "Lỗi khi render sẽ gỡ cả cây nếu không có ranh giới."
       }
     ],
+    "task": {
+      "title": "Dựng lại một màn hình chậm",
+      "text": "Chọn một màn hình quản trị nặng.",
+      "checks": [
+        "Ghi lại bằng Profiler, chỉ ra ba nguyên nhân có số.",
+        "Đạt tương tác dưới 200 mili giây trên máy yếu.",
+        "Có error boundary từng vùng và báo lỗi kèm phiên bản.",
+        "Viết ra điều gì bạn quyết định không tối ưu và vì sao."
+      ]
+    },
     "terms": [
       {
         "term": "startTransition",
@@ -182,6 +270,10 @@
       {
         "term": "LCP",
         "meaning": "Thời gian tới khi phần nội dung lớn nhất hiện ra."
+      },
+      {
+        "term": "Error boundary",
+        "meaning": "Component bao một vùng, bắt lỗi khi render và hiện phần thay thế."
       }
     ]
   },
@@ -203,6 +295,18 @@
       {
         "title": "Chuỗi chờ nối tiếp",
         "text": "Component cha chờ xong mới tới lượt con, ba tầng mỗi tầng 300 mili giây là gần một giây. Bắt đầu mọi lời gọi cùng lúc ở trên, truyền promise xuống, hoặc dùng Promise.all. Phần nào không cần cho lần nhìn đầu thì đặt trong Suspense riêng."
+      },
+      {
+        "title": "Ranh giới bảo mật của ứng dụng full-stack",
+        "text": "Kiểm tra quyền ở middleware (từ Next.js 16 gọi là proxy) là chưa đủ, đã có lỗ hổng cho phép bỏ qua nó. Đặt kiểm tra ở lớp truy cập dữ liệu: mọi hàm đọc ghi đều nhận người dùng hiện tại và tự lọc. Trang, Server Action, route handler đều đi qua lớp đó. Trả về đối tượng đã cắt bớt trường, không trả nguyên dòng database.",
+        "code": {
+          "language": "typescript",
+          "text": "import 'server-only'\nimport { cache } from 'react'\n\nexport const currentUser = cache(async () => readSession()) // một request chỉ đọc phiên một lần\n\nexport async function getInvoice(id: string) {\n  const user = await currentUser()\n  if (!user) throw new Unauthorized()\n  const row = await db.invoice.findFirst({ where: { id, companyId: user.companyId } }) // lọc ngay trong truy vấn\n  if (!row) return null // không phân biệt \"không có\" với \"không được xem\"\n  return { id: row.id, total: row.total, dueAt: row.dueAt } // chỉ những trường được phép ra ngoài\n}"
+        }
+      },
+      {
+        "title": "Tách ứng dụng khi nó lớn",
+        "text": "Build 20 phút, năm đội đụng nhau: đã tới lúc chia. Chia theo đường dẫn là rẻ nhất: mỗi đội một ứng dụng, một lớp định tuyến phía trước. Người dùng chuyển vùng sẽ tải lại trang, nên cắt ở chỗ ít qua lại. Phần dùng chung như đầu trang và đăng nhập phải có chủ, nếu không nó sẽ lệch nhau sau ba tháng."
       }
     ],
     "case": {
@@ -255,8 +359,38 @@
         ],
         "answer": 0,
         "explanation": "Không cần thêm một máy chủ Node phải trông coi."
+      },
+      {
+        "question": "Vì sao không nên chỉ kiểm tra quyền ở middleware?",
+        "options": [
+          "Middleware chạy sau khi trang đã lấy xong dữ liệu",
+          "Một đường vào khác hoặc một lỗ hổng là mất hết",
+          "Middleware không đọc được cookie"
+        ],
+        "answer": 1,
+        "explanation": "Đặt chốt ở lớp dữ liệu thì mọi đường vào đều phải qua."
+      },
+      {
+        "question": "Chia ứng dụng Next.js cho nhiều đội, nên cắt ở đâu?",
+        "options": [
+          "Chỗ người dùng ít qua lại giữa hai phần",
+          "Mỗi nhóm component dùng chung thành một ứng dụng",
+          "Theo bảng chữ cái của đường dẫn"
+        ],
+        "answer": 0,
+        "explanation": "Qua ranh giới là tải lại trang, nên cắt chỗ hiếm khi qua."
       }
     ],
+    "task": {
+      "title": "Kiểm tra bảo mật một ứng dụng Next.js",
+      "text": "Dùng dự án của bạn hoặc một dự án mã nguồn mở chạy trên máy mình.",
+      "checks": [
+        "Liệt kê mọi Server Action và route, cái nào thiếu kiểm tra quyền.",
+        "Gọi thẳng từng Server Action bằng curl với phiên của người khác.",
+        "Tìm dữ liệu thừa trong nội dung gửi xuống trình duyệt.",
+        "Dời kiểm tra quyền về một lớp, có test cho từng hàm."
+      ]
+    },
     "terms": [
       {
         "term": "stale-while-revalidate",
@@ -273,6 +407,10 @@
       {
         "term": "Suspense",
         "meaning": "Thành phần của React: hiện nội dung thay thế trong lúc phần bên trong còn tải."
+      },
+      {
+        "term": "lớp truy cập dữ liệu",
+        "meaning": "Nơi duy nhất đọc ghi database, tự kiểm tra quyền cho mọi đường vào."
       }
     ]
   },
@@ -298,6 +436,18 @@
       {
         "title": "Tìm chỗ render thừa",
         "text": "Vue chỉ cập nhật component thật sự dùng dữ liệu đổi, nên render thừa thường do truyền object mới vào props mỗi lần, hoặc một component quá lớn. Hook onRenderTriggered in ra đúng thuộc tính nào gây chạy lại. Tách phần hay đổi thành component con nhỏ là cách sửa hiệu quả nhất."
+      },
+      {
+        "title": "Viết thư viện component cho nhiều dự án",
+        "text": "Người dùng cần kiểu đúng, tuỳ biến được và không bị kéo theo cả thư viện. Khai kiểu cho slot bằng defineSlots, generic cho danh sách bằng thuộc tính generic. Để vue là peerDependency, nếu không dự án sẽ có hai bản Vue và provide, inject hỏng một cách khó hiểu. Đổi tên prop là thay đổi phá vỡ, nên giữ tên cũ kèm cảnh báo một vòng đời.",
+        "code": {
+          "language": "vue",
+          "text": "<script setup lang=\"ts\" generic=\"T extends { id: string | number }\">\nconst props = defineProps<{ rows: T[]; columns: { key: keyof T & string; label: string }[] }>()\ndefineSlots<{\n  cell(props: { row: T; column: keyof T & string; value: T[keyof T & string] }): unknown\n  empty(): unknown\n}>()\n</script>\n\n<template>\n  <table v-if=\"props.rows.length\">\n    <thead><tr><th v-for=\"c in props.columns\" :key=\"c.key\" scope=\"col\">{{ c.label }}</th></tr></thead>\n    <tbody>\n      <tr v-for=\"row in props.rows\" :key=\"row.id\">\n        <td v-for=\"c in props.columns\" :key=\"c.key\">\n          <slot name=\"cell\" :row=\"row\" :column=\"c.key\" :value=\"row[c.key]\">{{ row[c.key] }}</slot>\n        </td>\n      </tr>\n    </tbody>\n  </table>\n  <slot v-else name=\"empty\">Chưa có dữ liệu.</slot>\n</template>"
+        }
+      },
+      {
+        "title": "Render ở máy chủ và trạng thái dùng chung",
+        "text": "Khi chạy SSR, một tiến trình phục vụ nhiều người. Biến ở ngoài component sống chung cho tất cả, nên dữ liệu người này có thể hiện cho người kia. Tạo app, router, pinia mới cho mỗi request. Kiểm tra bằng cách gửi 200 request của hai người dùng xen kẽ và so nội dung."
       }
     ],
     "case": {
@@ -350,8 +500,38 @@
         ],
         "answer": 2,
         "explanation": "Hook này chỉ chạy ở chế độ phát triển và cho biết đúng khoá đã đổi."
+      },
+      {
+        "question": "Dùng thư viện component nội bộ thì inject trả về undefined. Nghi gì?",
+        "options": [
+          "Vue không hỗ trợ inject trong thư viện",
+          "Có hai bản Vue trong cùng ứng dụng",
+          "Thiếu thuộc tính key ở component cha"
+        ],
+        "answer": 1,
+        "explanation": "Để vue là peerDependency và dedupe khi build."
+      },
+      {
+        "question": "Ứng dụng Vue chạy SSR, đôi lúc A thấy tên của B. Lỗi nằm ở đâu?",
+        "options": [
+          "CDN lưu lại trang của B rồi trả cho A vì trùng đường dẫn",
+          "Database trả nhầm dòng",
+          "Trạng thái khai ở mức module, dùng chung giữa các request"
+        ],
+        "answer": 2,
+        "explanation": "Tạo store mới cho mỗi request."
       }
     ],
+    "task": {
+      "title": "Tách phần dùng chung của hai dự án",
+      "text": "Có hai ứng dụng Vue với các component gần giống nhau.",
+      "checks": [
+        "Chọn năm component đáng dùng chung, giải thích vì sao bỏ những cái khác.",
+        "Có kiểu đầy đủ, tài liệu có ví dụ chạy được, ảnh chụp so sánh.",
+        "Một ứng dụng nâng phiên bản mà không phải sửa code.",
+        "Kích thước gói của ứng dụng không tăng quá 5 KB."
+      ]
+    },
     "terms": [
       {
         "term": "effectScope",
@@ -368,6 +548,14 @@
       {
         "term": "Mixin",
         "meaning": "Cách dùng lại logic của Vue cũ, trộn thuộc tính vào component nên khó biết đến từ đâu."
+      },
+      {
+        "term": "defineSlots",
+        "meaning": "Khai kiểu cho dữ liệu mà component đưa ra từng slot."
+      },
+      {
+        "term": "peerDependency",
+        "meaning": "Gói mà thư viện cần nhưng để dự án dùng nó tự cài, tránh có hai bản."
       }
     ]
   },
@@ -389,6 +577,18 @@
       {
         "title": "Nâng cấp là việc thường xuyên",
         "text": "Angular ra bản chính mỗi sáu tháng và có lệnh tự sửa code. Nâng từng bản một, ngay khi thư viện chính đã theo kịp, thì mỗi lần chỉ mất một hai ngày. Bỏ ba năm rồi nâng một lượt thì thành dự án vài tháng. Phần rủi ro thường là thư viện bên thứ ba không còn ai chăm."
+      },
+      {
+        "title": "Kiến trúc dữ liệu với signal",
+        "text": "signal cho trạng thái nguồn, computed cho thứ suy ra, resource hoặc httpResource cho dữ liệu tải về theo tham số. effect chỉ dùng để nối với thế giới ngoài Angular, như vẽ biểu đồ hay ghi localStorage. Dùng effect để chép signal này sang signal khác là dấu hiệu nên đổi sang computed hoặc linkedSignal.",
+        "code": {
+          "language": "typescript",
+          "text": "@Component({\n  selector: 'app-orders',\n  template: `\n    <input [value]=\"query()\" (input)=\"query.set($any($event.target).value)\" aria-label=\"Tìm đơn\">\n    @if (orders.isLoading()) { <p>Đang tải…</p> }\n    @else if (orders.error()) { <button (click)=\"orders.reload()\">Thử lại</button> }\n    @else {\n      <p>Tổng {{ total() | number }} đồng</p>\n      @for (o of orders.value(); track o.id) { <app-order-row [order]=\"o\" [active]=\"selected() === o.id\" /> }\n    }\n  `,\n  imports: [DecimalPipe, OrderRow],\n})\nexport class Orders {\n  readonly query = signal('')\n  readonly orders = httpResource<Order[]>(() => ({ url: '/api/orders', params: { q: this.query() } }), { defaultValue: [] })\n  readonly total = computed(() => this.orders.value().reduce((sum, o) => sum + o.total, 0))\n  // Danh sách mới thì chọn lại dòng đầu, nhưng người dùng vẫn đổi được\n  readonly selected = linkedSignal(() => this.orders.value()[0]?.id)\n}"
+        }
+      },
+      {
+        "title": "SSR và hydrate từng phần",
+        "text": "Trang công khai cần hiện nhanh thì render ở máy chủ. Với @defer có hydrate on viewport, phần dưới trang có sẵn HTML nhưng chỉ tải JavaScript khi cuộn tới. Đoạn code chạm vào window phải đặt trong afterNextRender. Đo xem số KB tải lần đầu giảm bao nhiêu, đừng bật chỉ vì có."
       }
     ],
     "case": {
@@ -441,8 +641,38 @@
         ],
         "answer": 0,
         "explanation": "Kiểm tra khi rời ô thay vì sau mỗi phím."
+      },
+      {
+        "question": "Dùng effect để chép giá trị từ signal A sang signal B. Nên đổi thành gì?",
+        "options": [
+          "computed, hoặc linkedSignal nếu B còn sửa được",
+          "Một BehaviorSubject ở giữa",
+          "Một BehaviorSubject để hai signal cùng đăng ký nghe"
+        ],
+        "answer": 0,
+        "explanation": "effect dành cho việc nối ra ngoài Angular."
+      },
+      {
+        "question": "@defer với hydrate on viewport mang lại gì?",
+        "options": [
+          "Phần đó bỏ qua ở máy chủ, chỉ render khi cuộn tới",
+          "Ứng dụng không cần JavaScript nữa",
+          "Có sẵn HTML, JavaScript chỉ tải khi cuộn tới"
+        ],
+        "answer": 2,
+        "explanation": "Người dùng thấy nội dung ngay mà lần tải đầu vẫn nhẹ."
       }
     ],
+    "task": {
+      "title": "Hiện đại hoá một ứng dụng Angular cũ",
+      "text": "Chọn ứng dụng còn NgModule và nhiều Subject.",
+      "checks": [
+        "Kế hoạch theo từng bước, mỗi bước đưa lên được.",
+        "Chuyển một tính năng trọn vẹn sang standalone và signal, có test.",
+        "Bật zoneless cho tính năng đó và chứng minh không mất cập nhật nào.",
+        "So kích thước gói và số lần kiểm tra trước, sau."
+      ]
+    },
     "terms": [
       {
         "term": "Zone.js",
@@ -455,6 +685,14 @@
       {
         "term": "Nx",
         "meaning": "Công cụ quản lý repo nhiều dự án, chỉ build và test phần bị ảnh hưởng."
+      },
+      {
+        "term": "linkedSignal",
+        "meaning": "Signal tự đặt lại theo nguồn, nhưng người dùng vẫn sửa được."
+      },
+      {
+        "term": "httpResource",
+        "meaning": "Cách tải dữ liệu HTTP theo signal, có sẵn trạng thái đang tải và lỗi."
       }
     ]
   }

@@ -17,6 +17,18 @@
       {
         "title": "Ngân sách thời gian của một trang",
         "text": "Muốn thấy nội dung chính trong 2,5 giây thì chia ra: máy chủ 500 mili giây, tải tài nguyên chính, rồi vẽ. Ảnh lớn đầu trang phải được phát hiện sớm bằng preload hoặc fetchpriority. Early Hints (103) cho trình duyệt tải trước CSS trong lúc máy chủ còn đang nghĩ."
+      },
+      {
+        "title": "Đường đi của một request trong hệ thống lớn",
+        "text": "Từ người dùng tới CDN, bộ chia tải, cổng API, dịch vụ. Mỗi chặng có hạn chờ riêng, và chúng phải giảm dần vào trong: ngoài 30 giây, trong 25, trong nữa 20. Ngược lại thì bên ngoài đã bỏ cuộc mà bên trong vẫn làm. Hạn giữ kết nối thì ngược lại: phía sau phải giữ lâu hơn phía trước, nếu không sẽ có lỗi 502 lác đác.",
+        "code": {
+          "language": "text",
+          "text": "              hạn trả lời    giữ kết nối rảnh\nTrình duyệt   30 s\nCDN           28 s           60 s\nBộ chia tải   25 s           65 s     <- phải dài hơn CDN\nNode/ứng dụng 20 s           70 s     <- phải dài hơn bộ chia tải (keepAliveTimeout)\nDatabase       5 s (mỗi câu)"
+        }
+      },
+      {
+        "title": "Cập nhật có điều kiện và chuyển vùng",
+        "text": "Chạy ở nhiều vùng thì đọc gần người dùng còn ghi vẫn về một nơi. Sau khi ghi, gửi kèm phiên bản để vùng gần biết mình đã theo kịp chưa. 103 Early Hints báo trước file cần tải khi máy chủ còn đang nghĩ. Priority Hints cho biết thứ nào quan trọng. Dùng chúng sau khi đã làm xong phần cơ bản: ít file, nhẹ, gần."
       }
     ],
     "case": {
@@ -69,8 +81,38 @@
         ],
         "answer": 0,
         "explanation": "Nhờ vậy CDN giữ lâu mà trình duyệt vẫn hỏi lại sớm."
+      },
+      {
+        "question": "Bộ chia tải giữ kết nối rảnh 60 giây, Node giữ 5 giây. Hiện tượng nào hay gặp?",
+        "options": [
+          "Mọi request sau 5 giây đều phải đăng nhập lại từ đầu",
+          "Thỉnh thoảng 502 dù ứng dụng không lỗi",
+          "Trình duyệt báo sai chứng chỉ"
+        ],
+        "answer": 1,
+        "explanation": "Node đóng kết nối đúng lúc bộ chia tải gửi request vào."
+      },
+      {
+        "question": "Hạn chờ ngoài là 10 giây, dịch vụ bên trong chờ tới 60 giây. Vấn đề gì?",
+        "options": [
+          "Người dùng phải chờ 60 giây mới thấy thông báo lỗi",
+          "Bên trong sẽ trả lời quá nhanh",
+          "Bên trong vẫn làm việc mà không ai nhận kết quả"
+        ],
+        "answer": 2,
+        "explanation": "Lúc quá tải, phần việc vô ích này làm mọi thứ tệ hơn."
       }
     ],
+    "task": {
+      "title": "Truy tìm lỗi 502 lác đác",
+      "text": "Dựng CDN hoặc Nginx, một bộ chia tải và ứng dụng Node.",
+      "checks": [
+        "Tạo lại được lỗi 502 do lệch thời gian giữ kết nối.",
+        "Bắt gói tin và chỉ ra đúng khoảnh khắc.",
+        "Sửa, chạy tải 30 phút không còn lỗi.",
+        "Lập bảng hạn chờ cho toàn đường đi và giải thích từng số."
+      ]
+    },
     "terms": [
       {
         "term": "cache poisoning",
@@ -87,6 +129,10 @@
       {
         "term": "byte đầu",
         "meaning": "Thời gian từ lúc gửi request tới lúc nhận byte đầu tiên của câu trả lời."
+      },
+      {
+        "term": "103 Early Hints",
+        "meaning": "Phản hồi sớm báo file cần tải trong lúc máy chủ còn đang xử lý."
       }
     ]
   },
@@ -111,6 +157,18 @@
         "code": {
           "language": "javascript",
           "text": "import { createHmac, timingSafeEqual } from 'node:crypto'\n\nexport function verify(body, header, secret, now = Date.now()) {\n  const { t, v1 } = Object.fromEntries(header.split(',').map((p) => p.split('=')))\n  if (Math.abs(now / 1000 - Number(t)) > 300) return false // quá 5 phút\n  const expected = createHmac('sha256', secret).update(`${t}.${body}`).digest()\n  const given = Buffer.from(v1 ?? '', 'hex')\n  return given.length === expected.length && timingSafeEqual(given, expected)\n}"
+        }
+      },
+      {
+        "title": "API như một sản phẩm",
+        "text": "Đối tác đánh giá bạn bằng thời gian từ lúc đăng ký tới lời gọi thành công đầu tiên. Cần môi trường thử có dữ liệu mẫu, thư viện cho vài ngôn ngữ sinh từ OpenAPI, nhật ký để họ tự xem lời gọi của mình, và trang trạng thái thật. Đo xem họ vấp ở bước nào nhiều nhất rồi sửa bước đó trước."
+      },
+      {
+        "title": "Kết thúc vòng đời của một phiên bản",
+        "text": "Tắt một API cũ cần nhiều thứ hơn một dòng thông báo. Biết ai còn gọi và gọi bao nhiêu. Gắn header Deprecation và Sunset. Liên hệ từng bên lớn. Tắt thử vài phút theo lịch báo trước để lộ những bên không đọc mail. Chỉ xoá khi lưu lượng về 0, và ghi lại ngày.",
+        "code": {
+          "language": "http",
+          "text": "HTTP/1.1 200 OK\nDeprecation: @1767225600\nSunset: Wed, 01 Jul 2026 00:00:00 GMT\nLink: <https://docs.shop.vn/v2/chuyen-doi>; rel=\"deprecation\"; type=\"text/html\"\nContent-Type: application/json\n\nHTTP/1.1 410 Gone\nContent-Type: application/problem+json\n\n{ \"type\": \"https://docs.shop.vn/loi/da-ngung\", \"title\": \"API v1 đã ngừng từ 01/07/2026\", \"status\": 410 }"
         }
       }
     ],
@@ -164,8 +222,38 @@
         ],
         "answer": 2,
         "explanation": "Tin có chữ ký đúng nhưng quá cũ thì bị từ chối."
+      },
+      {
+        "question": "Sắp tắt API v1, đã gửi mail ba lần. Cách nào lộ ra những bên vẫn chưa chuyển?",
+        "options": [
+          "Tắt thử vài phút theo lịch đã báo",
+          "Gửi thêm mail thứ tư, kèm cảnh báo bằng chữ đỏ",
+          "Tắt hẳn rồi chờ họ gọi điện"
+        ],
+        "answer": 0,
+        "explanation": "Tắt ngắn gây đau vừa đủ để họ chú ý, mà chưa làm hỏng việc của họ."
+      },
+      {
+        "question": "Số nào nói rõ nhất API công khai của bạn có dễ dùng không?",
+        "options": [
+          "Số đường dẫn có đủ ví dụ trong tài liệu tham khảo",
+          "Thời gian tới lời gọi thành công đầu tiên",
+          "Số dòng code của dịch vụ"
+        ],
+        "answer": 1,
+        "explanation": "Nó đo đúng trải nghiệm của người mới."
       }
     ],
+    "task": {
+      "title": "Đưa một API nội bộ ra cho đối tác",
+      "text": "Chọn API có sẵn trong dự án của bạn.",
+      "checks": [
+        "Người ngoài gọi thành công trong 10 phút chỉ với tài liệu, có người thử thật.",
+        "Khoá theo từng đối tác, có giới hạn, thu hồi được.",
+        "Nhật ký để đối tác tự tra lời gọi của mình.",
+        "Kế hoạch 6 tháng cho việc bỏ một trường đang được dùng."
+      ]
+    },
     "terms": [
       {
         "term": "OpenAPI",
@@ -182,6 +270,10 @@
       {
         "term": "Retry-After",
         "meaning": "Header cho biết nên thử lại sau bao lâu."
+      },
+      {
+        "term": "Sunset",
+        "meaning": "Header báo ngày một API sẽ ngừng chạy."
       }
     ]
   },
@@ -203,6 +295,18 @@
       {
         "title": "Passkey và xác thực mạnh",
         "text": "Mật khẩu bị lừa lấy được, mã SMS cũng vậy. Passkey dùng cặp khoá gắn với tên miền thật, trang giả không lấy được gì. Thêm nó song song với mật khẩu, và thiết kế đường khôi phục kỹ, vì kẻ xấu sẽ tấn công chỗ yếu nhất là \"quên mật khẩu\". Việc nhạy cảm thì bắt xác thực lại."
+      },
+      {
+        "title": "Danh tính cho máy và dịch vụ",
+        "text": "Dịch vụ gọi dịch vụ bằng một mật khẩu chung nằm trong file cấu hình thì lộ một chỗ là mất tất cả, và không biết ai đã gọi. Dùng danh tính do nền tảng cấp, ngắn hạn và tự đổi: vai trò của cloud, service account của Kubernetes, SPIFFE. Mỗi token ghi rõ dành cho ai (aud), bên nhận phải kiểm tra để token của dịch vụ này không dùng được ở dịch vụ khác.",
+        "code": {
+          "language": "typescript",
+          "text": "import { createRemoteJWKSet, jwtVerify } from 'jose'\n\nconst keys = createRemoteJWKSet(new URL('https://id.shop.vn/.well-known/jwks.json')) // tự lấy khoá mới khi xoay khoá\n\nexport async function verifyServiceToken(token: string) {\n  const { payload } = await jwtVerify(token, keys, {\n    issuer: 'https://id.shop.vn',\n    audience: 'kho-hang',         // token cấp cho dịch vụ khác thì từ chối\n    algorithms: ['ES256'],        // không để token tự chọn thuật toán\n    maxTokenAge: '10m',\n  })\n  return { caller: payload.sub!, scopes: String(payload.scope ?? '').split(' ') }\n}"
+        }
+      },
+      {
+        "title": "Hỗ trợ khách mà không mượn mật khẩu",
+        "text": "Nhân viên hỗ trợ cần thấy thứ khách thấy. Đừng đưa họ quyền quản trị, càng đừng xin mật khẩu. Làm chế độ xem thay: có lý do, có hạn 30 phút, mặc định chỉ đọc, hiện dải báo rõ ràng, và nhật ký ghi cả hai danh tính. Khách xem được ai đã vào tài khoản mình."
       }
     ],
     "case": {
@@ -255,8 +359,38 @@
         ],
         "answer": 0,
         "explanation": "Còn tin khoá cũ thì kẻ có khoá vẫn tự tạo được token."
+      },
+      {
+        "question": "Dịch vụ kho nhận token hợp lệ nhưng cấp cho dịch vụ báo cáo. Nên làm gì?",
+        "options": [
+          "Nhận, vì chữ ký đúng",
+          "Từ chối, vì aud không phải kho",
+          "Nhận nhưng ghi thêm một dòng log"
+        ],
+        "answer": 1,
+        "explanation": "Nếu nhận thì lộ token ở một dịch vụ là vào được mọi dịch vụ."
+      },
+      {
+        "question": "Nhân viên hỗ trợ cần xem lỗi trên tài khoản khách. Cách nào đúng?",
+        "options": [
+          "Xin mật khẩu của khách qua điện thoại",
+          "Dùng tài khoản quản trị chung, đổi mật khẩu mỗi tuần",
+          "Chế độ xem thay có hạn, chỉ đọc, có nhật ký"
+        ],
+        "answer": 2,
+        "explanation": "Biết rõ ai xem gì, vì sao, trong bao lâu."
       }
     ],
+    "task": {
+      "title": "Hệ thống phân quyền cho nhiều công ty",
+      "text": "Có quản trị công ty, trưởng nhóm, thành viên, khách mời, và quyền trên từng thư mục.",
+      "checks": [
+        "Mô hình viết ra thành bảng trước khi code, có 30 câu \"ai làm được gì\".",
+        "30 câu đó là test, chạy trong CI.",
+        "Kiểm tra dưới 5 mili giây, danh sách lọc ngay trong truy vấn.",
+        "Chế độ hỗ trợ có hạn và có nhật ký."
+      ]
+    },
     "terms": [
       {
         "term": "IdP",
@@ -281,6 +415,14 @@
       {
         "term": "PKCE",
         "meaning": "Bước bổ sung của OAuth để mã đăng nhập bị lấy cắp cũng vô dụng."
+      },
+      {
+        "term": "aud",
+        "meaning": "Phần trong token ghi rõ nó dành cho dịch vụ nào."
+      },
+      {
+        "term": "SPIFFE",
+        "meaning": "Chuẩn cấp danh tính ngắn hạn cho từng dịch vụ, không cần mật khẩu."
       }
     ]
   },
@@ -302,6 +444,18 @@
       {
         "title": "Phát hiện và phản ứng",
         "text": "Giả định sẽ có lúc bị vào. Ghi nhật ký những việc đáng ngờ: đăng nhập thất bại hàng loạt, đọc nhiều hồ sơ bất thường, đổi quyền, và gửi ra chỗ kẻ xấu không xoá được. Có kịch bản viết sẵn: ai quyết định, cắt cái gì, giữ bằng chứng thế nào, báo cho ai trong bao lâu theo luật. Diễn tập mỗi năm."
+      },
+      {
+        "title": "Chuỗi cung ứng: thứ bạn không viết",
+        "text": "Phần lớn code đang chạy là của người khác. Ghim phiên bản bằng lock, cài mà không chạy script (ignore-scripts), chờ vài ngày trước khi nhận bản mới vì gói bị chiếm thường bị phát hiện trong thời gian đó. Dùng kho gói nội bộ làm trạm giữa. Có danh sách thành phần để khi có lỗ hổng mới thì trả lời được \"mình có dính không\" trong vài phút.",
+        "code": {
+          "language": "yaml",
+          "text": "# pnpm-workspace.yaml\nminimumReleaseAge: 4320      # phút: chỉ nhận bản đã ra ít nhất 3 ngày\nstrictDepBuilds: true        # gói lạ đòi chạy script lúc cài thì dừng lại\nallowBuilds:                 # chỉ những gói này được chạy script\n  esbuild: true\n  sharp: true"
+        }
+      },
+      {
+        "title": "Quyền riêng tư là một phần của thiết kế",
+        "text": "Dữ liệu không thu thập thì không lộ được. Với mỗi trường hãy ghi: để làm gì, ai đọc, giữ bao lâu, xoá thế nào. Yêu cầu xoá tài khoản phải tới được bản sao lưu, log, kho phân tích và cả bên thứ ba. Mã hoá riêng theo từng người rồi huỷ khoá là cách xoá khỏi bản sao lưu mà không phải sửa chúng."
       }
     ],
     "case": {
@@ -354,8 +508,38 @@
         ],
         "answer": 0,
         "explanation": "Phải biết ai bị ảnh hưởng để báo cho họ và làm đúng luật."
+      },
+      {
+        "question": "Vì sao chờ vài ngày mới nhận bản mới của một gói npm lại giúp an toàn hơn?",
+        "options": [
+          "Gói bị chiếm thường bị phát hiện và gỡ trong vài ngày",
+          "npm quét mã độc xong mới cho tải, việc đó mất vài ngày",
+          "npm giảm giá cho bản cũ"
+        ],
+        "answer": 0,
+        "explanation": "Bản vá lỗ hổng khẩn cấp thì cho đi đường riêng."
+      },
+      {
+        "question": "Người dùng yêu cầu xoá dữ liệu, nhưng nó nằm trong bản sao lưu 90 ngày. Cách khả thi?",
+        "options": [
+          "Mở từng bản sao lưu ra và sửa tay",
+          "Mã hoá theo từng người rồi huỷ khoá",
+          "Báo rằng không thể xoá được"
+        ],
+        "answer": 1,
+        "explanation": "Khoá mất thì phần dữ liệu đó không ai đọc được nữa."
       }
     ],
+    "task": {
+      "title": "Mô hình mối đe doạ cho một tính năng thật",
+      "text": "Chọn tính năng có tiền hoặc dữ liệu cá nhân.",
+      "checks": [
+        "Sơ đồ luồng dữ liệu có ranh giới tin cậy.",
+        "Mười mối đe doạ xếp theo khả năng và thiệt hại, ba cái đầu có cách chặn và test.",
+        "Danh sách thành phần bên ngoài, biết cái nào không còn được bảo trì.",
+        "Kịch bản phản ứng một trang, đã diễn tập với hai người."
+      ]
+    },
     "terms": [
       {
         "term": "STRIDE",
@@ -372,6 +556,14 @@
       {
         "term": "HMAC",
         "meaning": "Mã xác nhận tính từ dữ liệu và một khoá bí mật."
+      },
+      {
+        "term": "ignore-scripts",
+        "meaning": "Tuỳ chọn cài gói mà không chạy script của gói đó."
+      },
+      {
+        "term": "Chuỗi cung ứng",
+        "meaning": "Mọi thứ người khác viết mà sản phẩm của bạn dùng tới: gói, ảnh nền, công cụ."
       }
     ]
   },
@@ -393,6 +585,18 @@
       {
         "title": "Cùng sửa một tài liệu",
         "text": "Hai người gõ vào cùng một đoạn thì ai đè ai? OT biến đổi thao tác qua một máy chủ trung tâm. CRDT gắn mã cho từng ký tự nên gộp theo thứ tự nào cũng ra cùng kết quả, làm việc được khi mất mạng. Dùng thư viện như Yjs, đừng tự viết. Phần khó còn lại là phân quyền, lịch sử và dọn dữ liệu phình to."
+      },
+      {
+        "title": "Đo và dự tính cho kết nối dài",
+        "text": "Mỗi kết nối tốn bộ nhớ dù không nói gì, vài chục KB là thường. Số giới hạn cần biết: số file mở, số cổng khi máy ở giữa nối ra sau, bộ nhớ đệm của nhân. Theo dõi: số kết nối, tốc độ nối mới, tin chờ gửi lớn nhất, thời gian từ lúc gửi tới lúc người nhận thấy. Số cuối là thứ duy nhất người dùng cảm nhận.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Trải việc nối lại ra: máy chủ chỉ định mỗi người chờ bao lâu trước khi đóng. */\nexport async function drain(server, { seconds = 120 } = {}) {\n  server.stopAccepting() // bộ chia tải thôi gửi người mới vào\n  const clients = [...server.clients]\n  const batch = Math.ceil(clients.length / seconds)\n  for (let i = 0; i < clients.length; i += batch) {\n    for (const ws of clients.slice(i, i + batch)) ws.close(1012, 'service restart') // 1012: máy chủ sắp khởi động lại\n    await new Promise((next) => setTimeout(next, 1000))\n  }\n}"
+        }
+      },
+      {
+        "title": "Chọn giao thức cho đúng việc",
+        "text": "SSE đủ cho thông báo và chữ hiện dần. WebSocket cho hai chiều liên tục. WebTransport chạy trên HTTP/3, có nhiều luồng và gửi được dữ liệu cho phép mất, hợp với game và hình trực tiếp, nhưng phải có đường lui cho mạng chặn UDP. WebRTC cho gọi thoại và video giữa người với người. Đừng dùng một cái cho tất cả."
       }
     ],
     "case": {
@@ -445,8 +649,38 @@
         ],
         "answer": 1,
         "explanation": "Nhờ vậy làm việc lúc mất mạng rồi gộp lại vẫn được."
+      },
+      {
+        "question": "Số đo nào phản ánh đúng nhất trải nghiệm của người dùng chat?",
+        "options": [
+          "Số kết nối đang mở",
+          "Số tin máy chủ đã gửi đi được trong mỗi giây",
+          "Thời gian từ lúc gửi tới lúc người kia nhận"
+        ],
+        "answer": 2,
+        "explanation": "Các số khác giúp tìm nguyên nhân, số này mới là kết quả."
+      },
+      {
+        "question": "Trước khi đưa bản mới lên, vì sao đóng kết nối dần trong hai phút?",
+        "options": [
+          "Để mọi người không nối lại cùng một lúc",
+          "Để máy chủ mới kịp chép kết nối đang mở sang nó",
+          "Để log được ghi ra đầy đủ"
+        ],
+        "answer": 0,
+        "explanation": "100.000 lượt đăng nhập lại trong một giây sẽ đánh sập phần phía sau."
       }
     ],
+    "task": {
+      "title": "Hệ thống thông báo tức thời cho 100.000 người",
+      "text": "Chạy thử với công cụ tạo kết nối giả.",
+      "checks": [
+        "Tính trước bộ nhớ và số máy, rồi so với số đo thật.",
+        "p99 từ lúc gửi tới lúc nhận dưới 500 mili giây.",
+        "Đưa bản mới lên không gây sóng nối lại, có biểu đồ.",
+        "Tắt hẳn một máy, người dùng không mất thông báo nào."
+      ]
+    },
     "terms": [
       {
         "term": "CRDT",
@@ -459,6 +693,14 @@
       {
         "term": "Yjs",
         "meaning": "Thư viện CRDT hay dùng để làm soạn thảo chung."
+      },
+      {
+        "term": "WebTransport",
+        "meaning": "Giao thức hai chiều trên HTTP/3, nhiều luồng và cho phép mất gói."
+      },
+      {
+        "term": "WebRTC",
+        "meaning": "Công nghệ gọi thoại, video trực tiếp giữa hai trình duyệt."
       }
     ]
   },
@@ -484,6 +726,18 @@
           "language": "graphql",
           "text": "union CancelOrderResult = Order | OrderAlreadyShipped | OrderNotFound\n\ntype Mutation {\n  cancelOrder(id: ID!): CancelOrderResult!\n}"
         }
+      },
+      {
+        "title": "Kế hoạch truy vấn và bảo vệ phần sau",
+        "text": "Tính chi phí trước khi chạy: mỗi trường một giá, nhân với first. Vượt mức thì từ chối và nói rõ chi phí. DataLoader gom theo khoá nhưng không giới hạn được tổng, nên vẫn cần giới hạn số lời gọi xuống mỗi dịch vụ. Hạn chờ đặt theo cả truy vấn: phần không kịp thì trả null kèm lỗi, đừng để cả màn hình chờ một trường phụ.",
+        "code": {
+          "language": "javascript",
+          "text": "/** Ước chi phí: trường thường 1, danh sách nhân theo số phần tử xin. */\nexport function cost(selection, multiplier = 1) {\n  return selection.reduce((sum, field) => {\n    const items = field.args?.first ?? 1\n    return sum + multiplier + (field.fields ? cost(field.fields, multiplier * items) : 0)\n  }, 0)\n}\nconst query = [{ name: 'orders', args: { first: 50 }, fields: [\n  { name: 'id' },\n  { name: 'items', args: { first: 20 }, fields: [{ name: 'product', fields: [{ name: 'name' }] }] },\n] }]\nconsole.log(cost(query)) // 2101: 1 + 50 + 50 + 1000 + 1000"
+        }
+      },
+      {
+        "title": "Tiến hoá schema có số liệu",
+        "text": "Xoá một trường an toàn khi biết chắc không ai dùng. Ghi lại từng trường được ai hỏi, phiên bản app nào. Kiểm tra trong CI: thay đổi này có làm hỏng truy vấn thật trong 30 ngày qua không. App di động cũ sống hàng năm trời, nên thời hạn phải theo số liệu, không theo ý muốn."
       }
     ],
     "case": {
@@ -536,8 +790,38 @@
         ],
         "answer": 2,
         "explanation": "Một truy vấn có thể nặng gấp nghìn lần truy vấn khác."
+      },
+      {
+        "question": "orders(first: 50) { items(first: 20) { ... } } có thể chạm tới bao nhiêu dòng items?",
+        "options": [
+          "70",
+          "1.000",
+          "20"
+        ],
+        "answer": 1,
+        "explanation": "50 nhân 20. Vì vậy phải tính chi phí theo tích, không theo tổng."
+      },
+      {
+        "question": "Muốn xoá trường oldPrice khỏi schema. Căn cứ nào chắc nhất?",
+        "options": [
+          "Trường đã đánh dấu @deprecated được một tuần",
+          "Tìm trong repo của đội giao diện không còn chỗ nào dùng",
+          "Số liệu cho thấy không truy vấn nào còn hỏi tới"
+        ],
+        "answer": 2,
+        "explanation": "App cũ trên máy khách không đọc thông báo của bạn."
       }
     ],
+    "task": {
+      "title": "Bảo vệ một API GraphQL công khai",
+      "text": "Dựng API có dữ liệu lồng nhau rồi tự tấn công.",
+      "checks": [
+        "Truy vấn đắt, bí danh lặp 1.000 lần, vòng fragment đều bị chặn.",
+        "Người gọi thấy được chi phí và hạn mức còn lại.",
+        "Dịch vụ phụ chậm chỉ làm trống phần của nó.",
+        "Báo cáo trường nào không ai dùng trong 30 ngày."
+      ]
+    },
     "terms": [
       {
         "term": "Federation",
@@ -550,6 +834,10 @@
       {
         "term": "RPC",
         "meaning": "Gọi hàm ở máy khác như gọi hàm trong chương trình của mình."
+      },
+      {
+        "term": "fragment",
+        "meaning": "Nhóm trường đặt tên để dùng lại trong nhiều truy vấn."
       }
     ]
   },
@@ -575,6 +863,18 @@
       {
         "title": "Dòng dữ liệu dài",
         "text": "Streaming tiện để đẩy cập nhật, nhưng một luồng sống hàng giờ dính vào một máy, không được chia tải lại, và đưa bản mới lên là đứt. Giới hạn tuổi luồng, cho nối lại từ vị trí cuối, và có kiểm soát tốc độ. Lấy danh sách lớn một lần thì phân trang đơn giản hơn."
+      },
+      {
+        "title": "Cân tải và hạ cánh khi có lỗi một phần",
+        "text": "Kết nối gRPC sống lâu nên chia tải phải ở mức lời gọi. Có hai đường: bên gọi tự biết danh sách máy và chọn, hoặc một proxy như Envoy đứng giữa. Thêm loại máy hay lỗi ra khỏi vòng tạm thời (outlier detection), nhưng đặt trần số máy bị loại, nếu không một sự cố chung sẽ loại hết sạch.",
+        "code": {
+          "language": "yaml",
+          "text": "# Envoy: chia theo lời gọi, tự loại máy hỏng, không loại quá 30%\nclusters:\n  - name: kho_hang\n    type: STRICT_DNS\n    lb_policy: LEAST_REQUEST\n    typed_extension_protocol_options:\n      envoy.extensions.upstreams.http.v3.HttpProtocolOptions:\n        \"@type\": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions\n        explicit_http_config: { http2_protocol_options: {} }\n    outlier_detection:\n      consecutive_5xx: 5\n      base_ejection_time: 30s\n      max_ejection_percent: 30\n    circuit_breakers:\n      thresholds: [{ max_requests: 500, max_retries: 20 }]"
+        }
+      },
+      {
+        "title": "Đổi hợp đồng qua nhiều đội",
+        "text": "Gói proto có phiên bản trong tên: shop.stock.v1. Đổi phá vỡ thì ra v2 chạy song song, cùng một dịch vụ phục vụ cả hai bằng lớp chuyển đổi. Có bảng ai đang gọi phiên bản nào. Đặt hạn, và đội sở hữu tự gửi pull request sửa giúp các bên gọi, nhanh hơn chờ từng đội xếp lịch."
       }
     ],
     "case": {
@@ -627,8 +927,38 @@
         ],
         "answer": 1,
         "explanation": "Bên nhận tạm chết cũng không làm hỏng bên gửi."
+      },
+      {
+        "question": "Tự loại máy hỏng ra khỏi vòng chia tải mà không đặt trần thì nguy hiểm gì?",
+        "options": [
+          "Sự cố chung sẽ làm mọi máy bị loại",
+          "Máy bị loại không bao giờ tắt được",
+          "Bên gọi phải đổi sang REST"
+        ],
+        "answer": 0,
+        "explanation": "Đặt max_ejection_percent để luôn còn máy nhận việc."
+      },
+      {
+        "question": "12 đội đang gọi v1, bạn cần tắt nó. Cách nào nhanh mà ít va chạm?",
+        "options": [
+          "Tắt v1 ngay khi v2 chạy được",
+          "Chạy song song và tự gửi bản sửa cho các bên gọi",
+          "Gửi hướng dẫn chi tiết rồi chờ mỗi đội tự xếp lịch làm"
+        ],
+        "answer": 1,
+        "explanation": "Bạn hiểu thay đổi nhất nên sửa giúp là rẻ nhất cho cả công ty."
       }
     ],
+    "task": {
+      "title": "Chuỗi bốn dịch vụ chịu lỗi",
+      "text": "Dựng bốn dịch vụ gọi nối tiếp, có công cụ gây lỗi.",
+      "checks": [
+        "Hạn chót chung đi suốt chuỗi, tầng cuối dừng khi hết giờ.",
+        "Một máy trả lỗi 50% bị loại, người dùng không thấy lỗi.",
+        "Tổng số lần thử lại không vượt 20% lưu lượng.",
+        "Chạy v1 và v2 của một dịch vụ cùng lúc rồi tắt v1."
+      ]
+    },
     "terms": [
       {
         "term": "service mesh",
@@ -645,6 +975,10 @@
       {
         "term": "grpcurl",
         "meaning": "Công cụ dòng lệnh để thử API gRPC, giống curl."
+      },
+      {
+        "term": "outlier detection",
+        "meaning": "Tự loại tạm thời máy trả nhiều lỗi ra khỏi vòng chia tải."
       }
     ]
   }
