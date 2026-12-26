@@ -12,7 +12,8 @@ import { platform } from '@/platform'
 import { glossary, guessLesson, loadGlossary } from '@/glossary'
 import type { InterviewSession } from '@/types'
 
-const props = defineProps<{ session: InterviewSession; shared?: boolean }>()
+const props = defineProps<{ session: InterviewSession; shared?: boolean; busy?: boolean; error?: string }>()
+defineEmits<{ retrySummary: [] }>()
 const weakest = computed(() => [...(props.session.questions ?? [])].sort((a, b) => (a.answer?.score ?? 0) - (b.answer?.score ?? 0))[0])
 const verdict = computed(() => ((weakest.value?.answer?.score ?? 0) >= 8 ? 'Các câu đều vững.' : `Ôn lại phần ${weakest.value?.topic} trước.`))
 onMounted(loadGlossary)
@@ -43,7 +44,11 @@ const lessons = computed(() => {
 
   <section v-if="session.summary_status" class="band soft">
     <p v-if="session.summary_status === 'pending'" role="status">AI đang viết nhận xét cho cả buổi…</p>
-    <p v-else-if="session.summary_status === 'failed'">Chưa viết được nhận xét cho cả buổi. Điểm và nhận xét từng câu vẫn đầy đủ bên dưới.</p>
+    <div v-else-if="session.summary_status === 'failed'" class="stack">
+      <p>Chưa viết được nhận xét cho cả buổi. Điểm và nhận xét từng câu vẫn đầy đủ bên dưới.</p>
+      <p v-if="!shared"><button type="button" :disabled="busy" @click="$emit('retrySummary')">Viết lại nhận xét</button></p>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+    </div>
     <div v-else-if="session.summary" class="stack">
       <h2>Nhận xét cả buổi</h2>
       <p class="overview pre"><RichText :text="session.summary.overview" /></p>

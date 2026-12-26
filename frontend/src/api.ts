@@ -28,6 +28,12 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   return fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
 }
 
+/** Trần theo phút thì chờ vài chục giây, trần theo ngày thì chờ nhiều giờ. */
+const tooMany = (seconds: number) =>
+  seconds > 3600
+    ? `Bạn đã dùng hết lượt AI hôm nay. Thử lại sau khoảng ${Math.ceil(seconds / 3600)} giờ nhé.`
+    : `Bạn thao tác hơi nhanh. Chờ ${seconds || 60} giây rồi thử lại nhé.`
+
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
@@ -53,7 +59,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   const errors: Record<string, string[]> = data.errors ?? {}
   const message =
     response.status === 429
-      ? 'Bạn thao tác hơi nhanh hoặc đã hết lượt chấm hôm nay. Thử lại sau nhé.'
+      ? tooMany(Number(response.headers.get('Retry-After')))
       : (Object.values(errors)[0]?.[0] ?? (response.status === 404 ? 'Không tìm thấy nội dung này.' : response.status >= 500 ? 'Máy chủ gặp lỗi. Thử lại sau ít phút.' : (data.message ?? 'Có lỗi xảy ra.')))
   throw new ApiError(message, response.status, errors)
 }
@@ -97,6 +103,7 @@ export const api = {
   createSession: (body: NewSession) => data<InterviewSession>(request('POST', '/api/sessions', body)),
   deleteSession: (id: number) => request<void>('DELETE', `/api/sessions/${id}`),
   complete: (id: number) => data<InterviewSession>(request('POST', `/api/sessions/${id}/complete`)),
+  retrySummary: (id: number) => data<InterviewSession>(request('POST', `/api/sessions/${id}/summary`)),
   share: (id: number) => data<InterviewSession>(request('POST', `/api/sessions/${id}/share`)),
   unshare: (id: number) => request<void>('DELETE', `/api/sessions/${id}/share`),
   shared: (token: string) => data<InterviewSession>(request('GET', `/api/shared/${encodeURIComponent(token)}`)),

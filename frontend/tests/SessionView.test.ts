@@ -69,3 +69,53 @@ it('câu chưa trả lời thì vẫn bỏ qua được', async () => {
   expect(skip).toHaveBeenCalledOnce()
   expect(w.text()).toContain('Bạn đã bỏ qua câu này')
 })
+
+it('nhận xét cả buổi bị lỗi thì bấm thử lại được, và tự hiện khi xong', async () => {
+  const done = session([question(1, graded())], { status: 'completed', average_score: 7, summary_status: 'failed' })
+  const retry = vi.spyOn(api, 'retrySummary').mockResolvedValue({ ...done, summary_status: 'pending' })
+  const w = await open(done)
+  await press(w, 'Viết lại nhận xét')
+  expect(retry).toHaveBeenCalledWith(5)
+  expect(w.text()).toContain('AI đang viết nhận xét')
+
+  vi.mocked(api.session).mockResolvedValue({ ...done, summary_status: 'done', summary: { overview: 'Nắm khá chắc.', strengths: [], priorities: [] } })
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(w.text()).toContain('Nắm khá chắc.')
+})
+
+it('câu hỏi thêm của câu trước vẫn được cập nhật khi đã sang câu sau', async () => {
+  const waiting = { ...graded(), follow_up: { question: 'Vì sao?', answer: 'Vì…', comment: null, status: 'grading' as const } }
+  const w = await open(session([question(1, waiting), question(2, graded(8))]))
+  // Mọi câu đã chấm nên buổi mở ngay ở câu cuối.
+  expect(w.text()).toContain('Câu 2 trên 2')
+  const calls = vi.mocked(api.session).mock.calls.length
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(vi.mocked(api.session).mock.calls.length).toBeGreaterThan(calls)
+})
+
+it('tin tuyển dụng chỉ bị xoá khỏi nháp khi đã soạn xong câu hỏi', async () => {
+  localStorage.setItem('draft:jd', 'Cần biết Laravel và Vue')
+  const w = await open(session([], { status: 'preparing' }))
+  expect(localStorage.getItem('draft:jd')).toBe('Cần biết Laravel và Vue')
+  vi.mocked(api.session).mockResolvedValue(session([question(1)]))
+  await vi.advanceTimersByTimeAsync(2000)
+  await flushPromises()
+  expect(w.text()).toContain('Câu 1 trên 1')
+  expect(localStorage.getItem('draft:jd')).toBeNull()
+})
+
+it('bản tải nền cũ về trễ không đè mất bài vừa nộp', async () => {
+  const waiting = { ...graded(), follow_up: { question: 'Vì sao?', answer: 'Vì…', comment: null, status: 'grading' as const } }
+  const w = await open(session([question(1, waiting), question(2)]))
+  let arrive = (_: InterviewSession) => {}
+  vi.mocked(api.session).mockImplementationOnce(() => new Promise((r) => (arrive = r)))
+  await vi.advanceTimersByTimeAsync(1600)
+  vi.spyOn(api, 'answer').mockResolvedValue(question(2, graded(9)))
+  await w.find('textarea').setValue('Bài mới')
+  await w.find('form').trigger('submit')
+  await flushPromises()
+  expect(w.text()).toContain('9/10')
+  arrive(session([question(1, waiting), question(2)]))
+  await flushPromises()
+  expect(w.text()).toContain('9/10')
+})

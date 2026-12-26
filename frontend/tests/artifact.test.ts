@@ -95,3 +95,23 @@ it('câu trong ngân hàng dẫn về đúng bài, kể cả khi ôn lại', asy
   expect(questions!.every((q) => q.lesson)).toBe(true)
   expect((await api.lesson('kafka')).before[0]).toMatchObject({ slug: 'message-queue' })
 })
+
+it('nhận xét cả buổi lỗi thì viết lại được', async () => {
+  let broken = true
+  setup({}, (p) => {
+    if (!p.includes('"overview"')) return { score: 8, verdict: 'v', good: [], missing: [], wrong: [], annotations: [] }
+    if (broken) throw new Error('quá tải')
+    return { overview: 'Tốt', strengths: [], priorities: [] }
+  })
+  const api = await load()
+  const { id } = await api.createSession({ source: 'bank', track: 'vue', level: 2, question_count: 3 })
+  await api.answer(id, 1, { content: 'ref', duration_seconds: 5 })
+  await vi.waitFor(async () => expect((await api.session(id)).questions![0]!.answer!.status).toBe('graded'))
+  await api.skip(id, 2, 1)
+  await api.skip(id, 3, 1)
+  await api.complete(id)
+  await vi.waitFor(async () => expect((await api.session(id)).summary_status).toBe('failed'), 5000)
+  broken = false
+  expect((await api.retrySummary(id)).summary_status).toBe('pending')
+  await vi.waitFor(async () => expect((await api.session(id)).summary?.overview).toBe('Tốt'))
+})

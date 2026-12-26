@@ -181,6 +181,13 @@ function replaceAnswer(session: StoredSession, item: StoredItem, values: Partial
   Object.assign(item, { score: null, feedback: null, follow: null, by: undefined, attempt: attempt + 1 }, values)
 }
 
+function summarize(s: StoredSession) {
+  interviewer.summarize(s.items.map((i) => ({ topic: i.t, question: i.q, score: i.score ?? 0, missing: [...(i.feedback?.wrong ?? []), ...(i.feedback?.missing ?? [])] })), levels[s.level]!).then(
+    (summary) => Object.assign(s, { summary, summaryStatus: 'done' }),
+    () => (s.summaryStatus = 'failed'),
+  ).then(() => save(s))
+}
+
 const ok = <T>(value: T) => Promise.resolve(value)
 const unavailable = () => Promise.reject(new ApiError('Tính năng này chỉ có ở bản chạy trên máy chủ.', 404))
 
@@ -281,11 +288,15 @@ export const api: typeof serverApi = {
     const pending = answered && (await interviewer.hasAi())
     Object.assign(s, { status: 'completed', completedAt: Date.now(), score: average(s.items.map((i) => i.score ?? 0)), summaryStatus: pending ? 'pending' : null })
     save(s)
-    if (pending)
-      interviewer.summarize(s.items.map((i) => ({ topic: i.t, question: i.q, score: i.score ?? 0, missing: [...(i.feedback?.wrong ?? []), ...(i.feedback?.missing ?? [])] })), levels[s.level]!).then(
-        (summary) => Object.assign(s, { summary, summaryStatus: 'done' }),
-        () => (s.summaryStatus = 'failed'),
-      ).then(() => save(s))
+    if (pending) summarize(s)
+    return toSession(s)
+  },
+  retrySummary: async (id) => {
+    const s = await find(id)
+    if (s.summaryStatus === 'failed') {
+      s.summaryStatus = 'pending'
+      summarize(s)
+    }
     return toSession(s)
   },
 }

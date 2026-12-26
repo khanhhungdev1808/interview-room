@@ -25,3 +25,11 @@ it('đổi lỗi validate và lỗi mạng thành thông báo đọc được', 
   vi.stubGlobal('fetch', async () => Promise.reject(new TypeError('x')))
   await expect(request('GET', '/api/x')).rejects.toBeInstanceOf(ApiError)
 })
+
+it('phân biệt thao tác quá nhanh với hết lượt AI trong ngày', async () => {
+  const limited = (wait: string) => async () => new Response('{}', { status: 429, headers: { 'Retry-After': wait } })
+  vi.stubGlobal('fetch', limited('42'))
+  await expect(request('POST', '/api/login')).rejects.toMatchObject({ message: 'Bạn thao tác hơi nhanh. Chờ 42 giây rồi thử lại nhé.' })
+  vi.stubGlobal('fetch', limited('30000'))
+  await expect(request('PUT', '/api/x')).rejects.toThrow('hết lượt AI hôm nay')
+})

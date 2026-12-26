@@ -38,6 +38,9 @@ const waiting = computed(
     current.value?.answer?.follow_up?.status === 'grading',
 )
 
+/** Còn bài nào ở máy chủ chưa xong, kể cả câu hỏi thêm của câu đã đi qua, thì còn phải tải lại. */
+const pending = computed(() => waiting.value || questions.value.some((q) => q.answer?.status === 'grading' || q.answer?.follow_up?.status === 'grading'))
+
 const stops = computed(() => questions.value.map((q) => ({ label: q.topic, score: isFinal(q) ? (q.answer?.score ?? null) : null })))
 const mood = computed<Mood>(() => (waiting.value ? 'think' : typing.value ? 'listen' : 'ask'))
 
@@ -70,8 +73,15 @@ function redo(quote = '') {
   window.scrollTo(0, 0)
 }
 
+/** Tăng mỗi khi dữ liệu trên màn hình vừa được đổi bởi một thao tác. */
+let edits = 0
 async function load() {
+  const before = edits
   const fresh = await api.session(props.id)
+  // Bản này được hỏi từ trước khi người dùng nộp bài, dùng nó thì bài vừa nộp biến mất khỏi màn hình.
+  if (before !== edits) return
+  // Soạn xong câu hỏi rồi mới bỏ tin tuyển dụng, vì AI lỗi thì người dùng cần nó để thử lại.
+  if (session.value?.status === 'preparing' && fresh.status === 'in_progress') clearDraft('draft:jd')
   const hadQuestions = questions.value.length > 0
   session.value = fresh
   // Mở lại buổi dang dở thì đứng đúng ở câu đầu tiên chưa xong.
@@ -85,7 +95,7 @@ async function load() {
 onBeforeRouteLeave((to) => {
   help.at = to.name === 'lesson' ? { session: props.id, question: index.value } : null
 })
-usePolling(() => waiting.value, load)
+usePolling(() => pending.value, load)
 /** Máy chủ quên bật queue worker hoặc AI quá tải thì nói rõ, đừng để người dùng ngồi nhìn chữ "đang". */
 const slow = ref(false)
 let patience: ReturnType<typeof setTimeout> | undefined
@@ -98,6 +108,7 @@ watch(waiting, (on) => {
 onMounted(() => act(load))
 
 function replace(q: SessionQuestion) {
+  edits++
   session.value!.questions![index.value] = q
 }
 const submit = (content: string, seconds: number) =>
@@ -125,10 +136,16 @@ const next = () =>
     hush()
     if (isLast.value) {
       session.value = await api.complete(props.id)
+      edits++
       for (const q of questions.value) [`draft:answer:${q.id}`, `draft:follow:${q.id}`].forEach(clearDraft)
     }
     else index.value++
     window.scrollTo(0, 0)
+  })
+const retrySummary = () =>
+  act(async () => {
+    session.value = await api.retrySummary(props.id)
+    edits++
   })
 </script>
 
@@ -153,7 +170,7 @@ const next = () =>
     </div>
   </section>
 
-  <SessionResult v-else-if="session.status === 'completed'" :session="session" />
+  <SessionResult v-else-if="session.status === 'completed'" :session="session" :busy="busy" :error="error" @retry-summary="retrySummary" />
 
   <template v-else-if="current">
     <section v-if="isFinal(current) && !redoing" class="desk">
