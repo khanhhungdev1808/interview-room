@@ -70,6 +70,9 @@ export class GitSim {
       const words = tokenize(line)
       const [program, ...args] = words
       if (!program) return { out: '', ok: true }
+      // Nhánh và file nằm trong object thường, nên tên như constructor sẽ trúng thuộc tính có sẵn của JavaScript.
+      const reserved = words.flatMap((w) => w.split(/[/.~^]+/)).find((w) => w in Object.prototype)
+      if (reserved) return refuse(`fatal: '${reserved}' is not a valid name here`, 'Sân tập không dùng được tên này. Trên máy thật thì vẫn được.')
       const answer = program === 'git' ? this.git(args) : this.shell(program, args)
       return { ok: true, ...(typeof answer === 'string' ? { out: answer } : answer) }
     } catch (e) {

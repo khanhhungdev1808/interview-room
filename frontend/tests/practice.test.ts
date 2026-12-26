@@ -70,3 +70,12 @@ it('các lệnh hoàn tác, stash, cherry-pick và conflict khi rebase chạy gi
     real.close()
   }
 })
+
+it('sân tập Git không lỗi ngầm khi gõ tên trùng với thuộc tính có sẵn của JavaScript', () => {
+  for (const line of ['git merge toString', 'git cherry-pick constructor', 'git switch __proto__', 'git show toString', 'git switch origin/constructor', 'cat valueOf']) {
+    const sim = startDrill({ setup: ['echo 1 > a', 'git add .', 'git commit -m "một"'] } as never)
+    const result = sim.run(line)
+    expect([line, result.ok]).toEqual([line, false])
+    expect(result.out).not.toBe('')
+  }
+})
