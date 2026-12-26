@@ -55,3 +55,15 @@ it('đặt lại mật khẩu bằng link trong email rồi về trang đăng nh
   await router.push('/dat-lai-mat-khau')
   expect(mount(ResetPasswordView, { global: { plugins: [router] } }).text()).toContain('Link không đầy đủ')
 })
+
+it('máy chủ tạm mất kết nối thì không bắt người đã đăng nhập phải đăng nhập lại', async () => {
+  const me = vi.spyOn(api, 'me').mockRejectedValue(new ApiError('Không kết nối được máy chủ.', 0))
+  await router.push('/luyen')
+  await router.push('/tien-bo')
+  expect(router.currentRoute.value.name).toBe('progress')
+
+  me.mockResolvedValue(user())
+  await router.push('/tai-khoan')
+  expect(useAuth().user?.id).toBe(1)
+  expect(router.currentRoute.value.name).toBe('account')
+})

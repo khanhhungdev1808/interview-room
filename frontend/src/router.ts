@@ -36,8 +36,25 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuth()
   await auth.check()
+  // Mất kết nối thì cứ mở trang, trang đó tự báo lỗi và có nút thử lại.
+  if (auth.unsure) return
   if (to.meta.auth && !auth.user) return { name: 'login', query: { tiep: to.fullPath } }
   if (to.meta.admin && !auth.user?.is_admin) return { name: 'map' }
+})
+
+/**
+ * Web vừa được cập nhật thì trang đang mở từ trước đòi những file không còn nữa, bấm menu sẽ không có gì xảy ra.
+ * Tải lại hẳn trang đó để lấy bản mới. Vừa tải lại mà vẫn hỏng thì thôi, kẻo lặp mãi.
+ */
+router.onError((error, to) => {
+  if (!/dynamically imported module|module script failed|preload CSS/i.test(String(error))) return
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('reloaded')) < 10_000) return
+    sessionStorage.setItem('reloaded', String(Date.now()))
+  } catch {
+    return
+  }
+  location.assign(router.resolve(to).href)
 })
 
 router.afterEach((to, from) => {

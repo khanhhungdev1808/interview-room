@@ -249,3 +249,14 @@ test('trên điện thoại, nút chính của buổi phỏng vấn luôn nằm 
   await page.getByRole('link', { name: 'Làm tiếp' }).click()
   await expect(page.getByText(/^Câu 2 trên/)).toBeVisible()
 })
+
+test('web vừa được cập nhật, trang đang mở từ trước vẫn đi tiếp được', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('ga kiến thức')).toBeVisible()
+  // Bản cũ đòi một file không còn trên máy chủ, như khi vừa build lại. Tải lại trang thì có tên file mới.
+  let missing = true
+  await page.route('**/views/PracticeView.vue*', (route) => (missing ? ((missing = false), route.abort()) : route.continue()))
+  await page.getByRole('link', { name: 'Luyện tập' }).click()
+  await expect(page.getByRole('button', { name: 'Vào phòng phỏng vấn' })).toBeVisible()
+  expect(missing).toBe(false)
+})
