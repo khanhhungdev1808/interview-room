@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
 import ActivityCalendar from '@/components/ActivityCalendar.vue'
 import StampAlbum from '@/components/StampAlbum.vue'
+import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
 import { dateTime, day, score } from '@/format'
 import type { InterviewSession, LessonGroup, Stats } from '@/types'
@@ -19,6 +20,7 @@ const page = ref(1)
 const lastPage = ref(1)
 const confirming = ref<number | null>(null)
 const { busy, error, act } = useAction()
+const { level } = useChoice()
 
 const stateLabel = { preparing: 'Đang soạn câu hỏi', in_progress: 'Đang làm dở, bấm để làm tiếp', failed: 'Không soạn được câu hỏi', completed: '' }
 
@@ -31,7 +33,7 @@ async function load() {
 const go = (step: number) => act(() => ((page.value += step), load()))
 const practice = (source: 'weak' | 'review') =>
   act(async () => {
-    const s = await api.createSession({ source, level: 2, question_count: 5 })
+    const s = await api.createSession({ source, level, question_count: 5 })
     await router.push({ name: 'session', params: { id: s.id } })
   })
 const remove = (id: number) =>

@@ -7,7 +7,7 @@ import ChoiceGroup from '@/components/ChoiceGroup.vue'
 import StationArt from '@/components/StationArt.vue'
 import { useAction } from '@/composables/useAction'
 import { useDraft } from '@/composables/useDraft'
-import { useStored } from '@/composables/useStored'
+import { useChoice } from '@/composables/useChoice'
 import { useAuth } from '@/stores/auth'
 import type { Catalog, Language } from '@/types'
 
@@ -16,7 +16,7 @@ const router = useRouter()
 const route = useRoute()
 const { busy, error, act } = useAction()
 const catalog = ref<Catalog | null>(null)
-const choice = useStored('choice', { track: 'vue', level: 2, question_count: 5, language: 'vi', seconds: 0 })
+const choice = useChoice()
 const preview = ref(0)
 const jobDescription = useDraft('draft:jd')
 const background = useDraft('draft:background')
@@ -38,7 +38,10 @@ const load = () =>
   })
 onMounted(load)
 
+/** Khung vừa bấm, để lỗi hiện đúng ở khung đó. */
+const asked = ref<NewSession['source']>('bank')
 const start = (extra: Pick<NewSession, 'source' | 'track' | 'job_description' | 'candidate_background'>) => {
+  asked.value = extra.source
   if (!auth.user) return router.push({ name: 'register', query: { tiep: route.fullPath } })
   return act(async () => {
     const session = await api.createSession({
@@ -48,7 +51,6 @@ const start = (extra: Pick<NewSession, 'source' | 'track' | 'job_description' | 
       seconds_per_question: choice.seconds || null,
       ...extra,
     })
-    if (extra.source === 'job_description') jobDescription.value = ''
     await router.push({ name: 'session', params: { id: session.id } })
   })
 }
@@ -85,7 +87,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
           <div class="launch">
             <p><strong>{{ choice.question_count }} câu {{ track?.label }}</strong>, cấp {{ level }}, {{ choice.seconds ? 'tối đa' : 'khoảng' }} {{ minutes }} phút</p>
             <button class="go start" :disabled="busy">Vào phòng phỏng vấn</button>
-            <p v-if="error" class="error" role="alert">{{ error }}</p>
+            <p v-if="error && asked === 'bank'" class="error" role="alert">{{ error }}</p>
             <p v-if="!catalog.ai_enabled" class="mut">Ở đây chưa dùng được AI nên điểm chỉ ước lượng bằng từ khoá.</p>
           </div>
         </form>
@@ -107,6 +109,7 @@ const startFromText = () => start({ source: 'job_description', job_description: 
           </label>
         </div>
         <p><button :disabled="busy">Soạn câu hỏi cho tôi</button></p>
+        <p v-if="error && asked === 'job_description'" class="error" role="alert">{{ error }}</p>
       </form>
     </section>
   </template>

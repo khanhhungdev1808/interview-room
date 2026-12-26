@@ -13,6 +13,7 @@ import ChoiceGroup from '@/components/ChoiceGroup.vue'
 import AppPicture from '@/components/AppPicture.vue'
 import StationArt from '@/components/StationArt.vue'
 import MetroMap from '@/components/MetroMap.vue'
+import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
 import { buildLines, lineColor, nextLesson } from '@/metro'
 import { platform } from '@/platform'
@@ -24,6 +25,7 @@ import type { InterviewSession, LessonGroup, Stats } from '@/types'
 const auth = useAuth()
 const router = useRouter()
 const { busy, error, act } = useAction()
+const { level } = useChoice()
 const last = visit.last?.user === auth.user?.id ? visit.last : undefined
 const groups = ref<LessonGroup[]>(last?.groups ?? [])
 const stats = ref<Stats | null>(last?.stats ?? null)
@@ -60,7 +62,7 @@ const shown = computed(() =>
 
 const review = () =>
   act(async () => {
-    const session = await api.createSession({ source: 'review', level: 2, question_count: 5 })
+    const session = await api.createSession({ source: 'review', level, question_count: 5 })
     await router.push({ name: 'session', params: { id: session.id } })
   })
 </script>
