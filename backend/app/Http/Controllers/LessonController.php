@@ -8,7 +8,6 @@ use App\Models\LessonProgress;
 use App\Models\PracticeProgress;
 use App\Models\User;
 use App\Services\LessonLibrary;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -120,11 +119,7 @@ class LessonController extends Controller
 
     private function save(User $user, string $slug, int $score, bool $passed): void
     {
-        try {
-            $progress = $user->lessonProgress()->firstOrCreate(['lesson_slug' => $slug], ['best_score' => 0]);
-        } catch (UniqueConstraintViolationException) {
-            $progress = $user->lessonProgress()->where('lesson_slug', $slug)->firstOrFail();
-        }
+        $progress = $user->lessonProgress()->firstOrCreate(['lesson_slug' => $slug], ['best_score' => 0]);
 
         // Làm lại mà sai cũng không mất dấu đã học xong.
         $progress->update([
