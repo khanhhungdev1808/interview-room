@@ -7,8 +7,8 @@ import { useStopwatch } from '@/composables/useStopwatch'
 import { clock } from '@/format'
 import type { Language, SessionQuestion } from '@/types'
 
-const props = defineProps<{ question: SessionQuestion; language: Language; limit: number | null; busy: boolean; error: string; focusOn?: string }>()
-const emit = defineEmits<{ typing: []; submit: [content: string, seconds: number]; skip: [seconds: number] }>()
+const props = defineProps<{ question: SessionQuestion; language: Language; limit: number | null; busy: boolean; error: string; focusOn?: string; /** Đang sửa bài đã có điểm: chỉ được giữ bản cũ, không được bỏ qua kẻo điểm về 0. */ revising?: boolean }>()
+const emit = defineEmits<{ typing: []; submit: [content: string, seconds: number]; skip: [seconds: number]; cancel: [] }>()
 
 const text = useDraft(`draft:answer:${props.question.id}`, props.question.answer?.content ?? '')
 const { supported, listening, speechError, toggle, stop } = useSpeech(text, props.language)
@@ -35,7 +35,7 @@ const seconds = () => Math.min(7200, elapsed.value)
 function submit() {
   if (props.busy) return
   const content = text.value.trim()
-  if (!content) return void (notice.value = 'Hãy viết vài ý trước khi nộp, hoặc chọn Bỏ qua.')
+  if (!content) return void (notice.value = 'Hãy viết vài ý trước khi nộp.')
   stop()
   reset()
   emit('submit', content, seconds())
@@ -45,9 +45,15 @@ function skip() {
   reset()
   emit('skip', seconds())
 }
+function cancel() {
+  stop()
+  reset()
+  emit('cancel')
+}
 /** Hết giờ thì nộp đúng những gì đã viết, giống phỏng vấn thật. */
 function timeUp() {
   if (text.value.trim()) submit()
+  else if (props.revising) cancel()
   else skip()
 }
 </script>
@@ -68,12 +74,13 @@ function timeUp() {
       <button class="go" :disabled="busy" aria-keyshortcuts="Control+Enter">Nộp câu trả lời <kbd aria-hidden="true">Ctrl Enter</kbd></button>
       <button v-if="supported" type="button" :aria-pressed="listening" :aria-label="listening ? 'Dừng ghi' : 'Trả lời bằng giọng nói'" @click="toggle">{{ listening ? 'Dừng ghi' : 'Nói' }}<span v-if="!listening" class="wide">&nbsp;thay vì gõ</span></button>
       <button v-if="question.hint" type="button" @click="showHint = true">Gợi ý</button>
-      <button type="button" class="quiet" :disabled="busy" @click="skip">Bỏ qua</button>
+      <button v-if="revising" type="button" class="quiet" :disabled="busy" @click="cancel">Thôi, giữ kết quả cũ</button>
+      <button v-else type="button" class="quiet" :disabled="busy" @click="skip">Bỏ qua</button>
       <span class="mut count">{{ words }} từ</span>
     </div>
     <p v-if="showHint" class="model">Hãy nói tới: <RichText :text="question.hint ?? ''" :lesson="question.lesson ?? undefined" /></p>
     <p v-if="status" class="error" role="alert">{{ status }}</p>
-    <p v-if="limit" class="mut">Hết giờ, bài đang viết sẽ tự nộp. Chưa viết gì thì câu bị tính là bỏ qua.</p>
+    <p v-if="limit" class="mut">Hết giờ, bài đang viết sẽ tự nộp. Chưa viết gì thì {{ revising ? 'giữ kết quả cũ' : 'câu bị tính là bỏ qua' }}.</p>
   </form>
 </template>
 

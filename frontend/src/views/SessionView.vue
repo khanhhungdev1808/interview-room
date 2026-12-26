@@ -113,6 +113,12 @@ const skip = (seconds: number) =>
     replace(await api.skip(props.id, current.value!.id, seconds))
     redoing.value = false
   })
+/** Đổi ý, không sửa nữa: quay về bài đã chấm. Bản nháp vẫn còn nếu muốn sửa tiếp. */
+function keepOld() {
+  redoing.value = false
+  fixing.value = ''
+  error.value = ''
+}
 const followUp = (content: string) => act(async () => replace(await api.followUp(props.id, current.value!.id, content)))
 const next = () =>
   act(async () => {
@@ -191,11 +197,13 @@ const next = () =>
           :language="session.language"
           :limit="session.seconds_per_question"
           :focus-on="fixing"
+          :revising="redoing"
           :busy="busy"
           :error="error || (current.answer?.status === 'failed' ? 'Chưa chấm được câu này. Bài của bạn vẫn còn đây, bấm nộp để thử lại.' : '')"
           @typing="heard"
           @submit="submit"
           @skip="skip"
+          @cancel="keepOld"
         />
       </div></div>
     </section>
