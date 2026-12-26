@@ -23,12 +23,13 @@ Mỗi lỗi mức Cao và Vừa đã được tái hiện hoặc đo trước kh
 
 Không tìm thấy.
 
-### Cao (người dùng mất dữ liệu)
+### Cao (người dùng mất dữ liệu hoặc web không dùng được)
 
 | Mã | Vấn đề | Chỗ | Trạng thái |
 |---|---|---|---|
 | C1 | Bấm "Sửa và nộp lại" rồi thì không có nút quay lại. Nút duy nhất trông như thoát là "Bỏ qua" lại ghi đè bài đã chấm thành 0 điểm. Hết giờ khi ô đang trống cũng vậy. | `frontend/src/views/SessionView.vue:111`, `frontend/src/components/AnswerForm.vue:49` | Đã sửa |
 | C2 | Xoá một buổi làm mất luôn lịch ôn của các câu trong buổi đó, kể cả khi câu ấy còn ở buổi khác. Đo thật: 2 buổi cùng 3 câu, xoá buổi sau thì số thẻ ôn từ 3 về 0. | `backend/app/Http/Controllers/InterviewSessionController.php:60`, khoá ngoại ở `backend/database/migrations/2026_12_25_000001_add_practice_features.php:33` | Đã sửa |
+| C3 | Build lại backend mà container `app` đổi địa chỉ thì cả web báo 502 cho tới khi khởi động lại container `web`. Nginx chỉ hỏi địa chỉ một lần lúc khởi động. Đã tái hiện trên CI bằng cách chiếm địa chỉ cũ. | `frontend/nginx.conf:20` | Đã sửa |
 
 ### Vừa
 
@@ -47,6 +48,8 @@ Không tìm thấy.
 | V11 | Hiệu năng | Bảng thuật ngữ (242 KB, nén còn 59 KB) bị tải lại nguyên vẹn mỗi lần mở web. | `backend/routes/api.php:23` | Đã sửa |
 | V12 | UX | Queue nghỉ 3 giây giữa hai lần xem có việc, nên bài chấm và trợ giảng có thể chậm thêm tới 3 giây. | `compose.yaml:68` | Đã sửa |
 | V13 | Bug | Email có dấu `+` (ví dụ `ten+cv@gmail.com`) không đặt lại được mật khẩu, vì link bị giải mã hai lần làm dấu `+` thành dấu cách. Tìm ra khi viết test cho luồng này. | `frontend/src/views/ResetPasswordView.vue:10` | Đã sửa |
+| V14 | Bug | Web vừa được cập nhật thì trang đang mở từ trước bấm menu không có gì xảy ra, vì file cũ không còn. | `frontend/src/router.ts:18` | Đã sửa |
+| V15 | Bug | Máy chủ tạm mất kết nối thì người đã đăng nhập bị đẩy về trang đăng nhập. | `frontend/src/router.ts:38`, `frontend/src/stores/auth.ts:16` | Đã sửa |
 
 ### Nhẹ
 
@@ -60,6 +63,8 @@ Không tìm thấy.
 | N6 | UX | Ôn tập luôn chấm theo cấp Fresher, dù bạn hay luyện cấp khác. | `frontend/src/views/ProgressView.vue:34`, `frontend/src/views/MapView.vue:63` | Đã sửa |
 | N7 | Bảo trì | Luật mật khẩu lặp lại ở 3 chỗ. | `AccountController`, `PasswordResetController`, `RegisterRequest` | Đã sửa |
 | N8 | Bảo trì | CI không chạy trên nhánh này, nên MySQL và Docker không được kiểm tra trước khi gộp. | `.github/workflows/ci.yml:3` | Đã sửa |
+| N9 | Bảo trì | 5 job gọi AI lặp lại cùng cấu hình thử lại, và lời dặn "phải nhỏ hơn 90 giây" chỉ có ở một file. | `backend/app/Jobs/` | Đã sửa |
+| N10 | Bảo trì | Đoạn bắt lỗi trùng dòng không bao giờ chạy, vì `firstOrCreate` của Laravel đã tự lo. | `backend/app/Http/Controllers/LessonController.php:121` | Đã sửa |
 
 ### Để lại, có lý do
 
