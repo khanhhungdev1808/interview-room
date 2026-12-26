@@ -1,39 +1,33 @@
 import { ref, watch } from 'vue'
 
+/* Trình duyệt có thể chặn lưu trữ (chế độ riêng tư, đầy bộ nhớ). Khi đó chỉ mất phần nháp, mọi thứ khác vẫn chạy. */
+const quietly = <T>(work: () => T): T | null => {
+  try {
+    return work()
+  } catch {
+    return null
+  }
+}
+
+export const readDraft = (key: string) => quietly(() => localStorage.getItem(key))
+/** Nháp rỗng thì xoá luôn. */
+export const writeDraft = (key: string, value: string) => void quietly(() => (value ? localStorage.setItem(key, value) : localStorage.removeItem(key)))
+export const clearDraft = (key: string) => writeDraft(key, '')
+
 /** Ô nhập tự lưu nháp vào trình duyệt, để tải lại trang không mất bài đang viết. */
 export function useDraft(key: string, initial = '') {
-  const read = () => {
-    try {
-      return localStorage.getItem(key)
-    } catch {
-      return null
-    }
-  }
-  const text = ref(read() ?? initial)
-  watch(text, (value) => {
-    try {
-      if (value) localStorage.setItem(key, value)
-      else localStorage.removeItem(key)
-    } catch {
-      /* Trình duyệt chặn lưu trữ thì chỉ mất phần nháp. */
-    }
-  }, { flush: 'sync' })
+  const text = ref(readDraft(key) ?? initial)
+  watch(text, (value) => writeDraft(key, value), { flush: 'sync' })
   return text
 }
 
 /** Đăng xuất thì dọn hết bài nháp và tin tuyển dụng, để người dùng chung máy sau đó không đọc được. */
-export function clearAllDrafts() {
-  try {
-    Object.keys(localStorage).filter((key) => key.startsWith('draft:')).forEach((key) => localStorage.removeItem(key))
-  } catch {
-    /* Không có gì để xoá. */
-  }
-}
+export const clearAllDrafts = () => void quietly(() => Object.keys(localStorage).filter((key) => key.startsWith('draft:')).forEach((key) => localStorage.removeItem(key)))
 
-export function clearDraft(key: string) {
-  try {
-    localStorage.removeItem(key)
-  } catch {
-    /* Không có gì để xoá. */
-  }
+const OWNER = 'last-user'
+/** Người vừa vào khác người dùng máy này lần trước thì dọn nháp của người trước, kể cả khi họ chưa bấm đăng xuất. */
+export function claimDrafts(userId: number) {
+  const before = readDraft(OWNER)
+  if (before && before !== String(userId)) clearAllDrafts()
+  writeDraft(OWNER, String(userId))
 }
