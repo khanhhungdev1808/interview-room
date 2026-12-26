@@ -66,5 +66,12 @@ jobs:
           token=$(awk '/XSRF-TOKEN/ {print $7}' jar | python3 -c "import sys, urllib.parse; print(urllib.parse.unquote(sys.stdin.read().strip()))")
           curl --fail -b jar -c jar http://localhost:8080/api/register -H "Origin: http://localhost:8080" -H "Accept: application/json" -H "X-XSRF-TOKEN: $token" \
             -d "name=CI&email=ci@example.com&password=mat-khau-ci&password_confirmation=mat-khau-ci"
+      # Build lại backend thì container app có thể đổi địa chỉ. Chiếm địa chỉ cũ để chắc chắn nó đổi.
+      - name: Tạo lại container app, web vẫn phải chạy
+        run: |
+          docker compose rm -sf app
+          docker run -d --name chiem-cho --network interview-room_default nginx:alpine
+          docker compose up -d app
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 -o /dev/null http://localhost:8080/api/catalog
       - if: failure()
         run: docker compose logs
