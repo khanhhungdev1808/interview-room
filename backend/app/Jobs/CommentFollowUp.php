@@ -5,22 +5,11 @@ namespace App\Jobs;
 use App\Contracts\Interviewer;
 use App\Enums\FollowUpStatus;
 use App\Models\Answer;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
-class CommentFollowUp implements ShouldQueue
+class CommentFollowUp extends AiJob
 {
-    use Queueable;
-
-    public int $tries = 3;
-
-    /** @var list<int> */
-    public array $backoff = [5, 20];
-
-    public int $timeout = 75;
-
     public function __construct(public readonly int $answerId, public readonly int $attempt) {}
 
     public function handle(Interviewer $interviewer): void

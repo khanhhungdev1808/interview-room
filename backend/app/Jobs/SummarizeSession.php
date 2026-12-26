@@ -7,21 +7,10 @@ use App\Data\AnsweredQuestion;
 use App\Data\Clean;
 use App\Enums\SummaryStatus;
 use App\Models\InterviewSession;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
-class SummarizeSession implements ShouldQueue
+class SummarizeSession extends AiJob
 {
-    use Queueable;
-
-    public int $tries = 3;
-
-    /** @var list<int> */
-    public array $backoff = [5, 20];
-
-    public int $timeout = 75;
-
     public function __construct(public readonly int $sessionId) {}
 
     public function handle(Interviewer $interviewer): void

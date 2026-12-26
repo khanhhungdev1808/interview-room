@@ -5,23 +5,11 @@ namespace App\Jobs;
 use App\Contracts\Interviewer;
 use App\Enums\AnswerStatus;
 use App\Models\Answer;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
-class GradeAnswer implements ShouldQueue
+class GradeAnswer extends AiJob
 {
-    use Queueable;
-
-    public int $tries = 3;
-
-    /** @var list<int> */
-    public array $backoff = [5, 20];
-
-    // Phải nhỏ hơn retry_after của queue (90 giây), nếu không job có thể chạy trùng.
-    public int $timeout = 75;
-
     public function __construct(public readonly int $answerId, public readonly int $attempt) {}
 
     public function handle(Interviewer $interviewer): void

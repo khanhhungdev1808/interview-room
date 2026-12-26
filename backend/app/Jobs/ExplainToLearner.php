@@ -7,20 +7,15 @@ use App\Data\TutorRequest;
 use App\Enums\ExplanationStatus;
 use App\Models\Explanation;
 use App\Services\LessonLibrary;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
-class ExplainToLearner implements ShouldQueue
+class ExplainToLearner extends AiJob
 {
-    use Queueable;
-
     // Người học đang ngồi chờ nên chỉ thử lại một lần, không chờ lâu như chấm bài.
     public int $tries = 2;
 
-    public int $backoff = 3;
-
-    public int $timeout = 75;
+    /** @var int|list<int> */
+    public int|array $backoff = 3;
 
     public function __construct(public readonly int $explanationId) {}
 
