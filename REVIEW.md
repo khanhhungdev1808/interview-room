@@ -77,4 +77,23 @@ Không tìm thấy.
 
 ## Quyết định trong lúc làm
 
-- **CI chạy thêm trên nhánh `overnight/**`.** Máy rà soát không chạy được Docker, nên cần GitHub Actions kiểm tra MySQL và `docker compose up`. Bỏ dòng đó đi là về như cũ.
+- **CI chạy thêm trên nhánh `overnight/**`.** Máy rà soát không chạy được Docker, nên cần GitHub Actions kiểm tra MySQL và `docker compose up`. Bỏ phần đó trong `ci.yml` là về như cũ.
+- **Ôn tập chấm theo cấp độ bạn chọn gần nhất** thay vì luôn là Fresher. Ai hay luyện cấp Junior sẽ thấy điểm ôn khắt khe hơn trước.
+- **Code tối đa 16.000 ký tự thay vì 20.000.** Làm vậy không phải đổi cột trong database. Lời giải dài nhất hiện nay chưa tới 2.000 ký tự.
+- **Hộp thư giả chỉ mở trên chính máy đang chạy.** Muốn xem từ máy khác thì bỏ `127.0.0.1:` trong `compose.yaml`.
+- **Bản nháp code thắng bản trên máy chủ.** Nếu trình duyệt còn code chưa lưu thì mở lại sẽ thấy bản đó, kể cả khi máy khác đã lưu bản mới hơn.
+- **Không có migration mới**, nên gộp vào hay quay lui đều không ảnh hưởng dữ liệu.
+
+## Trạng thái cuối
+
+| Kiểm tra | Lúc đầu | Bây giờ |
+|---|---|---|
+| Pint, Larastan, ESLint, vue-tsc | Sạch | Sạch |
+| PHPUnit, trên cả SQLite và MySQL | 76 test | 90 test, đều đạt |
+| Vitest | 71 test | 127 test, đều đạt |
+| Playwright | 12 test | 13 test, đều đạt |
+| CI, gồm `docker compose up` và tạo lại container `app` | Chưa có bước tạo lại | Đạt |
+
+Không có test nào bị xoá hoặc bỏ qua.
+
+Chưa kiểm tra được: chấm bài bằng Claude và Gemini thật (cần khoá), và nhập bằng giọng nói (cần micro).
