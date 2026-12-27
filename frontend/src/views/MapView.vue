@@ -6,19 +6,21 @@ const visit: { last?: Visit } = {}
 
 <script setup lang="ts">
 import RichText from '@/components/RichText.vue'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
 import ChoiceGroup from '@/components/ChoiceGroup.vue'
 import AppPicture from '@/components/AppPicture.vue'
 import StationArt from '@/components/StationArt.vue'
 import MetroMap from '@/components/MetroMap.vue'
+import RoadPicker from '@/components/RoadPicker.vue'
 import { useChoice } from '@/composables/useChoice'
 import { useAction } from '@/composables/useAction'
 import { buildLines, lineColor, nextLesson } from '@/metro'
 import { platform } from '@/platform'
-import { atLevel, levelAfter, lessonLink, levelOptions, levels, toLevel } from '@/levels'
+import { atLevel, levelAfter, lessonLink, levels, toLevel } from '@/levels'
 import { priorities } from '@/priorities'
+import { roadNames, stagesOf, toRoad } from '@/roads'
 import { matches } from '@/search'
 import { useAuth } from '@/stores/auth'
 import type { InterviewSession, LessonGroup, Stats } from '@/types'
@@ -45,7 +47,7 @@ const load = () =>
     raw.value = g
     stats.value = s
     unfinished.value = list?.data.find((x) => x.status === 'in_progress') ?? null
-    if (!opened.value.length && line.value) opened.value = [line.value.key]
+    if (!opened.value.length) openCurrent()
   })
 onMounted(load)
 onUnmounted(() => (visit.last = raw.value.length ? { user: auth.user?.id, groups: raw.value, stats: stats.value, open: opened.value } : undefined))
@@ -53,14 +55,31 @@ const toggle = (key: string) => (opened.value = opened.value.includes(key) ? ope
 const filtering = computed(() => Boolean(search.value.trim() || priority.value))
 
 const lines = computed(() => buildLines(groups.value))
-const all = computed(() => groups.value.flatMap((g) => g.lessons))
-const next = computed(() => nextLesson(groups.value))
+/** Có lộ trình thì ga tiếp theo và số ga đã qua chỉ tính trong lộ trình, theo đúng thứ tự của nó. */
+const road = computed(() => toRoad(choice.road))
+const stages = computed(() => stagesOf(groups.value, choice))
+const all = computed(() => (stages.value.length ? stages.value : groups.value).flatMap((g) => g.lessons))
+const next = computed(() => (stages.value.length ? all.value.find((l) => !l.completed) : nextLesson(groups.value)))
+const stage = computed(() => stages.value.findIndex((s) => s.lessons.includes(current.value!)))
+const onRoad = computed(() => (stages.value.length ? new Set(all.value.map((l) => l.slug)) : undefined))
 const current = computed(() => next.value ?? all.value[0])
 const line = computed(() => lines.value.find((l) => l.stations.some((s) => s.lesson === current.value)))
 const done = computed(() => all.value.filter((l) => l.completed).length)
+/** Danh sách bài: đi tự do thì xếp theo tuyến, có lộ trình thì xếp theo chặng. */
+const sections = computed(() =>
+  stages.value.length
+    ? stages.value.map((s, i) => ({ key: `chang-${i}`, label: `${i + 1}. ${s.title}`, color: 'var(--fill)', lessons: s.lessons }))
+    : groups.value.map((g) => ({ key: g.key, label: g.label, color: lineColor(g.key), lessons: g.lessons })),
+)
+function openCurrent() {
+  const here = sections.value.find((s) => s.lessons.includes(current.value!))
+  opened.value = here ? [here.key] : []
+}
+watch(() => [choice.road, choice.back, choice.front], openCurrent)
+const lineOf = (slug: string) => groups.value.find((g) => g.lessons.some((l) => l.slug === slug))!.key
 const shown = computed(() =>
-  groups.value
-    .map((g) => ({ ...g, lessons: g.lessons.filter((l) => (!priority.value || l.priority === priority.value) && matches(search.value, l.title, l.what, ...l.terms)) }))
+  sections.value
+    .map((g) => ({ ...g, total: g.lessons.length, done: g.lessons.filter((l) => l.completed).length, lessons: g.lessons.filter((l) => (!priority.value || l.priority === priority.value) && matches(search.value, l.title, l.what, ...l.terms)) }))
     .filter((g) => g.lessons.length),
 )
 
@@ -81,13 +100,10 @@ const review = () =>
 
   <template v-else>
     <section class="band wash top">
+      <RoadPicker :choice="choice" class="learn" />
       <div class="split">
         <div class="stack station">
-          <div class="learn">
-            <ChoiceGroup v-model="learn" legend="Bạn đang học mức" :options="levelOptions" />
-            <p class="mut">{{ levels[learn].aim }}</p>
-          </div>
-          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga ở mức ${levels[learn].label}` }}, tuyến {{ line!.name }}</p>
+          <p class="where"><i :style="{ background: lineColor(line!.key) }" />{{ next ? 'Ga tiếp theo' : `Bạn đã đi hết ${all.length} ga ở mức ${levels[learn].label}` }}, {{ stage < 0 ? `tuyến ${line!.name}` : `chặng ${stage + 1} trên ${stages.length}: ${stages[stage]!.title}` }}</p>
           <h1>{{ current.title }}</h1>
           <p class="what"><RichText :text="current.what" :lesson="current.slug" /></p>
           <p class="row">
@@ -104,11 +120,11 @@ const review = () =>
             <p class="head"><strong class="big">Vé hôm nay</strong><span class="streak"><AppPicture v-if="stats.activity.streak" name="fire" />{{ stats.activity.streak ? `Chuỗi ${stats.activity.streak} ngày` : 'Bắt đầu chuỗi mới' }}</span></p>
             <p v-if="unfinished" class="line"><span>Đang làm dở: {{ unfinished.title }}</span><RouterLink :to="`/phong/${unfinished.id}`" class="btn">Làm tiếp</RouterLink></p>
             <p class="line"><span>{{ stats.due_count ? `${stats.due_count} câu đến hạn ôn` : 'Không có câu đến hạn' }}</span><button v-if="stats.due_count" class="go" :disabled="busy" @click="review">Ôn ngay</button></p>
-            <p class="line trip"><span>{{ done }} trên {{ all.length }} ga đã qua</span><i><b :style="{ width: `${(done / all.length) * 100}%` }" /></i></p>
+            <p class="line trip"><span>{{ done }} trên {{ all.length }} ga đã qua<template v-if="stages.length">, lộ trình {{ roadNames[road] }}</template></span><i><b :style="{ width: `${(done / all.length) * 100}%` }" /></i></p>
           </template>
           <template v-else>
             <p class="head"><strong class="big">Học, rồi bị hỏi như thật</strong></p>
-            <p class="line"><span>{{ all.length }} ga kiến thức, đọc ngay không cần đăng nhập. Có tài khoản thì lưu được tiến độ và lịch ôn.</span></p>
+            <p class="line"><span>{{ all.length }} ga {{ stages.length ? `trong lộ trình ${roadNames[road]}` : 'kiến thức' }}, đọc ngay không cần đăng nhập. Có tài khoản thì lưu được tiến độ và lịch ôn.</span></p>
             <p v-if="platform.accounts" class="line"><RouterLink to="/dang-ky" class="btn go">Tạo tài khoản</RouterLink></p>
           </template>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -117,8 +133,8 @@ const review = () =>
     </section>
 
     <section class="map">
-      <MetroMap :lines="lines" :next="next?.slug" :level="learn" />
-      <p class="mut">Bấm một ga để xem nó là gì và nối với bài nào. Ga tô đặc là đã qua, ga vàng là ga tiếp theo.</p>
+      <MetroMap :lines="lines" :next="next?.slug" :level="learn" :only="onRoad" />
+      <p class="mut">Bấm một ga để xem nó là gì và nối với bài nào. Ga tô đặc là đã qua, ga vàng là ga tiếp theo.<template v-if="onRoad"> Ga mờ nằm ngoài lộ trình của bạn, vẫn mở học được.</template></p>
     </section>
 
     <section class="band">
@@ -129,14 +145,14 @@ const review = () =>
         </div>
         <p v-if="!shown.length" role="status">Không có bài nào khớp. Thử từ khoá ngắn hơn hoặc chọn "Tất cả".</p>
         <div class="lines">
-          <section v-for="g in shown" :key="g.key" :style="{ '--rail': lineColor(g.key) }">
+          <section v-for="g in shown" :key="g.key" :style="{ '--rail': g.color }">
             <h2>
-              {{ g.label }} <small>{{ lines.find((x) => x.key === g.key)!.done }}/{{ lines.find((x) => x.key === g.key)!.stations.length }}</small>
-              <button v-if="!filtering" type="button" class="quiet fold" :aria-expanded="opened.includes(g.key)" :aria-label="`${opened.includes(g.key) ? 'Gập' : 'Mở'} tuyến ${g.label}`" @click="toggle(g.key)">{{ opened.includes(g.key) ? 'Gập' : 'Mở' }}</button>
+              {{ g.label }} <small>{{ g.done }}/{{ g.total }}</small>
+              <button v-if="!filtering" type="button" class="quiet fold" :aria-expanded="opened.includes(g.key)" :aria-label="`${opened.includes(g.key) ? 'Gập' : 'Mở'} ${stages.length ? 'chặng' : 'tuyến'} ${g.label}`" @click="toggle(g.key)">{{ opened.includes(g.key) ? 'Gập' : 'Mở' }}</button>
             </h2>
             <ul :class="{ folded: !filtering && !opened.includes(g.key) }">
               <li v-for="l in g.lessons" :key="l.slug" :class="{ done: l.completed }">
-                <RouterLink :to="lessonLink(l.slug, learn)"><StationArt mini class="thumb" :slug="l.slug" :line="g.key" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
+                <RouterLink :to="lessonLink(l.slug, learn)"><StationArt mini class="thumb" :slug="l.slug" :line="lineOf(l.slug)" /><strong>{{ l.title }}</strong><span class="mut">{{ l.completed ? 'Đã qua' : priorities[l.priority] }}</span></RouterLink>
               </li>
             </ul>
           </section>
@@ -154,8 +170,7 @@ const review = () =>
 .poster:hover { transform: rotate(-1.5deg) scale(1.02); }
 .thumb { width: 48px; aspect-ratio: 1.15; border-radius: 11px; flex: none; }
 .station { gap: 12px; }
-.learn { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 6px; }
-.learn p { padding-bottom: 10px; font-size: 16px; }
+.learn { margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .station h1 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.98; letter-spacing: -0.025em; }
 .where { font-weight: 600; display: flex; align-items: center; gap: 10px; }
 .where i { width: 18px; height: 18px; border-radius: 6px; }
@@ -196,6 +211,7 @@ li a:hover strong { text-decoration: underline; }
   h2 { display: flex; align-items: center; gap: 8px; position: relative; min-height: 52px; border-top: 1px solid var(--line); }
   h2::before { content: ''; width: 18px; height: 18px; border-radius: 6px; background: var(--rail); }
   .lines section { padding-bottom: 0; }
+  h2 small, .fold { flex: none; white-space: nowrap; }
   .fold { display: flex; margin-left: auto; font: 500 16px 'Inter Variable', sans-serif; padding-inline: 12px; }
   /* Bấm đâu trên hàng tên tuyến cũng mở được. */
   .fold::after { content: ''; position: absolute; inset: 0; }

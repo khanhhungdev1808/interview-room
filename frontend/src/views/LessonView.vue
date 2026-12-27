@@ -21,6 +21,8 @@ import { levelAfter, levelNames, levels, lessonLink, atLevel, toLevel } from '@/
 import { priorities } from '@/priorities'
 import { useAuth } from '@/stores/auth'
 import { buildLines } from '@/metro'
+import { useChoice } from '@/composables/useChoice'
+import { roadNames, stagesOf, toRoad } from '@/roads'
 import type { Lesson, LessonGroup } from '@/types'
 
 const props = defineProps<{ slug: string }>()
@@ -39,7 +41,16 @@ const groups = computed(() => atLevel(raw.value, level.value))
 /** Tuyến của bài này, để biết đang ở ga thứ mấy và đi tiếp ga nào. */
 const line = computed(() => buildLines(groups.value).find((l) => l.stations.some((s) => s.lesson.slug === props.slug)))
 const at = computed(() => line.value?.stations.findIndex((s) => s.lesson.slug === props.slug) ?? -1)
-const next = computed(() => line.value?.stations[at.value + 1]?.lesson)
+/** Đang theo lộ trình nghề thì đi tiếp theo lộ trình. Bài nằm ngoài lộ trình vẫn dẫn đường theo tuyến. */
+const choice = useChoice()
+const stages = computed(() => stagesOf(groups.value, choice))
+const stage = computed(() => stages.value.findIndex((s) => s.lessons.some((l) => l.slug === props.slug)))
+const walk = computed(() => (stage.value < 0 ? (line.value?.stations.map((s) => s.lesson) ?? []) : stages.value.flatMap((s) => s.lessons)))
+const step = computed(() => walk.value.findIndex((l) => l.slug === props.slug))
+const next = computed(() => walk.value[step.value + 1])
+/** Các ga vẽ dưới tên bài: cả tuyến, hoặc chặng đang đi của lộ trình. */
+const near = computed(() => stages.value[stage.value]?.lessons ?? walk.value)
+const where = computed(() => (stage.value < 0 ? `tuyến ${line.value!.name}` : `chặng ${stage.value + 1}: ${stages.value[stage.value]!.title}`))
 
 const load = () =>
   act(async () => {
@@ -122,7 +133,7 @@ function passed() {
       <div class="intro">
       <div class="stack">
         <p v-if="help.from"><RouterLink :to="help.from" class="btn go">Quay lại câu đang xem</RouterLink></p>
-        <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line">tuyến {{ line.name }}, ga {{ at + 1 }} trên {{ line.stations.length }}, </template>{{ passedLevel(level) ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
+        <p class="say"><RouterLink to="/">Bản đồ</RouterLink>, <template v-if="line"><template v-if="stage >= 0">lộ trình {{ roadNames[toRoad(choice.road)] }}, </template>{{ where }}, ga {{ step + 1 }} trên {{ walk.length }}, </template>{{ passedLevel(level) ? 'đã xong' : priorities[lesson.priority].toLowerCase() }}</p>
         <h1 class="hero">{{ lesson.title }}</h1>
         <p v-if="deep" class="lead">{{ deep.goal }}</p>
         <p v-else class="lead"><RichText :parts="rich.what" :lesson="slug" /></p>
@@ -134,8 +145,8 @@ function passed() {
       </div>
         <StationArt v-if="line" :slug="slug" :line="line.key" live />
       </div>
-      <nav v-if="line" class="rail" :aria-label="`Các ga trên tuyến ${line.name}`" :style="{ '--n': line.stations.length }">
-        <RouterLink v-for="s in line.stations" :key="s.lesson.slug" :to="lessonLink(s.lesson.slug, level)" :class="{ done: s.lesson.completed }"><i />{{ s.lesson.short }}</RouterLink>
+      <nav v-if="line" class="rail" :aria-label="`Các ga trên ${where}`" :style="{ '--n': near.length }">
+        <RouterLink v-for="l in near" :key="l.slug" :to="lessonLink(l.slug, level)" :class="{ done: l.completed }"><i />{{ l.short }}</RouterLink>
       </nav>
     </section>
 
@@ -195,13 +206,13 @@ function passed() {
       <div v-if="fresh && line" class="won" role="status">
         <StationStamp :slug="slug" :line="line.key" :name="line.stations[at]!.lesson.short" done fresh />
         <div class="stack">
-          <h2>{{ deep ? `Bạn đã xong mức ${levels[level].label} của bài này` : !auth.user ? 'Bạn vừa qua ga này' : line.stations.every((s) => s.lesson.completed) ? `Đã thông tuyến ${line.name}` : 'Đã đóng tem ga này' }}</h2>
+          <h2>{{ deep ? `Bạn đã xong mức ${levels[level].label} của bài này` : !auth.user ? 'Bạn vừa qua ga này' : near.every((l) => l.completed) ? (stage < 0 ? `Đã thông tuyến ${line.name}` : `Đã xong chặng ${stage + 1}`) : 'Đã đóng tem ga này' }}</h2>
           <p v-if="auth.user && deep">Đã qua {{ collected }} trên {{ groups.flatMap((g) => g.lessons).length }} ga ở mức này.</p>
           <p v-else-if="auth.user">Sổ tem của bạn có {{ collected }} trên {{ groups.flatMap((g) => g.lessons).length }} con. <RouterLink to="/tien-bo?xem=tem">Xem sổ tem</RouterLink></p>
           <p v-else>Đăng nhập rồi làm lại câu kiểm tra để lưu tiến độ.</p>
           <p class="row">
             <RouterLink v-if="next" :to="lessonLink(next.slug, level)" class="btn go">Đi tiếp tới {{ next.title }}</RouterLink>
-            <RouterLink v-else to="/" class="btn go">Chọn tuyến khác</RouterLink>
+            <RouterLink v-else to="/" class="btn go">{{ stage < 0 ? 'Chọn tuyến khác' : 'Đã tới cuối lộ trình, về bản đồ' }}</RouterLink>
           </p>
         </div>
       </div>
@@ -220,7 +231,7 @@ function passed() {
         <p class="row">
           <RouterLink :to="{ name: 'practice', query: { mang: lesson.track, cap: levels[level].interview } }" class="btn go">Luyện phỏng vấn phần này</RouterLink>
           <RouterLink v-if="next" :to="lessonLink(next.slug, level)" class="btn">Ga tiếp theo: {{ next.title }}</RouterLink>
-          <RouterLink v-else to="/" class="btn">Hết tuyến, về bản đồ</RouterLink>
+          <RouterLink v-else to="/" class="btn">{{ stage < 0 ? 'Hết tuyến' : 'Hết lộ trình' }}, về bản đồ</RouterLink>
         </p>
         <h3>Bài liên quan</h3>
         <p class="row">

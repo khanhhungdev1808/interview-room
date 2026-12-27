@@ -5,7 +5,7 @@ import StationArt from './StationArt.vue'
 import { lessonLink, levels, type LevelName } from '@/levels'
 import { MAP, type Line } from '@/metro'
 
-const props = defineProps<{ lines: Line[]; next?: string; level: LevelName }>()
+const props = defineProps<{ lines: Line[]; next?: string; level: LevelName; only?: Set<string> }>()
 const picked = ref('')
 const card = ref<HTMLElement>()
 
@@ -15,6 +15,14 @@ const related = computed(() => stations.value.filter((s) => picked.value && curr
 
 /** Tuyến chạy từ phải sang trái thì tên cũng nằm về bên trái, kẻo đè lên tên tuyến kế bên. */
 const goesLeft = (l: Line) => (l.stations[1]?.x ?? Infinity) < l.stations[0]!.x
+/** Tên tuyến nằm trên đoạn đi ngang đầu tiên, để không đè lên đoạn ray đi dọc. */
+const signs = computed(() =>
+  props.lines.map((line) => {
+    const at = line.stations.find((s, i) => !s.labelAbove && line.stations[i + 1]?.y === s.y) ?? line.stations[0]!
+    const left = goesLeft(line)
+    return { line, x: at.x + (left ? 14 : -14), y: at.y - 26, anchor: left ? 'end' : 'start' }
+  }),
+)
 
 async function pick(slug: string) {
   picked.value = slug
@@ -37,14 +45,14 @@ const place = computed(() => {
 <template>
   <div class="wrap" @keydown.esc="close">
   <svg :viewBox="`0 0 ${MAP.width} ${MAP.height}`" aria-label="Bản đồ kiến thức, mỗi tuyến là một nhóm, mỗi ga là một bài" role="group">
-    <path v-for="l in lines" :key="l.key" class="rail" :d="l.path" :style="{ stroke: l.color }" />
+    <path v-for="l in lines" :key="l.key" class="rail" :d="l.path" :class="{ off: only && !l.stations.some((s) => only!.has(s.lesson.slug)) }" :style="{ stroke: l.color }" />
 
     <g v-if="current" class="walk">
       <line v-for="s in related" :key="s.lesson.slug" :x1="current.x" :y1="current.y" :x2="s.x" :y2="s.y" />
     </g>
 
-    <text v-for="l in lines" :key="l.key" class="name" :x="l.stations[0]!.x + (goesLeft(l) ? 14 : -14)" :y="l.stations[0]!.y - 26" :text-anchor="goesLeft(l) ? 'end' : 'start'" :style="{ fill: l.color }">
-      {{ l.name }}<tspan v-if="l.done === l.stations.length">, đã thông tuyến</tspan>
+    <text v-for="s in signs" :key="s.line.key" class="name" :x="s.x" :y="s.y" :text-anchor="s.anchor" :style="{ fill: s.line.color }">
+      {{ s.line.name }}<tspan v-if="s.line.done === s.line.stations.length">, đã thông tuyến</tspan>
     </text>
 
     <!-- Đoàn tàu: đổi ga thì trượt tới, không nhảy cóc. -->
@@ -54,9 +62,9 @@ const place = computed(() => {
 
     <g
       v-for="s in stations" :id="`ga-${s.lesson.slug}`" :key="s.lesson.slug" class="station" role="button" tabindex="0"
-      :class="{ done: s.lesson.completed, on: s === current, near: related.includes(s) }"
+      :class="{ done: s.lesson.completed, on: s === current, near: related.includes(s), off: only && !only.has(s.lesson.slug) }"
       :aria-expanded="s.lesson.slug === picked"
-      :aria-label="`${s.lesson.title}, tuyến ${s.line.name}${s.lesson.completed ? ', đã xong' : ''}`"
+      :aria-label="`${s.lesson.title}, tuyến ${s.line.name}${s.lesson.completed ? ', đã xong' : ''}${only && !only.has(s.lesson.slug) ? ', ngoài lộ trình' : ''}`"
       @click="pick(s.lesson.slug)" @keydown.enter.prevent="pick(s.lesson.slug)" @keydown.space.prevent="pick(s.lesson.slug)"
     >
       <circle class="hit" :cx="s.x" :cy="s.y" r="32" />
@@ -94,6 +102,10 @@ svg { display: block; width: 100%; height: auto; font: 500 16px 'Inter Variable'
 .name { font: 750 17px 'Inter Tight Variable', sans-serif; }
 .station { cursor: pointer; outline: none; }
 .station text { fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.off text { fill: var(--mut); font-size: 14px; }
+.off .dot { stroke: var(--mut); stroke-width: 3; r: 7px; }
+.off.done .dot { fill: var(--mut); }
+.rail.off { opacity: 0.35; }
 .hit { fill: transparent; }
 .dot { fill: var(--bg); stroke: var(--ink); stroke-width: 4; transition: r 0.2s; }
 .done .dot { fill: var(--ink); }

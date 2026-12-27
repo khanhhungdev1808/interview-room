@@ -26,7 +26,7 @@ test('từ đăng ký đến chia sẻ kết quả', async ({ page, browser }) =
   await page.getByLabel('Nhập lại mật khẩu').fill('mat-khau-dai')
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
 
-  await expect(page.getByText('0 trên 70 ga đã qua')).toBeVisible()
+  await expect(page.getByText('0 trên 72 ga đã qua')).toBeVisible()
   await page.getByRole('link', { name: 'Luyện tập' }).click()
   await page.getByRole('radio', { name: '3', exact: true }).check()
   await page.getByRole('button', { name: 'Vào phòng phỏng vấn' }).click()
@@ -108,7 +108,7 @@ test('học một bài rồi sang luyện phỏng vấn đúng mảng', async ({
   await page.getByRole('link', { name: 'Luyện phỏng vấn phần này' }).click()
   await expect(page.getByRole('radio', { name: 'Kafka và hệ thống phân tán' })).toBeChecked()
   await page.goto('/hoc')
-  await expect(page.getByText(/^[1-9]\d* trên 70 ga đã qua/)).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d* trên 72 ga đã qua/)).toBeVisible()
 })
 
 test('học sâu mức Junior: tình huống, việc tự làm, kiểm tra và tiến độ riêng', async ({ page }) => {
@@ -137,7 +137,31 @@ test('học sâu mức Junior: tình huống, việc tự làm, kiểm tra và t
 
   // Mức Junior xong không có nghĩa mức Cơ bản đã xong.
   await page.goto('/tien-bo')
-  await expect(page.getByRole('region', { name: 'Đã học tới đâu' }).or(page.locator('.levels'))).toContainText('1/70')
+  await expect(page.getByRole('region', { name: 'Đã học tới đâu' }).or(page.locator('.levels'))).toContainText('1/72')
+})
+
+test('chọn lộ trình theo nghề: ga tiếp theo, trang bài và tiến độ đều đi theo', async ({ page }) => {
+  await login(page)
+  await page.goto('/')
+  await page.getByRole('radio', { name: 'Backend' }).check({ force: true })
+  await page.getByLabel('Ngôn ngữ backend').selectOption('Java và Spring Boot')
+  await expect(page.getByText(/^Ga tiếp theo, chặng 1 trên 9/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^3\. Web và API/ })).toBeVisible()
+  const list = page.locator('.lines')
+  await expect(list.getByRole('link', { name: /^Spring Boot/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /^Laravel/ })).toHaveCount(0)
+
+  // Bài trong lộ trình dẫn sang bài kế của lộ trình, không theo tuyến.
+  await page.goto('/hoc/rest')
+  await expect(page.getByText('lộ trình Backend, chặng 3: Web và API')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ga tiếp theo: Spring Boot' })).toBeVisible()
+  // Bài ngoài lộ trình vẫn học được, dẫn đường theo tuyến như cũ.
+  await page.goto('/hoc/graphql')
+  await expect(page.getByText(/tuyến API và giao tiếp, ga \d trên 7/)).toBeVisible()
+
+  await page.goto('/tien-bo')
+  await expect(page.getByRole('heading', { name: 'Đã học tới đâu, lộ trình Backend' })).toBeVisible()
+  await expect(page.locator('.levels')).toContainText('/49')
 })
 
 test('chỗ nào không hiểu cũng có giải thích', async ({ page }) => {
@@ -254,7 +278,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 360, height: 740 })
     await login(page)
-    for (const url of ['/', '/luyen', '/hoc/kafka', '/hoc/graph', '/hoc/sorting', '/hoc/git-branch', '/hoc/nginx?muc=junior', '/hoc/docker?muc=middle', '/tien-bo', '/tai-khoan', '/phong/1']) {
+    for (const url of ['/', '/luyen', '/hoc/kafka', '/hoc/graph', '/hoc/sorting', '/hoc/git-branch', '/hoc/nginx?muc=junior', '/hoc/docker?muc=middle', '/hoc/clean-code', '/hoc/architecture?muc=middle', '/tien-bo', '/tai-khoan', '/phong/1']) {
       await page.goto(url)
       await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/^Đang/)
       expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(360)

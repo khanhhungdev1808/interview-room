@@ -9,6 +9,7 @@ export const logo = (name: string) => logos[`./assets/logos/${name}.svg`]
 
 export const art: Record<string, { things: [string, string, string]; logos?: string[] }> = {
   oop: { things: ['dna', 'package', 'puzzle-piece'] },
+  'clean-code': { things: ['broom', 'magnifying-glass-tilted-left', 'page-facing-up'] },
   'design-pattern': { things: ['puzzle-piece', 'toolbox', 'yarn'] },
   'data-structures': { things: ['chart-increasing', 'card-index-dividers', 'stopwatch'] },
   'array-string': { things: ['input-numbers', 'left-right-arrow', 'window'] },
@@ -64,6 +65,7 @@ export const art: Record<string, { things: [string, string, string]; logos?: str
   kafka: { things: ['scroll', 'feather', 'books'], logos: ['kafka-icon'] },
   microservices: { things: ['houses', 'link', 'package'] },
   nginx: { things: ['vertical-traffic-light', 'desktop-computer', 'bellhop-bell'], logos: ['nginx'] },
+  architecture: { things: ['building-construction', 'brick', 'card-index-dividers'] },
   'system-design': { things: ['cityscape-at-dusk', 'compass', 'gear'] },
   linux: { things: ['penguin', 'keyboard', 'desktop-computer'], logos: ['linux-tux'] },
   docker: { things: ['spouting-whale', 'package', 'ship'], logos: ['docker-icon'] },
