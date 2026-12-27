@@ -89,9 +89,19 @@ class LessonTest extends TestCase
     public function test_every_technical_question_points_to_a_lesson(): void
     {
         $library = app(LessonLibrary::class);
-        foreach (File::json(database_path('data/questions.json')) as $question) {
+        $questions = File::json(database_path('data/questions.json'));
+        foreach ($questions as $question) {
             $question['track'] === 'hr' ? $this->assertNull($question['lesson']) : $this->assertNotNull($library->find((string) $question['lesson']), $question['code']);
         }
+    }
+
+    public function test_every_question_in_the_file_reaches_the_database(): void
+    {
+        $questions = File::json(database_path('data/questions.json'));
+        $this->assertSame([], array_keys(array_filter(array_count_values(array_column($questions, 'code')), fn (int $times) => $times > 1)));
+
+        $this->seed(QuestionSeeder::class);
+        $this->assertDatabaseCount('questions', count($questions));
     }
 
     public function test_guests_can_read_and_take_the_quiz_without_saving(): void

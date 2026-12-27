@@ -2685,7 +2685,7 @@
     "lesson": "sql"
   },
   {
-    "code": "web-09",
+    "code": "web-09b",
     "track": "web",
     "difficulty": 3,
     "topic": "Cache",
@@ -3180,7 +3180,7 @@
     "lesson": "pull-request"
   },
   {
-    "code": "devops-09",
+    "code": "devops-09b",
     "track": "devops",
     "difficulty": 3,
     "topic": "Image",
@@ -3195,7 +3195,7 @@
     "lesson": "docker"
   },
   {
-    "code": "devops-10",
+    "code": "devops-10b",
     "track": "devops",
     "difficulty": 3,
     "topic": "Tìm lỗi",
@@ -4579,5 +4579,230 @@
       "Số tiền, tồn kho lấy từ database chứ không từ mô hình"
     ],
     "lesson": "llm-api"
+  },
+  {
+    "code": "oop-21",
+    "track": "oop",
+    "difficulty": 1,
+    "topic": "Clean code",
+    "content": "Bạn đặt tên biến và hàm theo nguyên tắc nào? Cho một ví dụ tên xấu và cách sửa.",
+    "content_en": "What rules do you follow when naming variables and functions? Give a bad name and how you would fix it.",
+    "key_points": [
+      "Tên nói lên ý nghĩa, đọc là biết giữ gì hoặc làm gì",
+      "Biến đúng sai bắt đầu bằng is, has, hàm bắt đầu bằng động từ, danh sách để số nhiều",
+      "Có ví dụ cụ thể, như d thành trialDays, data() thành fetchUnpaidOrders()",
+      "Một ý chỉ dùng một từ trong cả dự án"
+    ],
+    "lesson": "clean-code"
+  },
+  {
+    "code": "oop-22",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Refactor",
+    "content": "Refactor là gì? Làm sao để refactor mà không làm hỏng chức năng đang chạy?",
+    "content_en": "What is refactoring, and how do you do it without breaking what already works?",
+    "key_points": [
+      "Sửa cách viết code mà không đổi kết quả",
+      "Có test hoặc bộ trường hợp để so trước và sau",
+      "Đi từng bước nhỏ, mỗi bước chạy test và commit",
+      "Không trộn refactor với thêm tính năng trong cùng một pull request"
+    ],
+    "lesson": "clean-code"
+  },
+  {
+    "code": "oop-23",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Refactor",
+    "content": "Bạn nhận một hàm 300 dòng không có test và phải thêm một nhánh nghiệp vụ trong tuần này. Bạn làm thế nào?",
+    "content_en": "You inherit a 300-line function with no tests and must add a new business branch this week. What do you do?",
+    "key_points": [
+      "Ghi lại hành vi hiện tại bằng dữ liệu thật trước khi sửa",
+      "Đổi tên, tách nhánh thành hàm nhỏ, so với kết quả cũ sau mỗi bước",
+      "Chỗ có vẻ sai thì hỏi, không tự sửa trong lúc refactor",
+      "Dọn trước rồi mới thêm, tách thành hai pull request"
+    ],
+    "lesson": "clean-code"
+  },
+  {
+    "code": "oop-24",
+    "track": "oop",
+    "difficulty": 4,
+    "topic": "Nợ kỹ thuật",
+    "content": "Dự án có rất nhiều code khó sửa. Bạn chọn dọn chỗ nào trước và thuyết phục quản lý ra sao?",
+    "content_en": "Your project has a lot of hard-to-change code. How do you decide what to clean up first and convince management?",
+    "key_points": [
+      "Tìm chỗ vừa phức tạp vừa hay bị sửa, dựa trên lịch sử Git và số lỗi",
+      "Nói bằng thời gian và rủi ro, đưa lựa chọn có giá thay vì chê code xấu",
+      "Dọn dần trong lúc làm tính năng, không dừng hàng tháng để viết lại",
+      "Có công cụ chặn lỗi mới và cách đo để biết việc dọn có tác dụng"
+    ],
+    "lesson": "clean-code"
+  },
+  {
+    "code": "oop-25",
+    "track": "oop",
+    "difficulty": 2,
+    "topic": "Kiến trúc phân tầng",
+    "content": "Kiến trúc phân tầng (layered) là gì? Vì sao tầng nghiệp vụ không nên nhận thẳng object Request?",
+    "content_en": "What is a layered architecture, and why should the business layer not receive the raw request object?",
+    "key_points": [
+      "Chia thành tầng giao tiếp, nghiệp vụ, dữ liệu, tầng trên chỉ gọi tầng dưới",
+      "Tầng nghiệp vụ phụ thuộc HTTP thì việc nền, lệnh và test khó gọi lại",
+      "Controller kiểm tra định dạng rồi đưa dữ liệu đã sạch xuống",
+      "Trang đơn giản thì không cần đủ tầng"
+    ],
+    "lesson": "architecture"
+  },
+  {
+    "code": "oop-26",
+    "track": "oop",
+    "difficulty": 3,
+    "topic": "Repository",
+    "content": "Dự án dùng ORM rồi thì có cần thêm repository không? Khi nào có, khi nào không?",
+    "content_en": "If a project already uses an ORM, do you still need a repository layer? When yes and when no?",
+    "key_points": [
+      "ORM đã che SQL, bọc thêm find và save thì gần như không được gì",
+      "Đáng làm khi truy vấn phức tạp dùng nhiều nơi hoặc dữ liệu từ nhiều nguồn",
+      "Tên hàm theo câu hỏi nghiệp vụ, không để lộ cách ghép truy vấn ra ngoài",
+      "Nêu được cái giá: thêm lớp phải viết và bảo trì"
+    ],
+    "lesson": "architecture"
+  },
+  {
+    "code": "system-21",
+    "track": "system",
+    "difficulty": 3,
+    "topic": "Modular monolith",
+    "content": "Modular monolith là gì? Vì sao nhiều nhóm chọn nó trước microservices?",
+    "content_en": "What is a modular monolith, and why do many teams choose it before microservices?",
+    "key_points": [
+      "Một ứng dụng phát hành chung, bên trong chia module có ranh giới rõ",
+      "Module không đọc bảng của nhau, gọi qua cửa công khai hoặc sự kiện",
+      "Không phải lo lỗi mạng, giao dịch phân tán và vận hành nhiều dịch vụ",
+      "Đổi ranh giới còn rẻ, và tách ra sau vẫn được khi thật sự cần"
+    ],
+    "lesson": "architecture"
+  },
+  {
+    "code": "system-22",
+    "track": "system",
+    "difficulty": 4,
+    "topic": "Ranh giới module",
+    "content": "Công ty muốn chuyển ứng dụng 25 lập trình viên sang microservices vì phát hành chậm. Bạn đánh giá và đề xuất thế nào?",
+    "content_en": "A company wants to move a 25-developer application to microservices because releases are slow. How do you assess it and what do you propose?",
+    "key_points": [
+      "Đo xem chậm vì đâu trước: test, quy trình, hay các phần dính nhau",
+      "Làm rõ ranh giới ngay trong ứng dụng, mỗi module giữ dữ liệu riêng, có luật kiểm tra trong CI",
+      "Chỉ tách phần cần tải, đội hoặc lịch phát hành riêng",
+      "Nêu cái giá của microservices và điều kiện để xem lại quyết định"
+    ],
+    "lesson": "architecture"
+  },
+  {
+    "code": "web-21",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "OWASP Top 10",
+    "content": "OWASP Top 10 là gì? Kể ít nhất bốn nhóm lỗi trong đó và cách phòng.",
+    "content_en": "What is the OWASP Top 10? Name at least four categories and how you prevent them.",
+    "key_points": [
+      "Danh sách mười nhóm rủi ro bảo mật web lớn nhất, bản mới nhất là 2025",
+      "Broken Access Control: kiểm tra quyền trên từng bản ghi ở backend",
+      "Injection: dùng tham số, để framework tự escape",
+      "Kể thêm được nhóm khác như cấu hình sai, chuỗi cung ứng, lỗi xác thực và cách phòng"
+    ],
+    "lesson": "web-security"
+  },
+  {
+    "code": "web-22",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Fail closed",
+    "content": "Dịch vụ kiểm tra quyền bị hết giờ giữa chừng. API của bạn nên trả lời thế nào, và vì sao?",
+    "content_en": "The authorisation service times out in the middle of a request. How should your API respond, and why?",
+    "key_points": [
+      "Không chắc thì từ chối, không cho đi tiếp",
+      "Người dùng chỉ thấy thông báo chung, chi tiết nằm trong log",
+      "Có cảnh báo để người trực biết dịch vụ quyền đang hỏng",
+      "Cân nhắc cache quyền trong thời gian ngắn cho thao tác ít rủi ro"
+    ],
+    "lesson": "web-security"
+  },
+  {
+    "code": "web-23",
+    "track": "web",
+    "difficulty": 2,
+    "topic": "OAuth2",
+    "content": "Đăng nhập bằng Google hoạt động thế nào? Ứng dụng của bạn nhận được gì?",
+    "content_en": "How does \"Sign in with Google\" work, and what does your application receive?",
+    "key_points": [
+      "Chuyển người dùng sang Google để đăng nhập và đồng ý",
+      "Google trả về mã dùng một lần, máy chủ đổi mã đó lấy token",
+      "Ứng dụng không bao giờ thấy mật khẩu Google",
+      "OAuth2 để cấp quyền, OpenID Connect thêm phần cho biết người dùng là ai"
+    ],
+    "lesson": "auth"
+  },
+  {
+    "code": "web-24",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "OAuth2",
+    "content": "Trong luồng OAuth2 authorization code, tham số state và PKCE dùng để chống gì?",
+    "content_en": "In the OAuth2 authorization code flow, what do the state parameter and PKCE protect against?",
+    "key_points": [
+      "state gắn câu trả lời với đúng phiên đã bắt đầu, chống CSRF",
+      "PKCE chống người khác lấy được mã rồi đổi ra token",
+      "Phía bắt đầu giữ một chuỗi bí mật, chỉ gửi bản băm lúc đầu và gửi chuỗi thật lúc đổi mã",
+      "Ứng dụng một trang và di động không giữ được client secret nên càng cần PKCE"
+    ],
+    "lesson": "auth"
+  },
+  {
+    "code": "web-25",
+    "track": "web",
+    "difficulty": 3,
+    "topic": "Phiên bản API",
+    "content": "App di động cũ đang dùng API của bạn. Bạn cần đổi tên một trường. Làm sao để không ai bị hỏng?",
+    "content_en": "Old mobile apps still use your API and you need to rename a field. How do you do it without breaking anyone?",
+    "key_points": [
+      "Thêm trường mới, giữ trường cũ song song một thời gian",
+      "Đo xem còn phiên bản nào dùng trường cũ trước khi bỏ",
+      "Thay đổi phá vỡ lớn thì ra phiên bản mới như /v2 và báo ngày ngừng bản cũ",
+      "App di động không cập nhật ngay được nên thời gian chuyển phải dài"
+    ],
+    "lesson": "rest"
+  },
+  {
+    "code": "ai-21",
+    "track": "ai",
+    "difficulty": 2,
+    "topic": "Gọi công cụ",
+    "content": "Gọi công cụ (tool calling) trong LLM là gì? Ai là bên thật sự chạy công cụ đó?",
+    "content_en": "What is tool calling in an LLM, and who actually runs the tool?",
+    "key_points": [
+      "Mô hình trả về tên công cụ và tham số thay vì câu trả lời",
+      "Code của mình chạy công cụ rồi đưa kết quả lại cho mô hình",
+      "Phải kiểm tra tham số và quyền như dữ liệu từ người lạ",
+      "Có ví dụ như tra đơn hàng, xem thời tiết"
+    ],
+    "lesson": "ai-agent"
+  },
+  {
+    "code": "ai-22",
+    "track": "ai",
+    "difficulty": 3,
+    "topic": "Gọi công cụ",
+    "content": "Trợ lý AI của bạn có công cụ hoàn tiền. Bạn thiết kế thế nào để nó không hoàn nhầm?",
+    "content_en": "Your AI assistant has a refund tool. How do you design it so it cannot refund by mistake?",
+    "key_points": [
+      "Quyền và giới hạn số tiền kiểm tra trong code, không chỉ dặn trong lời nhắc",
+      "Việc không hoàn tác được phải có người duyệt",
+      "Chống gọi trùng bằng mã yêu cầu, ghi nhật ký mọi lần gọi",
+      "Coi nội dung từ bên ngoài là dữ liệu, có thể chứa câu lệnh cài cắm"
+    ],
+    "lesson": "ai-agent"
   }
 ]
