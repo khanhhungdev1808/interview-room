@@ -1,4 +1,145 @@
 {
+  "architecture": {
+    "goal": "Biết đặt từng đoạn code vào đâu, giữ ranh giới giữa các tầng, và nhận ra lúc nào tầng đang thừa.",
+    "parts": [
+      {
+        "title": "Service phình to: chia theo việc",
+        "text": "OrderService có 40 hàm thì cũng chỉ là controller béo dời chỗ. Chia theo việc người dùng muốn làm: đặt đơn, huỷ đơn, hoàn tiền, mỗi việc một class (use case). Mỗi class chỉ nhận đúng thứ nó cần, đọc tên thư mục là biết hệ thống làm được gì. Luật thuộc về chính đơn hàng thì để trong Order, để hai việc khác nhau không viết lại nó.",
+        "code": {
+          "language": "typescript",
+          "text": "export class CancelOrder {\n  constructor(private orders: Orders, private refunds: Refunds, private now: () => Date) {}\n\n  async run(orderId: string, by: { id: string; isStaff: boolean }) {\n    const order = await this.orders.get(orderId)\n    if (order.customerId !== by.id && !by.isStaff) throw new NotFound('order')\n    order.cancel(this.now()) // luật \"đã giao thì không huỷ được\" nằm trong Order\n    await this.orders.save(order)\n    if (order.isPaid) await this.refunds.request(order.id, order.total)\n  }\n}"
+        }
+      },
+      {
+        "title": "Transaction bắt đầu ở đâu",
+        "text": "Đặt ở tầng nghiệp vụ, bao trọn một việc. Đặt trong repository thì hai lần ghi thành hai transaction, hỏng giữa chừng là dữ liệu lệch. Đặt ở controller thì việc nền gọi tới lại không có. Đừng gọi API bên ngoài khi transaction đang mở: họ chậm 10 giây thì khoá trong database cũng bị giữ 10 giây. Ghi việc cần gọi vào một bảng, commit, rồi gọi sau.",
+        "code": {
+          "language": "java",
+          "text": "@Service\nclass PlaceOrder {\n    private final OrderRepository orders;\n    private final StockRepository stock;\n    private final OutboxRepository outbox;\n\n    PlaceOrder(OrderRepository orders, StockRepository stock, OutboxRepository outbox) {\n        this.orders = orders; this.stock = stock; this.outbox = outbox;\n    }\n\n    @Transactional\n    public Order handle(long customerId, NewOrder request) {\n        stock.take(request.sku(), request.quantity());\n        Order order = orders.save(Order.place(customerId, request));\n        outbox.save(OutboxMessage.of(\"OrderPlaced\", order.id())); // gửi mail, gọi đối tác: làm sau khi commit\n        return order;\n    }\n}"
+        }
+      },
+      {
+        "title": "Khi nào cần repository",
+        "text": "Với ORM như Eloquent hay EF Core, model đã che SQL rồi. Bọc thêm một repository chỉ có find và save là thêm việc mà không được gì. Nó đáng khi câu truy vấn phức tạp dùng ở nhiều nơi, khi dữ liệu đến từ nhiều nguồn, hoặc khi nghiệp vụ cần chạy không có database. Đặt hàm theo câu hỏi nghiệp vụ như ordersWaitingTooLong(), đừng để lộ hàm where() cho bên ngoài tự ghép."
+      },
+      {
+        "title": "Chiều phụ thuộc và cách đảo nó",
+        "text": "Tầng nghiệp vụ cần gửi mail, nhưng không nên biết tới SendGrid. Hãy để nghiệp vụ khai interface nó cần, còn phần gửi mail thật nằm ở ngoài và làm theo interface đó. Mũi tên phụ thuộc giờ chỉ vào nghiệp vụ. Đây là chữ D trong SOLID (Dependency Inversion). Chỉ làm vậy ở chỗ có lý do: dịch vụ ngoài, thứ khó test, thứ có thể đổi.",
+        "code": {
+          "language": "php",
+          "text": "// Nghiệp vụ khai điều nó cần, bằng từ của nghiệp vụ\ninterface ReceiptSender\n{\n    public function send(Order $order): void;\n}\n\n// Bên ngoài làm theo. Đổi nhà cung cấp chỉ sửa ở đây\nfinal class MailReceiptSender implements ReceiptSender\n{\n    public function __construct(private Mailer $mailer) {}\n\n    public function send(Order $order): void\n    {\n        $this->mailer->to($order->email)->queue(new ReceiptMail($order));\n    }\n}\n\n// AppServiceProvider: $this->app->bind(ReceiptSender::class, MailReceiptSender::class);"
+        }
+      },
+      {
+        "title": "Dữ liệu ở mỗi tầng một hình dạng",
+        "text": "Dữ liệu người dùng gửi, dữ liệu nghiệp vụ dùng, dữ liệu trong bảng, dữ liệu trả ra là bốn thứ có thể khác nhau. Dùng chung một class cho cả bốn thì tiện lúc đầu, về sau thêm cột giá nhập là lộ ra API. Chuyển đổi ở ranh giới, tập trung một chỗ. Với màn hình đơn giản thì hai hình dạng là đủ, đừng tạo đủ bốn chỉ cho đúng sách.",
+        "code": {
+          "language": "typescript",
+          "text": "// Hàng trong database: có thứ không được ra ngoài\ninterface ProductRow { id: number; name: string; price: number; cost_price: number; supplier_note: string | null }\n\n// Hình dạng công khai, viết ra từng trường để thêm cột mới không tự lộ\nexport const toPublicProduct = (row: ProductRow) => ({ id: row.id, name: row.name, price: row.price })"
+        }
+      }
+    ],
+    "case": {
+      "title": "Đổi cổng thanh toán mà phải sửa 23 file",
+      "situation": "Tên hàm và mã lỗi của nhà cung cấp cũ nằm khắp controller, service và cả giao diện.",
+      "steps": [
+        "Liệt kê ứng dụng thật sự cần gì: thu tiền, hoàn tiền, nhận thông báo kết quả.",
+        "Viết interface theo đúng ba nhu cầu đó, bằng từ của mình, không theo tên hàm của họ.",
+        "Bọc nhà cung cấp cũ sau interface trước, chạy ổn rồi mới viết phần cho nhà mới.",
+        "Chạy song song cho một phần khách. Thêm kiểm tra tự động để không ai gọi thẳng thư viện của họ nữa."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Business logic nên đặt ở model hay service?",
+        "answer": "Luật chỉ cần dữ liệu của chính nó thì mình đặt trong model, ví dụ đơn đã giao thì không huỷ được. Việc phối hợp nhiều thứ như trừ kho, tạo đơn, gửi thông báo thì ở service. Làm vậy thì luật không bị chép ở nhiều service, còn model không phải biết tới mail hay cổng thanh toán."
+      },
+      {
+        "question": "Dự án nhỏ có cần chia đủ controller, service, repository không?",
+        "answer": "Không bắt buộc. Thêm sửa xoá đơn giản thì controller gọi thẳng model là dễ đọc nhất. Mình tách service khi có luật thật, khi hai nơi cùng cần một việc, hoặc khi muốn test luật mà không gọi API. Repository thì mình để sau cùng, vì ORM đã làm gần hết việc đó."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "OrderService có 40 hàm, ai sửa cũng đụng nhau. Cách chia nào hợp nhất?",
+        "options": [
+          "Cắt đôi theo bảng chữ cái của tên hàm",
+          "Mỗi việc người dùng làm là một class",
+          "Chuyển hết các hàm vào model Order"
+        ],
+        "answer": 1,
+        "explanation": "Đặt đơn, huỷ đơn, hoàn tiền thay đổi vì những lý do khác nhau."
+      },
+      {
+        "question": "Vì sao không gọi API của đối tác khi transaction đang mở?",
+        "options": [
+          "Vì API đối tác không đọc được dữ liệu chưa commit",
+          "Vì database không cho gọi mạng khi có transaction",
+          "Vì họ chậm thì khoá trong database bị giữ theo"
+        ],
+        "answer": 2,
+        "explanation": "Ghi việc cần gọi vào một bảng, commit rồi gọi sau."
+      },
+      {
+        "question": "Dự án Laravel bọc mỗi model bằng một repository chỉ có find, save, delete. Nhận xét nào đúng?",
+        "options": [
+          "Thêm một lớp mà gần như không được lợi gì",
+          "Bắt buộc phải có thì mới đúng kiến trúc",
+          "Giúp truy vấn chạy nhanh hơn Eloquent"
+        ],
+        "answer": 0,
+        "explanation": "Repository đáng công khi nó giấu được truy vấn phức tạp hoặc nhiều nguồn dữ liệu."
+      },
+      {
+        "question": "Nghiệp vụ cần gửi hoá đơn qua mail. Ai nên khai interface ReceiptSender?",
+        "options": [
+          "Thư viện gửi mail, vì nó biết cách gửi",
+          "Phần nghiệp vụ, vì nó là bên cần",
+          "Controller, vì nó nhận request đầu tiên"
+        ],
+        "answer": 1,
+        "explanation": "Bên cần dùng khai điều mình cần, bên ngoài làm theo."
+      },
+      {
+        "question": "Bảng products thêm cột giá nhập, API công khai lập tức trả ra cột đó. Thiếu gì?",
+        "options": [
+          "Thiếu quyền đọc bảng ở database",
+          "Thiếu cache nên API đọc thẳng bảng",
+          "Thiếu bước chọn từng trường trước khi trả ra"
+        ],
+        "answer": 2,
+        "explanation": "Trả thẳng dòng trong bảng thì mọi cột mới đều tự lộ."
+      }
+    ],
+    "task": {
+      "title": "Vẽ lại đường đi của một tính năng",
+      "text": "Chọn tính năng có nhiều luật nhất trong dự án của bạn.",
+      "checks": [
+        "Vẽ được sơ đồ: request đi qua những class nào, theo thứ tự nào.",
+        "Luật nghiệp vụ gọi được từ một test mà không có HTTP.",
+        "Không class nghiệp vụ nào import thư viện của bên thứ ba.",
+        "Bỏ được ít nhất một lớp chỉ chuyển lời gọi mà không làm gì."
+      ]
+    },
+    "terms": [
+      {
+        "term": "use case",
+        "meaning": "Một việc trọn vẹn mà người dùng muốn làm, như đặt đơn hay huỷ đơn."
+      },
+      {
+        "term": "Dependency Inversion",
+        "meaning": "Bên cần dùng khai interface, bên ngoài làm theo, nên nghiệp vụ không phụ thuộc công nghệ. Chữ D trong SOLID."
+      },
+      {
+        "term": "ORM",
+        "meaning": "Thư viện cho làm việc với database qua object thay vì viết SQL, như Eloquent hay EF Core."
+      },
+      {
+        "term": "Transaction",
+        "meaning": "Nhóm thao tác database cùng thành công hoặc cùng huỷ."
+      }
+    ]
+  },
   "cache": {
     "goal": "Thiết kế khoá, thời hạn và cách xoá cho một hệ thống thật, và đo được cache có đáng không.",
     "parts": [

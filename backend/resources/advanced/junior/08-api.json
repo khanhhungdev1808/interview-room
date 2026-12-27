@@ -446,6 +446,14 @@
         "text": "Đặt số lượng âm để được trừ tiền. Dùng một mã giảm giá trong mười request cùng lúc. Sửa giá trong request vì backend tin giá do giao diện gửi. Bỏ qua bước thanh toán bằng cách gọi thẳng API hoàn tất. Với mỗi API, hãy hỏi: nếu gọi sai thứ tự, gọi hai lần, gửi số lạ thì sao."
       },
       {
+        "title": "Cấu hình sai, và gặp lỗi thì mở cửa",
+        "text": "Hai nhóm trong OWASP Top 10 bản 2025 ít người để ý. Cấu hình sai: bật debug trên bản thật, để mật khẩu mặc định, mở kho file công khai, quên tắt trang quản trị mẫu. Xử lý tình huống bất thường kém: dịch vụ kiểm tra quyền bị hết giờ, code bắt lỗi rồi cho đi tiếp. Quy tắc là không chắc thì từ chối (fail closed), và người ngoài chỉ thấy một mã lỗi, chi tiết nằm trong log.",
+        "code": {
+          "language": "javascript",
+          "text": "export async function requirePermission(user, action, checkPermission) {\n  let allowed = false // mặc định là không\n  try {\n    allowed = (await checkPermission(user.id, action)) === true\n  } catch (error) {\n    console.error('Không kiểm tra được quyền', { user: user.id, action, error }) // chi tiết chỉ ở log\n  }\n  if (!allowed) throw Object.assign(new Error('Bạn không có quyền làm việc này'), { status: 403 })\n}"
+        }
+      },
+      {
         "title": "Dữ liệu người dùng không bao giờ là lệnh",
         "text": "SQL injection, XSS, chèn lệnh hệ điều hành cùng một gốc: chữ của người dùng được ghép vào một câu mà máy sẽ chạy. Cách chữa cũng cùng một ý: tách dữ liệu khỏi câu lệnh. SQL thì dùng tham số, lệnh hệ thống thì truyền mảng tham số, HTML thì để framework tự mã hoá.",
         "code": {
@@ -560,6 +568,10 @@
       {
         "term": "injection",
         "meaning": "Dữ liệu người dùng bị ghép vào câu lệnh và được chạy như lệnh."
+      },
+      {
+        "term": "fail closed",
+        "meaning": "Gặp lỗi hoặc không chắc thì từ chối, thay vì cho qua."
       }
     ]
   },

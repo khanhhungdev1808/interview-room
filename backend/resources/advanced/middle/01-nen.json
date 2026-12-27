@@ -136,6 +136,143 @@
       }
     ]
   },
+  "clean-code": {
+    "goal": "Giữ cho code của cả một nhóm dễ sửa trong nhiều năm, bằng số liệu và công cụ chứ không bằng tranh luận.",
+    "parts": [
+      {
+        "title": "Tìm chỗ đáng dọn bằng số",
+        "text": "Không dọn theo cảm giác khó chịu. Chỗ đáng dọn là chỗ vừa phức tạp vừa hay bị sửa. Lịch sử Git cho biết file nào bị sửa nhiều, số dòng hoặc độ phức tạp cho biết file nào khó. Nhân hai con số lại, vài file đầu danh sách thường chiếm phần lớn số lỗi. Đưa danh sách đó cho sếp dễ thuyết phục hơn câu \"code này xấu lắm\".",
+        "code": {
+          "language": "bash",
+          "text": "# Số lần sửa trong một năm nhân số dòng hiện có, 15 file đứng đầu\ngit log --since=\"1 year ago\" --format= --name-only -- 'src/*' | sort | uniq -c \\\n  | while read -r changes file; do\n      [ -f \"$file\" ] && echo \"$((changes * $(wc -l < \"$file\"))) $changes $file\"\n    done | sort -rn | head -15"
+        }
+      },
+      {
+        "title": "Module sâu tốt hơn nhiều lớp mỏng",
+        "text": "Tách nhỏ quá mức cũng khó đọc: mười class, mỗi class ba dòng, muốn hiểu phải mở cả mười. Một module tốt có cửa vào nhỏ và giấu nhiều việc phía sau. Hỏi: người gọi cần biết bao nhiêu điều để dùng đúng? Lớp nào chỉ chuyển lời gọi sang lớp khác mà không giấu gì thì bỏ đi. Hai thứ luôn phải sửa cùng nhau thì đặt cạnh nhau.",
+        "code": {
+          "language": "typescript",
+          "text": "// Mỏng: người gọi phải biết thứ tự và tự xử lý từng lỗi\n// const token = await auth.token(); const url = await files.presign(token, name); await http.put(url, body); await files.confirm(token, name)\n\n// Sâu: một cửa vào, thử lại, chia khúc, dọn dẹp đều nằm trong\nexport interface FileStore {\n  /** Trả về địa chỉ đọc được ngay. Tự thử lại, gọi lại cùng key thì ghi đè. */\n  save(key: string, body: Blob, options?: { signal?: AbortSignal }): Promise<string>\n}"
+        }
+      },
+      {
+        "title": "Sửa lớn mà vẫn phát hành hằng ngày",
+        "text": "Nhánh viết lại sống ba tháng gần như luôn chết. Cách khác là đặt một lớp chung trước phần cũ, cho mọi nơi gọi qua lớp đó, viết phần mới sau cùng lớp, chuyển dần từng nhóm người dùng, rồi xoá phần cũ. Mỗi bước là một pull request nhỏ gộp vào nhánh chính. Đổi cách gọi ở 400 chỗ thì viết script sửa tự động (codemod), đừng sửa tay."
+      },
+      {
+        "title": "Đặt luật cho code mới, siết dần code cũ",
+        "text": "Bật một luật nghiêm trên dự án cũ sẽ ra 3.000 lỗi và ai cũng tắt nó. Cách sống được: ghi lại số lỗi hiện có làm mốc, chỉ chặn khi số đó tăng. Mỗi lần ai đó sửa bớt thì mốc tụt xuống và không được lên lại. PHPStan có baseline, ESLint có bulk suppressions, cùng một ý. Sau nửa năm mốc về gần 0 mà không ai phải dừng việc.",
+        "code": {
+          "language": "bash",
+          "text": "# PHP: ghi mốc lỗi hiện có, từ nay chỉ báo lỗi mới\nvendor/bin/phpstan analyse --level 7 --generate-baseline\n\n# JavaScript: ESLint từ 9.24\nnpx eslint . --suppress-all           # ghi mốc vào eslint-suppressions.json\nnpx eslint . --prune-suppressions     # bớt lỗi rồi thì hạ mốc xuống"
+        }
+      },
+      {
+        "title": "Tên gọi chung với người làm nghiệp vụ",
+        "text": "Kế toán nói \"công nợ\", code ghi unpaidAmount, database ghi debt_total, ba người hiểu ba kiểu. Lập một bảng từ ngắn: từ của nghiệp vụ, nghĩa chính xác, tên trong code. Khi hai phòng ban dùng cùng một từ cho hai ý khác nhau, đó thường là chỗ nên tách module. Đổi tên trong code khi nghiệp vụ đổi tên, dù tốn công, vì mỗi lần dịch trong đầu là một cơ hội hiểu sai."
+      }
+    ],
+    "case": {
+      "title": "Cả nhóm muốn dừng ba tháng để viết lại phần đặt hàng",
+      "situation": "Phần này sinh ra nửa số lỗi, ai cũng ngại sửa. Kinh doanh thì không thể chờ ba tháng.",
+      "steps": [
+        "Lấy số: 12 file chiếm 60% số lỗi, còn lại gần như không ai đụng.",
+        "Đề xuất thay từng phần sau một lớp chung, mỗi hai tuần có một phần chạy thật.",
+        "So ngầm kết quả bản mới với bản cũ trên đơn thật trước khi chuyển.",
+        "Thống nhất điều kiện dừng: sau sáu tuần lỗi không giảm thì xem lại cách làm."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Làm sao để cả nhóm viết code theo cùng một chuẩn mà không cãi nhau?",
+        "answer": "Thứ gì máy kiểm tra được thì để máy làm: định dạng, luật import, độ phức tạp tối đa. Phần còn lại mình viết ngắn, có ví dụ lấy từ chính dự án, và chọn một đoạn code mẫu để mọi người chép theo. Luật mới bật ở mức cảnh báo và chỉ áp cho code mới. Khi tranh luận quá mười phút, người viết quyết và ghi lại, trừ khi nó gây lỗi thật."
+      },
+      {
+        "question": "Bạn giải thích nợ kỹ thuật với người không làm kỹ thuật thế nào?",
+        "answer": "Mình nói bằng thời gian và rủi ro: thêm một cách thanh toán đáng lẽ mất ba ngày, nay mất mười hai, và ba lần gần nhất đều gây sự cố. Rồi đưa lựa chọn có giá: bỏ ra hai tuần thì các lần sau còn bốn ngày. Mình cũng nói rõ phần nợ nào không cần trả, vì nó nằm ở chỗ không ai đụng tới."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Dự án có 400 file khó đọc. Nên dọn file nào trước?",
+        "options": [
+          "File dài nhất trong dự án",
+          "File do người đã nghỉ viết",
+          "File vừa phức tạp vừa hay bị sửa"
+        ],
+        "answer": 2,
+        "explanation": "Đó là nơi mỗi giờ dọn dẹp trả lại nhiều nhất."
+      },
+      {
+        "question": "Một class chỉ có năm hàm, hàm nào cũng gọi lại y nguyên hàm của class khác. Nên làm gì?",
+        "options": [
+          "Bỏ nó đi, vì nó không giấu được gì cho người gọi",
+          "Giữ lại, vì nhiều lớp thì kiến trúc rõ hơn",
+          "Thêm interface cho nó để sau này dễ thay"
+        ],
+        "answer": 0,
+        "explanation": "Mỗi lớp phải làm người gọi bớt phải biết một điều gì đó."
+      },
+      {
+        "question": "Phải đổi cách gọi một hàm ở 400 chỗ. Cách nào ít sai nhất?",
+        "options": [
+          "Chia cho bốn người sửa tay trong một tuần",
+          "Viết script sửa tự động rồi duyệt kết quả",
+          "Tìm và thay thế chữ trên toàn bộ dự án"
+        ],
+        "answer": 1,
+        "explanation": "Codemod hiểu cú pháp nên không sửa nhầm chỗ trùng tên, và chạy lại được khi nhánh chính đổi."
+      },
+      {
+        "question": "Bật luật kiểm tra mới trên dự án cũ, ra 3.000 lỗi. Cách nào vừa làm được vừa có tác dụng?",
+        "options": [
+          "Sửa hết 3.000 lỗi trước rồi mới bật luật",
+          "Ghi mốc hiện tại và chỉ chặn khi số lỗi tăng",
+          "Bật ở mức cảnh báo và chờ mọi người tự sửa"
+        ],
+        "answer": 1,
+        "explanation": "Cảnh báo không chặn thì chẳng mấy chốc không ai đọc nữa."
+      },
+      {
+        "question": "Phòng bán hàng và kế toán cùng nói \"đơn hàng\" nhưng hiểu hai ý khác nhau. Điều đó gợi ý gì cho code?",
+        "options": [
+          "Gộp cả hai vào một class Order thật đầy đủ",
+          "Chọn cách hiểu của phòng đông người hơn",
+          "Có thể là hai module, mỗi bên một mô hình riêng"
+        ],
+        "answer": 2,
+        "explanation": "Một class phục vụ hai ý nghĩa sẽ phình ra và bên nào sửa cũng làm hỏng bên kia."
+      }
+    ],
+    "task": {
+      "title": "Lập kế hoạch dọn nợ cho một dự án thật",
+      "text": "Dùng một repo có ít nhất một năm lịch sử.",
+      "checks": [
+        "Danh sách mười file đáng dọn nhất, kèm số lần sửa và số lỗi liên quan.",
+        "Dọn xong một file, đo được thay đổi: số dòng, độ phức tạp, thời gian hiểu của người mới.",
+        "Bật một luật kiểm tra mới bằng cách ghi mốc, CI chặn khi số lỗi tăng.",
+        "Viết nửa trang cho người quản lý, không dùng từ kỹ thuật, có hai lựa chọn kèm giá."
+      ]
+    },
+    "terms": [
+      {
+        "term": "codemod",
+        "meaning": "Script hiểu cú pháp, tự sửa cùng một kiểu code ở hàng trăm chỗ."
+      },
+      {
+        "term": "baseline",
+        "meaning": "Mốc ghi lại các lỗi đang có, để công cụ chỉ báo lỗi mới."
+      },
+      {
+        "term": "nợ kỹ thuật",
+        "meaning": "Phần việc bỏ qua để làm nhanh, về sau phải trả bằng thời gian mỗi lần sửa."
+      },
+      {
+        "term": "độ phức tạp",
+        "meaning": "Số đo cho biết một đoạn code có bao nhiêu nhánh phải nghĩ tới."
+      }
+    ]
+  },
   "design-pattern": {
     "goal": "Chọn pattern ở mức kiến trúc, và biết gỡ bỏ pattern đã hết tác dụng.",
     "parts": [

@@ -144,6 +144,147 @@
       }
     ]
   },
+  "clean-code": {
+    "goal": "Dọn được một đoạn code cũ mà không làm hỏng nó, và giải thích được vì sao bản mới tốt hơn.",
+    "parts": [
+      {
+        "title": "Một hàm, một mức chi tiết",
+        "text": "Hàm khó đọc thường vì trộn việc lớn với việc vụn: vừa quyết định đặt hàng, vừa cắt chuỗi số điện thoại. Hàm ngoài nên đọc như mục lục, mỗi dòng là một bước cùng cỡ. Chi tiết nằm ở hàm bên trong. Người đọc dừng ở mức họ cần, không phải đọc hết.",
+        "code": {
+          "language": "javascript",
+          "text": "// Đọc như mục lục, muốn biết chi tiết bước nào thì mở hàm đó\nexport async function checkout(cart, customer, { stock, payment, orders }) {\n  const lines = priceLines(cart, customer)\n  await stock.reserve(lines)\n  try {\n    const receipt = await payment.charge(customer, totalOf(lines))\n    return await orders.create({ customer, lines, receipt })\n  } catch (error) {\n    await stock.release(lines)\n    throw error\n  }\n}"
+        }
+      },
+      {
+        "title": "Tham số đúng sai là hai hàm đang ở chung",
+        "text": "Đọc sendReport(user, true, false) không ai biết true là gì. Tham số kiểu đúng sai thường nghĩa là bên trong có hai con đường. Tách thành hai hàm có tên riêng, hoặc truyền object có tên trường. Với những bộ tham số không thể đi cùng nhau, dùng kiểu dữ liệu để chặn thay vì kiểm tra bằng tay.",
+        "code": {
+          "language": "typescript",
+          "text": "// Trước: exportOrders(orders, true, false, 'vi')\ntype ExportOptions =\n  | { format: 'csv'; separator?: ',' | ';' }\n  | { format: 'pdf'; landscape?: boolean }\n\nexport function exportOrders(orders: Order[], options: ExportOptions) {\n  return options.format === 'csv' ? toCsv(orders, options.separator ?? ',') : toPdf(orders, options.landscape ?? false)\n}"
+        }
+      },
+      {
+        "title": "Dọn code không có test",
+        "text": "Chưa có test thì viết loại test ghi lại hành vi hiện tại, kể cả chỗ kỳ lạ. Lấy dữ liệu thật cho chạy qua hàm cũ, lưu kết quả, rồi so với hàm mới. Thấy chỗ có vẻ sai thì ghi lại và hỏi, đừng tiện tay sửa, vì có khi có người đang dựa vào nó.",
+        "code": {
+          "language": "javascript",
+          "text": "import { readFileSync } from 'node:fs'\n\n// Kết quả của hàm cũ với 500 đơn thật (đã xoá thông tin cá nhân), lưu trước khi sửa\nconst samples = JSON.parse(readFileSync('tests/don-that.json', 'utf8'))\n\ntest.each(samples)('đơn $id vẫn ra đúng số tiền cũ', ({ input, expected }) => {\n  expect(shippingFee(input)).toBe(expected)\n})"
+        }
+      },
+      {
+        "title": "Xử lý lỗi mà không che mất việc chính",
+        "text": "Kiểm tra lỗi xen giữa từng dòng làm người đọc không thấy hàm đang làm gì. Gom việc kiểm tra dữ liệu vào đầu, phần giữa chỉ còn đường đi đúng. Không trả null cho \"không tìm thấy\" rồi bắt mọi nơi gọi phải nhớ kiểm tra: ném lỗi có tên rõ, hoặc trả kiểu dữ liệu nói rõ là có thể không có. Đừng bắt lỗi chỉ để ghi log rồi đi tiếp như không có gì.",
+        "code": {
+          "language": "python",
+          "text": "class OutOfStock(Exception):\n    def __init__(self, sku: str, left: int):\n        super().__init__(f\"{sku} chỉ còn {left}\")\n        self.sku, self.left = sku, left\n\ndef reserve(stock: dict[str, int], sku: str, quantity: int) -> int:\n    \"\"\"Trả về số còn lại. Hết hàng thì ném lỗi có đủ thông tin để hiện cho khách.\"\"\"\n    if quantity <= 0:\n        raise ValueError(\"Số lượng phải lớn hơn 0\")\n    left = stock.get(sku, 0)\n    if left < quantity:\n        raise OutOfStock(sku, left)\n    stock[sku] = left - quantity\n    return stock[sku]\n\nprint(reserve({\"AO-01\": 5}, \"AO-01\", 2))  # 3"
+        }
+      },
+      {
+        "title": "Phần tính toán và phần đụng ra ngoài",
+        "text": "Hàm chỉ nhận dữ liệu và trả kết quả, không gọi mạng, không đọc giờ, thì dễ đọc và test trong một dòng. Gọi nó là hàm thuần (pure function). Hãy đẩy việc đọc ghi ra rìa: lấy dữ liệu, đưa vào hàm thuần để quyết định, rồi mới ghi. Phần có nhiều luật nhất nằm trọn trong phần dễ test nhất.",
+        "code": {
+          "language": "typescript",
+          "text": "// Thuần: mọi luật nằm ở đây, test không cần giả lập gì\nexport function decideReminder(invoice: { dueAt: Date; reminders: number }, now: Date) {\n  const daysLate = Math.floor((now.getTime() - invoice.dueAt.getTime()) / 86_400_000)\n  if (daysLate < 1 || invoice.reminders >= 3) return 'none'\n  return daysLate > 14 ? 'call' : 'email'\n}\n\n// Rìa: chỉ đọc, hỏi quyết định, rồi làm\nexport async function remind(id: string, deps: Deps) {\n  const invoice = await deps.invoices.find(id)\n  const action = decideReminder(invoice, deps.now())\n  if (action !== 'none') await deps.send(action, invoice)\n}"
+        }
+      }
+    ],
+    "case": {
+      "title": "Hàm tính phí giao hàng 300 dòng, mỗi lần sửa là hỏng một chỗ",
+      "situation": "Chưa có test. Sếp muốn thêm một đối tác giao hàng trong tuần này.",
+      "steps": [
+        "Lấy vài trăm đơn thật chạy qua hàm cũ, lưu kết quả làm mốc.",
+        "Đổi tên biến và tách từng nhánh thành hàm, mỗi bước chạy lại so với mốc và commit.",
+        "Khi các nhánh đã cùng hình dạng, đưa cách tính của mỗi đối tác vào một chỗ riêng.",
+        "Thêm đối tác mới bằng một file mới. Việc dọn và việc thêm nằm ở hai pull request."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Khi nào bạn quyết định refactor, khi nào thì để yên?",
+        "answer": "Mình dọn chỗ sắp phải sửa, vì nó trả công ngay. Code xấu mà không ai đụng tới, chạy đúng thì để yên. Mình không xin riêng một tháng để dọn cả dự án, mà mỗi việc để lại chỗ mình đi qua gọn hơn một chút. Chỗ nào vừa khó đọc vừa hay bị sửa thì mới đưa thành một việc riêng."
+      },
+      {
+        "question": "Người duyệt nói code của bạn khó hiểu, nhưng bạn thấy bình thường. Bạn làm gì?",
+        "answer": "Người đọc nói khó hiểu thì nó khó hiểu, vì code viết cho người đọc. Mình hỏi cụ thể vướng ở dòng nào, rồi đổi tên hoặc tách hàm để khỏi phải giải thích. Nếu lý do nằm ngoài code, như lỗi của bên thứ ba, mình viết một câu chú thích nói vì sao."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "sendReport(user, true, false) khó đọc vì sao?",
+        "options": [
+          "Vì hàm có ba tham số nên chạy chậm hơn",
+          "Vì không biết true và false nghĩa là gì nếu không mở hàm ra",
+          "Vì JavaScript không cho truyền hai giá trị đúng sai liền nhau"
+        ],
+        "answer": 1,
+        "explanation": "Tách hai hàm, hoặc truyền object có tên trường."
+      },
+      {
+        "question": "Viết test cho hàm cũ, thấy nó làm tròn tiền kỳ lạ. Nên làm gì trong lúc refactor?",
+        "options": [
+          "Sửa luôn cho đúng vì đằng nào cũng đang mở file",
+          "Bỏ trường hợp đó khỏi bộ test để khỏi vướng",
+          "Giữ nguyên hành vi, ghi lại và hỏi người nắm nghiệp vụ"
+        ],
+        "answer": 2,
+        "explanation": "Refactor là không đổi kết quả. Sửa lỗi là một việc khác, một commit khác."
+      },
+      {
+        "question": "Code xấu nhưng chạy đúng, hai năm không ai phải sửa. Nên xử lý thế nào?",
+        "options": [
+          "Để yên, dành sức cho chỗ hay phải sửa",
+          "Viết lại ngay trước khi nó gây lỗi",
+          "Chuyển sang ngôn ngữ khác cho gọn"
+        ],
+        "answer": 0,
+        "explanation": "Dọn code có giá trị khi người ta còn phải đọc và sửa nó."
+      },
+      {
+        "question": "Hàm findCustomer trả null khi không thấy, và năm nơi gọi quên kiểm tra. Cách sửa gốc?",
+        "options": [
+          "Nhắc mọi người trong nhóm nhớ kiểm tra null",
+          "Đổi kiểu trả về hoặc ném lỗi để không thể quên",
+          "Trả về một khách hàng rỗng với mọi trường để trống"
+        ],
+        "answer": 1,
+        "explanation": "Khách hàng rỗng còn tệ hơn: lỗi đi xa rồi mới lộ ra."
+      },
+      {
+        "question": "Muốn test luật \"trễ quá 14 ngày thì gọi điện\" thật nhanh. Nên viết luật đó ở đâu?",
+        "options": [
+          "Trong hàm gửi mail, ngay trước lúc gửi",
+          "Trong câu SQL lấy hoá đơn trễ hạn",
+          "Trong hàm chỉ nhận hoá đơn và thời điểm rồi trả quyết định"
+        ],
+        "answer": 2,
+        "explanation": "Không gọi mạng, không đọc giờ thật, nên test chỉ là một dòng so sánh."
+      }
+    ],
+    "task": {
+      "title": "Dọn một file có thật trong dự án cũ",
+      "text": "Chọn file dài nhất hoặc khó đọc nhất mà bạn từng viết.",
+      "checks": [
+        "Có test ghi lại hành vi hiện tại trước khi sửa dòng đầu tiên.",
+        "Mỗi commit chỉ một kiểu thay đổi: đổi tên, tách hàm, bỏ lồng. Commit nào cũng chạy được.",
+        "Các luật nghiệp vụ nằm trong hàm thuần, không đọc giờ và không gọi database.",
+        "Nhờ một người chưa biết dự án đọc bản mới, họ kể lại được hàm chính làm gì."
+      ]
+    },
+    "terms": [
+      {
+        "term": "hàm thuần",
+        "meaning": "Hàm chỉ nhận dữ liệu và trả kết quả, không gọi mạng, không đọc giờ, không sửa gì bên ngoài (pure function)."
+      },
+      {
+        "term": "Refactor",
+        "meaning": "Sửa cách viết mà không đổi kết quả."
+      },
+      {
+        "term": "commit",
+        "meaning": "Một lần lưu thay đổi có ghi chú trong Git."
+      }
+    ]
+  },
   "design-pattern": {
     "goal": "Ghép được vài pattern để giải bài toán thật, và biết pattern nào framework đã làm giúp.",
     "parts": [

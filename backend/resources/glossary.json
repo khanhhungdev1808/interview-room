@@ -2145,6 +2145,9 @@
   "grpc": [
    "gRPC"
   ],
+  "architecture": [
+   "Kiến trúc phân tầng"
+  ],
   "cache": [
    "cache"
   ],
@@ -2240,6 +2243,9 @@
   ],
   "html-css": [
    "HTML và CSS"
+  ],
+  "clean-code": [
+   "Clean code"
   ],
   "design-pattern": [
    "design pattern"

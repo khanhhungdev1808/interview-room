@@ -519,6 +519,14 @@
       },
       "parts": [
         {
+          "title": "OWASP Top 10, bản 2025",
+          "text": "OWASP là tổ chức phi lợi nhuận về bảo mật, vài năm một lần công bố mười nhóm rủi ro lớn nhất của ứng dụng web. Phỏng vấn không cần thuộc thứ tự, nhưng nên kể được năm sáu nhóm kèm ví dụ và cách chặn. So với bản 2021, nhóm 3 được mở rộng ra cả chuỗi cung ứng, nhóm 10 là nhóm mới, còn SSRF được gộp vào nhóm 1.",
+          "code": {
+            "language": "text",
+            "text": "1  Broken Access Control      xem, sửa được thứ không phải của mình\n2  Security Misconfiguration  bật debug, mật khẩu mặc định, kho file mở công khai\n3  Supply Chain Failures      thư viện, công cụ build bị cài mã độc hoặc có lỗ hổng\n4  Cryptographic Failures     không mã hoá, thuật toán yếu, lộ khoá\n5  Injection                  dữ liệu người dùng bị chạy như lệnh: SQL, XSS\n6  Insecure Design            sai từ thiết kế, như không giới hạn số lần thử mã OTP\n7  Authentication Failures    cho dò mật khẩu, phiên không hết hạn\n8  Integrity Failures         tin dữ liệu, bản cập nhật mà không kiểm tra nguồn gốc\n9  Logging and Alerting       bị tấn công mà không có log, không ai được báo\n10 Exceptional Conditions     gặp lỗi thì mở cửa cho qua, hoặc lộ chi tiết bên trong"
+          }
+        },
+        {
           "title": "SQL injection",
           "text": "Xảy ra khi dữ liệu người dùng bị ghép thẳng vào câu lệnh. Dùng tham số là hết. ORM như Eloquent, JPA đã dùng tham số, nhưng whereRaw, orderByRaw hay câu tự viết thì vẫn dính. Tên cột để sắp xếp không truyền bằng tham số được, nên phải so với một danh sách cho phép.",
           "code": {
@@ -575,7 +583,7 @@
         {
           "term": "OWASP Top 10",
           "meaning": "Danh sách mười nhóm lỗi bảo mật web hay gặp nhất",
-          "example": "Phỏng vấn hay hỏi bạn biết những lỗi nào trong danh sách này."
+          "example": "Nhóm đứng đầu là Broken Access Control: đổi số trên đường dẫn mà xem được đơn của người khác."
         }
       ],
       "caution": "Kiểm tra ở giao diện chỉ để tiện cho người dùng, kẻ xấu gọi thẳng API. Đừng tự chế thuật toán mã hoá. Đừng thử tấn công trang web của người khác, chỉ thử trên máy mình hoặc trang luyện tập được phép.",

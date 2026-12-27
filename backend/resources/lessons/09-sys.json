@@ -3,6 +3,181 @@
   "label": "Kiến trúc hệ thống",
   "lessons": [
     {
+      "slug": "architecture",
+      "title": "Tổ chức code trong một ứng dụng",
+      "short": "Kiến trúc code",
+      "priority": 1,
+      "track": "oop",
+      "what": "Kiến trúc của một ứng dụng là cách chia code thành các phần, và quy định phần nào được gọi phần nào.",
+      "simple": "Nhà hàng chia ra phục vụ, bếp và kho. Phục vụ nhận món rồi đưa vào bếp, bếp nấu và lấy đồ từ kho. Khách không vào bếp, phục vụ không tự lấy thịt trong kho. Đổi thực đơn thì sửa ở bếp, đổi chỗ để đồ thì sửa ở kho. Trộn hết vào một phòng thì quán ba bàn vẫn chạy, quán ba mươi bàn là loạn.",
+      "does": "Giúp biết code mới nên đặt ở đâu, sửa một phần không lan sang phần khác, và test được nghiệp vụ mà không cần mở trình duyệt.",
+      "role": "Nằm bên trong một ứng dụng, trước khi nghĩ tới chia thành nhiều dịch vụ. Spring Boot, Laravel, ASP.NET Core đều gợi ý sẵn một cách chia tầng.",
+      "say": {
+        "vi": "Em chia theo layered architecture: controller chỉ nhận request và trả response, business logic nằm ở service, truy cập dữ liệu nằm riêng. Dự án lớn hơn em đi theo modular monolith trước khi nghĩ tới microservices.",
+        "en": "I use a layered architecture: controllers only handle requests and responses, business logic lives in services and data access is kept separate. For a bigger project I go with a modular monolith before considering microservices."
+      },
+      "steps": [
+        "Request vào controller. Controller đọc dữ liệu gửi lên và kiểm tra định dạng.",
+        "Controller gọi service, đưa cho nó dữ liệu đã sạch, không đưa cả request.",
+        "Service áp dụng luật nghiệp vụ: còn hàng không, được giảm giá không.",
+        "Service nhờ tầng dữ liệu đọc ghi database.",
+        "Kết quả đi ngược ra. Controller đổi nó thành JSON kèm mã HTTP đúng."
+      ],
+      "code": {
+        "language": "php",
+        "text": "class OrderController\n{\n    public function store(StoreOrderRequest $request, PlaceOrder $placeOrder): JsonResponse\n    {\n        $order = $placeOrder->handle($request->user(), $request->validated());\n\n        return OrderResource::make($order)->response()->setStatusCode(201);\n    }\n}\n\nclass PlaceOrder\n{\n    public function __construct(private Stock $stock) {}\n\n    public function handle(User $user, array $data): Order\n    {\n        return DB::transaction(function () use ($user, $data) {\n            $this->stock->take($data['product_id'], $data['quantity']);\n\n            return $user->orders()->create($data);\n        });\n    }\n}",
+        "notes": [
+          {
+            "line": 3,
+            "text": "StoreOrderRequest lo kiểm tra định dạng, nên controller không có dòng if nào về dữ liệu."
+          },
+          {
+            "line": 5,
+            "text": "Controller chỉ chuyển việc. Nó không biết đặt hàng gồm những bước gì."
+          },
+          {
+            "line": 7,
+            "text": "OrderResource quyết định trường nào được trả ra, tách khỏi cấu trúc bảng."
+          },
+          {
+            "line": 11,
+            "text": "Nghiệp vụ nằm riêng: API, lệnh chạy nền hay test đều gọi được."
+          },
+          {
+            "line": 17,
+            "text": "Trừ kho và tạo đơn cùng thành công hoặc cùng không. Ranh giới này thuộc về nghiệp vụ."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Kiến trúc phân tầng (layered)",
+          "text": "Phổ biến nhất, gồm ba tầng. Tầng giao tiếp nhận request và trả response. Tầng nghiệp vụ giữ luật. Tầng dữ liệu đọc ghi database. Mỗi tầng chỉ gọi xuống tầng dưới, không gọi ngược lên. Tầng nghiệp vụ không biết HTTP là gì, nên không nhận Request và không trả JSON.",
+          "code": {
+            "language": "text",
+            "text": "Controller      nhận request, kiểm tra định dạng, trả response\n    ↓\nService         luật nghiệp vụ, transaction\n    ↓\nRepository      câu truy vấn (với Laravel thường là model Eloquent)\n    ↓\nDatabase"
+          }
+        },
+        {
+          "title": "MVC khác gì phân tầng",
+          "text": "MVC chia phần giao diện: Model là dữ liệu, View là phần hiện ra, Controller nối hai bên. Nó không nói nghiệp vụ phức tạp nằm đâu. Vì vậy dự án MVC lớn hay bị nhồi hết vào controller hoặc model. Thêm tầng nghiệp vụ ở giữa là cách chữa quen thuộc."
+        },
+        {
+          "title": "Chia theo tầng hay theo tính năng",
+          "text": "Chia theo tầng: controllers, services, models. Dễ bắt đầu, nhưng sửa một tính năng phải mở nhiều thư mục. Chia theo tính năng: orders, products, users, trong mỗi cái có đủ các tầng. Dự án từ vài chục màn hình trở lên thì cách thứ hai dễ sống hơn.",
+          "code": {
+            "language": "text",
+            "text": "Theo tầng                 Theo tính năng\ncontrollers/              orders/\n  OrderController           OrderController\n  ProductController         PlaceOrder\nservices/                   Order\n  OrderService            products/\n  ProductService            ProductController"
+          }
+        },
+        {
+          "title": "Monolith, modular monolith, microservices",
+          "text": "Monolith: tất cả trong một ứng dụng, phát hành một lần. Modular monolith: vẫn một ứng dụng, nhưng bên trong chia thành các module có ranh giới rõ, module này không đụng vào bảng của module kia. Microservices: mỗi phần là một ứng dụng riêng, gọi nhau qua mạng. Nhóm nhỏ nên dừng ở modular monolith, vì có được phần lớn lợi ích mà không phải lo lỗi mạng."
+        },
+        {
+          "title": "Dữ liệu đi qua ranh giới",
+          "text": "Đừng trả thẳng model ra ngoài: thêm một cột là API lộ thêm một trường. Dùng một object riêng chỉ chứa những gì cần trả, gọi là DTO. Laravel có API Resource, Spring dùng record, ASP.NET dùng record hoặc class."
+        },
+        {
+          "title": "Bao nhiêu là đủ",
+          "text": "Trang quản lý vài bảng thì controller gọi thẳng model là được. Thêm tầng khi thấy dấu hiệu: cùng một luật chép ở hai controller, controller dài hơn một màn hình, không test được luật nếu không gọi API."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Layered architecture",
+          "en": "kiến trúc phân tầng",
+          "meaning": "Chia code thành các tầng, tầng trên chỉ gọi tầng dưới",
+          "example": "Controller gọi service, service gọi repository, không đi ngược."
+        },
+        {
+          "term": "Business logic",
+          "en": "luật nghiệp vụ",
+          "meaning": "Luật của chính công việc, không phụ thuộc web hay database",
+          "example": "Đơn trên 500.000 đồng thì miễn phí giao hàng."
+        },
+        {
+          "term": "Modular monolith",
+          "meaning": "Một ứng dụng, bên trong chia thành các module tách bạch",
+          "example": "Module đơn hàng muốn biết giá thì hỏi module sản phẩm, không tự đọc bảng products."
+        },
+        {
+          "term": "DTO",
+          "en": "đối tượng chuyển dữ liệu",
+          "meaning": "Object chỉ để chuyển dữ liệu qua ranh giới",
+          "example": "API trả OrderDto có mã và tổng tiền, không có cột ghi chú nội bộ."
+        },
+        {
+          "term": "Repository",
+          "meaning": "Phần chuyên đọc ghi dữ liệu, che đi câu truy vấn",
+          "example": "Service gọi orders.findUnpaid() mà không cần biết SQL bên trong."
+        }
+      ],
+      "caution": "Đừng dựng năm tầng cho một trang có hai bảng: mỗi lần thêm một trường phải sửa năm file. Đừng tạo service chỉ gọi lại đúng một hàm của repository. Đừng để tầng nghiệp vụ nhận Request hoặc trả JSON. Đừng tách microservices chỉ vì code đang lộn xộn, tách ra vẫn lộn xộn mà còn chậm.",
+      "exercise": "Lấy một controller dài nhất trong dự án của bạn. Đánh dấu từng dòng thuộc tầng nào: giao tiếp, nghiệp vụ hay dữ liệu. Chuyển phần nghiệp vụ ra một class riêng rồi viết một test gọi thẳng class đó.",
+      "quiz": [
+        {
+          "question": "Luật \"đơn trên 500.000 đồng thì miễn phí giao hàng\" nên nằm ở tầng nào?",
+          "options": [
+            "Tầng giao tiếp, trong controller",
+            "Tầng nghiệp vụ",
+            "Tầng dữ liệu, trong câu truy vấn"
+          ],
+          "answer": 1,
+          "explanation": "API, lệnh chạy nền và test đều cần dùng chung luật này."
+        },
+        {
+          "question": "Service nhận cả object Request của framework làm tham số. Hậu quả?",
+          "options": [
+            "Không gọi được từ việc nền hay test mà không giả lập HTTP",
+            "Request sẽ bị xử lý hai lần liên tiếp trong cùng một trang",
+            "Database không đọc được dữ liệu nằm trong Request"
+          ],
+          "answer": 0,
+          "explanation": "Truyền dữ liệu đã kiểm tra thay cho cả request."
+        },
+        {
+          "question": "Modular monolith khác microservices ở điểm nào?",
+          "options": [
+            "Modular monolith không chia module",
+            "Microservices chỉ dùng được một database",
+            "Modular monolith vẫn là một ứng dụng, module gọi nhau không qua mạng"
+          ],
+          "answer": 2,
+          "explanation": "Ranh giới có đủ mà không phải lo lỗi mạng và phát hành nhiều nơi."
+        },
+        {
+          "question": "Vì sao không nên trả thẳng model database ra API?",
+          "options": [
+            "Model không đổi được thành JSON",
+            "Thêm cột mới là vô tình lộ ra ngoài",
+            "Trả model thì chậm hơn trả DTO nhiều lần"
+          ],
+          "answer": 1,
+          "explanation": "DTO hoặc API Resource chỉ chứa đúng những trường muốn trả."
+        },
+        {
+          "question": "Trang quản trị nội bộ chỉ có hai bảng, thêm sửa xoá đơn giản. Kiến trúc nào hợp?",
+          "options": [
+            "Microservices, mỗi bảng một dịch vụ",
+            "Đủ năm tầng để sau này dễ mở rộng",
+            "Controller gọi thẳng model"
+          ],
+          "answer": 2,
+          "explanation": "Thêm tầng khi có luật nghiệp vụ thật cần chỗ ở."
+        }
+      ],
+      "related": [
+        "microservices",
+        "design-pattern",
+        "clean-code"
+      ],
+      "before": [
+        "oop",
+        "rest"
+      ]
+    },
+    {
       "slug": "cache",
       "title": "Cache",
       "short": "Cache",

@@ -217,6 +217,180 @@
       "before": []
     },
     {
+      "slug": "clean-code",
+      "title": "Clean code",
+      "short": "Clean code",
+      "priority": 1,
+      "track": "oop",
+      "what": "Clean code là code mà người khác đọc vào hiểu ngay nó làm gì, và sửa một chỗ không lo hỏng chỗ khác.",
+      "simple": "Hai căn bếp cùng nấu ra món ngon. Một bếp dao để đâu cũng được, lọ gia vị không dán nhãn, chỉ chủ nhà mới nấu nổi. Bếp kia mỗi thứ một chỗ, lọ nào cũng có tên, người lạ vào vẫn nấu được. Code cũng vậy: chạy đúng mới là một nửa, nửa còn lại là người sau vào làm tiếp được.",
+      "does": "Giúp đọc nhanh, sửa an toàn và ít lỗi. Phần lớn thời gian đi làm là đọc code có sẵn, nên code dễ đọc thì cả nhóm nhanh hơn.",
+      "role": "Là thứ người khác nhìn vào đầu tiên khi duyệt pull request của bạn, và khi nhà tuyển dụng mở GitHub của bạn.",
+      "say": {
+        "vi": "Em đặt tên theo ý nghĩa nghiệp vụ, mỗi hàm một việc, dùng guard clause để bớt lồng if. Trước khi refactor em viết test cho hành vi hiện tại, rồi sửa từng bước nhỏ.",
+        "en": "I name things after what they mean in the business, keep each function to one job and use guard clauses to avoid deep nesting. Before refactoring I cover the current behaviour with tests, then change it in small steps."
+      },
+      "steps": [
+        "Chắc rằng có cách kiểm tra: test tự động, hoặc ít nhất là danh sách trường hợp để thử tay.",
+        "Đổi tên biến và hàm cho đúng ý nghĩa. Chỉ riêng việc này đã làm code dễ đọc hơn hẳn.",
+        "Đưa các trường hợp đặc biệt lên đầu hàm và thoát sớm, để phần chính không bị lồng sâu.",
+        "Tách đoạn làm một việc riêng ra thành hàm có tên rõ.",
+        "Chạy lại test sau mỗi bước, commit từng bước nhỏ. Không vừa dọn code vừa thêm tính năng trong một commit."
+      ],
+      "code": {
+        "language": "javascript",
+        "text": "// Trước\nfunction calc(o, t) {\n  if (o) {\n    if (o.items.length > 0) {\n      if (t === 2) return o.sum * 0.9\n      return o.sum\n    }\n  }\n  return 0\n}\n\n// Sau\nconst VIP_DISCOUNT = 0.1\n\nfunction totalToPay(order, isVip) {\n  if (!order || order.items.length === 0) return 0\n  return isVip ? order.sum * (1 - VIP_DISCOUNT) : order.sum\n}",
+        "notes": [
+          {
+            "line": 2,
+            "text": "Không ai đoán được calc tính gì, o và t là gì."
+          },
+          {
+            "line": 5,
+            "text": "Số 2 nghĩa là khách VIP, 0.9 là giảm 10%. Phải hỏi người viết mới biết."
+          },
+          {
+            "line": 13,
+            "text": "Con số bí ẩn giờ có tên, đổi mức giảm chỉ sửa một chỗ."
+          },
+          {
+            "line": 16,
+            "text": "Trường hợp đặc biệt xử lý trước rồi thoát, phần chính nằm ngoài cùng."
+          }
+        ]
+      },
+      "parts": [
+        {
+          "title": "Đặt tên",
+          "text": "Tên trả lời câu \"đây là gì\" hoặc \"nó làm gì\". Biến đúng sai bắt đầu bằng is, has, can. Hàm bắt đầu bằng động từ. Danh sách thì số nhiều. Đừng viết tắt trừ từ ai cũng biết như id, url. Dùng một từ cho một ý: đã gọi là customer thì đừng chỗ khác gọi client. Không nghĩ ra tên thường là do hàm đang làm nhiều việc.",
+          "code": {
+            "language": "javascript",
+            "text": "// khó hiểu            // rõ ràng\nconst d = 7            // const trialDays = 7\nconst flag = true      // const isPaid = true\nfunction data() {}     // function fetchUnpaidOrders() {}\nconst list = []        // const lateInvoices = []"
+          }
+        },
+        {
+          "title": "Mỗi hàm một việc",
+          "text": "Tả hàm bằng một câu mà phải dùng chữ \"và\" thì nên tách. Số dòng không phải luật, nhưng hàm phải cuộn màn hình mới đọc hết thì khó nhớ. Hàm nhận từ bốn tham số trở lên thì gom thành một object. Hàm tên getUser mà lại âm thầm cập nhật database là cái bẫy cho người gọi."
+        },
+        {
+          "title": "Thoát sớm thay vì lồng if",
+          "text": "Kiểm tra điều kiện sai trước rồi return hoặc ném lỗi ngay. Cách này gọi là guard clause. Người đọc không phải nhớ mình đang ở trong mấy tầng if.",
+          "code": {
+            "language": "php",
+            "text": "public function cancel(Order $order): void\n{\n    if ($order->isShipped()) {\n        throw new CannotCancel('Đơn đã giao');\n    }\n    if ($order->isCancelled()) {\n        return;\n    }\n\n    $order->markCancelled();\n    $this->stock->giveBack($order);\n}"
+          }
+        },
+        {
+          "title": "Số và chữ bí ẩn",
+          "text": "Số 3, chữ \"A1\" nằm giữa code mà không ai biết từ đâu ra thì gọi là magic number. Đưa ra hằng số có tên, hoặc enum nếu là một nhóm giá trị như trạng thái đơn hàng."
+        },
+        {
+          "title": "Chú thích nói vì sao, code nói làm gì",
+          "text": "Chú thích kiểu \"tăng i lên 1\" là thừa. Chú thích có ích ghi điều code không nói được: vì sao phải chờ hai giây, lỗi nào của bên thứ ba buộc phải làm vòng. Đoạn code cần chú thích mới hiểu thì thử đổi tên hoặc tách hàm trước. Code không dùng nữa thì xoá, Git vẫn giữ."
+        },
+        {
+          "title": "Lặp lại: gom khi nào",
+          "text": "DRY nghĩa là mỗi hiểu biết chỉ nằm một chỗ. Hai đoạn giống nhau vì cùng một luật thì gom. Hai đoạn tình cờ giống nhau mà mai mốt đổi theo hai hướng thì cứ để riêng. Thấy lặp lần thứ ba rồi hãy gom là cách an toàn."
+        },
+        {
+          "title": "Để máy lo phần hình thức",
+          "text": "Dấu cách, dấu phẩy, thứ tự import giao cho Prettier, ESLint, Pint. Chạy tự động khi lưu file và trên CI. Khi duyệt code, mọi người dành sức cho phần máy không thấy được."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Refactor",
+          "en": "dọn lại code",
+          "meaning": "Sửa cách viết code mà không đổi việc nó làm",
+          "example": "Tách hàm 200 dòng thành năm hàm nhỏ, kết quả chạy ra vẫn y như cũ."
+        },
+        {
+          "term": "Code smell",
+          "en": "mùi code",
+          "meaning": "Dấu hiệu cho thấy code có thể đang có vấn đề",
+          "example": "Hàm quá dài, tên mơ hồ, cùng một đoạn chép ở năm chỗ."
+        },
+        {
+          "term": "Guard clause",
+          "meaning": "Điều kiện đặt đầu hàm để thoát sớm",
+          "example": "Giỏ hàng trống thì return 0 ngay dòng đầu."
+        },
+        {
+          "term": "Magic number",
+          "en": "số bí ẩn",
+          "meaning": "Con số nằm trong code mà không có tên giải thích",
+          "example": "if (status === 3) mà không ai biết 3 là gì."
+        },
+        {
+          "term": "DRY",
+          "meaning": "Mỗi luật chỉ viết ở một chỗ (Don't Repeat Yourself)",
+          "example": "Công thức tính thuế nằm trong một hàm, mọi nơi gọi hàm đó."
+        }
+      ],
+      "caution": "Đừng tách nhỏ tới mức phải mở mười file mới hiểu một việc. Đừng gom hai đoạn chỉ vì trông giống nhau. Đừng dọn cả file trong một pull request sửa lỗi, người duyệt sẽ không thấy chỗ sửa thật. Đừng refactor khi chưa có cách kiểm tra.",
+      "exercise": "Mở một file bạn viết từ sáu tháng trước. Đặt lại năm cái tên khó hiểu nhất, tách một hàm dài, bỏ một chỗ lồng if. Chạy lại chương trình để chắc nó vẫn đúng, rồi commit riêng từng bước.",
+      "quiz": [
+        {
+          "question": "Hàm getOrder() vừa đọc đơn vừa đổi trạng thái thành \"đã xem\". Vấn đề là gì?",
+          "options": [
+            "Hàm bắt đầu bằng get thì chỉ được đọc từ bộ nhớ, không gọi database",
+            "Tên chỉ nói đọc nên người gọi không ngờ dữ liệu bị đổi",
+            "Trạng thái phải là số chứ không được là chữ"
+          ],
+          "answer": 1,
+          "explanation": "Tách ra thành hai hàm, hoặc đặt tên nói rõ cả hai việc."
+        },
+        {
+          "question": "Hàm có bốn tầng if lồng nhau. Cách làm dễ đọc nhất thường là gì?",
+          "options": [
+            "Xét điều kiện sai trước rồi thoát sớm",
+            "Đổi hết if thành toán tử ba ngôi viết liền",
+            "Thêm chú thích giải thích ở đầu mỗi tầng if"
+          ],
+          "answer": 0,
+          "explanation": "Guard clause đưa phần chính ra ngoài cùng."
+        },
+        {
+          "question": "Chú thích nào đáng giữ lại?",
+          "options": [
+            "// Lặp qua từng đơn hàng trong danh sách",
+            "// Hàm này nhận danh sách món hàng và trả về tổng số tiền",
+            "// Chờ 2 giây vì cổng thanh toán báo kết quả trễ"
+          ],
+          "answer": 2,
+          "explanation": "Nó nói lý do, thứ mà đọc code không thể biết."
+        },
+        {
+          "question": "Hai trang cùng có đoạn kiểm tra dài 8 dòng giống hệt nhau, nhưng là hai luật nghiệp vụ khác nhau. Nên làm gì?",
+          "options": [
+            "Gom ngay, vì code không được lặp",
+            "Để riêng, vì sau này chúng đổi theo hai hướng",
+            "Chép thêm một bản nữa vào thư viện chung"
+          ],
+          "answer": 1,
+          "explanation": "DRY nói về luật bị lặp, không nói về dòng chữ giống nhau."
+        },
+        {
+          "question": "Trước khi refactor một hàm quan trọng, cần có gì trước tiên?",
+          "options": [
+            "Sơ đồ lớp của cả dự án",
+            "Sự đồng ý của người đã viết hàm đó",
+            "Test cho những gì nó đang làm"
+          ],
+          "answer": 2,
+          "explanation": "Có test thì mỗi bước đều biết mình có làm hỏng gì không."
+        }
+      ],
+      "related": [
+        "design-pattern",
+        "pull-request",
+        "testing"
+      ],
+      "before": [
+        "oop"
+      ]
+    },
+    {
       "slug": "design-pattern",
       "title": "Design pattern",
       "short": "Pattern",

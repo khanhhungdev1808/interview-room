@@ -1,4 +1,149 @@
 {
+  "architecture": {
+    "goal": "Giữ một ứng dụng lớn ở dạng nhiều module độc lập, có luật máy kiểm tra được, và biết lúc nào thật sự cần tách.",
+    "parts": [
+      {
+        "title": "Module sở hữu dữ liệu của nó",
+        "text": "Module chỉ là thư mục thì sau một năm ai cũng đọc bảng của nhau. Muốn ranh giới có thật thì mỗi module giữ bảng riêng, module khác không được nối bảng (JOIN) sang. Đặt schema riêng cho mỗi module và một tài khoản database riêng nếu muốn chặn hẳn. Cần dữ liệu của nhau thì gọi qua cửa công khai, hoặc giữ một bản sao nhỏ cập nhật bằng sự kiện.",
+        "code": {
+          "language": "sql",
+          "text": "-- PostgreSQL: mỗi module một schema và một tài khoản, đọc nhầm bảng là báo lỗi ngay\nCREATE SCHEMA orders;\nCREATE SCHEMA catalog;\nCREATE ROLE orders_app LOGIN;\nCREATE ROLE catalog_app LOGIN;\nGRANT USAGE ON SCHEMA orders TO orders_app;\nGRANT USAGE ON SCHEMA catalog TO catalog_app;\nALTER DEFAULT PRIVILEGES IN SCHEMA orders GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO orders_app;\nALTER DEFAULT PRIVILEGES IN SCHEMA catalog GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO catalog_app;\n\n-- Đơn hàng giữ bản sao của thứ nó cần: tên và giá lúc mua, không phụ thuộc catalog nữa\nCREATE TABLE orders.order_lines (\n  order_id   bigint NOT NULL,\n  product_id bigint NOT NULL,   -- không khoá ngoại sang schema khác\n  name       text   NOT NULL,\n  unit_price bigint NOT NULL,\n  quantity   int    NOT NULL CHECK (quantity > 0),\n  PRIMARY KEY (order_id, product_id)\n);"
+        }
+      },
+      {
+        "title": "Luật kiến trúc chạy trong CI",
+        "text": "Sơ đồ trên wiki không ngăn được ai. Viết luật thành test: nghiệp vụ không import framework, module này chỉ gọi cửa công khai của module kia, không có vòng phụ thuộc. Java có ArchUnit, PHP có Deptrac, JavaScript có dependency-cruiser. Dự án cũ thì ghi lại vi phạm hiện có làm mốc và chỉ chặn vi phạm mới.",
+        "code": {
+          "language": "yaml",
+          "text": "# deptrac.yaml: ai được gọi ai\ndeptrac:\n  paths: [./app]\n  layers:\n    - name: Domain\n      collectors: [{ type: directory, value: app/Modules/.*/Domain/.* }]\n    - name: Application\n      collectors: [{ type: directory, value: app/Modules/.*/Application/.* }]\n    - name: Http\n      collectors: [{ type: directory, value: app/Modules/.*/Http/.* }]\n  ruleset:\n    Domain: ~                 # nghiệp vụ không phụ thuộc tầng nào\n    Application: [Domain]\n    Http: [Application]"
+        }
+      },
+      {
+        "title": "Đường đọc và đường ghi không cần giống nhau",
+        "text": "Ghi cần luật chặt và mô hình đầy đủ. Đọc thì chỉ cần nhanh và đúng hình dạng màn hình. Ép màn hình danh sách đi qua mô hình ghi sẽ kéo theo hàng chục object để hiện năm cột. Cho đường đọc viết SQL thẳng ra DTO là bước đầu tiên của CQRS, vẫn chung một database, không cần sự kiện hay kho riêng. Chỉ tách kho đọc khi số đo cho thấy cần."
+      },
+      {
+        "title": "Hai module nói chuyện: gọi thẳng hay sự kiện",
+        "text": "Cần câu trả lời để đi tiếp thì gọi thẳng qua cửa công khai: còn hàng không, giá bao nhiêu. Chỉ báo chuyện đã xảy ra thì phát sự kiện: đơn đã đặt, ai quan tâm thì tự xử lý. Trong một ứng dụng, sự kiện chạy sau commit có thể mất nếu ứng dụng chết đúng lúc, nên việc quan trọng phải ghi vào bảng outbox cùng transaction. Quá nhiều sự kiện thì không ai lần ra được đường đi, nên vẽ và giữ một danh sách.",
+        "code": {
+          "language": "csharp",
+          "text": "// Cửa công khai của module Catalog: chỉ những gì bên ngoài được dùng\npublic interface ICatalog\n{\n    Task<IReadOnlyDictionary<long, ProductPrice>> GetPricesAsync(IReadOnlyCollection<long> productIds, CancellationToken token);\n}\npublic sealed record ProductPrice(string Name, long UnitPrice);\n\n// Sự kiện module Orders phát ra: chuyện đã xảy ra, đủ dữ liệu để bên nghe không phải hỏi lại\npublic sealed record OrderPlaced(Guid EventId, long OrderId, long CustomerId, long Total, DateTimeOffset At);"
+        }
+      },
+      {
+        "title": "Ghi lại quyết định",
+        "text": "Người sau thấy code lạ sẽ hỏi vì sao, mà người biết thì đã nghỉ. Mỗi quyết định khó đảo ngược viết một trang ngắn trong repo, gọi là ADR (Architecture Decision Record): bối cảnh, lựa chọn, các cách đã loại, hậu quả chấp nhận. Không sửa bản cũ, đổi ý thì viết bản mới thay thế nó. Dòng có giá trị nhất là điều kiện xem lại.",
+        "code": {
+          "language": "markdown",
+          "text": "# 7. Giữ một ứng dụng, chia module, chưa tách dịch vụ\n\nTrạng thái: chấp nhận, 12/2026\nBối cảnh: 9 lập trình viên, 40.000 đơn mỗi ngày, cần phát hành hằng ngày.\nQuyết định: một ứng dụng Laravel, 6 module, mỗi module schema riêng, Deptrac chặn trong CI.\nĐã loại: microservices (chưa có người vận hành), giữ nguyên (ba đội đang đụng nhau).\nChấp nhận: một module ngốn bộ nhớ thì cả ứng dụng bị ảnh hưởng.\nXem lại khi: trên 20 người, hoặc một module cần số máy gấp 5 lần phần còn lại."
+        }
+      }
+    ],
+    "case": {
+      "title": "Ban giám đốc muốn chuyển sang microservices vì \"phát hành chậm\"",
+      "situation": "Một ứng dụng, 25 lập trình viên, mỗi tuần phát hành một lần và hay phải lùi.",
+      "steps": [
+        "Đo xem chậm ở đâu: test chạy 50 phút, và ba module luôn phải sửa cùng nhau.",
+        "Làm rõ ranh giới ngay trong ứng dụng: cửa công khai, bảng riêng, luật kiểm tra trong CI.",
+        "Chỉ chạy test của module bị ảnh hưởng, đưa tính năng lên sau công tắc bật tắt.",
+        "Sau hai tháng xem lại. Chỉ tách module nào thật sự cần tải riêng hoặc lịch phát hành riêng."
+      ]
+    },
+    "questions": [
+      {
+        "question": "Bạn chọn modular monolith hay microservices cho sản phẩm mới, vì sao?",
+        "answer": "Mình bắt đầu bằng modular monolith. Lúc đầu chưa ai biết chắc ranh giới, mà đổi ranh giới trong một ứng dụng rẻ hơn nhiều so với đổi giữa các dịch vụ. Mình giữ module có dữ liệu riêng và cửa công khai rõ, nên khi cần thì tách được. Mình tách khi có lý do cụ thể: một phần cần tải khác hẳn, cần đội và lịch phát hành riêng, hoặc phải cô lập vì luật."
+      },
+      {
+        "question": "Làm sao biết ranh giới giữa các module đang đặt sai?",
+        "answer": "Nhìn vào lịch sử thay đổi: hai module gần như lần nào cũng sửa cùng nhau thì có lẽ là một. Nhìn vào lời gọi: để làm một việc phải hỏi qua lại năm lần thì dữ liệu đang nằm nhầm chỗ. Và nghe cách nói: cùng một từ mà hai nơi hiểu khác nhau trong một module thì nên tách."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hai module trong cùng ứng dụng, module đơn hàng JOIN thẳng sang bảng của module sản phẩm. Rủi ro lâu dài?",
+        "options": [
+          "Câu JOIN giữa hai module không dùng được index",
+          "Module sản phẩm không còn tự đổi bảng của mình được",
+          "Database sẽ khoá cả hai bảng mỗi lần đọc"
+        ],
+        "answer": 1,
+        "explanation": "Mỗi lần đổi cột phải dò xem ai đang đọc trộm."
+      },
+      {
+        "question": "Cách nào giữ được luật \"nghiệp vụ không import framework\" lâu nhất?",
+        "options": [
+          "Ghi vào tài liệu cho người mới đọc",
+          "Nhắc khi duyệt pull request",
+          "Viết thành kiểm tra chạy trong CI"
+        ],
+        "answer": 2,
+        "explanation": "Người quên và người mới đều được nhắc ngay, không phụ thuộc ai nhớ."
+      },
+      {
+        "question": "Màn hình danh sách đơn chậm vì phải dựng đầy đủ object Order để hiện năm cột. Bước đầu tiên hợp lý?",
+        "options": [
+          "Viết truy vấn riêng trả đúng năm cột đó",
+          "Dựng một database đọc riêng, đồng bộ bằng sự kiện",
+          "Chuyển phần đơn hàng thành một dịch vụ riêng"
+        ],
+        "answer": 0,
+        "explanation": "Tách đường đọc ngay trong ứng dụng là rẻ nhất, thường thế là đủ."
+      },
+      {
+        "question": "Đặt hàng cần biết giá hiện tại để tính tiền. Module đơn hàng lấy giá bằng cách nào?",
+        "options": [
+          "Phát sự kiện \"cần giá\" rồi chờ sự kiện trả lời",
+          "Gọi thẳng cửa công khai của module sản phẩm",
+          "Đọc bảng products vì cùng một database"
+        ],
+        "answer": 1,
+        "explanation": "Cần câu trả lời ngay để đi tiếp thì gọi thẳng là đơn giản nhất."
+      },
+      {
+        "question": "Phần nào của một ADR giúp người ba năm sau nhiều nhất?",
+        "options": [
+          "Ngày viết và tên những người dự họp",
+          "Sơ đồ đầy đủ của mọi class liên quan",
+          "Lý do chọn, cách đã loại và khi nào nên xem lại"
+        ],
+        "answer": 2,
+        "explanation": "Nhờ đó họ biết bối cảnh còn đúng không trước khi thay đổi."
+      }
+    ],
+    "task": {
+      "title": "Biến một ứng dụng thành các module có luật",
+      "text": "Dùng một dự án có từ 20 bảng trở lên.",
+      "checks": [
+        "Bảng phân chia: mỗi bảng thuộc đúng một module, ghi rõ chỗ nào đang đọc chéo.",
+        "Hai module đầu tiên chỉ nói chuyện qua cửa công khai, có test cho cửa đó.",
+        "CI đỏ khi có người import vượt ranh giới, thử bằng một commit cố ý sai.",
+        "Một ADR dài một trang, có điều kiện để xem lại."
+      ]
+    },
+    "terms": [
+      {
+        "term": "schema",
+        "meaning": "Ngăn riêng chứa các bảng bên trong một database."
+      },
+      {
+        "term": "CQRS",
+        "meaning": "Tách cách đọc và cách ghi dữ liệu thành hai đường, mỗi đường một mô hình."
+      },
+      {
+        "term": "outbox",
+        "meaning": "Bảng ghi việc cần gửi đi trong cùng transaction, để không mất khi ứng dụng chết."
+      },
+      {
+        "term": "ADR",
+        "meaning": "Trang ngắn ghi lại một quyết định kiến trúc: bối cảnh, lý do, cách đã loại."
+      },
+      {
+        "term": "ArchUnit",
+        "meaning": "Thư viện Java viết luật kiến trúc thành test."
+      }
+    ]
+  },
   "cache": {
     "goal": "Quyết định cache ở tầng nào, giữ nhất quán tới đâu, và thiết kế để mất cache vẫn sống.",
     "parts": [
